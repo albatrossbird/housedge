@@ -363,8 +363,16 @@ minutes as `{ scannedAt, rows, arbs }`.
 - **The page states the measured caveat:** picks have won ~2 points less
   often than the consensus said, so under +2% is no edge. It explains
   every flag, and goes amber when the scan is over 15 minutes old.
-- **Not linked from the home page** until the scanner is connected.
-  Per-user accounts and bet tracking are not built yet.
+- **Live since 2026-11-29**: the scanner runs on its own Lightsail server
+  (2 GB, holds only the Owls key) and serves
+  `https://board.marketslap.com/data.json` behind a bearer token, gzipped,
+  401 for anything else; `scannedAt` is when the scan began reading odds,
+  and a failed scan leaves the last file in place. The home page and its
+  menu link `/sports`. First read through the site: 200 in 0.4-0.9s,
+  382 rows and 29 arbs. Bet tracking is not built yet.
+- **Open: sportsbook links carry a default state** (BetMGM opens
+  `nj.betmgm.com`; bet365 and Caesars carry none). The scanner's own board
+  rewrites them for the viewer's state; the site does not yet.
 
 ### Accounts (stage 1: sign-in, plans, referrals; `ACCOUNTS_MODE`)
 

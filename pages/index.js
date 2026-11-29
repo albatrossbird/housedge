@@ -1127,6 +1127,24 @@ function HomeView({ data, onCategory, query, setQuery, searchMode }) {
           already know, so search leads. */}
       <SearchBox query={query} setQuery={setQuery} active={searchMode} marginBottom={26} />
 
+      {/* THE SPORTS BOARD, linked once its scanner was live (2026-11-29).
+          A way in, not a teaser with numbers: the board is ~280KB, and the
+          front door should not pay for it on every visit. */}
+      <a href="/sports" style={{
+        display: "flex", alignItems: "center", gap: 14, marginBottom: 26, padding: "14px 16px",
+        background: T.surface, border: `1px solid ${T.border}`, borderRadius: 18, boxShadow: "var(--shadow)",
+        textDecoration: "none", color: T.text,
+      }}>
+        <span aria-hidden="true" style={{ fontSize: 24 }}>🎯</span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", font: "750 16px/1.25 var(--display)" }}>Sports board</span>
+          <span style={{ display: "block", fontSize: 13, color: T.muted, marginTop: 2, lineHeight: 1.4 }}>
+            Prices that beat the sportsbooks' consensus, and arbitrage across Kalshi, Polymarket US, Novig, ProphetX and the books. Rescanned every 5 minutes.
+          </span>
+        </span>
+        <span style={{ color: ACCENT, fontWeight: 700, fontSize: 14, whiteSpace: "nowrap" }}>Open →</span>
+      </a>
+
       {/* WHAT HAPPENED TODAY, across all three venues: something new on
           every visit, which the matched cards below cannot be. Free. */}
       <Movers />
@@ -1704,6 +1722,9 @@ export default function HouseEdge() {
                   active={view === "category" && activeCategory === key}
                 />
               ))}
+              {/* Its own page (/sports), linked since the scanner went live
+                  on 2026-11-29. */}
+              <MenuItem label="🎯  Sports board: +EV and arbs" onClick={() => { window.location.href = "/sports"; }} />
               {/* Labelled, not linked. A menu item that navigates nowhere
                   reads as a broken site; one that says "soon" reads as a
                   roadmap, and costs nothing to leave in place until the

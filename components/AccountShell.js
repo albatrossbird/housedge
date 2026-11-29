@@ -57,12 +57,12 @@ export const card = { background: T.surface, border: `1px solid ${T.border}`, bo
 export function ShellHeader({ width = 1080, right = null }) {
   return (
     <header style={{ position: "sticky", top: 0, zIndex: 20, background: T.bg, padding: "0 max(16px, env(safe-area-inset-left, 0px))" }}>
-      <div style={{ maxWidth: width, margin: "0 auto", minHeight: 58, display: "flex", alignItems: "center", gap: 12 }}>
+      <div style={{ maxWidth: width, margin: "0 auto", minHeight: 58, display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px 12px", padding: "6px 0" }}>
         <a href="/" aria-label="MarketSlap home" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
           <img src="/logo-mark.svg" alt="" aria-hidden="true" width={30} height={31} style={{ display: "block" }} />
-          <span style={{ font: `800 18px/1 ${T.display}`, letterSpacing: "0.08em", color: T.text }}>MARKET<span className="ms-slap">SLAP</span></span>
+          <span style={{ font: `800 clamp(15px, 4.4vw, 18px)/1 ${T.display}`, letterSpacing: "0.06em", color: T.text }}>MARKET<span className="ms-slap">SLAP</span></span>
         </a>
-        <nav style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 16, fontSize: 14, fontWeight: 650 }}>
+        <nav style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)", fontSize: 14, fontWeight: 650 }}>
           <a href="/" style={{ color: T.muted, textDecoration: "none" }}>Markets</a>
           <a href="/sports" style={{ color: T.muted, textDecoration: "none" }}>Sports</a>
           <a href="/pricing" style={{ color: T.muted, textDecoration: "none" }}>Pricing</a>
