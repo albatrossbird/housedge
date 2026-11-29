@@ -1677,14 +1677,19 @@ export default function HouseEdge() {
                 against browser chrome of unknown colour and needs its own
                 ground; a 44px mark on a known white header does not. They
                 are the same artwork with different jobs. */}
-            <img
-              src="/logo-mark.svg"
-              alt=""
-              aria-hidden="true"
-              width={44}
-              height={45}
-              style={{ display: "block", flexShrink: 0 }}
-            />
+            {/* The brighter variant on the dark theme, which follows the
+                device: the regular gradient's teal end is near-black. */}
+            <picture style={{ display: "block", flexShrink: 0 }}>
+              <source srcSet="/logo-mark-dark.svg" media="(prefers-color-scheme: dark)" />
+              <img
+                src="/logo-mark.svg"
+                alt=""
+                aria-hidden="true"
+                width={44}
+                height={45}
+                style={{ display: "block" }}
+              />
+            </picture>
             {/* Carries the separation the tile used to. */}
             <span aria-hidden="true" style={{ width: 1, height: 28, background: T.border, flexShrink: 0 }} />
             <span style={{ fontSize: 21, fontWeight: 800, letterSpacing: "0.1em", whiteSpace: "nowrap", lineHeight: 1 }}>

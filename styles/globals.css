@@ -61,3 +61,15 @@ a {
     color: transparent;
   }
 }
+
+/* The dark theme's variant, matching public/logo-mark-dark.svg: the light
+   gradient's teal end (#0E7490) nearly vanishes on the dark ground. */
+@media (prefers-color-scheme: dark) {
+  .ms-slap { color: #6B63E8; }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .ms-slap {
+      background-image: linear-gradient(100deg, #9B80FF 0%, #6B63E8 40%, #2AA5C0 92%);
+      color: transparent;
+    }
+  }
+}
