@@ -57,3 +57,32 @@ From each start day D, over the next 30 daily returns:
 - That a defined-risk structure keeps the premium: the bought wings cost
   part of it, and fees and spreads take more.
 - That the next crash looks like the past ones.
+
+## Result, 2026-11-29: PASS on the bar, weakening
+
+`node scripts/vrp.mjs --score`. Plumbing cleared: 2,076 DVOL days
+(2021-03-24..2026-11-28), none missing, no Coinbase price missing.
+
+| BTC, sell 30-day variance at DVOL | blocks | payoff (vol points) | t | won | worst block |
+|---|---|---|---|---|---|
+| all, non-overlapping | 69 | +6.11 | 2.80 | 67% | -71.35 (11.7 average blocks) |
+| first half (to 2023-12) | 34 | +10.55 | 3.27 | 71% | -26.20 |
+| second half (2024-01 on) | 35 | +1.80 | 0.65 | 63% | -71.35 (39.6 of this half's average) |
+
+- **It passes all three parts:** t 2.80, positive in both halves, and the
+  worst block erases 11.7 average blocks, under the 24 limit.
+- **The premium is shrinking.** The gap between implied and realised fell
+  from +17.8 points (2021) to about +6.4 (2023-2025). Blocks starting in
+  2026 lost on average (-3.59, t -3.06 on overlapping blocks).
+- **The worst month is recent.** The block from 2026-01-27 priced 39%
+  volatility and got 84%. In the second half that one block erases 40 of
+  that half's average blocks.
+- **ETH does not have it** (reference): +1.52, t 0.48, and its worst
+  block erases 79 average blocks.
+
+So the gate opens, narrowly: the next step is a `dry` Databento quote for
+CME bitcoin options data, and a plan for a defined-risk structure judged
+on 2024 onwards, where the premium is thin. Selling naked is ruled out
+by the 2026-01 block. This is a variance swap with no costs; the bought
+wings, fees and spreads all come out of a premium that is now a few
+volatility points.
