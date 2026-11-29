@@ -155,7 +155,10 @@ export default function Sports() {
   const [sport, setSport] = useState("all");
   const [venue, setVenue] = useState("all");
   const [minEv, setMinEv] = useState(0.02);
-  const [hideFlagged, setHideFlagged] = useState(false);
+  // On by default, like the Pro board's "Hide risky": the first live read's
+  // top row was a +156% price flagged thin, dispersed AND stale (2026-11-29),
+  // which is a bad quote, not an edge. The flags stay one click away.
+  const [hideFlagged, setHideFlagged] = useState(true);
   const [shown, setShown] = useState(60);
   const [now, setNow] = useState(Date.now());
   const [me, setMe] = useState(null);
