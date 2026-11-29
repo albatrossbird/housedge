@@ -28,7 +28,9 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 ## In test
 
-Nothing at the moment.
+| strategy | market | status | key figure | doc |
+|---|---|---|---|---|
+| selling bitcoin volatility (defined risk) | CME bitcoin options | gate passed narrowly 2026-11-29; next a free `dry` data quote and a plan | +6.11 vol points a month, t 2.80, 2021..2026; +1.80 (t 0.65) since 2024; 2026 negative | `vrp-plan.md`, `options-survey.md` |
 
 ## Failed and stopped
 
@@ -49,11 +51,14 @@ Nothing at the moment.
 
 ## Queue (next first)
 
-1. Bracket sums on slow Kalshi markets.
-2. Trend across CME futures: metals, energy, rates (no index futures).
-   FX trend failed, so this needs commodities to carry it.
-3. Bitcoin volatility selling on CME options (needs bought data).
-4. Kalshi perp against spot gaps (needs a keyed recorder).
+1. Kalshi's hourly bitcoin markets against Deribit's options
+   (`options-survey.md`, test 2): free data, tradeable on Kalshi.
+2. Bitcoin volatility selling on CME: a `dry` Databento quote, then a
+   defined-risk plan (`vrp-plan.md`).
+3. Bracket sums on slow Kalshi markets.
+4. Trend across CME futures: metals, energy, rates (no index futures).
+5. Kalshi's Fed markets against CME fed funds futures.
+6. Kalshi perp against spot gaps (needs a keyed recorder).
 
 Sources for new ideas: academic papers, venue launches (new markets are
 least efficient early), our own recorders, and what other traders

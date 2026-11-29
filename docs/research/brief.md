@@ -190,13 +190,19 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   fires on day six. The cooldown is dropped: the trades it skipped did
   better (+3.03c) than the ones it kept.
 
+- The bitcoin variance premium (`vrp-plan.md`, 2026-11-29): PASS on its
+  bar, narrowly. Selling 30-day variance at Deribit's DVOL: +6.11 vol
+  points a month at t 2.80 over 2021..2026, but +1.80 (t 0.65) since
+  2024, and 2026 lost. Worst month 2026-01 (priced 39%, got 84%). ETH
+  has no premium. Options survey and US venues: `options-survey.md`.
+
 **Candidates, not started**
 - **College basketball, 1:00 left, lead >= 6, 50-95c**: forward
   record running weekly from 2026-11-18 (`sports-margin-plan.md`).
-- **Next tests, in order** (`scoreboard.md` Queue): bracket sums on slow
-  markets; trend across CME futures (no index
-  futures); bitcoin volatility selling on CME options; Kalshi perp
-  against spot gaps.
+- **Next tests, in order** (`scoreboard.md` Queue): Kalshi's hourly
+  bitcoin markets against Deribit's options; a `dry` CME options data
+  quote; bracket sums; CME futures trend (no index futures); Kalshi Fed
+  markets against fed funds futures; Kalshi perp against spot gaps.
   Equity and index perps are dropped: no stock-market trading.
 - **Quoting a liquidity-reward market only until its outcome starts to
   arrive** (from the market-making study's FAIL): untested. Knowing

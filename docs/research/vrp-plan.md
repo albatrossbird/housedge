@@ -1,0 +1,88 @@
+# The bitcoin variance premium: plan, fixed before the data is scored
+
+Written 2026-11-29. A gate for options selling (`options-survey.md`,
+test 1), not a trade. Seen before writing: nine daily DVOL values from
+January 2025 (a reachability check, ~58-61). No realised volatility has
+been computed and nothing has been compared.
+
+## The question
+
+Option sellers are paid the gap between implied volatility (what options
+price in) and realised volatility (what then happens). In stock indexes
+that gap is positive on average and loses badly in crashes. Is it
+positive in bitcoin over 2021..2026, net of its worst months?
+
+## Data (free)
+
+- **Implied:** Deribit's DVOL for BTC, its 30-day implied volatility
+  index, daily, from its start in 2021. The value at 00:00 UTC on day D
+  (the daily candle's open).
+- **Realised:** Coinbase BTC-USD daily closes. The close of UTC day D-1 is
+  the price at 00:00 UTC on day D, the same moment as the DVOL reading.
+
+## The measure
+
+From each start day D, over the next 30 daily returns:
+- realised volatility RV = sqrt(365/30 x sum of squared log returns), no
+  mean subtracted, as a variance swap computes it;
+- the payoff of selling 30-day variance, in volatility points:
+  **(IV^2 - RV^2) / (2 x IV)**, with IV = DVOL / 100. This is a variance
+  swap with vega notional 1, the cleanest stand-in for "sell options,
+  hedge the rest".
+
+**Primary:** non-overlapping 30-day blocks, starting on the first DVOL day.
+
+## The bar (all three)
+
+1. Mean payoff per block above zero at **t >= 2**.
+2. Positive in both halves (blocks split in two by count).
+3. The worst block is printed beside the mean, as the number of average
+   blocks it erases. It is not a pass condition, but a premium whose worst
+   month erases more than 24 average months (two years) is recorded as not
+   worth selling, whatever the t.
+
+**PASS:** test 3 (defined-risk selling on CME) goes ahead, starting with a
+`dry` Databento quote. **FAIL:** bitcoin options selling stops.
+
+## Reference only (never a second chance)
+
+- The same on ETH (Deribit's ETH DVOL, Coinbase ETH-USD).
+- Every start day (overlapping blocks), for the shape of the series.
+- IV minus RV in plain volatility points.
+- By calendar year.
+
+## What a pass would not show
+
+- That CME's bitcoin options price volatility like Deribit's.
+- That a defined-risk structure keeps the premium: the bought wings cost
+  part of it, and fees and spreads take more.
+- That the next crash looks like the past ones.
+
+## Result, 2026-11-29: PASS on the bar, weakening
+
+`node scripts/vrp.mjs --score`. Plumbing cleared: 2,076 DVOL days
+(2021-03-24..2026-11-28), none missing, no Coinbase price missing.
+
+| BTC, sell 30-day variance at DVOL | blocks | payoff (vol points) | t | won | worst block |
+|---|---|---|---|---|---|
+| all, non-overlapping | 69 | +6.11 | 2.80 | 67% | -71.35 (11.7 average blocks) |
+| first half (to 2023-12) | 34 | +10.55 | 3.27 | 71% | -26.20 |
+| second half (2024-01 on) | 35 | +1.80 | 0.65 | 63% | -71.35 (39.6 of this half's average) |
+
+- **It passes all three parts:** t 2.80, positive in both halves, and the
+  worst block erases 11.7 average blocks, under the 24 limit.
+- **The premium is shrinking.** The gap between implied and realised fell
+  from +17.8 points (2021) to about +6.4 (2023-2025). Blocks starting in
+  2026 lost on average (-3.59, t -3.06 on overlapping blocks).
+- **The worst month is recent.** The block from 2026-01-27 priced 39%
+  volatility and got 84%. In the second half that one block erases 40 of
+  that half's average blocks.
+- **ETH does not have it** (reference): +1.52, t 0.48, and its worst
+  block erases 79 average blocks.
+
+So the gate opens, narrowly: the next step is a `dry` Databento quote for
+CME bitcoin options data, and a plan for a defined-risk structure judged
+on 2024 onwards, where the premium is thin. Selling naked is ruled out
+by the 2026-01 block. This is a variance swap with no costs; the bought
+wings, fees and spreads all come out of a premium that is now a few
+volatility points.
