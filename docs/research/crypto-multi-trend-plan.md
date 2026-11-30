@@ -113,3 +113,8 @@ Other reference rows:
 30-day rule mainly avoids crashes, a little better than holding on a
 broad basket, and best on BTC + ETH. The paper record now covers both,
 weekly with `--last=`.
+
+**Paper log**
+- 2026-11-30 (closes 2026-11-21..29): holding 1 of 15 (VVV), the rest
+  in cash. The rule is -1% against equal-weight holding's +5% over the
+  nine days.

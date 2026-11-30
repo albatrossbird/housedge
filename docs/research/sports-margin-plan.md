@@ -160,3 +160,6 @@ size is still unknown.
 - 2026-11-23 (games 2026-11-18..22): 2 trades, 2 won, paid 94.5c on
   average, +5.14c a contract; 0 losses. RUNNING. Only 2 of 222 joined
   games met the rule, so it is firing more slowly than window A's pace.
+
+- 2026-11-30 (games 2026-11-18..29): still 2 trades, 2 won; no new
+  qualifying game this week. Running.
