@@ -1,0 +1,6 @@
+{
+  "crons": [
+    { "path": "/api/arb-record", "schedule": "*/2 * * * *" },
+    { "path": "/api/marketing/drafts", "schedule": "7 12 * * *" }
+  ]
+}

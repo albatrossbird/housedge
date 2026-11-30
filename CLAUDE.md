@@ -383,6 +383,30 @@ minutes as `{ scannedAt, rows, arbs }`.
   page) and is never sent to us. Licensing per state is NOT checked.
   `scripts/state-links.test.mjs` pins the scanner's examples.
 
+### The arb log and the daily post drafts (`docs/marketing-setup.md`)
+
+Two Vercel crons (`vercel.json`; Vercel Pro allows minute schedules).
+- **`/api/arb-record`, every 2 minutes**, logs the scanner's arbs as
+  EPISODES in `arb_episodes` (0036): one row per arb per stretch of
+  consecutive sightings, a gap over 12 minutes starts a new one. Keyed on
+  game, market, line and legs, never on price. `arb_scans` (keyed on the
+  scanner's `scannedAt`) makes a scan seen twice count once, and is written
+  LAST so a failed episode write is retried. Reads through the same
+  `lib/sportsBoard.js` whitelist as the page (`fetchBoard`), so only
+  derived results are stored. Service-role only (`lib/serviceDb.js`).
+- **A one-scan arb was open "under a scan", not zero minutes**:
+  `summarize()` adds the 5-minute scan interval to every duration.
+- **`/api/marketing/drafts`, daily 12:07 UTC**, drafts posts with Claude
+  from FACTS (`lib/marketing/facts.js`: top moves, most traded, the biggest
+  cross-venue gap, arb summaries) and EMAILS them for review. It posts
+  nothing. `checkDraft` flags any number not in the facts the post cites,
+  banned profit-promise phrases, X length, and arb figures not framed as
+  past. Flags are shown, never silently fixed. Weekly arb figures wait
+  until the log covers 7 days.
+- **The drafts route refuses to run without `CRON_SECRET`** (503), unlike
+  the permissive job routes: it spends API credits per call.
+- `scripts/arb-log.test.mjs` and `scripts/marketing-drafts.test.mjs`.
+
 ### Accounts (stage 1: sign-in, plans, referrals; `ACCOUNTS_MODE`)
 
 Built behind a flag and **off by default**, so with the variable unset
