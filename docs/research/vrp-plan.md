@@ -93,3 +93,30 @@ volatility is measured from intraday ranges instead of daily closes. A
 variance swap pays on closes, so this measure fits a swap. Options hedged
 during the day pay on the path, so the CME test must be judged on
 intraday realised volatility.
+
+## CME options data: the quote, 2026-11-30
+
+`scripts/databento-quote.py`, run by the quote-only workflow
+"Databento options quote" (no download call; nothing bought). Run
+46427752759, `GLBX.MDP3`, 2024-01-01..2026-11-28:
+
+| parent | instruments | daily bars (`ohlcv-1d`) | quotes each minute (`cbbo-1m`) |
+|---|---|---|---|
+| `BTC.OPT` (options on the 5-BTC future) | 39,567 | $0.21, 21,558 bars | $1,164.16, 868M records |
+| `BTC.FUT` | 843 | $0.07 | $11.32 |
+| `MBT.FUT` (micro future) | 422 | $0.06 | $7.28 |
+
+- `MBT.OPT` does not resolve: the micro options trade under other product
+  codes, still to find.
+- **CME bitcoin options barely trade.** 21,558 daily bars across 39,567
+  instruments in three years means most options never print at all. A
+  small seller would be quoting into a thin book, so the bid-ask cost
+  could eat a premium of a few volatility points. That has to be measured
+  from quotes, not trades.
+- **The quotes are affordable only as a daily snapshot.** Every minute is
+  $1,164. One minute a day is about 1/1,440 of that, roughly **$1**
+  (an estimate; the per-day quote timed out at Databento's gateway). That
+  is enough for a weekly-selling test marked once a day.
+- **Next needs the user:** a purchase (about $1 by estimate, confirmed by
+  an exact quote before buying) and a small snapshot downloader. Nothing
+  is bought until the user agrees.
