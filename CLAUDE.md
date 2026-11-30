@@ -370,9 +370,18 @@ minutes as `{ scannedAt, rows, arbs }`.
   and a failed scan leaves the last file in place. The home page and its
   menu link `/sports`. First read through the site: 200 in 0.4-0.9s,
   382 rows and 29 arbs. Bet tracking is not built yet.
-- **Open: sportsbook links carry a default state** (BetMGM opens
-  `nj.betmgm.com`; bet365 and Caesars carry none). The scanner's own board
-  rewrites them for the viewer's state; the site does not yet.
+- **Sportsbook links carry NO state; the viewer picks theirs**
+  (`lib/stateLinks.js`, the scanner's rules of 2026-11-29). BetMGM is sent
+  as `sports.betmgm.com`, which redirects to BetMGM's own state chooser.
+  With a state chosen on `/sports`, BetMGM (`www.<st>.betmgm.com/<lang>/sportsapp/`),
+  Caesars (`/us/<st>/bet/`) and bet365 (`www.<st>.bet365.com`) are
+  rewritten, because those shapes are what open each app. FanDuel,
+  DraftKings and the rest never take one: FanDuel's state host opened the
+  web page where the plain host opened the app. A rule touches only its own
+  venue and only a link of its shape, so a changed format falls back to the
+  link as sent. The choice lives in localStorage (said in the privacy
+  page) and is never sent to us. Licensing per state is NOT checked.
+  `scripts/state-links.test.mjs` pins the scanner's examples.
 
 ### Accounts (stage 1: sign-in, plans, referrals; `ACCOUNTS_MODE`)
 
