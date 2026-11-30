@@ -10,9 +10,22 @@ The key comes from DATABENTO_API_KEY (a repository secret) and is never printed.
 """
 import argparse
 import os
+from datetime import date, timedelta
 import sys
 
 DATASET = "GLBX.MDP3"
+
+
+def windows(a):
+    """The whole range, or the --daily window on each day of it."""
+    if not a.daily:
+        return [(a.start, a.end)]
+    lo, hi = a.daily.split("-")
+    d, end, out = date.fromisoformat(a.start), date.fromisoformat(a.end), []
+    while d < end:
+        out.append((f"{d}T{lo}:00Z", f"{d}T{hi}:00Z"))
+        d += timedelta(days=1)
+    return out
 
 
 def main():
@@ -21,6 +34,7 @@ def main():
     ap.add_argument("--schemas", default="definition,ohlcv-1d,ohlcv-1h,cbbo-1m,tcbbo")
     ap.add_argument("--from", dest="start", default="2024-01-01")
     ap.add_argument("--to", dest="end", default="2026-11-28")
+    ap.add_argument("--daily", default="", help="HH:MM-HH:MM (UTC): quote only this window on each day, summed")
     a = ap.parse_args()
     if not os.environ.get("DATABENTO_API_KEY"):
         print("::error::DATABENTO_API_KEY is not set")
@@ -29,7 +43,7 @@ def main():
     client = db.Historical()
     parents = [p.strip() for p in a.parents.split(",") if p.strip()]
     schemas = [s.strip() for s in a.schemas.split(",") if s.strip()]
-    print(f"QUOTE ONLY (nothing is bought): {DATASET} {a.start} -> {a.end}")
+    print(f"QUOTE ONLY (nothing is bought): {DATASET} {a.start} -> {a.end}{f', only {a.daily} UTC each day' if a.daily else ''}")
     total = 0.0
     for p in parents:
         try:
@@ -43,8 +57,10 @@ def main():
             continue
         for s in schemas:
             try:
-                cost = client.metadata.get_cost(dataset=DATASET, symbols=[p], stype_in="parent", schema=s, start=a.start, end=a.end)
-                recs = client.metadata.get_record_count(dataset=DATASET, symbols=[p], stype_in="parent", schema=s, start=a.start, end=a.end)
+                cost = recs = 0
+                for st, en in windows(a):
+                    cost += client.metadata.get_cost(dataset=DATASET, symbols=[p], stype_in="parent", schema=s, start=st, end=en)
+                    recs += client.metadata.get_record_count(dataset=DATASET, symbols=[p], stype_in="parent", schema=s, start=st, end=en)
                 total += cost
                 print(f"  {s:12s} ${cost:10.2f}   {recs:>14,} records")
             except Exception as e:

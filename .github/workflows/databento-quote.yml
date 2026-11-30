@@ -24,6 +24,10 @@ on:
         description: "Last day (UTC, exclusive)"
         default: "2026-11-28"
         required: false
+      daily:
+        description: "Optional HH:MM-HH:MM (UTC): quote only this window on each day"
+        default: ""
+        required: false
 
 concurrency:
   group: databento
@@ -49,4 +53,5 @@ jobs:
           SCHEMAS: ${{ github.event.inputs.schemas || 'definition,ohlcv-1d,ohlcv-1h,cbbo-1m,tcbbo' }}
           FROM: ${{ github.event.inputs.from || '2024-01-01' }}
           TO: ${{ github.event.inputs.to || '2026-11-28' }}
-        run: python3 -u scripts/databento-quote.py "--parents=$PARENTS" "--schemas=$SCHEMAS" "--from=$FROM" "--to=$TO"
+          DAILY: ${{ github.event.inputs.daily || '' }}
+        run: python3 -u scripts/databento-quote.py "--parents=$PARENTS" "--schemas=$SCHEMAS" "--from=$FROM" "--to=$TO" "--daily=$DAILY"
