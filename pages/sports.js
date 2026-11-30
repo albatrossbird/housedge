@@ -17,9 +17,14 @@
 // /api/sports-board?tier=member, cut to their plan on the server; everyone
 // else reads the public URL. What a plan does not unlock arrives as
 // `locked` counts only, never as the prices themselves.
+//
+// Sportsbook links arrive with no state (lib/stateLinks.js). A reader who
+// picks theirs gets BetMGM, Caesars and bet365 links for that state's site,
+// which is what opens their app; the choice stays on their device.
 import { useEffect, useMemo, useState } from "react";
 import Head from "next/head";
 import { venueName, sportName } from "../lib/sportsBoard.js";
+import { STATES, STATE_RULES, stateLink, validState } from "../lib/stateLinks.js";
 import { ACCENT, T as SHELL_T, THEME_CSS, ShellHeader } from "../components/AccountShell.js";
 
 // The Pro board's theme (components/AccountShell.js), so the free board
@@ -73,7 +78,10 @@ function Select({ value, onChange, options, label }) {
     </label>
   );
 }
-function OpenLink({ href }) {
+const STATE_KEY = "ms-state";
+const STATE_BOOKS = Object.keys(STATE_RULES).map(venueName).join(", ");
+function OpenLink({ venue, href, st }) {
+  href = stateLink(venue, href, st);
   if (!href) return null;
   return <a href={href} target="_blank" rel="noopener noreferrer nofollow" style={{ color: ACCENT, fontSize: 13, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>Open ↗</a>;
 }
@@ -97,7 +105,7 @@ function LockedCard({ title, detail, signedIn }) {
 
 const card = { background: T.surface, border: `1px solid ${T.border}`, borderRadius: 18, padding: "14px 16px", boxShadow: T.shadow };
 
-function EvCard({ r }) {
+function EvCard({ r, st }) {
   return (
     <div style={card}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, color: T.muted }}>
@@ -110,7 +118,7 @@ function EvCard({ r }) {
         <span><span style={{ color: T.muted }}>Fair</span> {pct(r.p, 0)}</span>
         <span style={{ color: r.evNet >= 0.02 ? T.yes : T.text, fontWeight: 700 }}>EV {r.evNet >= 0 ? "+" : ""}{pct(r.evNet)} <span style={{ fontWeight: 400, color: T.muted }}>after fees</span></span>
         {r.limit != null && <span style={{ color: T.muted }}>Up to {money(r.limit)}</span>}
-        <span style={{ marginLeft: "auto" }}><OpenLink href={r.link} /></span>
+        <span style={{ marginLeft: "auto" }}><OpenLink venue={r.venue} href={r.link} st={st} /></span>
       </div>
       {r.flags?.length > 0 && (
         <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -121,7 +129,7 @@ function EvCard({ r }) {
   );
 }
 
-function ArbCard({ a }) {
+function ArbCard({ a, st }) {
   return (
     <div style={card}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, color: T.muted }}>
@@ -140,7 +148,7 @@ function ArbCard({ a }) {
             <span style={{ flex: 1, minWidth: 120, color: T.text }}>{l.label}</span>
             <b>{odds(l.am)}</b>
             {l.limit != null && <span style={{ color: T.muted }}>up to {money(l.limit)}</span>}
-            <OpenLink href={l.link} />
+            <OpenLink venue={l.venue} href={l.link} st={st} />
           </div>
         ))}
       </div>
@@ -162,6 +170,11 @@ export default function Sports() {
   const [shown, setShown] = useState(60);
   const [now, setNow] = useState(Date.now());
   const [me, setMe] = useState(null);
+  // Kept on this device only; read after mount so the first render matches
+  // the server's, and a blocked storage just means "no state".
+  const [st, setSt] = useState("");
+  useEffect(() => { try { setSt(validState(localStorage.getItem(STATE_KEY)) || ""); } catch {} }, []);
+  const chooseState = v => { setSt(v); try { v ? localStorage.setItem(STATE_KEY, v) : localStorage.removeItem(STATE_KEY); } catch {} };
 
   useEffect(() => { fetch("/api/me").then(r => r.json()).then(setMe).catch(() => setMe({ enabled: false })); }, []);
 
@@ -232,6 +245,9 @@ export default function Sports() {
         <div style={{ marginTop: 12, display: "flex", gap: "8px 16px", flexWrap: "wrap", alignItems: "center" }}>
           <Select label="Sport" value={sport} onChange={setSport} options={[["all", "All"], ...sports.map(s => [s, sportName(s)])]} />
           <Select label="Venue" value={venue} onChange={setVenue} options={[["all", "All"], ...venues.map(v => [v, venueName(v)])]} />
+          <span title={`Opens ${STATE_BOOKS} on your state's site, which is what opens their app. Saved on this device only.`}>
+            <Select label="Your state" value={st} onChange={chooseState} options={[["", "Not set"], ...Object.entries(STATES).sort((a, b) => a[1].localeCompare(b[1]))]} />
+          </span>
           {tab === "ev" && (
             <>
               <span style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 13, color: T.muted }}>
@@ -256,7 +272,7 @@ export default function Sports() {
               detail={lockedArb ? `${Object.entries(locked.arb.bySport).filter(([s]) => sport === "all" || s === sport).map(([s, n]) => `${sportName(s)} ${n}`).join(" · ")}. Both legs, stakes and returns come with Pro.`
                 : "Pro shows every pair as soon as a scan finds it."} />
           )}
-          {list.slice(0, shown).map((x, i) => tab === "ev" ? <EvCard key={i} r={x} /> : <ArbCard key={i} a={x} />)}
+          {list.slice(0, shown).map((x, i) => tab === "ev" ? <EvCard key={i} r={x} st={st} /> : <ArbCard key={i} a={x} st={st} />)}
           {list.length > shown && (
             <button onClick={() => setShown(s => s + 60)} style={{ ...card, cursor: "pointer", color: ACCENT, fontWeight: 600, fontFamily: "inherit", fontSize: 14 }}>
               Show more ({list.length - shown} left)
@@ -270,7 +286,7 @@ export default function Sports() {
         </div>
 
         <div style={{ marginTop: 24, fontSize: 11, lineHeight: 1.6, color: T.muted }}>
-          <p style={{ margin: 0 }}>Information only, not betting advice. Prices move between scans, so check the venue before you bet, and only bet where it is legal for you.</p>
+          <p style={{ margin: 0 }}>Information only, not betting advice. Prices move between scans, so check the venue before you bet, and only bet where it is legal for you.{st ? ` ${STATE_BOOKS} links open their ${STATES[st]} site; a book not licensed there will say so.` : ` Set your state above and ${STATE_BOOKS} links open your state's site.`}</p>
           <p style={{ margin: "4px 0 0" }}>MarketSlap is not affiliated with, endorsed by or operated by any venue shown here.</p>
           <p style={{ margin: "8px 0 0" }}><a href="/terms" style={{ color: "inherit" }}>Terms</a> · <a href="/privacy" style={{ color: "inherit" }}>Privacy</a></p>
         </div>
