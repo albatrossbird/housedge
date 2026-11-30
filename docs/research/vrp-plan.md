@@ -86,3 +86,10 @@ on 2024 onwards, where the premium is thin. Selling naked is ruled out
 by the 2026-01 block. This is a variance swap with no costs; the bought
 wings, fees and spreads all come out of a premium that is now a few
 volatility points.
+
+**Caveat for the CME plan (2026-11-30, from `ideas.md`):** a published
+replication finds this premium falls to about zero when realised
+volatility is measured from intraday ranges instead of daily closes. A
+variance swap pays on closes, so this measure fits a swap. Options hedged
+during the day pay on the path, so the CME test must be judged on
+intraday realised volatility.

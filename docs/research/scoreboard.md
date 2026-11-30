@@ -55,10 +55,13 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
    (`options-survey.md`, test 2): free data, tradeable on Kalshi.
 2. Bitcoin volatility selling on CME: a `dry` Databento quote, then a
    defined-risk plan (`vrp-plan.md`).
-3. Bracket sums on slow Kalshi markets.
-4. Trend across CME futures: metals, energy, rates (no index futures).
-5. Kalshi's Fed markets against CME fed funds futures.
-6. Kalshi perp against spot gaps (needs a keyed recorder).
+3. Political favourites on Kalshi (`ideas.md`, 2026-11-30): a paper
+   finds political markets priced too close to 50%. Free data (Kalshi's
+   trade tape), tradeable on Kalshi.
+4. Bracket sums on slow Kalshi markets.
+5. Trend across CME futures: metals, energy, rates (no index futures).
+6. Kalshi's Fed markets against CME fed funds futures.
+7. Kalshi perp against spot gaps (needs a keyed recorder).
 
 Sources for new ideas: academic papers, venue launches (new markets are
 least efficient early), our own recorders, and what other traders
