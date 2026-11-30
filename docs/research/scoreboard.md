@@ -24,6 +24,7 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 |---|---|---|---|---|
 | crypto trend, long or flat | BTC + ETH spot | passed its bar 2026-11-21; weekly paper record | Sharpe 0.81 against 0.56 holding (2021..2026-11), worst drawdown -49% against -76% | `crypto-trend-plan.md` |
 | crypto trend, 15 more coins | AAVE, ADA, BCH, BNB, DOGE, HYPE, LINK, LTC, NEAR, SHIB, SUI, UNI, VVV, WLD, ZEC | passed its bar narrowly 2026-11-27; weekly paper record | Sharpe 0.66 against 0.58 holding; worst drawdown -67% against -87%; loses to holding on most coins alone | `crypto-multi-trend-plan.md` |
+| Kalshi 5pm bitcoin vs options, edge above the fee (0c) | Kalshi `KXBTCD` | candidate from a reference row (+4.18c, t 2.64 on 499); forward re-score on events after 2026-11-28 | `digital-vs-options-plan.md` |
 | college basketball leader, 1:00 left | Kalshi game markets | candidate; weekly forward re-score | 2 of 2 won so far; fails at a second loss, passes at 45 straight or at most 1 loss in 60 | `sports-margin-plan.md` |
 
 ## In test
@@ -37,6 +38,7 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 | strategy | market | result | doc |
 |---|---|---|---|
 | a published 15-minute rule with a cooldown after losses | Kalshi BTC 15-minute | -1.33c a contract, t -1.28 on 1,284 trades (Sep-Oct); the skipped trades did better | `cooldown-plan.md` |
+| Kalshi 5pm bitcoin markets against the options market | Kalshi `KXBTCD` vs Deribit | +4.36c, t 1.51 on 161 trades (needs 200, t 2); the two markets agree except in the tails | `digital-vs-options-plan.md` |
 | FX carry (top 2 / bottom 2 majors) | spot FX vs USD | Sharpe 0.09, 2010..2026-11 | `fx-plan.md` |
 | FX trend (63 days, 7 majors) | spot FX vs USD | Sharpe -0.27, negative in both halves | `fx-plan.md` |
 | weather outcomes already confirmed | Kalshi daily highs, 24 US cities | 4 tradeable of 9,076 confirmed markets: priced at 97c+ within minutes | `wx-confirmed-plan.md` |
@@ -51,10 +53,11 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 ## Queue (next first)
 
-1. Kalshi's hourly bitcoin markets against Deribit's options
-   (`options-survey.md`, test 2): free data, tradeable on Kalshi.
-2. Bitcoin volatility selling on CME: a `dry` Databento quote, then a
+1. Bitcoin volatility selling on CME: a `dry` Databento quote, then a
    defined-risk plan (`vrp-plan.md`).
+2. Political favourites on Kalshi (`ideas.md`, 2026-11-30): a paper
+   finds political markets priced too close to 50%. Free data (Kalshi's
+   trade tape), tradeable on Kalshi.
 3. Bracket sums on slow Kalshi markets.
 4. Trend across CME futures: metals, energy, rates (no index futures).
 5. Kalshi's Fed markets against CME fed funds futures.

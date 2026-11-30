@@ -196,7 +196,17 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   2024, and 2026 lost. Worst month 2026-01 (priced 39%, got 84%). ETH
   has no premium. Options survey and US venues: `options-survey.md`.
 
+- Kalshi's 5pm bitcoin markets against Deribit's options
+  (`digital-vs-options-plan.md`, 2026-11-30): FAIL. Buying the Kalshi
+  side 3c+ cheap after the fee, 4 hours out: +4.36c a contract at t 1.51
+  on 161 trades, short of the bar (t 2, 200 trades). Positive in both
+  halves. The two markets forecast almost equally (Brier 0.0632 vs
+  0.0638); Kalshi prices long shots richer than the options do.
+
 **Candidates, not started**
+- **Kalshi 5pm bitcoin vs options, any edge above the fee**: a reference
+  row (+4.18c, t 2.64 on 499) picked after the fact. Forward re-score on
+  events after 2026-11-28 (`digital-vs-options-plan.md`).
 - **College basketball, 1:00 left, lead >= 6, 50-95c**: forward
   record running weekly from 2026-11-18 (`sports-margin-plan.md`).
 - **Next tests, in order** (`scoreboard.md` Queue): Kalshi's hourly

@@ -52,3 +52,4 @@ __pycache__/
 .algo-cache/
 .wx-cache/
 .cooldown-cache/
+.digital-cache/
