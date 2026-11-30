@@ -1,0 +1,52 @@
+# What CME options data would cost on Databento. QUOTE ONLY: the script
+# has no download call, so this workflow cannot spend credit. Buying is a
+# separate decision, by the user, at a price someone has seen.
+#
+# Needs DATABENTO_API_KEY as a repository secret.
+name: Databento options quote
+
+on:
+  workflow_dispatch:
+    inputs:
+      parents:
+        description: "Comma list of CME parent symbols, e.g. BTC.OPT,MBT.OPT"
+        default: "BTC.OPT,MBT.OPT"
+        required: false
+      schemas:
+        description: "Comma list of Databento schemas to quote"
+        default: "definition,ohlcv-1d,ohlcv-1h,cbbo-1m,tcbbo"
+        required: false
+      from:
+        description: "First day (UTC)"
+        default: "2024-01-01"
+        required: false
+      to:
+        description: "Last day (UTC, exclusive)"
+        default: "2026-11-28"
+        required: false
+
+concurrency:
+  group: databento
+  cancel-in-progress: false
+
+jobs:
+  quote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the Databento client
+        run: pip install --quiet databento==0.87.0
+      # Inputs go through env and are quoted, never interpolated into the
+      # command line.
+      - name: Quote
+        env:
+          DATABENTO_API_KEY: ${{ secrets.DATABENTO_API_KEY }}
+          PARENTS: ${{ github.event.inputs.parents || 'BTC.OPT,MBT.OPT' }}
+          SCHEMAS: ${{ github.event.inputs.schemas || 'definition,ohlcv-1d,ohlcv-1h,cbbo-1m,tcbbo' }}
+          FROM: ${{ github.event.inputs.from || '2024-01-01' }}
+          TO: ${{ github.event.inputs.to || '2026-11-28' }}
+        run: python3 -u scripts/databento-quote.py "--parents=$PARENTS" "--schemas=$SCHEMAS" "--from=$FROM" "--to=$TO"
