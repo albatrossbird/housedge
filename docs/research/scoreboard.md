@@ -53,8 +53,9 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 ## Queue (next first)
 
-1. Bitcoin volatility selling on CME: a `dry` Databento quote, then a
-   defined-risk plan (`vrp-plan.md`).
+1. Bitcoin volatility selling on CME: quoted 2026-11-30 (`vrp-plan.md`).
+   Daily quote snapshots cost about $1; waiting on the user's go-ahead
+   to buy. CME's bitcoin options barely trade, so spreads are the risk.
 2. Political favourites on Kalshi (`ideas.md`, 2026-11-30): a paper
    finds political markets priced too close to 50%. Free data (Kalshi's
    trade tape), tradeable on Kalshi.
