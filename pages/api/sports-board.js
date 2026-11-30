@@ -14,27 +14,13 @@
 //                                  never cached. A paid board on the public
 //                                  URL would be served from the cache to
 //                                  whoever asked next.
-import { sanitizeBoard } from "../../lib/sportsBoard.js";
+import { fetchBoard } from "../../lib/sportsBoard.js";
 import { accountsMode } from "../../lib/auth/config.js";
 import { getSession } from "../../lib/auth/session.js";
 import { getProfile, ensureProfile } from "../../lib/auth/profiles.js";
 import { entitlementsOf, limitBoard } from "../../lib/entitlements.js";
 
-async function readBoard() {
-  const url = process.env.SPORTS_BOARD_URL;
-  if (!url) return { status: 503, error: "sports board not configured (SPORTS_BOARD_URL)" };
-  const headers = { accept: "application/json" };
-  if (process.env.SPORTS_BOARD_TOKEN) headers.authorization = `Bearer ${process.env.SPORTS_BOARD_TOKEN}`;
-  let body;
-  try {
-    const r = await fetch(url, { headers, signal: AbortSignal.timeout(8000), cache: "no-store" });
-    if (!r.ok) return { status: 502, error: `scanner answered ${r.status}` };
-    body = await r.json();
-  } catch (e) {
-    return { status: 502, error: `scanner unreachable: ${e.name === "TimeoutError" ? "timed out" : e.message}` };
-  }
-  try { return { board: sanitizeBoard(body) }; } catch (e) { return { status: 502, error: e.message }; }
-}
+const readBoard = () => fetchBoard();
 
 export default async function handler(req, res) {
   const mode = accountsMode();
