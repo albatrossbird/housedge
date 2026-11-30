@@ -30,7 +30,7 @@ const PLANS = [
 async function post(url, body = {}) {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) { const e = new Error(j.error || `HTTP ${r.status}`); e.manage = j.manage; throw e; }
+  if (!r.ok) { const e = new Error(j.error || `HTTP ${r.status}`); e.manage = j.manage; e.needsAgree = j.needsAgree; throw e; }
   return j;
 }
 
@@ -47,6 +47,10 @@ export default function Pricing() {
   const [period, setPeriod] = useState("month");
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
+  // Agreement to the renewal terms, required before anything that renews
+  // (checkout refuses without it). Never pre-ticked: consent has to be given.
+  const [agreed, setAgreed] = useState(false);
+  const [nudge, setNudge] = useState(false);
   useEffect(() => { fetch("/api/me").then(r => r.json()).then(setMe).catch(() => setMe({ enabled: false })); }, []);
 
   const open = me?.billing?.enabled;
@@ -63,7 +67,17 @@ export default function Pricing() {
     }
     setBusy(null);
   }
-  const buy = key => go("/api/billing/checkout", { plan: key }, key);
+  const RENEWS = new Set(["pro", "pro_year", "trial"]);
+  const buy = key => {
+    if (RENEWS.has(key) && !agreed) {
+      setNudge(true);
+      const box = document.getElementById("renewal-consent");
+      box?.scrollIntoView({ behavior: "smooth", block: "center" });
+      box?.focus({ preventScroll: true });
+      return;
+    }
+    go("/api/billing/checkout", { plan: key, agree: agreed }, key);
+  };
   const manage = () => go("/api/billing/portal", {}, "manage");
 
   function Action({ plan }) {
@@ -132,6 +146,23 @@ export default function Pricing() {
           <button type="button" aria-pressed={period === "year"} onClick={() => setPeriod("year")} style={segBtn(period === "year")}>Yearly</button>
         </div>
       </div>
+
+      {open && signedIn && !paidHeld && (
+        <div style={{ maxWidth: 760, margin: "0 auto 12px" }}>
+          <label htmlFor="renewal-consent" style={{ ...card, display: "flex", gap: 10, alignItems: "flex-start", boxSizing: "border-box", padding: "12px 16px", fontSize: 14, lineHeight: 1.45, cursor: "pointer", ...(nudge && !agreed ? { borderColor: T.warn } : {}) }}>
+            <input id="renewal-consent" type="checkbox" checked={agreed} onChange={e => { setAgreed(e.target.checked); setNudge(false); setError(null); }}
+              style={{ width: 18, height: 18, marginTop: 1, accentColor: ACCENT, flex: "none" }} />
+            <span>
+              I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and understand that Pro renews automatically at{" "}
+              {period === "month"
+                ? `${dollars(CATALOG.pro.amount)} a month until I cancel. With the trial, I pay ${dollars(CATALOG.trial.amount)} today and the ${dollars(CATALOG.pro.amount)} monthly charge starts after ${CATALOG.trial.trialDays} days unless I cancel before then.`
+                : `${dollars(CATALOG.pro_year.amount)} a year until I cancel.`}{" "}
+              I can cancel anytime online from my account.
+            </span>
+          </label>
+          {nudge && !agreed && <p role="alert" style={{ color: T.warn, fontSize: 13.5, margin: "6px 4px 0" }}>Tick the box to agree to the renewal terms, then choose a plan.</p>}
+        </div>
+      )}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: 12, alignItems: "stretch", maxWidth: 760, margin: "0 auto" }}>
         {PLANS.map(plan => (

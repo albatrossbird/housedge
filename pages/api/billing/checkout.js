@@ -1,10 +1,16 @@
-// POST { plan: "arb" | "arb_year" | "pro" | "pro_year" | "pass" | "trial" } -> { url } of a
-// Stripe Checkout page. Nothing here grants anything: the plan changes only
-// when Stripe says it was paid (the webhook, or /api/billing/confirm).
+// POST { plan: "pro" | "pro_year" | "pass" | "trial", agree?: true } -> { url }
+// of a Stripe Checkout page. Nothing here grants anything: the plan changes
+// only when Stripe says it was paid (the webhook, or /api/billing/confirm).
+//
+// ANYTHING THAT RENEWS needs `agree: true`: the buyer ticked the box on the
+// pricing page agreeing to the renewal terms (California's and Virginia's
+// automatic-renewal laws want express, affirmative consent). The time and
+// the terms agreed to are stored on the Checkout Session and on the
+// subscription, so Stripe holds the record beside the payment.
 import { buyer } from "../../../lib/billing/buyer.js";
 import { stripe, ensurePrice } from "../../../lib/billing/stripe.js";
 import { ensureCustomer } from "../../../lib/billing/sync.js";
-import { CATALOG, isSubscription, isOffered, isTrial } from "../../../lib/billing/plans.js";
+import { CATALOG, isSubscription, isOffered, isTrial, renewalTerms } from "../../../lib/billing/plans.js";
 import { entitlementsOf } from "../../../lib/entitlements.js";
 
 export default async function handler(req, res) {
@@ -19,6 +25,9 @@ export default async function handler(req, res) {
     // first already grants. Switching goes through Stripe's portal, which
     // prorates.
     const recurring = isSubscription(item) || isTrial(item);
+    if (recurring && req.body?.agree !== true) {
+      return res.status(400).json({ error: "Tick the box to agree to the renewal terms first.", needsAgree: true });
+    }
     if (recurring && ent.plan !== "free" && profile.stripe_customer_id) {
       return res.status(409).json({ error: "You already have a plan. Change it from Manage billing.", manage: true });
     }
@@ -27,7 +36,8 @@ export default async function handler(req, res) {
       return res.status(409).json({ error: "Pro already includes everything a day pass unlocks." });
     }
     const customer = await ensureCustomer(profile);
-    const meta = { profile_id: profile.id, ms_key: item.key };
+    const terms = renewalTerms(item);
+    const meta = { profile_id: profile.id, ms_key: item.key, ...(terms ? { renewal_terms: terms, renewal_consent_at: new Date().toISOString() } : {}) };
     let mode, lineItems, extra;
     if (isTrial(item)) {
       // One trial per account: anyone who has ever subscribed, trial
@@ -54,6 +64,8 @@ export default async function handler(req, res) {
       // A promotion code on top of a $1 trial is a discount on a discount.
       allow_promotion_codes: isTrial(item) ? undefined : true,
       metadata: meta,
+      // Restated on Stripe's own page, directly above the pay button.
+      ...(terms ? { custom_text: { submit: { message: `${terms} Cancel anytime from your MarketSlap account.` } } } : {}),
       ...extra,
       success_url: `${site}/account?checkout=done&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${site}/pricing`,

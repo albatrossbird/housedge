@@ -28,20 +28,30 @@ export default function Privacy() {
         We do not use advertising trackers, and we do not ask for your betting or trading accounts or their passwords.
       </p>
 
-      <h2 style={h2}>2. Cookies</h2>
+      <h2 style={h2}>2. Cookies, tracking and Do Not Track</h2>
       <p style={p}>We use a small number of cookies, all needed for the Service to work:</p>
       <ul style={ul}>
         <li style={li}><b>Sign-in cookies</b> keep you signed in. They cannot be read by scripts on the page.</li>
         <li style={li}><b>A referral cookie</b> remembers a referral code for up to 60 days, so the right person is credited if you sign up.</li>
         <li style={li}><b>Short-lived sign-in cookies</b> (about 10 minutes) are used while you sign in with Google.</li>
       </ul>
+      <p style={p}>
+        When you pay, you do so on Stripe's checkout page, which sets its own cookies to process the payment and prevent
+        fraud, under Stripe's privacy policy.
+      </p>
+
+      <p style={p}>
+        <b>Tracking and Do Not Track.</b> We do not track you across other websites or over time for advertising, and we do not allow other companies to
+        collect information about your activity on our site for that purpose. Because we do no such tracking, our site
+        works the same whether or not your browser sends a "Do Not Track" signal.
+      </p>
 
       <h2 style={h2}>3. How we use it</h2>
       <ul style={ul}>
         <li style={li}>to create your account, sign you in and keep it secure;</li>
         <li style={li}>to provide the features your plan includes, and to process payments;</li>
         <li style={li}>to credit referrals and pay referrers;</li>
-        <li style={li}>to send you emails about your account, such as sign-in links and receipts, and occasional product updates you can opt out of;</li>
+        <li style={li}>to send you emails about your account, such as sign-in links, receipts and a confirmation of your subscription's renewal terms and how to cancel, and occasional product updates you can opt out of;</li>
         <li style={li}>to prevent abuse, fix problems and improve the Service;</li>
         <li style={li}>to meet legal, tax and accounting obligations.</li>
       </ul>
@@ -90,7 +100,8 @@ export default function Privacy() {
 
       <h2 style={h2}>9. Changes</h2>
       <p style={p}>
-        We may update this policy. If a change is material, we will tell you by email or on the site before it takes effect.
+        We may update this policy. The date at the top shows when it last changed. If a change is material, we will tell
+        you by email or on the site before it takes effect.
       </p>
 
       <h2 style={h2}>10. Contact</h2>
