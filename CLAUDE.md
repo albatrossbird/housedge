@@ -500,6 +500,26 @@ migration is `0034` (`payments`). Billing needs accounts on as well, so in
     suit a 5-minute scan. The median arb is ~0.5%, so any "covers the month
     in a day" claim needs a bankroll stated beside it and recorded daily
     totals behind it. Never AVO's "5-10% typical arbs".
+- **Automatic-renewal compliance (2026-11-30)**, for California's law
+  (amended 2025-07-01 to cover trials that convert) and Virginia's
+  (§ 59.1-207.46):
+  - **Consent:** an unticked-by-default box on `/pricing`; checkout refuses
+    anything that renews without `agree: true` (400 `needsAgree`), and stores
+    `renewal_consent_at` and `renewal_terms` on the session and the
+    subscription. The day pass needs none. `renewalTerms()` in
+    `lib/billing/plans.js` is the one sentence shown above Stripe's pay
+    button, stored, and repeated in the email.
+  - **Acknowledgment email** (`lib/billing/notice.js`, via Resend,
+    `RESEND_API_KEY`): price, renewal or trial-end date, how to cancel
+    online, Terms link. Sent on `customer.subscription.created`, retried on
+    `checkout.session.completed`, once per subscription (`ack_sent_at` in
+    its metadata plus Resend's Idempotency-Key). A failed send NEVER fails
+    the webhook: a 500 is retried for three days and can get the endpoint
+    disabled, which would stop plans being granted.
+  - **Annual reminder:** yearly plans via Stripe's upcoming-renewal email
+    (a dashboard setting). Monthly members' first annual reminder is due
+    from 2027-11; build it before then.
+  - Privacy states Do Not Track and third-party tracking (CalOPPA).
 - **The account pages wear the sports app's look** (`components/AccountShell.js`):
   dark by default, light on a light device, CSS variables rather than hex,
   so a soft fill is its own token (`--good-soft`), never `${hex}12`.

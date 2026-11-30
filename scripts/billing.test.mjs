@@ -36,7 +36,7 @@ function reset() {
       { id: "u1", email: "a@x.com", plan: "free", plan_until: null, pass_until: null, referred_by: "CREATOR", stripe_customer_id: null },
       { id: "u2", email: "b@x.com", plan: "free", plan_until: null, pass_until: null, referred_by: null, stripe_customer_id: null },
     ],
-    affiliates: [], payments: [],
+    affiliates: [], payments: [], emails: [], resendDown: false,
     // Products and prices outlive a reset, as they outlive anything in a real
     // Stripe account: ensurePrice remembers them for the life of the process.
     st: { products: S.st?.products ?? {}, prices: S.st?.prices ?? [], customers: {}, sessions: {}, subs: [], invoices: {}, charges: {}, calls: [], down: false },
@@ -81,6 +81,12 @@ function fakeStripe(u, method, form) {
     st.sessions[s.id] = s; return J(200, s);
   }
   if (parts[0] === "checkout") return st.sessions[parts[2]] ? J(200, st.sessions[parts[2]]) : miss();
+  if (parts[0] === "subscriptions" && parts[1]) {
+    const sub = st.subs.find(x => x.id === parts[1]);
+    if (!sub) return miss();
+    if (method === "POST") sub.metadata = { ...(sub.metadata ?? {}), ...(p.metadata ?? {}) };
+    return J(200, sub);
+  }
   if (parts[0] === "subscriptions") return J(200, { data: st.subs.filter(s => s.customer === p.customer) });
   if (parts[0] === "invoices") return st.invoices[parts[1]] ? J(200, st.invoices[parts[1]]) : miss();
   if (parts[0] === "charges") return st.charges[parts[1]] ? J(200, st.charges[parts[1]]) : miss();
@@ -118,6 +124,12 @@ globalThis.fetch = async (url, opts = {}) => {
     if (opts.headers?.Authorization !== "Bearer sk_test_fake") return J(401, { error: { message: "bad key" } });
     if (opts.headers?.["Stripe-Version"] !== "2024-06-20") return J(400, { error: { message: "unpinned version" } });
     return fakeStripe(u, method, opts.body);
+  }
+  if (u.host === "api.resend.com") {
+    if (opts.headers?.Authorization !== "Bearer re_fake") return J(401, { message: "bad key" });
+    if (S.resendDown) return J(500, { message: "resend down" });
+    S.emails.push({ ...JSON.parse(opts.body), idem: opts.headers?.["Idempotency-Key"] });
+    return J(200, { id: `em_${S.emails.length}` });
   }
   if (u.pathname === "/auth/v1/user") {
     const uid = S.access[String(opts.headers?.Authorization || "").replace(/^Bearer /, "")];
@@ -207,19 +219,19 @@ ok(priceOf("pass").recurring == null && priceOf("pass").unit_amount === 500, "th
 
 // ---- checkout ------------------------------------------------------------
 reset();
-ok((await run(checkout, { method: "GET", at: "AT1", body: { plan: "pro" } })).statusCode === 405, "checkout: POST only");
-ok((await run(checkout, { at: "AT1", origin: "https://evil.example", body: { plan: "pro" } })).statusCode === 403, "checkout: a cross-site POST is refused");
-ok((await run(checkout, { body: { plan: "pro" } })).statusCode === 401, "checkout: signed out is refused");
-ok((await run(checkout, { at: "AT1", body: { plan: "platinum" } })).statusCode === 400, "checkout: an unknown plan is refused");
-ok((await run(checkout, { at: "AT1", body: { plan: "ev" } })).statusCode === 400 && !Object.keys(S.st.sessions).length, "checkout: +EV on its own is not sold, though the plan still exists");
+ok((await run(checkout, { method: "GET", at: "AT1", body: { plan: "pro", agree: true } })).statusCode === 405, "checkout: POST only");
+ok((await run(checkout, { at: "AT1", origin: "https://evil.example", body: { plan: "pro", agree: true } })).statusCode === 403, "checkout: a cross-site POST is refused");
+ok((await run(checkout, { body: { plan: "pro", agree: true } })).statusCode === 401, "checkout: signed out is refused");
+ok((await run(checkout, { at: "AT1", body: { plan: "platinum", agree: true } })).statusCode === 400, "checkout: an unknown plan is refused");
+ok((await run(checkout, { at: "AT1", body: { plan: "ev", agree: true } })).statusCode === 400 && !Object.keys(S.st.sessions).length, "checkout: +EV on its own is not sold, though the plan still exists");
 process.env.ACCOUNTS_MODE = "off";
-ok((await run(checkout, { at: "AT1", body: { plan: "pro" } })).statusCode === 404, "checkout: nothing while accounts are off");
+ok((await run(checkout, { at: "AT1", body: { plan: "pro", agree: true } })).statusCode === 404, "checkout: nothing while accounts are off");
 process.env.ACCOUNTS_MODE = "on";
 const keep = process.env.STRIPE_SECRET_KEY; delete process.env.STRIPE_SECRET_KEY;
-ok((await run(checkout, { at: "AT1", body: { plan: "pro" } })).statusCode === 404, "checkout: nothing without a Stripe key");
+ok((await run(checkout, { at: "AT1", body: { plan: "pro", agree: true } })).statusCode === 404, "checkout: nothing without a Stripe key");
 process.env.STRIPE_SECRET_KEY = keep;
 
-let r = await run(checkout, { at: "AT1", origin: "https://marketslap.com", body: { plan: "pro" } });
+let r = await run(checkout, { at: "AT1", origin: "https://marketslap.com", body: { plan: "pro", agree: true } });
 const cus1 = prof("u1").stripe_customer_id;
 const cs = Object.values(S.st.sessions)[0];
 ok(r.statusCode === 200 && r.body.url === cs.url, "checkout: answers with Stripe's checkout url", JSON.stringify(r.body));
@@ -228,20 +240,20 @@ ok(cs.mode === "subscription" && cs.customer === cus1 && cs.client_reference_id 
 ok(cs.subscription_data?.metadata?.profile_id === "u1" && cs.success_url === "https://marketslap.com/account?checkout=done&session_id={CHECKOUT_SESSION_ID}" && cs.cancel_url === "https://marketslap.com/pricing", "checkout: returns to the account page with the session id, or to pricing");
 ok(prof("u1").plan === "free", "checkout grants nothing by itself");
 
-await run(checkout, { at: "AT1", body: { plan: "pro_year" } });
+await run(checkout, { at: "AT1", body: { plan: "pro_year", agree: true } });
 ok(Object.keys(S.st.customers).length === 1, "checkout: a second checkout reuses the customer");
-ok((await run(checkout, { at: "AT1", body: { plan: "arb" } })).statusCode === 400 && (await run(checkout, { at: "AT1", body: { plan: "arb_year" } })).statusCode === 400, "checkout: the retired arbs-only plan is refused");
+ok((await run(checkout, { at: "AT1", body: { plan: "arb", agree: true } })).statusCode === 400 && (await run(checkout, { at: "AT1", body: { plan: "arb_year", agree: true } })).statusCode === 400, "checkout: the retired arbs-only plan is refused");
 S.st.customers = {};
-await run(checkout, { at: "AT1", body: { plan: "pro_year" } });
+await run(checkout, { at: "AT1", body: { plan: "pro_year", agree: true } });
 ok(prof("u1").stripe_customer_id !== cus1 && S.st.customers[prof("u1").stripe_customer_id], "checkout: a stored customer Stripe no longer knows (a test one, once the key is live) is replaced");
 
 const before = prof("u1").stripe_customer_id;
 S.st.customers[before] = { id: before, deleted: true };     // how Stripe answers for a deleted customer: 200, not 404
-await run(checkout, { at: "AT1", body: { plan: "pro_year" } });
+await run(checkout, { at: "AT1", body: { plan: "pro_year", agree: true } });
 ok(prof("u1").stripe_customer_id !== before && !S.st.customers[prof("u1").stripe_customer_id].deleted, "checkout: a customer deleted in Stripe is replaced, not checked out as");
 
 prof("u1").plan = "arb"; prof("u1").plan_until = new Date(Date.now() + 86400000).toISOString();
-r = await run(checkout, { at: "AT1", body: { plan: "pro" } });
+r = await run(checkout, { at: "AT1", body: { plan: "pro", agree: true } });
 ok(r.statusCode === 409 && r.body.manage === true, "checkout: a second subscription is refused and sent to the portal", JSON.stringify(r.body));
 ok((await run(checkout, { at: "AT1", body: { plan: "pass" } })).statusCode === 200, "checkout: a day pass beside a single-board plan is allowed");
 prof("u1").plan = "pro";
@@ -253,12 +265,12 @@ ok(Object.values(S.st.sessions).filter(s => s.mode === "payment").length === 2, 
 ok(passCs.metadata.ms_key === "pass" && passCs.payment_intent_data.metadata.profile_id === "u1" && passCs.line_items[0].price === priceOf("pass").id, "checkout: the day pass is a one-off payment for the pass price");
 
 reset(); S.st.down = true;
-r = await run(checkout, { at: "AT1", body: { plan: "pro" } });
+r = await run(checkout, { at: "AT1", body: { plan: "pro", agree: true } });
 ok(r.statusCode === 502 && /stripe down/.test(r.body.error), "checkout: a Stripe outage is a 502 naming it");
 
 // ---- the $1 trial ----------------------------------------------------------
 reset();
-r = await run(checkout, { at: "AT1", body: { plan: "trial" } });
+r = await run(checkout, { at: "AT1", body: { plan: "trial", agree: true } });
 const tcs = Object.values(S.st.sessions)[0];
 const trialFee = S.st.prices.find(p => p.metadata.ms_key === "trial");
 ok(r.statusCode === 200 && tcs.mode === "subscription" && tcs.subscription_data?.trial_period_days === "3", "trial: a Pro subscription with a 3-day trial", JSON.stringify(tcs));
@@ -266,12 +278,12 @@ ok(tcs.line_items.length === 2 && tcs.line_items[0].price === priceOf("pro").id 
 ok(trialFee && trialFee.unit_amount === 100 && trialFee.recurring == null && trialFee.product === "ms_pro", "trial: the fee is a one-time $1 on the Pro product");
 ok(tcs.allow_promotion_codes === undefined && tcs.subscription_data?.metadata?.profile_id === "u1", "trial: no promotion codes on top, and the subscription names the profile");
 S.st.subs.push({ id: "sub_old", customer: prof("u1").stripe_customer_id, status: "canceled", items: { data: [{ price: priceOf("pro") }] }, current_period_end: 1 });
-r = await run(checkout, { at: "AT1", body: { plan: "trial" } });
+r = await run(checkout, { at: "AT1", body: { plan: "trial", agree: true } });
 ok(r.statusCode === 409 && /new members/.test(r.body.error) && Object.keys(S.st.sessions).length === 1, "trial: refused to anyone who has ever had a subscription, even a cancelled one", JSON.stringify(r.body));
 await run(checkout, { at: "AT2", body: { plan: "pass" } });
-ok((await run(checkout, { at: "AT2", body: { plan: "trial" } })).statusCode === 200, "trial: a customer who only ever bought a day pass may still take it");
+ok((await run(checkout, { at: "AT2", body: { plan: "trial", agree: true } })).statusCode === 200, "trial: a customer who only ever bought a day pass may still take it");
 prof("u2").plan = "arb"; prof("u2").plan_until = new Date(Date.now() + 86400000).toISOString();
-ok((await run(checkout, { at: "AT2", body: { plan: "trial" } })).statusCode === 409, "trial: refused to a paying member (they switch plans in the portal)");
+ok((await run(checkout, { at: "AT2", body: { plan: "trial", agree: true } })).statusCode === 409, "trial: refused to a paying member (they switch plans in the portal)");
 // The trial's first invoice: $1, the plan read from the recurring line.
 const tc = prof("u1").stripe_customer_id;
 S.st.invoices.in_t = { id: "in_t", customer: tc, status: "paid", amount_paid: 100, currency: "usd", payment_intent: "pi_t", livemode: false, status_transitions: { paid_at: 1794000000 },
@@ -291,7 +303,7 @@ ok(r.statusCode === 400, "webhook: a signature for another body is refused");
 r = await deliver(ev("customer.subscription.created", { customer: "cus_x" }), { sig: "t=1,v1=00" });
 ok(r.statusCode === 400, "webhook: an old or forged signature is refused");
 
-await run(checkout, { at: "AT1", body: { plan: "pro" } });
+await run(checkout, { at: "AT1", body: { plan: "pro", agree: true } });
 const cus = prof("u1").stripe_customer_id;
 const s1 = sub(cus, "pro");
 r = await deliver(ev("customer.subscription.created", s1));
@@ -317,7 +329,7 @@ ok(r.statusCode === 200 && /no profile/.test(r.body.result?.skipped) && r2.statu
 
 // Payments, referral credit, and refunds.
 reset();
-await run(checkout, { at: "AT1", body: { plan: "pro" } });
+await run(checkout, { at: "AT1", body: { plan: "pro", agree: true } });
 const c1 = prof("u1").stripe_customer_id;
 S.st.invoices.in_1 = { id: "in_1", customer: c1, status: "paid", amount_paid: 5900, currency: "usd", payment_intent: "pi_1", livemode: false, status_transitions: { paid_at: 1794000000 }, lines: { data: [{ price: priceOf("pro") }] } };
 sub(c1, "pro");
@@ -376,7 +388,7 @@ ok((await run(confirm, { at: "AT2", body: { session_id: mine.id } })).statusCode
 ok((await recordPassSession(mine.id, { forProfile: "u2" })).forbidden && !S.payments.length, "a pass session is applied only to the profile it belongs to, even if a caller skipped its own check");
 r = await run(confirm, { at: "AT1", body: { session_id: mine.id } });
 ok(r.statusCode === 200 && prof("u1").pass_until, "confirm: the buyer's own pass applies at once, without waiting on the webhook", JSON.stringify(r.body));
-await run(checkout, { at: "AT2", body: { plan: "pro_year" } });
+await run(checkout, { at: "AT2", body: { plan: "pro_year", agree: true } });
 const subCs = Object.values(S.st.sessions).find(s => s.mode === "subscription");
 sub(prof("u2").stripe_customer_id, "pro_year");
 r = await run(confirm, { at: "AT2", body: { session_id: subCs.id } });
@@ -385,7 +397,7 @@ ok(r.statusCode === 200 && prof("u2").plan === "pro", "confirm: a subscription a
 // ---- portal and /api/me ----------------------------------------------------
 reset();
 ok((await run(portal, { at: "AT1" })).statusCode === 404, "portal: nothing to manage before a purchase");
-await run(checkout, { at: "AT1", body: { plan: "pro" } });
+await run(checkout, { at: "AT1", body: { plan: "pro", agree: true } });
 r = await run(portal, { at: "AT1" });
 ok(r.statusCode === 200 && r.body.url.endsWith(prof("u1").stripe_customer_id), "portal: opens Stripe's portal for the account's own customer");
 const meRes = mkRes(); await me({ method: "GET", query: {}, headers: { host: "marketslap.com", cookie: "ms_at=AT1" } }, meRes);
@@ -393,6 +405,45 @@ ok(meRes.body.billing?.enabled === true && meRes.body.billing?.test === true && 
 const meOut = mkRes(); await me({ method: "GET", query: {}, headers: { host: "marketslap.com" } }, meOut);
 ok(meOut.body.user === null && meOut.body.billing?.enabled === true, "/api/me tells a signed-out reader whether billing is open");
 ok(!JSON.stringify(meRes.body).includes("cus_"), "/api/me never sends the Stripe customer id to the browser");
+
+// ---- renewal consent, and the acknowledgment email -------------------------
+reset();
+r = await run(checkout, { at: "AT1", body: { plan: "pro" } });
+ok(r.statusCode === 400 && r.body.needsAgree === true && !Object.keys(S.st.sessions).length && !Object.keys(S.st.customers).length, "consent: a subscription without agreeing to the renewal terms is refused before anything is made", JSON.stringify(r.body));
+ok((await run(checkout, { at: "AT1", body: { plan: "trial", agree: "yes" } })).statusCode === 400, "consent: only a literal true counts");
+ok((await run(checkout, { at: "AT1", body: { plan: "pass" } })).statusCode === 200, "consent: a day pass, which does not renew, needs no renewal consent");
+await run(checkout, { at: "AT1", body: { plan: "trial", agree: true } });
+const ccs = Object.values(S.st.sessions).find(x => x.mode === "subscription");
+ok(ccs.metadata.renewal_consent_at && ccs.subscription_data.metadata.renewal_consent_at && /renews automatically at \$39 a month/.test(ccs.subscription_data.metadata.renewal_terms) && /\$39 a month.*Cancel anytime/.test(ccs.custom_text?.submit?.message ?? ""),
+  "consent: when and what was agreed is stored on the session and the subscription, and restated above Stripe's pay button", JSON.stringify(ccs.custom_text));
+
+const evt = (type, object) => ({ id: nid("evt"), type, data: { object } });
+const cusA = prof("u1").stripe_customer_id;
+delete process.env.RESEND_API_KEY;
+const s0 = sub(cusA, "pro");
+r = await deliver(evt("customer.subscription.created", s0));
+ok(r.statusCode === 200 && /RESEND_API_KEY/.test(r.body.result.ack) && !S.emails.length && prof("u1").plan === "pro", "ack: without a Resend key it is skipped, and the plan is still granted", JSON.stringify(r.body));
+process.env.RESEND_API_KEY = "re_fake";
+const ts = sub(cusA, "pro", { status: "trialing" });
+ts.trial_end = Math.floor(Date.parse("2026-12-03T17:00:00Z") / 1000);
+r = await deliver(evt("customer.subscription.created", ts));
+const m1 = S.emails[0];
+ok(r.body.result.ack === "sent" && S.emails.length === 1 && m1.to[0] === "a@x.com" && m1.idem === `ack-${ts.id}` && m1.reply_to === "support@marketslap.com", "ack: one email to the subscriber, keyed on the subscription", JSON.stringify(r.body));
+ok(/trial/.test(m1.subject) && /before December 3, 2026/.test(m1.text) && /\$39 a month/.test(m1.text) && /\/account -> Manage billing -> Cancel plan/.test(m1.text) && /pay nothing more/.test(m1.text) && /\/terms/.test(m1.text),
+  "ack: a trial's email names the date it converts, the price, how to cancel online, and the Terms", m1.text);
+ok(ts.metadata?.ack_sent_at, "ack: the subscription records that it was sent");
+await deliver(evt("customer.subscription.created", ts));
+await deliver(evt("checkout.session.completed", { id: "cs_x", mode: "subscription", customer: cusA, subscription: ts.id }));
+ok(S.emails.length === 1, "ack: a redelivery or the checkout event never sends it twice");
+const ps = sub(cusA, "pro_year");
+S.resendDown = true;
+r = await deliver(evt("customer.subscription.created", ps));
+ok(r.statusCode === 200 && r.body.result.ack === "failed" && !ps.metadata?.ack_sent_at, "ack: a failed send never fails the webhook (Stripe would retry and could disable it), and is not marked sent", JSON.stringify(r.body));
+S.resendDown = false;
+await deliver(evt("checkout.session.completed", { id: "cs_y", mode: "subscription", customer: cusA, subscription: ps.id }));
+const m2 = S.emails[1];
+ok(m2 && ps.metadata?.ack_sent_at && /\$329 a year/.test(m2.text) && /next charge is on/.test(m2.text) && !/trial/i.test(m2.subject), "ack: the checkout event is the second chance, and a paid plan's email names its price and next charge", m2?.text);
+delete process.env.RESEND_API_KEY;
 
 if (failed) { console.error(`\n${failed} failed`); process.exit(1); }
 console.log("\nall billing checks passed");

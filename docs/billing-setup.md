@@ -66,6 +66,20 @@ Project → Settings → Environment Variables (Production), then **redeploy**:
 
 Server-only. Never a `NEXT_PUBLIC_` variable.
 
+**The subscription confirmation email** (required by California's and
+Virginia's automatic-renewal laws: price, renewal date, how to cancel) is
+sent through Resend from the webhook. In Resend → **API Keys → Create API
+key**, permission **Sending access**, domain `marketslap.com`; copy it
+straight into Vercel:
+
+| Variable | Value |
+|---|---|
+| `RESEND_API_KEY` | the sending key (`re_...`) |
+| `EMAIL_FROM` | optional; default `MarketSlap <support@marketslap.com>` |
+
+Without the key, subscriptions still work and the email is skipped (the
+webhook's response says so). The email goes once per subscription.
+
 ## 6. Try it (test mode)
 
 Signed in as an allowlisted tester:
@@ -95,10 +109,13 @@ Signed in as an allowlisted tester:
    Live has its own keys, its own webhook endpoint and secret, and its own
    portal settings.
 2. Replace both Vercel variables with the live values and redeploy.
-3. Testers keep their test plan until its period ends. To clear it now:
+3. In live mode, **Settings → Billing → Subscriptions and emails**: turn on
+   the email reminder for **upcoming renewals** (annual plans), so a yearly
+   member hears before the renewal charge.
+4. Testers keep their test plan until its period ends. To clear it now:
    `update profiles set plan = 'free', plan_until = null, pass_until = null where email = 'you@example.com';`
    Their old test customer id is replaced automatically at their next checkout.
-4. Open sign-up to everyone with `ACCOUNTS_MODE=on`, after the support
+5. Open sign-up to everyone with `ACCOUNTS_MODE=on`, after the support
    mailbox exists and a lawyer has read `/terms` and `/privacy`.
 
 **Sales tax.** Some states tax digital subscriptions. Ask the accountant;
