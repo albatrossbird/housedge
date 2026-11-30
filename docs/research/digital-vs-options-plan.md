@@ -80,3 +80,54 @@ series).
   close is right for the hours before it. Intraday volatility is not flat.
 - That the settlement indexes agree. Kalshi settles on BRTI's 60-second
   average at 5pm; Coinbase stands in for BRTI here.
+
+## Result, 2026-11-30: FAIL (too few trades, t under 2)
+
+Plumbing cleared: 178 of 181 days usable (3 had too few Deribit strikes).
+A median day had 80 strikes, 24 inside Deribit's traded range and 14 with
+a print in the 10 minutes. Deribit: a median 63 trades on 11 strikes in
+the hour before.
+
+| | trades | days | per contract | t |
+|---|---|---|---|---|
+| rule (4h before, 3c edge) | 161 | 80 | +4.36c | 1.51 |
+| first half (to 08-31) | 90 | 42 | +4.55c | 1.18 |
+| second half (09-01 on) | 71 | 38 | +4.12c | 0.93 |
+
+- Positive in both halves, but t 1.51 and 161 trades miss the bar (t >= 2,
+  200 trades). The trade stops.
+
+**Reference rows (never a second chance):**
+
+| row | trades | per contract | t |
+|---|---|---|---|
+| margin 0c | 499 | +4.18c | 2.64 |
+| margin 5c | 52 | +2.48c | 0.50 |
+| margin 10c | 2 | +2.54c | 0.16 |
+| no smile correction | 118 | +3.28c | 1.12 |
+| near the money only | 55 | +5.22c | 0.88 |
+| decision 1h before | 84 | -1.81c | -0.52 |
+| decision 8h before | 326 | +1.07c | 0.51 |
+
+**Calibration** (2,516 prints, YES terms): Brier Deribit 0.0632, Kalshi
+0.0638. The options market forecasts very slightly better.
+
+| Deribit P | prints | Deribit | Kalshi | happened |
+|---|---|---|---|---|
+| 0.0-0.2 | 972 | 0.038 | 0.057 | 0.021 |
+| 0.2-0.4 | 182 | 0.296 | 0.304 | 0.236 |
+| 0.4-0.6 | 156 | 0.493 | 0.490 | 0.429 |
+| 0.6-0.8 | 212 | 0.708 | 0.707 | 0.774 |
+| 0.8-1.0 | 994 | 0.960 | 0.945 | 0.966 |
+
+- The two markets agree almost everywhere. Where they differ is the
+  tails: on strikes the options call under 20%, Kalshi's prints average
+  5.7% against Deribit's 3.8%, and 2.1% happened. Kalshi's long shots are
+  priced the richest.
+- Per the stop rule, the pricer is kept (Deribit's P beats Kalshi's, if
+  only just).
+
+**Candidate, not a finding:** the margin-0c row (499 trades, t 2.64) was
+picked after the fact. Its fair test is a forward re-score on events
+closing after 2026-11-28 with the same bar (t >= 2, 200 trades, both
+halves positive), not a second reading of this period.
