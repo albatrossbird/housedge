@@ -3,7 +3,8 @@
 # SPENDS DATABENTO CREDIT, BUT ONLY WHEN `dry` IS UNTICKED, and never more
 # than max_usd: Databento's own quote for everything not already held is
 # taken first, and a quote over the cap buys nothing. The user approved
-# up to $1.00 on 2026-12-01.
+# up to $1.00 on 2026-12-01; every day quoted $10.57, so the user then
+# approved Fridays only at up to $5.
 #
 # What is bought is kept in the private bucket (stream-archive/databento/,
 # scripts/databento-store.mjs), pulled before the quote so nothing is
@@ -35,6 +36,10 @@ on:
       minute:
         description: "UTC minute bought each day (HH:MM)"
         default: "14:45"
+        required: false
+      weekdays:
+        description: "Days of the week, e.g. fri (Saturday never trades)"
+        default: "fri"
         required: false
 
 concurrency:
@@ -70,8 +75,9 @@ jobs:
           FROM: ${{ github.event.inputs.from || '2024-01-01' }}
           TO: ${{ github.event.inputs.to || '2026-11-28' }}
           MINUTE: ${{ github.event.inputs.minute || '14:45' }}
+          WEEKDAYS: ${{ github.event.inputs.weekdays || 'fri' }}
         run: |
-          args=(--dir=databento "--from=$FROM" "--to=$TO" "--minute=$MINUTE" "--max-usd=$MAX_USD")
+          args=(--dir=databento "--from=$FROM" "--to=$TO" "--minute=$MINUTE" "--weekdays=$WEEKDAYS" "--max-usd=$MAX_USD")
           if [ "$DRY" != "false" ]; then args+=(--dry); fi
           python3 -u scripts/databento-snapshot.py "${args[@]}"
       # Even when the fetch failed part way: every piece it finished was paid for.

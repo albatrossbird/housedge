@@ -3,7 +3,11 @@
 for the CME volatility-selling test (docs/research/vrp-plan.md).
 
   python3 scripts/databento-snapshot.py --dir=databento [--from=2024-01-01] [--to=2026-11-28]
-                                        [--minute=14:45] [--max-usd=1.00] [--dry]
+                                        [--minute=14:45] [--weekdays=fri] [--max-usd=1.00] [--dry]
+
+Every day from 2024 was quoted at $10.57 (2026-12-01); the user approved
+Fridays only (weekly expiries) at up to $5. 14:45 UTC is before the
+Friday expiry (4pm London) in both summer and winter.
 
 WHAT IT BUYS. cbbo-1m (best bid and offer, one-minute intervals) for every
 BTC.OPT option and every BTC.FUT future, in ONE minute window each weekday
@@ -43,10 +47,15 @@ SCHEMA = "cbbo-1m"
 PARENTS = {"BTCOPT": "BTC.OPT", "BTCFUT": "BTC.FUT"}   # file root -> Databento parent symbol
 
 
-def days(start, end):
+WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+def days(start, end, weekdays="mon,tue,wed,thu,fri,sun"):
+    keep = {WEEKDAYS.index(w.strip().lower()[:3]) for w in weekdays.split(",") if w.strip()}
+    keep.discard(5)                             # Saturday: no CME bitcoin session
     d, e, out = date.fromisoformat(start), date.fromisoformat(end), []
     while d < e:
-        if d.weekday() != 5:                    # Saturday: no CME bitcoin session
+        if d.weekday() in keep:
             out.append(d)
         d += timedelta(days=1)
     return out
@@ -85,6 +94,7 @@ def main():
     ap.add_argument("--from", dest="start", default="2024-01-01")
     ap.add_argument("--to", dest="end", default="2026-11-28")
     ap.add_argument("--minute", default="14:45", help="UTC minute to buy each day (HH:MM)")
+    ap.add_argument("--weekdays", default="mon,tue,wed,thu,fri,sun", help="which days of the week, e.g. fri")
     ap.add_argument("--max-usd", type=float, default=1.00)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--dry", action="store_true")
@@ -97,14 +107,14 @@ def main():
     client = db.Historical(key)
     os.makedirs(os.path.join(a.dir, "raw"), exist_ok=True)
 
-    D = days(a.start, a.end)
+    D = days(a.start, a.end, a.weekdays)
     jobs = []
     for d in D:
         s, e = window_ms(d, a.minute)
         for root in PARENTS:
             if not os.path.exists(raw_path(a.dir, root, s, e)):
                 jobs.append((root, s, e))
-    print(f"{DATASET} {SCHEMA}: the minute from {a.minute} UTC on {len(D)} days, "
+    print(f"{DATASET} {SCHEMA}: the minute from {a.minute} UTC on {len(D)} days ({a.weekdays}), "
           f"{a.start} -> {a.end}; {len(jobs)} of {len(D) * len(PARENTS)} pieces not held")
 
     # Free: how many options were listed on a few sample days, against how
