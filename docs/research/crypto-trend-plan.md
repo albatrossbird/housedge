@@ -121,3 +121,7 @@ over 30 days).
 - 2026-11-23 (closes 2026-11-21..22): no switches; both coins in cash
   (BTC -24.6%, ETH -27.8% over 30 days). The rule is flat at 0%;
   buy-and-hold is +5% over the two days.
+
+- 2026-11-30 (closes 2026-11-21..29): no switches; both coins in cash
+  (BTC -22.3%, ETH -26.2% over 30 days). The rule is flat at 0%;
+  buy-and-hold is +2% over the nine days.

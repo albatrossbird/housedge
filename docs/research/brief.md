@@ -202,6 +202,11 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   on 161 trades, short of the bar (t 2, 200 trades). Positive in both
   halves. The two markets forecast almost equally (Brier 0.0632 vs
   0.0638); Kalshi prices long shots richer than the options do.
+- Political favourites on Kalshi (`political-favourites-plan.md`,
+  2026-12-01): FAIL, the wrong sign. Buying a side at 60-90c on the first
+  Monday it qualified, held to settlement: -3.62c a contract, t -6.14 on
+  6,328 trades in 2,573 events. Favourites won 75.2% at 77.6c paid. The
+  favourite-longshot family on Kalshi is closed for now.
 
 **Candidates, not started**
 - **Kalshi 5pm bitcoin vs options, any edge above the fee**: a reference

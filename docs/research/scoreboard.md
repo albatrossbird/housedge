@@ -37,6 +37,7 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 | strategy | market | result | doc |
 |---|---|---|---|
+| buying political favourites at 60-90c | Kalshi Politics + Elections | -3.62c a contract, t -6.14 on 6,328 trades in 2,573 events; favourites won 75.2% at 77.6c paid. Family closed | `political-favourites-plan.md` |
 | a published 15-minute rule with a cooldown after losses | Kalshi BTC 15-minute | -1.33c a contract, t -1.28 on 1,284 trades (Sep-Oct); the skipped trades did better | `cooldown-plan.md` |
 | Kalshi 5pm bitcoin markets against the options market | Kalshi `KXBTCD` vs Deribit | +4.36c, t 1.51 on 161 trades (needs 200, t 2); the two markets agree except in the tails | `digital-vs-options-plan.md` |
 | FX carry (top 2 / bottom 2 majors) | spot FX vs USD | Sharpe 0.09, 2010..2026-11 | `fx-plan.md` |
@@ -56,10 +57,11 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 1. Bitcoin volatility selling on CME: quoted 2026-11-30 (`vrp-plan.md`).
    Daily quote snapshots cost about $1; waiting on the user's go-ahead
    to buy. CME's bitcoin options barely trade, so spreads are the risk.
-2. Political favourites on Kalshi (`ideas.md`, 2026-11-30): a paper
-   finds political markets priced too close to 50%. Free data (Kalshi's
-   trade tape), tradeable on Kalshi.
-3. Bracket sums on slow Kalshi markets.
+2. Gotobi USD/JPY (`ideas.md`, 2026-12-01): long 03:00-09:55 Tokyo on
+   settlement days, against ordinary mornings as the control. Free
+   1-minute data back to 2006, tradeable through OANDA US.
+3. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
+   sets).
 4. Trend across CME futures: metals, energy, rates (no index futures).
 5. Kalshi's Fed markets against CME fed funds futures.
 6. Kalshi perp against spot gaps (needs a keyed recorder).
