@@ -58,3 +58,35 @@ on markets closing after 2026-11-28.
 - Survivorship: markets still open on 2026-11-28 are not in the sample,
   and the volume filter reads each market's whole-life volume.
 - That 2026's political calendar repeats.
+
+## Result, 2026-12-01: FAIL, and the wrong sign
+
+`node scripts/political-favourites.mjs --score`. Plumbing cleared: 5,339
+series, 11,924 settled markets with 5,000+ contracts in 3,499 events
+(7,400 from the historical tier), 89 with no daily candles, 6,328 with a
+primary entry in 2,573 events.
+
+| buy the favourite at 60-90c, hold | trades | events | won | paid | per contract | t (by event) | on capital a year | median hold |
+|---|---|---|---|---|---|---|---|---|
+| **rule** | 6,328 | 2,573 | 75.2% | 0.776 | **-3.62c** | **-6.14** | -16.5% | 48d |
+| closes before 2026-06-01 | 1,794 | 774 | 76.8% | 0.774 | -1.73c | -1.61 | -8.9% | 42d |
+| closes from 2026-06-01 | 4,534 | 1,858 | 74.5% | 0.777 | -4.36c | -6.22 | -19.0% | 51d |
+
+- **Kalshi's political favourites are priced too high, not too low.**
+  Paid 77.6c on average, won 75.2%. The paper's underconfidence does not
+  appear on Kalshi's closing asks over this year; the fee and the spread
+  are on top of that.
+- **Every reference row loses** (never a second chance): 50-60c -5.01c,
+  90-97c -1.53c (t -3.85), Politics series -1.77c, Elections -4.95c,
+  no spread limit -7.49c. Longest holds (180+ days) come closest to zero
+  (-0.60c, t -0.46), which is still below cash.
+- **Calibration** (paid / won, by 5c bucket): 0.620 / 0.641, 0.670 /
+  0.605, 0.719 / 0.708, 0.770 / 0.731, 0.821 / 0.794, 0.871 / 0.843.
+  Only the lowest bucket wins more than it pays, by less than the spread.
+- The mirror (buying the underdog) is not a finding: it was not the
+  plan, it pays the spread too, and a reading picked from this table
+  would be a candidate at most.
+
+**Stop rule applied:** political favourites stop, and the
+favourite-longshot family on Kalshi is closed for now (sports and
+politics both failed).

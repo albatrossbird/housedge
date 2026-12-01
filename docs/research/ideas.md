@@ -34,7 +34,7 @@ Status: **new** (logged), **queued** (in the scoreboard Queue), **known**
 - **Political markets priced too close to 50%** (arXiv 2602.19520, revised
   2026-08): on Kalshi and Polymarket, political favourites win more often
   than their price says, across 353M trades, with an out-of-sample split.
-  Venue Kalshi. Data free (Kalshi's public trade tape). **Queued** (below).
+  Venue Kalshi. Data free (Kalshi's public trade tape). **Tested** 2026-12-01: FAIL, favourites overpriced on Kalshi (`political-favourites-plan.md`).
   Might fail: sports favourites failed here after fees, and long-dated
   political markets tie up money for months.
 - **Polymarket leads Kalshi** (SSRN 5331995): Polymarket's price moves and
