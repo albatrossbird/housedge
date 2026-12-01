@@ -1,0 +1,80 @@
+# One minute a day of CME bitcoin option quotes (scripts/databento-snapshot.py).
+#
+# SPENDS DATABENTO CREDIT, BUT ONLY WHEN `dry` IS UNTICKED, and never more
+# than max_usd: Databento's own quote for everything not already held is
+# taken first, and a quote over the cap buys nothing. The user approved
+# up to $1.00 on 2026-12-01.
+#
+# What is bought is kept in the private bucket (stream-archive/databento/,
+# scripts/databento-store.mjs), pulled before the quote so nothing is
+# bought twice. Never commit it; never make the bucket public.
+#
+# Needs DATABENTO_API_KEY, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY as
+# repository secrets.
+name: Databento options snapshot
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Quote only, buy nothing (untick to buy at the quoted price)"
+        type: boolean
+        default: true
+      max_usd:
+        description: "Never buy if Databento quotes more than this"
+        default: "1.00"
+        required: false
+      from:
+        description: "First day (UTC)"
+        default: "2024-01-01"
+        required: false
+      to:
+        description: "Last day (UTC, exclusive)"
+        default: "2026-11-28"
+        required: false
+      minute:
+        description: "UTC minute bought each day (HH:MM)"
+        default: "14:45"
+        required: false
+
+concurrency:
+  group: databento
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the Databento client
+        run: pip install --quiet databento==0.87.0
+      - name: Pull what was bought from Storage
+        run: node scripts/databento-store.mjs pull --dir=databento
+      # Inputs through env and quoted, never interpolated into the command.
+      - name: Quote, then buy
+        id: fetch
+        env:
+          DATABENTO_API_KEY: ${{ secrets.DATABENTO_API_KEY }}
+          DRY: ${{ github.event.inputs.dry || 'true' }}
+          MAX_USD: ${{ github.event.inputs.max_usd || '1.00' }}
+          FROM: ${{ github.event.inputs.from || '2024-01-01' }}
+          TO: ${{ github.event.inputs.to || '2026-11-28' }}
+          MINUTE: ${{ github.event.inputs.minute || '14:45' }}
+        run: |
+          args=(--dir=databento "--from=$FROM" "--to=$TO" "--minute=$MINUTE" "--max-usd=$MAX_USD")
+          if [ "$DRY" != "false" ]; then args+=(--dry); fi
+          python3 -u scripts/databento-snapshot.py "${args[@]}"
+      # Even when the fetch failed part way: every piece it finished was paid for.
+      - name: Push what was bought to Storage
+        if: always() && steps.fetch.outcome != 'skipped'
+        run: node scripts/databento-store.mjs push --dir=databento
