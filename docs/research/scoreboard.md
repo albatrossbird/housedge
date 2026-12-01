@@ -59,10 +59,14 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 2. Political favourites on Kalshi (`ideas.md`, 2026-11-30): a paper
    finds political markets priced too close to 50%. Free data (Kalshi's
    trade tape), tradeable on Kalshi.
-3. Bracket sums on slow Kalshi markets.
-4. Trend across CME futures: metals, energy, rates (no index futures).
-5. Kalshi's Fed markets against CME fed funds futures.
-6. Kalshi perp against spot gaps (needs a keyed recorder).
+3. Gotobi USD/JPY (`ideas.md`, 2026-12-01): long 03:00-09:55 Tokyo on
+   settlement days, against ordinary mornings as the control. Free
+   1-minute data back to 2006, tradeable through OANDA US.
+4. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
+   sets).
+5. Trend across CME futures: metals, energy, rates (no index futures).
+6. Kalshi's Fed markets against CME fed funds futures.
+7. Kalshi perp against spot gaps (needs a keyed recorder).
 
 Sources for new ideas: academic papers, venue launches (new markets are
 least efficient early), our own recorders, and what other traders
