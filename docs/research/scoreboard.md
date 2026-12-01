@@ -31,7 +31,7 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 | strategy | market | status | key figure | doc |
 |---|---|---|---|---|
-| selling bitcoin volatility (defined risk) | CME bitcoin options | gate passed narrowly 2026-11-29; next a free `dry` data quote and a plan | +6.11 vol points a month, t 2.80, 2021..2026; +1.80 (t 0.65) since 2024; 2026 negative | `vrp-plan.md`, `options-survey.md` |
+| selling bitcoin volatility (defined risk) | CME bitcoin options | gate passed narrowly 2026-11-29; Friday quote data bought 2026-12-01 ($2.05); next the plan | +6.11 vol points a month, t 2.80, 2021..2026; +1.80 (t 0.65) since 2024; 2026 negative | `vrp-plan.md`, `options-survey.md` |
 
 ## Failed and stopped
 
@@ -54,9 +54,10 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 ## Queue (next first)
 
-1. Bitcoin volatility selling on CME: quoted 2026-11-30 (`vrp-plan.md`).
-   Daily quote snapshots cost about $1; waiting on the user's go-ahead
-   to buy. CME's bitcoin options barely trade, so spreads are the risk.
+1. Bitcoin volatility selling on CME (`vrp-plan.md`): data bought
+   2026-12-01, $2.05 (one minute of quotes on each of 152 Fridays,
+   2024-01..2026-11). Next: the plan, before the data is read. CME's
+   bitcoin options barely trade, so spreads are the risk.
 2. Gotobi USD/JPY (`ideas.md`, 2026-12-01): long 03:00-09:55 Tokyo on
    settlement days, against ordinary mornings as the control. Free
    1-minute data back to 2006, tradeable through OANDA US.
