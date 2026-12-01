@@ -120,3 +120,28 @@ intraday realised volatility.
 - **Next needs the user:** a purchase (about $1 by estimate, confirmed by
   an exact quote before buying) and a small snapshot downloader. Nothing
   is bought until the user agrees.
+
+## CME options data: bought, 2026-12-01
+
+The user approved up to $1.00, then Fridays only at up to $5.00.
+`scripts/databento-snapshot.py` ("Databento options snapshot" workflow)
+quotes first and buys nothing over the cap.
+
+- **Every day was $10.57 exactly** (911 days, 14:45 UTC minute), not the
+  ~$1 estimate: the minute holds far more records than the three-year
+  average minute. Nothing was bought at that price.
+- **Bought: Fridays only, $2.05** (BTC.OPT $2.03, BTC.FUT $0.02). 152
+  Fridays 2024-01-05..2026-11-27, one minute from 14:45 UTC (before the
+  Friday expiry at 4pm London in summer and winter), 304 raw files,
+  8.4 MB, kept in the private bucket under `stream-archive/databento/`.
+- **Coverage (free check):** 1,474-6,373 options listed on sample
+  Fridays, 3,331-20,006 records in the minute. A cbbo-1m record prints
+  only on a change, so an option nobody re-quoted that minute is missing;
+  the plan must count those gaps before scoring.
+- No definitions were bought ($2.67): strike and put/call come from the
+  option's symbol, expiry from the free symbology lookup.
+
+**Next:** the CME selling plan, written and committed before this data is
+read: sell the weekly at a fixed delta or a defined-risk spread, Friday
+to Friday, priced at the quoted bid and ask, judged on 2024 onwards with
+intraday realised volatility from free Coinbase minute data.
