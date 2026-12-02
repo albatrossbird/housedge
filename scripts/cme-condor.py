@@ -114,6 +114,41 @@ def raw_on(raw, iid, d):
     return next((s for d0, d1, s in raw.get(iid, []) if d0 <= d < d1), None)
 
 
+MONTHS = "FGHJKMNQUVXZ"
+# CME holidays that fall on a Friday in the sample: crypto expiries move to
+# the Thursday, which this rule does not model, so those weeks are skipped.
+HOLIDAY_FRIDAYS = {date(2024, 3, 29), date(2025, 4, 18), date(2025, 7, 4), date(2026, 4, 3)}
+
+
+def fridays(y, m):
+    d = date(y, m, 1)
+    d += timedelta(days=(4 - d.weekday()) % 7)
+    out = []
+    while d.month == m:
+        out.append(d)
+        d += timedelta(days=7)
+    return out
+
+
+def expiry_from_symbol(sym, today):
+    """Expiry read from the CME symbol: W<n>E<M><Y> is the n-th Friday of that
+    month, WM<M><Y> and the BTC futures the last Friday. Symbology listing
+    dates cannot be used: CME hands an expired id straight to the next
+    contract, so one id's listing runs across several expiries."""
+    m = re.match(r"^(?:W([1-5])E|WM|BTC)([FGHJKMNQUVXZ])(\d)(?:\s|$)", sym or "")
+    if not m:
+        return None
+    month = MONTHS.index(m.group(2)) + 1
+    year = 2020 + int(m.group(3))
+    if year < today.year - 1:                 # a one-digit year wraps each decade
+        year += 10
+    fr = fridays(year, month)
+    if m.group(1):
+        n = int(m.group(1))
+        return fr[n - 1] if n <= len(fr) else None
+    return fr[-1]
+
+
 def coinbase_close(cache, t):
     """Close of Coinbase BTC-USD's one-minute candle that STARTS at t (UTC)."""
     key = t.strftime("%Y-%m-%dT%H:%M")
@@ -158,7 +193,9 @@ def build_weeks(snap, fut_front, chains):
         F = fut_front.get(d)
         ch = chains.get((d, exp))
         why = None
-        if F is None:
+        if exp in HOLIDAY_FRIDAYS:
+            why = "expiry Friday is a CME holiday (moved to Thursday)"
+        elif F is None:
             why = "no futures quote"
         elif not ch:
             why = "no weekly expiring 7 days later"
@@ -286,7 +323,8 @@ def main():
     wd = {}
     for d, q in oq.items():
         for i in q:
-            ll = last_listed(opt_last, i, d)
+            s_ = raw_on(raw, i, d)
+            ll = expiry_from_symbol(s_, d) if s_ else None
             if ll:
                 wd[ll.strftime("%a")] = wd.get(ll.strftime("%a"), 0) + 1
     print(f"  option records by weekday of expiry: {dict(sorted(wd.items(), key=lambda x: -x[1]))}")
@@ -296,8 +334,9 @@ def main():
     for d, q in fq.items():
         cands = []
         for i in q:
-            r_, ll = raw_on(raw, i, d), last_listed(fut_last, i, d)
-            if r_ and re.fullmatch(r"BTC[FGHJKMNQUVXZ]\d", r_) and ll and ll >= d and mid(q[i]) is not None:
+            r_ = raw_on(raw, i, d)
+            ll = expiry_from_symbol(r_, d) if r_ and re.fullmatch(r"BTC[FGHJKMNQUVXZ]\d", r_) else None
+            if ll and ll >= d and mid(q[i]) is not None:
                 cands.append((ll, i))
         if cands:
             fut_front[d] = (min(cands)[1], mid(q[min(cands)[1]]))
@@ -307,7 +346,7 @@ def main():
         for i, bq in q.items():
             s = raw_on(raw, i, d)
             mt = OPT_RE.search(s) if s else None
-            ll = last_listed(opt_last, i, d)
+            ll = expiry_from_symbol(s, d) if mt and last_listed(opt_last, i, d) else None
             if not mt or not ll:
                 unparsed += 1
                 continue
@@ -318,8 +357,9 @@ def main():
     roots, ahead = {}, {}
     for d, q in oq.items():
         for i in q:
-            s_, ll = raw_on(raw, i, d), last_listed(opt_last, i, d)
-            if s_ and OPT_RE.search(s_) and ll:
+            s_ = raw_on(raw, i, d)
+            ll = expiry_from_symbol(s_, d) if s_ and OPT_RE.search(s_) and last_listed(opt_last, i, d) else None
+            if ll:
                 r_ = s_.split(" ")[0]
                 roots[r_[:-2] if len(r_) > 2 else r_] = roots.get(r_[:-2] if len(r_) > 2 else r_, 0) + 1
                 ahead[(ll - d).days] = ahead.get((ll - d).days, 0) + 1
@@ -328,8 +368,9 @@ def main():
     last_d = max(oq)
     ex = {}
     for i in oq[last_d]:
-        s_, ll = raw_on(raw, i, last_d), last_listed(opt_last, i, last_d)
-        if s_ and OPT_RE.search(s_) and ll:
+        s_ = raw_on(raw, i, last_d)
+        ll = expiry_from_symbol(s_, last_d) if s_ and OPT_RE.search(s_) and last_listed(opt_last, i, last_d) else None
+        if ll:
             ex.setdefault((s_.split(" ")[0], str(ll)), 0)
             ex[(s_.split(" ")[0], str(ll))] += 1
     print(f"  on {last_d}: {sorted(ex.items(), key=lambda x: x[0][1])}")

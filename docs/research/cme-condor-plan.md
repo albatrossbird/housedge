@@ -127,3 +127,14 @@ the contract and not about results: **the fee**. A micro option covers
 estimate) is **$35 per bitcoin per leg**, not the $2.50 assumed for the
 5-bitcoin contract. The primary is judged at $35; the $2.50 figure is
 printed as a reference row only.
+
+## Plumbing amendment 2, 2026-12-03 (symbols and dates only, before scoring)
+
+Micro plumbing found the right products (roots `W1E`-`W4E`, `WM`; no
+`W5E` was ever listed), but almost no option 7 days from expiry: CME hands
+an expired instrument id straight to the next contract, so one id's
+listing dates run across several expiries. **Expiry is now read from the
+symbol**: `W<n>E<month><year>` is the n-th Friday of that month, `WM` and
+the futures the last Friday. Weeks whose expiry Friday is a CME holiday
+(2024-03-29, 2025-04-18, 2025-07-04, 2026-04-03; the expiry moves to
+Thursday) are skipped. The rule is otherwise unchanged.
