@@ -360,8 +360,8 @@ minutes as `{ scannedAt, rows, arbs }`.
 - **Dropped on purpose:** the scanner's bankroll `stake`, its research
   `lead` tag, its `source`, and any non-https link.
 - **A body that is not a board is a 502,** never an empty board.
-- **The page states the measured caveat:** picks have won ~2 points less
-  often than the consensus said, so under +2% is no edge. It explains
+- **The app's Learn tab states the measured record**: exchange picks lose
+  after fees, and the leads are labelled promising, not proven. It explains
   every flag, and goes amber when the scan is over 15 minutes old.
 - **Live since 2026-11-29**: the scanner runs on its own Lightsail server
   (2 GB, holds only the Owls key) and serves
@@ -369,19 +369,44 @@ minutes as `{ scannedAt, rows, arbs }`.
   401 for anything else; `scannedAt` is when the scan began reading odds,
   and a failed scan leaves the last file in place. The home page and its
   menu link `/sports`. First read through the site: 200 in 0.4-0.9s,
-  382 rows and 29 arbs. Bet tracking is not built yet.
-- **Sportsbook links carry NO state; the viewer picks theirs**
-  (`lib/stateLinks.js`, the scanner's rules of 2026-11-29). BetMGM is sent
-  as `sports.betmgm.com`, which redirects to BetMGM's own state chooser.
-  With a state chosen on `/sports`, BetMGM (`www.<st>.betmgm.com/<lang>/sportsapp/`),
-  Caesars (`/us/<st>/bet/`) and bet365 (`www.<st>.bet365.com`) are
-  rewritten, because those shapes are what open each app. FanDuel,
-  DraftKings and the rest never take one: FanDuel's state host opened the
-  web page where the plain host opened the app. A rule touches only its own
-  venue and only a link of its shape, so a changed format falls back to the
-  link as sent. The choice lives in localStorage (said in the privacy
-  page) and is never sent to us. Licensing per state is NOT checked.
-  `scripts/state-links.test.mjs` pins the scanner's examples.
+  382 rows and 29 arbs.
+- **`/sports` IS the Pro board app** (2026-12-02), not a page of our own:
+  `public/sports-app/index.html`, served by a rewrite in `next.config.mjs`,
+  built by `scripts/build-sports-app.mjs` from the scanner's board (the
+  "MarketSlap Pro" artifact; its own repo builds it with the scan inlined).
+  A first version re-drew the board in our own React and looked nothing
+  like it; free and Pro must be one product.
+  - **The build only changes what a public site needs**: no inlined scan
+    (it reads `/api/sports-board`, or `?tier=member` when `/api/me` says
+    someone is signed in, every minute), `locked` counts as sign-up/pricing
+    cards, the Pro badge only for a reader with arbs, site nav and a legal
+    footer, and the Tracker behind the slice of the artifact db API the app
+    uses (see the Tracker bullet below). Every edit
+    is an exact match that must hit once, so an app change that moves one
+    FAILS the build instead of shipping a page with a piece missing.
+  - **Tracker (2026-12-02): in the member's account** (`tracked_bets`,
+    0037, via `/api/tracker`, `lib/tracker.js`); signed out it stays in the
+    browser (`ms-tracker`), and a browser's bets move into the account once
+    on sign-in, never overwriting one already there. Results:
+    `/api/tracker-settle` (daily cron) grades pending bets from the
+    scanner's results feed, `SPORTS_RESULTS_URL` (same server and token as
+    the board), keyed EXACTLY as the board keys a line
+    (`event|market|subject|point|side`). Inert until that variable is set;
+    `/api/me` reports `features.trackerResults` so the Learn text only
+    promises automatic results once they exist. A voided Novig leg is left
+    for the member (Novig settles a void at fair value), and a line still
+    ungraded 7 days on says so. `scripts/tracker.test.mjs`.
+  - **To re-sync** after the scanner changes the app: read the artifact,
+    save its HTML, `node scripts/build-sports-app.mjs <file>`, look at it.
+  - **The whitelist still decides what reaches the page.** The app also
+    reads `propLimit` (Pinnacle's prop cap), which `lib/sportsBoard.js` does
+    not pass, so its "low limit" flag is simply absent on the site. Its
+    lead tags are computed in the browser from public fields.
+  - **State links are the app's own** (`appLink`, from the scanner's rules
+    of 2026-11-29): no state in what the scanner sends; with a state picked,
+    BetMGM, Caesars and bet365 get their state's app URL. The state and the
+    app's settings live in localStorage (`evboard2`), said in the privacy
+    page. `lib/stateLinks.js` went with the old page.
 
 ### The arb log and the daily post drafts (`docs/marketing-setup.md`)
 
@@ -453,8 +478,12 @@ are in [`docs/accounts-setup.md`](docs/accounts-setup.md); the migration is
   the token would leave the real click with "expired".
 - **The free view is cut on the server** (`lib/entitlements.js`).
   - Blurring in the browser would still send every price to the network tab.
-  - Free sees +EV prices under `FREE_EV_CAP` (3%). Arbs and higher prices
-    arrive only as `locked` counts by sport.
+  - Free sees +EV prices under `FREE_EV_CAP` (2%) and arbs under
+    `FREE_ARB_CAP` (0.5%), decided 2026-12-02; everything at or above a cap
+    arrives only as `locked` counts by sport (with the cap). Under +2% is
+    what the board itself calls no real edge, so every edge is Pro; 0.5%
+    gave free about a third of arbs on the scan it was set against (18 of
+    53, median 0.7%), where the 2% first asked for would have given ~90%.
   - Plans are `free | ev | arb | pro`, held until `plan_until`.
   - A day pass is a separate `pass_until`, so buying one never overwrites a
     subscription.
@@ -2037,6 +2066,21 @@ fixture. The strongest thing to be judged on was in the last slot.
 The order of the four now follows the `CATEGORIES` map, so one place
 decides it. Selection WITHIN a category is still most-traded, which is
 what the caption claims.
+
+### The account wall (`proxy.js`, 2026-12-02)
+
+**With `ACCOUNTS_MODE=on`, nothing is readable without an account**, free
+things included (decided by the owner; it supersedes the reasoning in the
+next section). `proxy.js` (Next 16's middleware) runs before pages, APIs
+and the CDN cache and only checks that a session cookie is PRESENT; what a
+plan unlocks is still verified by the routes. It walls an explicit list
+(`/`, `/sports`, `/sports-app/*`, `/fees`, `/api/markets`, `/api/movers`,
+`/api/search`, `/api/sports-board`), so job routes and crons are never
+walled by accident. Pages go to `/signup?next=…&ref=…` (the affiliate code
+survives), APIs answer 401. Pricing, Terms, Privacy, sign-up and account
+stay open. Off in `off`/`preview`; `REQUIRE_ACCOUNT=0` turns it off in `on`.
+The cost is the share card and indexing; `/signup` now says what free and
+Pro include, since it is the front door for anyone new.
 
 ### An alpha notice, instead of a password
 

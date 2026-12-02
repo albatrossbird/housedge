@@ -1,0 +1,1225 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+.brand .home { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+nav.site { display: flex; gap: 14px; }
+nav.site a { color: var(--muted); font-weight: 650; font-size: 14px; text-decoration: none; white-space: nowrap; }
+nav.site a:hover { color: var(--accent); }
+@media (max-width: 640px) { nav.site { order: 4; flex-basis: 100%; justify-content: flex-end; margin: -4px 0 2px; } }
+.lockc { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 14px 16px; border-radius: 18px; background: var(--accent-soft); border: 1px dashed var(--accent); }
+.lockc .lt { flex: 1; min-width: 200px; display: grid; gap: 3px; }
+.lockc b { font-size: 15px; }
+.lockc span { color: var(--muted); font-size: 13.5px; }
+.lockc a { flex: none; display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 14px; text-decoration: none; }
+.sitefoot { color: var(--muted); font-size: 12px; line-height: 1.5; display: grid; gap: 4px; margin-top: 8px; }
+.sitefoot p { margin: 0; }
+.sitefoot a { color: inherit; }
+#tsign a { color: var(--accent); font-weight: 650; }
+</style></head><body>
+<title>Sports board · MarketSlap</title>
+<meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees.">
+<meta name="theme-color" content="#0a0c11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f3f6" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22 role=%22img%22 aria-label=%22MarketSlap%22%3E %3Cdefs%3E%3ClinearGradient id=%22fG%22 gradientUnits=%22userSpaceOnUse%22 x1=%222480%22 y1=%222620%22 x2=%22280%22 y2=%22260%22%3E%3Cstop offset=%220%22 stop-color=%22#9B80FF%22/%3E%3Cstop offset=%220.45%22 stop-color=%22#6B63E8%22/%3E%3Cstop offset=%221%22 stop-color=%22#2AA5C0%22/%3E%3C/linearGradient%3E%3C/defs%3E %3Crect width=%22512%22 height=%22512%22 rx=%22116%22 fill=%22#0B1836%22/%3E %3Cg transform=%22translate(76,72) scale(1.314)%22%3E %3Cg transform=%22translate(0,280) scale(0.1,-0.1)%22%3E %3Cpath d=%22M1160 2734 c-321 -39 -573 -225 -660 -487 -30 -87 -36 -222 -16 -317 46 -216 207 -377 438 -439 103 -28 376 -71 453 -71 11 0 -18 21 -64 47 -46 26 -113 72 -149 103 -235 198 -243 493 -17 645 120 80 107 79 675 85 361 4 516 10 542 18 65 22 118 73 219 212 100 138 118 180 82 195 -19 7 -1445 16 -1503 9z%22 fill=%22url(#fG)%22/%3E %3Cpath d=%22M1560 1362 c0 -5 25 -26 55 -46 130 -90 233 -234 256 -359 34 -189 -103 -367 -336 -434 -52 -14 -131 -17 -595 -22 l-535 -6 -47 -24 c-61 -31 -95 -69 -207 -224 -91 -127 -102 -152 -79 -175 19 -19 1620 -17 1720 2 283 54 507 249 573 496 9 32 15 99 15 160 0 164 -48 277 -163 393 -106 106 -223 160 -457 210 -146 32 -200 39 -200 29z%22 fill=%22url(#fG)%22/%3E %3C/g%3E %3C/g%3E %3C/svg%3E">
+<style>
+/* Layout: a phone-first betting app. Sticky top bar (brand, freshness, state), one column of bet cards that widens to two or three, a fixed bottom tab bar (Arbs, +EV, Tracker, Settings). Each leg ends in a tappable odds tile, as on the exchanges' own apps. */
+:root {
+  --bg: #0a0c11; --surface: #13161d; --raised: #1c2029; --line: #262b37; --fg: #f3f5f9; --muted: #8b93a7;
+  --accent: #5b8cff; --accent-soft: rgba(91, 140, 255, .16); --on-accent: #ffffff;
+  --good: #2fd17c; --good-soft: rgba(47, 209, 124, .15); --bad: #ff6262; --bad-soft: rgba(255, 98, 98, .14);
+  --warn: #f2b84b; --warn-soft: rgba(242, 184, 75, .15); --knob: #ffffff; --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --kalshi: #22c483; --polymarket: #5a7dff; --novig: #9fb7ff; --prophetx: #f59e42; --book: #c9a35b;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #f2f3f6; --surface: #ffffff; --raised: #eef0f4; --line: #e0e3ea; --fg: #0e1220; --muted: #5d6577;
+  --accent: #2f62e6; --accent-soft: rgba(47, 98, 230, .1); --on-accent: #ffffff;
+  --good: #0f9d55; --good-soft: rgba(15, 157, 85, .1); --bad: #d93b3b; --bad-soft: rgba(217, 59, 59, .09);
+  --warn: #a86a00; --warn-soft: rgba(168, 106, 0, .1); --knob: #ffffff; --shadow: 0 1px 2px rgba(14, 18, 32, .08);
+  --kalshi: #0f9d63; --polymarket: #2f55e6; --novig: #3c5fb8; --prophetx: #c46a12; --book: #8a6a2a; color-scheme: light } }
+:root[data-theme="light"] {
+  --bg: #f2f3f6; --surface: #ffffff; --raised: #eef0f4; --line: #e0e3ea; --fg: #0e1220; --muted: #5d6577;
+  --accent: #2f62e6; --accent-soft: rgba(47, 98, 230, .1); --on-accent: #ffffff;
+  --good: #0f9d55; --good-soft: rgba(15, 157, 85, .1); --bad: #d93b3b; --bad-soft: rgba(217, 59, 59, .09);
+  --warn: #a86a00; --warn-soft: rgba(168, 106, 0, .1); --knob: #ffffff; --shadow: 0 1px 2px rgba(14, 18, 32, .08);
+  --kalshi: #0f9d63; --polymarket: #2f55e6; --novig: #3c5fb8; --prophetx: #c46a12; --book: #8a6a2a; color-scheme: light }
+
+body { background: var(--bg); color: var(--fg); font: 15px/1.4 var(--ui); -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gut { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Top bar */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); }
+.bar-in { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 12px; min-height: 58px; padding-block: 6px; }
+/* Brand (MarketSlap, 2026-11-29: the site's mark and wordmark, as given). The "S" mark is inlined
+   from marketslap.com/logo-mark.svg (light) and logo-mark-dark.svg (dark), gradient ids renamed so
+   the two can share a page; the gradient is the logo's and the wordmark's only (everything else
+   uses --accent). The wordmark falls back to a flat colour where background-clip: text is missing. */
+:root { --ws1: #9B80FF; --ws2: #6B63E8; --ws3: #2AA5C0; --wsflat: #6B63E8; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --ws1: #7C4DFF; --ws2: #5641D2; --ws3: #0E7490; --wsflat: #5641D2; } }
+:root[data-theme="light"] { --ws1: #7C4DFF; --ws2: #5641D2; --ws3: #0E7490; --wsflat: #5641D2; }
+.brand { flex: none; display: flex; align-items: center; gap: 10px; margin: 0; white-space: nowrap; }
+.brand .mk { flex: none; height: 28px; width: auto; aspect-ratio: 274 / 280; }
+.brand .mk-l { display: none; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .brand .mk-d { display: none; } :root:not([data-theme="dark"]) .brand .mk-l { display: block; } }
+:root[data-theme="light"] .brand .mk-d { display: none; }
+:root[data-theme="light"] .brand .mk-l { display: block; }
+.wm { font: 800 18px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--fg); }
+.wm .slap { color: var(--wsflat); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .wm .slap { background: linear-gradient(100deg, var(--ws1) 0%, var(--ws2) 40%, var(--ws3) 92%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+}
+.pro { font: 750 11px/1 var(--ui); text-transform: uppercase; letter-spacing: .04em; color: var(--accent); background: var(--accent-soft); padding: 4px 8px; border-radius: 999px; }
+.upd { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.upd::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+.upd.old::before { background: var(--warn); }
+.upd.old { color: var(--warn); }
+.statepick { margin-left: auto; position: relative; }
+.statepick select { appearance: none; -webkit-appearance: none; background: var(--raised); border: 1px solid var(--line); border-radius: 999px; padding: 8px 30px 8px 14px; font-weight: 650; font-size: 14px; min-height: 38px; cursor: pointer; }
+.statepick::after { content: ""; position: absolute; right: 13px; top: 50%; width: 6px; height: 6px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.statepick.need select { border-color: var(--warn); color: var(--warn); }
+
+/* Page and views */
+.page { max-width: 1100px; margin: 0 auto; padding-block: 4px calc(96px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; }
+.view { display: grid; gap: 14px; min-width: 0; }
+.vh { font: 800 28px/1.1 var(--display); letter-spacing: -.02em; margin: 6px 0 0; text-wrap: balance; }
+.banner { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 11px 14px; border-radius: 14px; background: var(--warn-soft); font-size: 14px; }
+.banner b { color: var(--warn); }
+
+/* Chip rows: they bleed to the screen edges and scroll sideways, like the apps' sport rows. */
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; padding-block: 1px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { position: relative; flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 15px; border-radius: 999px; background: var(--raised); border: 1.5px solid transparent; font-weight: 650; font-size: 14px; white-space: nowrap; cursor: pointer; user-select: none; }
+.chip .ct { color: var(--muted); font-weight: 600; }
+.chip[aria-pressed="true"] { background: var(--surface); border-color: var(--fg); }
+.chip.tg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip.tg:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.chip.tg:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip.sel { padding: 0; }
+.chips.wrap { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+.tpanel { background: var(--surface); border-radius: 16px; padding: 14px; display: grid; gap: 12px; }
+.tpanel h3 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.tpanel .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.tpanel .hint { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+.chip.pv { padding-left: 6px; }
+.chip.pv .vlogo { width: 26px; height: 26px; border-radius: 8px; font-size: 9px; }
+.chip.pv.none { opacity: .45; }
+.chip.sel select { appearance: none; -webkit-appearance: none; background: transparent; border: 0; padding: 0 30px 0 15px; min-height: 35px; font-weight: 650; cursor: pointer; }
+.chip.sel::after { content: ""; position: absolute; right: 13px; top: 50%; width: 5px; height: 5px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.search { position: relative; }
+.search input { width: 100%; min-width: 0; box-sizing: border-box; background: var(--raised); border: 1px solid transparent; border-radius: 14px; min-height: 46px; padding: 0 14px 0 42px; font-size: 16px; }
+.search input:focus { border-color: var(--accent); outline: none; }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.count { color: var(--muted); font-size: 13px; margin: 0; }
+
+/* Stake bar */
+.stakebar { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; display: grid; gap: 8px; }
+.stakebar .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lab { font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.money { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 18px; }
+.money input { width: 5.2em; background: var(--raised); border: 1px solid transparent; border-radius: 10px; padding: 6px 8px; font-size: 18px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.money input:focus { border-color: var(--accent); outline: none; }
+input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; margin: 0; }
+
+/* Cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px; display: grid; gap: 12px; min-width: 0; box-shadow: var(--shadow); }
+.ctop { display: flex; align-items: center; gap: 10px; }
+.meta { color: var(--muted); font-size: 13px; font-weight: 550; min-width: 0; }
+.pill { margin-left: auto; flex: none; font: 750 15px/1 var(--display); padding: 7px 11px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.pill.good { background: var(--good-soft); color: var(--good); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.pill.kind { background: var(--raised); color: var(--fg); font-size: 13px; }
+.mu { display: flex; align-items: center; gap: 7px; font: 700 17px/1.25 var(--display); letter-spacing: -.01em; min-width: 0; flex-wrap: wrap; }
+.mu .at { color: var(--muted); font-weight: 500; }
+.tb { display: inline-grid; place-items: center; min-width: 34px; height: 22px; padding: 0 5px; border-radius: 6px; background: var(--c); color: var(--t); font: 800 11px/1 var(--ui); letter-spacing: .02em; box-sizing: border-box; }
+.legs { display: grid; gap: 8px; }
+.leg { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 11px; align-items: center; }
+.vlogo { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--c); color: var(--t); font: 800 12px/1 var(--ui); letter-spacing: -.02em; box-shadow: inset 0 0 0 1px var(--line); }
+.vlogo.sm { font-size: 9.5px; }
+img.vlogo { object-fit: cover; background: #fff; box-shadow: inset 0 0 0 1px var(--line), 0 0 0 1px rgba(255, 255, 255, .04); }
+.lt { min-width: 0; display: grid; gap: 2px; }
+.sel { font-weight: 650; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.sub { color: var(--muted); font-size: 12.5px; }
+.first { color: var(--accent); font-weight: 750; text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
+.odds { position: relative; min-width: 86px; box-sizing: border-box; display: grid; justify-items: center; gap: 1px; padding: 9px 12px; border-radius: 14px; background: var(--raised); color: var(--fg); text-decoration: none; border: 1px solid transparent; }
+a.odds { cursor: pointer; transition: transform .12s; }
+a.odds:hover { border-color: var(--accent); }
+a.odds:active { transform: scale(.96); }
+.odds .o { font: 750 17px/1.15 var(--display); }
+.odds .s { font-weight: 700; font-size: 13px; color: var(--accent); }
+.odds .arr { position: absolute; top: 5px; right: 7px; font-size: 10px; color: var(--muted); }
+.odds input.tst { width: 4.6em; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 3px 4px; font-weight: 700; font-size: 13px; color: var(--accent); }
+.tip { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); font-size: 13px; line-height: 1.4; }
+.cfoot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.profit { font-size: 14px; color: var(--muted); display: flex; gap: 4px 12px; flex-wrap: wrap; min-width: 0; }
+.profit b { color: var(--good); font-variant-numeric: tabular-nums; }
+.profit b.neg { color: var(--bad); }
+.profit b.plain { color: var(--fg); }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 13px; }
+.facts b { color: var(--fg); font-weight: 650; font-variant-numeric: tabular-nums; }
+.flags { display: flex; flex-wrap: wrap; gap: 6px; }
+.lowlim { color: var(--warn); font-weight: 650; }
+.side .avail.over { color: var(--warn); font-weight: 650; }
+.flag { font-size: 12px; font-weight: 650; padding: 4px 9px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); }
+.flag.lead { background: var(--good-soft); color: var(--good); }
+.btn { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--raised); border: 1px solid var(--line); font-weight: 650; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.quiet { background: transparent; color: var(--muted); }
+.trk { margin-left: auto; }
+.trk[aria-pressed="true"] { background: var(--good-soft); border-color: transparent; color: var(--good); }
+.more { justify-self: center; }
+.empty { padding: 30px 20px; color: var(--muted); text-align: center; background: var(--surface); border: 1px dashed var(--line); border-radius: 18px; margin: 0; }
+
+/* Arb list: one row per arb (return, game, market, kickoff, the two books); a tap opens the detail sheet. */
+.alist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 10px; }
+.arow { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 12px 14px 8px; cursor: pointer; box-shadow: var(--shadow); transition: transform .12s, border-color .12s; }
+.arow:hover { border-color: var(--accent); }
+.arow:active { transform: scale(.985); }
+.arow .ret { justify-self: center; font: 800 25px/1 var(--display); letter-spacing: -.02em; color: var(--good); font-variant-numeric: tabular-nums; }
+.arow .ret small { font-size: 15px; font-weight: 750; margin-left: 1px; }
+.arow .ret.lo { color: var(--fg); }
+.amain { min-width: 0; display: grid; gap: 3px; }
+.ag { font-weight: 650; font-size: 15px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amk { color: var(--warn); font-weight: 600; font-size: 14.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.ameta { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+.spt { font-size: 11px; font-weight: 750; letter-spacing: .04em; padding: 3px 8px; border-radius: 999px; background: var(--raised); color: var(--fg); }
+.ameta b { color: var(--good); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ameta .tkd { color: var(--good); font-weight: 700; }
+.alogos { display: grid; justify-items: center; gap: 5px; }
+.alogos .vlogo { width: 34px; height: 34px; }
+.aage { font-size: 11.5px; font-weight: 700; color: var(--good); white-space: nowrap; }
+.aage.old { color: var(--warn); }
+
+/* Detail sheet: a full screen on a phone, a centred panel on a wide screen. */
+.sheet { position: fixed; inset: 0; z-index: 40; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; }
+.sheet-in { max-width: 600px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(30px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 14px; }
+.shead { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.back { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--accent); font-weight: 650; font-size: 16px; padding: 8px 4px; cursor: pointer; }
+.shead .trk { margin-left: auto; }
+.stitle { display: grid; gap: 6px; justify-items: center; text-align: center; }
+.stitle .mu { justify-content: center; }
+.stitle .amk { font-size: 17px; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; position: relative; }
+.side { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px 10px 12px; display: grid; gap: 10px; justify-items: center; text-align: center; min-width: 0; }
+.side .vlogo { width: 52px; height: 52px; font-size: 15px; border-radius: 14px; }
+.side .bk { display: grid; justify-items: center; gap: 6px; text-decoration: none; color: var(--fg); }
+.side .bkn { font-weight: 650; font-size: 14px; }
+.side .pick { color: var(--warn); font-weight: 650; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.side .first { margin-top: -4px; }
+.fld { display: grid; gap: 2px; justify-items: center; width: 100%; }
+.fld .lab { font-size: 10.5px; }
+.bigin { width: 100%; box-sizing: border-box; text-align: center; background: var(--raised); border: 1px solid transparent; border-radius: 14px; padding: 8px 4px; font: 750 26px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.bigin:focus { border-color: var(--accent); outline: none; }
+.bigin.stk { color: var(--accent); }
+.bigin.moved { border-color: var(--warn); }
+.srow { display: flex; align-items: center; gap: 6px; width: 100%; }
+.srow .money { flex: 1; min-width: 0; font-size: 24px; }
+.srow .money input { width: 100%; }
+.lock { flex: none; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line); background: var(--raised); display: grid; place-items: center; color: var(--muted); cursor: pointer; }
+.lock[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.side .open { width: 100%; box-sizing: border-box; display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-height: 42px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 14px; text-decoration: none; }
+.side .open.dim { background: var(--raised); color: var(--muted); }
+.ring { justify-self: center; display: grid; place-content: center; gap: 2px; width: 104px; height: 104px; border-radius: 50%; background: var(--surface); border: 3px solid var(--good); box-shadow: 0 0 0 6px var(--good-soft); text-align: center; }
+.ring b { font: 800 21px/1 var(--display); font-variant-numeric: tabular-nums; }
+.ring span { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+.ring.bad { border-color: var(--bad); box-shadow: 0 0 0 6px var(--bad-soft); }
+.ring.bad b { color: var(--bad); }
+.sumbox { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: grid; gap: 6px; }
+.sumbox .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.sumbox .pv { font: 800 26px/1.1 var(--display); color: var(--good); font-variant-numeric: tabular-nums; }
+.sumbox .pv.neg { color: var(--bad); }
+.sumbox .sm { color: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.gone { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--bad-soft); color: var(--bad); font-size: 14px; font-weight: 600; }
+
+/* +EV venue strip */
+.strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+.strip::-webkit-scrollbar { display: none; }
+.tile { flex: none; min-width: 128px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 11px 13px; display: grid; gap: 3px; }
+/* +EV venue tiles are filters: tap one to list only that venue, tap it again for all. */
+button.tile { text-align: left; color: inherit; font: inherit; cursor: pointer; transition: border-color .12s, transform .12s; }
+button.tile:hover { border-color: var(--vc); }
+button.tile:active { transform: scale(.97); }
+button.tile[aria-pressed="true"] { border: 2px solid var(--vc); padding: 10px 12px; background: var(--raised); }
+.tile .v { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13px; }
+.tile .v::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--vc); }
+.tile .big { font: 800 24px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.tile .s2 { color: var(--muted); font-size: 12px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tiles .tile { min-width: 0; }
+.tile .big.good { color: var(--good); } .tile .big.bad { color: var(--bad); }
+
+/* Tracker */
+.seg { display: inline-flex; background: var(--raised); border-radius: 12px; padding: 3px; gap: 2px; justify-self: start; }
+.seg button { border: 0; background: transparent; border-radius: 9px; padding: 7px 14px; font-weight: 650; font-size: 14px; color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+.sh { font: 750 18px/1.2 var(--display); margin: 4px 0 0; }
+.oc { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+.oc.win { background: var(--good-soft); color: var(--good); } .oc.loss { background: var(--bad-soft); color: var(--bad); }
+.oc.push, .oc.void { background: var(--raised); color: var(--muted); }
+.why { margin: 0; color: var(--warn); font-size: 13px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Settings */
+.group { display: grid; gap: 8px; }
+.group h3 { margin: 6px 4px 0; display: flex; justify-content: space-between; align-items: baseline; }
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; min-height: 30px; border-top: 1px solid var(--line); margin: 0; }
+.li:first-child { border-top: 0; }
+.li > span:first-child { font-weight: 600; }
+.li.note { color: var(--muted); font-size: 13px; display: block; }
+.selwrap { position: relative; }
+.selwrap select { appearance: none; -webkit-appearance: none; background: var(--raised); border: 1px solid transparent; border-radius: 10px; padding: 8px 30px 8px 12px; font-weight: 650; cursor: pointer; }
+.selwrap::after { content: ""; position: absolute; right: 12px; top: 50%; width: 5px; height: 5px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+input.sw { appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 29px; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; margin: 0; transition: background .15s; }
+input.sw::before { content: ""; position: absolute; top: 3px; left: 3px; width: 23px; height: 23px; border-radius: 50%; background: var(--knob); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .15s; }
+input.sw:checked { background: var(--good); }
+input.sw:checked::before { transform: translateX(19px); }
+.bkl { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 12px 14px; }
+.bkl .acts { grid-column: 1 / -1; }
+.bkit { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--raised); cursor: pointer; font-weight: 600; font-size: 14px; min-width: 0; }
+.bkit .vlogo { width: 28px; height: 28px; font-size: 10px; flex: none; }
+.bkit .vlogo.sm { font-size: 8px; }
+.bkit span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bkit input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; flex: none; }
+.bkit:has(input:not(:checked)) { opacity: .55; }
+.hint { color: var(--muted); font-size: 13px; margin: 0 4px; }
+details.acc > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 650; }
+details.acc > summary::-webkit-details-marker { display: none; }
+details.acc > summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; flex: none; }
+details.acc[open] > summary::after { transform: rotate(-135deg); }
+details.acc.li { display: block; }
+.accb { display: grid; gap: 10px; padding-top: 10px; font-size: 14px; color: var(--muted); }
+.accb p, .accb li { margin: 0; max-width: 70ch; }
+.accb ul { margin: 0; padding-left: 18px; display: grid; gap: 7px; }
+.accb b { color: var(--fg); }
+.tablebox { overflow-x: auto; }
+.accb table { border-collapse: collapse; min-width: 560px; font-size: 13px; }
+.accb td, .accb th { padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; text-align: left; color: var(--fg); }
+.accb th { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.accb .r { text-align: right; }
+.pos { color: var(--good) !important; } .neg { color: var(--bad) !important; }
+.vn { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; }
+.vn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--vc); }
+dl.fees { display: grid; grid-template-columns: max-content 1fr; gap: 7px 14px; margin: 0; }
+dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-width: 0; }
+
+/* Bottom tab bar */
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--surface); border-top: 1px solid var(--line); padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+.tabbar .tabs-in { max-width: 600px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+.tabbar button { position: relative; display: grid; justify-items: center; gap: 3px; border: 0; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 650; padding: 4px 0; cursor: pointer; }
+.tabbar button[aria-selected="true"] { color: var(--accent); }
+.tabbar svg { width: 25px; height: 25px; }
+.badge { position: absolute; top: -1px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 10.5px; font-weight: 750; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.badge:empty { display: none; }
+
+@media (max-width: 420px) { .wm { font-size: 15px; } .brand { gap: 8px; } .bar-in { gap: 8px; flex-wrap: wrap; row-gap: 0; } .upd { order: 3; flex-basis: 100%; margin: -6px 0 0 35px; } .tiles .tile .big { font-size: 20px; } dl.fees { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="bar gut">
+  <div class="bar-in">
+    <h1 class="brand" aria-label="MarketSlap"><a href="/" class="home" aria-label="MarketSlap home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 274 280" class="mk mk-d" aria-hidden="true" focusable="false"> <defs><linearGradient id="msGd" gradientUnits="userSpaceOnUse" x1="2480" y1="2620" x2="280" y2="260"><stop offset="0" stop-color="#9B80FF"/><stop offset="0.45" stop-color="#6B63E8"/><stop offset="1" stop-color="#2AA5C0"/></linearGradient></defs> <g transform="translate(0,280) scale(0.1,-0.1)"> <path d="M1160 2734 c-321 -39 -573 -225 -660 -487 -30 -87 -36 -222 -16 -317 46 -216 207 -377 438 -439 103 -28 376 -71 453 -71 11 0 -18 21 -64 47 -46 26 -113 72 -149 103 -235 198 -243 493 -17 645 120 80 107 79 675 85 361 4 516 10 542 18 65 22 118 73 219 212 100 138 118 180 82 195 -19 7 -1445 16 -1503 9z" fill="url(#msGd)"/> <path d="M1560 1362 c0 -5 25 -26 55 -46 130 -90 233 -234 256 -359 34 -189 -103 -367 -336 -434 -52 -14 -131 -17 -595 -22 l-535 -6 -47 -24 c-61 -31 -95 -69 -207 -224 -91 -127 -102 -152 -79 -175 19 -19 1620 -17 1720 2 283 54 507 249 573 496 9 32 15 99 15 160 0 164 -48 277 -163 393 -106 106 -223 160 -457 210 -146 32 -200 39 -200 29z" fill="url(#msGd)"/> </g> </svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 274 280" class="mk mk-l" aria-hidden="true" focusable="false"> <defs><linearGradient id="msGl" gradientUnits="userSpaceOnUse" x1="2480" y1="2620" x2="280" y2="260"><stop offset="0" stop-color="#7C4DFF"/><stop offset="0.45" stop-color="#5641D2"/><stop offset="1" stop-color="#0E7490"/></linearGradient></defs> <g transform="translate(0,280) scale(0.1,-0.1)"> <path d="M1160 2734 c-321 -39 -573 -225 -660 -487 -30 -87 -36 -222 -16 -317 46 -216 207 -377 438 -439 103 -28 376 -71 453 -71 11 0 -18 21 -64 47 -46 26 -113 72 -149 103 -235 198 -243 493 -17 645 120 80 107 79 675 85 361 4 516 10 542 18 65 22 118 73 219 212 100 138 118 180 82 195 -19 7 -1445 16 -1503 9z" fill="url(#msGl)"/> <path d="M1560 1362 c0 -5 25 -26 55 -46 130 -90 233 -234 256 -359 34 -189 -103 -367 -336 -434 -52 -14 -131 -17 -595 -22 l-535 -6 -47 -24 c-61 -31 -95 -69 -207 -224 -91 -127 -102 -152 -79 -175 19 -19 1620 -17 1720 2 283 54 507 249 573 496 9 32 15 99 15 160 0 164 -48 277 -163 393 -106 106 -223 160 -457 210 -146 32 -200 39 -200 29z" fill="url(#msGl)"/> </g> </svg><span class="wm" aria-hidden="true">Market<span class="slap">Slap</span></span></a><span class="pro" id="propill" hidden>Pro</span></h1>
+    <p class="upd" id="upd"><span id="updt">Loading…</span></p>
+    <label class="statepick" id="statepick" for="state"><select id="state" aria-label="Your state"><option value="">State</option><option value="az">AZ</option><option value="co">CO</option><option value="ct">CT</option><option value="dc">DC</option><option value="ia">IA</option><option value="il">IL</option><option value="in">IN</option><option value="ks">KS</option><option value="ky">KY</option><option value="la">LA</option><option value="ma">MA</option><option value="md">MD</option><option value="mi">MI</option><option value="mo">MO</option><option value="nc">NC</option><option value="nj">NJ</option><option value="nv">NV</option><option value="ny">NY</option><option value="oh">OH</option><option value="pa">PA</option><option value="tn">TN</option><option value="va">VA</option><option value="vt">VT</option><option value="wv">WV</option><option value="wy">WY</option></select></label>
+    <nav class="site" aria-label="Site"><a href="/">Markets</a><a href="/pricing">Pricing</a><a href="/account" id="acct" hidden>Account</a></nav>
+  </div>
+</header>
+
+<main class="page gut">
+  <p class="banner" id="loaderr" role="status" hidden></p>
+  <p class="banner" id="nostate"><span>Pick your <b>state</b> at the top right. bet365, BetMGM and Caesars links need it to open your state's app.</span></p>
+
+  <section class="view" id="v-arbs" aria-label="Arbs">
+    <div class="chips" id="asports" role="group" aria-label="Sport"></div>
+    <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="aq" placeholder="Search a player or team" aria-label="Search a player or team"></div>
+    <div class="chips" role="group" aria-label="Filters">
+      <span class="chip sel"><select id="asort" aria-label="Sort arbs"><option value="ret">Best return</option><option value="profit">Most profit</option><option value="commence">Kickoff</option></select></span>
+      <span class="chip sel"><select id="awin" data-win aria-label="Arbs by kickoff"><option value="">Any kickoff</option><option value="3">Within 3 h</option><option value="12">Within 12 h</option><option value="24">Within 24 h</option><option value="48">Within 48 h</option><option value="72">Within 72 h</option><option value=">72">After 72 h</option></select></span>
+      <span class="chip sel"><select id="minret" aria-label="Minimum return"><option value="0">Any return</option><option value="0.25">0.25%+</option><option value="0.5">0.5%+</option><option value="1">1%+</option><option value="1.5">1.5%+</option><option value="2">2%+</option><option value="3">3%+</option><option value="5">5%+</option></select></span>
+      <label class="chip tg"><input type="checkbox" id="exch">Exchange leg</label>
+      <label class="chip tg"><input type="checkbox" id="fresh" checked>Hide stale</label>
+      <button type="button" class="chip" data-types="apair" aria-expanded="false" aria-controls="apair">Pair <span class="ct" id="pairsum">Any</span></button>
+      <button type="button" class="chip" data-types="atypes" aria-expanded="false" aria-controls="atypes">Bet types <span class="ct btsum">All</span></button>
+      <button type="button" class="chip" data-view="set">Books <span class="ct bksum">All</span></button>
+    </div>
+    <div class="tpanel" id="apair" hidden></div>
+    <div class="tpanel" id="atypes" hidden></div>
+    <div class="stakebar">
+      <div class="row"><label class="lab" for="total" id="totallab">Total stake</label><span class="money">$<input type="number" id="total" min="1" step="1" value="100" inputmode="decimal"></span></div>
+      <input type="range" id="totalr" min="10" max="2000" step="10" value="100" aria-label="Stake slider">
+    </div>
+    <p class="count num" id="acount"></p>
+    <div class="lockc" id="lockA" hidden></div>
+    <div class="alist" id="acards"></div>
+    <button type="button" class="btn more" id="amore" hidden>Show more</button>
+    <p class="empty" id="aempty" hidden>No arb clears these filters right now. Try "Any return" or "Any kickoff", turn off "Hide stale", turn on more bet types, clear the Pair, or add books in Settings.</p>
+  </section>
+
+  <section class="view" id="v-ev" aria-label="Plus EV" hidden>
+    <div class="strip" id="strip" aria-label="Summary by venue"></div>
+    <div class="chips" id="esports" role="group" aria-label="Sport"></div>
+    <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q" placeholder="Search a player or team" aria-label="Search a player or team"></div>
+    <div class="chips" role="group" aria-label="Filters">
+      <span class="chip sel"><select id="sort" aria-label="Sort prices"><option value="evNet">Best EV</option><option value="commence">Kickoff</option><option value="stake">Biggest stake</option></select></span>
+      <span class="chip sel"><select id="ewin" data-win aria-label="Prices by kickoff"><option value="">Any kickoff</option><option value="3">Within 3 h</option><option value="12">Within 12 h</option><option value="24">Within 24 h</option><option value="48">Within 48 h</option><option value="72">Within 72 h</option><option value=">72">After 72 h</option></select></span>
+      <span class="chip sel"><select id="minev" aria-label="Minimum EV"><option value="-2">EV −2%+</option><option value="0">EV 0%+</option><option value="1" selected>EV 1%+</option><option value="2">EV 2%+</option><option value="3">EV 3%+</option><option value="5">EV 5%+</option></select></span>
+      <label class="chip tg"><input type="checkbox" id="lead">Leads only</label>
+      <label class="chip tg"><input type="checkbox" id="clean" checked>Hide risky</label>
+      <label class="chip tg"><input type="checkbox" id="longs">Longshots</label>
+      <label class="chip tg"><input type="checkbox" id="slip">Bet-slip links</label>
+      <button type="button" class="chip" data-types="etypes" aria-expanded="false" aria-controls="etypes">Bet types <span class="ct btsum">All</span></button>
+      <button type="button" class="chip" data-view="set">Books <span class="ct bksum">All</span></button>
+    </div>
+    <div class="tpanel" id="etypes" hidden></div>
+    <p class="count num" id="count"></p>
+    <div class="lockc" id="lockE" hidden></div>
+    <div class="cards" id="cards"></div>
+    <button type="button" class="btn more" id="more" hidden>Show more</button>
+    <p class="empty" id="empty" hidden>No price clears these filters. Lower the EV filter, choose "Any kickoff", turn on more bet types or turn off "Hide risky".</p>
+  </section>
+
+  <section class="view" id="v-track" aria-label="Tracker" hidden>
+    <h2 class="vh">Tracker</h2>
+    <p class="banner" id="tsign" hidden></p>
+    <p class="banner" id="tnodb" hidden><span>Tracking could not save in this browser. Private browsing can block it.</span></p>
+    <div class="tiles" id="tstrip"></div>
+    <div class="seg" role="group" aria-label="Show"><button type="button" data-tk="" aria-pressed="true">All</button><button type="button" data-tk="arb" aria-pressed="false">Arbs</button><button type="button" data-tk="ev" aria-pressed="false">+EV</button></div>
+    <p class="count" id="tmsg" role="status"></p>
+    <h3 class="sh">Pending</h3>
+    <div class="cards" id="tpend"></div>
+    <p class="empty" id="tpempty">Nothing pending. Tap Track on an arb or a +EV card to follow it here.</p>
+    <h3 class="sh">Settled</h3>
+    <div class="cards" id="tdone"></div>
+    <p class="empty" id="tdempty">Nothing settled yet.</p>
+  </section>
+
+  <section class="view" id="v-set" aria-label="Settings" hidden>
+    <h2 class="vh">Settings</h2>
+    <div class="group"><h3 class="lab">Arb stake</h3><div class="list">
+      <label class="li" for="amode"><span>Stake is</span><span class="selwrap"><select id="amode"><option value="total">Total of both legs</option><option value="book">The sportsbook leg</option></select></span></label>
+      <label class="li" for="tmax"><span>Slider max</span><span class="money">$<input type="number" id="tmax" min="20" step="100" value="2000" inputmode="decimal"></span></label>
+      <p class="li note" id="amodenote" hidden>Arbs with two sportsbooks, or two exchanges, use the amount as the total of both legs.</p>
+    </div></div>
+    <div class="group"><h3 class="lab">+EV stake</h3><div class="list">
+      <label class="li" for="emode"><span>Stake by</span><span class="selwrap"><select id="emode"><option value="kelly">Kelly</option><option value="flat">Flat amount</option></select></span></label>
+      <label class="li kk" for="bank"><span>Bankroll</span><span class="money">$<input type="number" id="bank" min="1" step="1" value="1000" inputmode="decimal"></span></label>
+      <label class="li kk" for="frac"><span>Kelly fraction</span><span class="selwrap"><select id="frac"><option value="1">Full</option><option value="0.5">Half</option><option value="0.25" selected>Quarter</option><option value="0.125">Eighth</option></select></span></label>
+      <label class="li ff" for="flat" hidden><span>Stake per bet</span><span class="money">$<input type="number" id="flat" min="1" step="1" value="25" inputmode="decimal"></span></label>
+      <details class="li acc" id="kel"><summary>What's Kelly?</summary><div class="accb">
+        <p>Kelly sizes each bet by its edge: stake = bankroll × (fair chance × decimal odds − 1) ÷ (decimal odds − 1). The bigger the edge, the bigger the bet; with no edge it bets nothing. Example: a fair chance of 52% at +110 (2.10) gives (0.52 × 2.10 − 1) ÷ 1.10 = 8.4% of bankroll at full Kelly, 2.1% at quarter Kelly.</p>
+        <p>Full Kelly grows a bankroll fastest only if the fair chances are exactly right. They are estimates from the sportsbooks' prices, so full Kelly overbets and swings hard. Most bettors use a fraction; quarter Kelly is common. Set the bankroll to the money you keep for betting, not everything you have.</p>
+        <p>Flat amount bets the same stake on every pick, whatever its edge.</p>
+      </div></details>
+    </div></div>
+    <div class="group"><h3 class="lab">Rounding</h3><div class="list">
+      <label class="li"><span>Round stakes to $1</span><input type="checkbox" class="r1 sw" id="r1" checked></label>
+      <label class="li"><span>Round stakes to $5</span><input type="checkbox" class="r5 sw" id="r5"></label>
+    </div><p class="hint">Rounded arb stakes no longer pay exactly the same either way, so the card shows profit as a range.</p></div>
+    <div class="group"><h3 class="lab">Your books <span class="bksum">All</span></h3><div class="list"><div class="bkl" id="bkl"></div></div>
+      <p class="hint">An arb shows only when both sides are at books you have; a +EV price only when its book is on.</p></div>
+    <p class="hint">MarketSlap is not affiliated with, endorsed by or operated by any venue shown here.</p>
+  </section>
+
+  <section class="view" id="v-learn" aria-label="Learn" hidden>
+    <h2 class="vh">Learn</h2>
+    <p class="hint">How to read the board, what the history says, the fees we price in, and how links and tracking work.</p>
+    <div class="list">
+      <details class="li acc" open><summary>Reading an arb</summary><div class="accb"><ul>
+        <li><b>Return</b> is profit over the total stake when both legs pay the same: 1 ÷ (the two implied chances added, after fees) − 1. Each leg's stake is worked out for your amount.</li>
+        <li><b>Bet the exchange side first</b> (Novig, ProphetX, Kalshi, Polymarket US). Its price is someone's resting order and can be taken or pulled before you get there, so check in the app that it filled at the price shown, and for how much, before you bet the sportsbook side. If it filled for less, cut the sportsbook stake to match. With two exchange sides, bet the thinner one first.</li>
+        <li><b>How much an exchange will take</b> isn't shown: its order book moves between our reads, so check the size in the app. bet365's prices are a sweep 2 to 3 minutes old; Novig props up to a minute.</li>
+        <li><b>A prop over 3% is often an inactive player.</b> Sportsbooks refund a player who doesn't play; Novig settles a void at fair value, so the arb is no longer flat.</li>
+        <li><b>A sportsbook leg</b> can be voided as an obvious error, and accounts that win get limited.</li>
+      </ul></div></details>
+      <details class="li acc"><summary>What the history says</summary><div class="accb"><p>The calculator's own rule (EV ≥ 2% after fees, power devig of the sportsbooks, one bet per line) replayed on stored snapshots and settled on real results. ROI is after fees, ± one standard error clustered by game. "Won vs fair" compares the hit rate with what the fair price said.</p>
+<div class="tablebox"><table>
+<thead><tr><th>Venue</th><th>Sample</th><th class="r">Bets</th><th class="r">Won vs fair</th><th class="r">ROI after fees</th></tr></thead>
+<tbody>
+<tr><td><span class="vn" style="--vc:var(--kalshi)">Kalshi</span></td><td>NFL, Nov 2025 – Oct 2026</td><td class="r num">352</td><td class="r num">82.1% vs 80.6%</td><td class="r num pos">+5.7% ±3.8</td></tr>
+<tr><td><span class="vn" style="--vc:var(--kalshi)">Kalshi</span></td><td>College, 2026 season</td><td class="r num">362</td><td class="r num">82.9% vs 83.5%</td><td class="r num pos">+1.5% ±3.5</td></tr>
+<tr><td><span class="vn" style="--vc:var(--polymarket)">Polymarket US</span></td><td>NFL, Jan – Oct 2026</td><td class="r num">92</td><td class="r num">85.9% vs 89.8%</td><td class="r num neg">−1.5% ±6.9</td></tr>
+<tr><td><span class="vn" style="--vc:var(--novig)">Novig</span></td><td>NFL, Nov 2025 – Oct 2026</td><td class="r num">2,597</td><td class="r num">49.4% vs 52.6%</td><td class="r num neg">−3.1% ±2.2</td></tr>
+<tr><td><span class="vn" style="--vc:var(--novig)">Novig</span></td><td>College, 2026 season</td><td class="r num">882</td><td class="r num">59.3% vs 61.8%</td><td class="r num neg">−2.8% ±4.0</td></tr>
+<tr><td><span class="vn" style="--vc:var(--prophetx)">ProphetX</span></td><td>NFL, Nov 2025 – Oct 2026</td><td class="r num">982</td><td class="r num">46.7% vs 50.4%</td><td class="r num neg">−3.5% ±3.6</td></tr>
+<tr><td><span class="vn" style="--vc:var(--prophetx)">ProphetX</span></td><td>College, 2026 season</td><td class="r num">238</td><td class="r num">50.4% vs 53.4%</td><td class="r num neg">−2.6% ±6.7</td></tr>
+<tr><td><span class="vn" style="--vc:var(--book)">Sportsbooks</span></td><td>All bets, NFL + college, Dec 2024 – Oct 2026</td><td class="r num">29,560</td><td class="r num">54.9% vs 60.2%</td><td class="r num neg">−3.9% ±1.5</td></tr>
+<tr><td><span class="vn" style="--vc:var(--book)">Sportsbooks</span></td><td>Player props only</td><td class="r num">3,642</td><td class="r num">50.5% vs 50.0%</td><td class="r num pos">+6.6% ±2.2</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Novig and ProphetX picks lose.</b> They win about 3 points less than the fair price says. When an exchange disagrees with the books on a prop, the exchange tends to be right.</li>
+<li><b>Kalshi is the one open lead:</b> heavy favourites on game lines, mostly alt spreads. NFL +4.7% ±2.6 on 270 bets; then a pre-registered test on fresh college data came in at +1.1% ±2.8 on 300. Pooled, about +3% ±1.9. Promising but not proven: the next test is forward, on prices recorded from now on.</li>
+<li><b>The lead lives in "power-only" rows.</b> Kalshi bets the calculator flagged power-only made +4.8% (NFL, 275) and +3.0% (college, 308); Kalshi bets with no flag at all lost (−13.6% on 46, −22.9% on 23). Use the "Kalshi lead only" toggle to see the pattern.</li>
+<li><b>Sportsbook props are the second lead.</b> A soft book's prop priced against every other book returned +6.6% ±2.2, on overs (+5.4%) and unders (+8.1%) alike. It mirrors the exchange result: on props the exchanges are right, so a sportsbook's outlier prop price is the one to take. Game lines lose (−5.4%). Limits are the catch: books cut back accounts that win.</li>
+<li><b>Fills are not the problem on Kalshi.</b> 97–98% of prices were still there five minutes later, often with thousands of contracts resting.</li>
+</ul>
+</div></details>
+      <details class="li acc"><summary>Fees used</summary><div class="accb"><dl class="fees">
+        <dt style="--vc:var(--kalshi)">Kalshi</dt><dd>Taker 0.07 × P(1−P) a contract (×1; MLB series are 0.5 but postseason events bill 1), rounded up per order.</dd>
+        <dt style="--vc:var(--polymarket)">Polymarket US</dt><dd>Taker 0.0695 × P(1−P).</dd>
+        <dt style="--vc:var(--novig)">Novig</dt><dd>Pregame straight bets: no fee.</dd>
+        <dt style="--vc:var(--prophetx)">ProphetX</dt><dd>2% of net winnings per market.</dd>
+        <dt style="--vc:var(--book)">Sportsbooks</dt><dd>No fee: the price is the payout. Their limits are not shown: soft books publish none, and they limit accounts that win.</dd>
+      </dl></div></details>
+      <details class="li acc"><summary>Flags on +EV prices</summary><div class="accb"><ul>
+        <li><b>Kalshi lead</b>: a Kalshi game line, fair above 75%, EV at least 2% after the fee. NFL +4.7% ±2.6, college +1.1% ±2.8. Promising, not proven.</li>
+        <li><b>book-prop lead</b>: a sportsbook's player prop at EV 2% to 8%. 3,642 bets returned +6.6% ±2.2; EVs of 8% or more lost (stale books). Found after looking, so not proven.</li>
+        <li><b>low limit</b>: a player prop that Pinnacle, the sharpest book, caps at $250. US sportsbooks limit props tightly too, and per account (no feed can show your own limit), so type the full stake on the slip and check it is accepted before betting the other side.</li>
+        <li><b>Only $X at Novig</b> (prop arbs): the dollars resting at the exchange side's price. Above that, the rest fills at a worse price or not at all, so keep the exchange stake at or under it.</li>
+        <li><b>power-only</b>: +EV under the power devig but not the multiplicative one, so the edge depends on the devig choice. Shown, not hidden.</li>
+        <li><b>thin</b>: fewer than 4 sportsbooks in the fair price. <b>dispersed</b>: the books disagree by over 8 points. <b>small</b>: under $10 resting at that price. <b>stale</b>: the venue's quote is over 2 minutes old. "Hide risky" hides these.</li>
+        <li><b>longshot</b>: fair chance under 25%. In the backfill, such bets won 2 of 28 against 3.4 expected.</li>
+      </ul></div></details>
+      <details class="li acc"><summary>What's Kelly?</summary><div class="accb">
+        <p>Kelly sizes each bet by its edge: stake = bankroll × (fair chance × decimal odds − 1) ÷ (decimal odds − 1). The bigger the edge, the bigger the bet; with no edge it bets nothing. Example: a fair chance of 52% at +110 (2.10) gives (0.52 × 2.10 − 1) ÷ 1.10 = 8.4% of bankroll at full Kelly, 2.1% at quarter Kelly.</p>
+        <p>Full Kelly grows a bankroll fastest only if the fair chances are exactly right. They are estimates from the sportsbooks' prices, so full Kelly overbets and swings hard. Most bettors use a fraction; quarter Kelly is common. Set the bankroll to the money you keep for betting, not everything you have.</p>
+        <p>Flat amount bets the same stake on every pick, whatever its edge.</p>
+      </div></details>
+      <details class="li acc"><summary>Bet links</summary><div class="accb">
+        <p>Tiles that open a bet slip land with the pick already on it (Novig, ProphetX, DraftKings, FanDuel, bet365, Hard Rock game lines, BetMGM props). The rest open the game (Caesars, BetMGM game lines, Bovada, Kalshi). Links hand over to an app only from a browser that allows it, such as Safari; an app's built-in browser may keep them.</p>
+      </div></details>
+      <details class="li acc"><summary>How tracking works</summary><div class="accb"><ul>
+        <li><b>Track</b> saves the bet with the stakes on the card when you tapped it. If you bet a different amount, change the stake on the pending card.</li>
+        <li id="trkhow"><b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. Mark each result yourself once the game is over, and undo it if you need to.</li>
+        <li><b>Profit is after fees</b>: a won leg pays stake × (decimal − 1), less ProphetX's 2% of winnings; a push or void gives the stake back. Novig settles a voided market at fair value, so mark those by hand.</li>
+        <li><b>Expected</b>: an arb's is the profit it locks in at its smaller payout; a +EV bet's is its stake × EV.</li>
+      </ul></div></details>
+        </div>
+    <p class="hint">MarketSlap is not affiliated with, endorsed by or operated by any venue shown here.</p>
+  </section>
+  <footer class="sitefoot"><p>Information only, not betting advice. Prices move between scans, so check the venue before you bet, and only bet where it is legal for you.</p><p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="mailto:support@marketslap.com">support@marketslap.com</a></p></footer>
+</main>
+
+<nav class="tabbar gut" aria-label="Views"><div class="tabs-in">
+  <button type="button" data-view="arbs" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4"/><path d="M3 8h13"/><path d="M17 20l4-4-4-4"/><path d="M21 16H8"/></svg>Arbs<span class="badge num" id="narbs"></span></button>
+  <button type="button" data-view="ev" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg>+EV<span class="badge num" id="nev"></span></button>
+  <button type="button" data-view="track" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Tracker<span class="badge num" id="ntrack"></span></button>
+  <button type="button" data-view="learn" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>Learn</button>
+  <button type="button" data-view="set" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Settings</button>
+</div></nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle" hidden><div class="sheet-in" id="sheetin"></div></div>
+
+<script>
+// Tracker storage on the site, behind the small slice of the artifact
+// database API the app uses (collection("bets") with onSnapshot, and
+// doc(id).set/update/delete): the member's account when signed in
+// (remoteDb), this browser otherwise (localDb). siteBoot decides, once it
+// knows who is reading; the app waits on __siteDbReady.
+window.__siteDbReady = new Promise(r => { window.__siteDbResolve = r; });
+function remoteDb() {
+  let cache = {}, timer = null;
+  const subs = new Set();
+  const emit = () => { const snap = { docs: Object.entries(cache).map(([id, v]) => ({ id, data: () => v })) }; subs.forEach(f => f(snap)); };
+  const load = async () => {
+    const r = await fetch("/api/tracker", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json(); cache = Object.fromEntries((j.bets || []).map(b => [b.id, b.doc])); emit();
+  };
+  const send = async body => {
+    const r = await fetch("/api/tracker", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || "HTTP " + r.status); e.code = j.code; throw e; }
+    return j;
+  };
+  return { collection: () => ({
+    onSnapshot(cb, err) {
+      subs.add(cb); load().catch(e => err && err(e));
+      // Results land overnight; pick them up while the page stays open.
+      if (!timer) timer = setInterval(() => { if (document.visibilityState === "visible") load().catch(() => {}); }, 300e3);
+      return () => subs.delete(cb);
+    },
+    doc: id => ({
+      set: async v => { const j = await send({ op: "set", id, doc: v }); cache[id] = j.doc; emit(); },
+      update: async p => { const j = await send({ op: "update", id, patch: p }); cache[id] = j.doc; emit(); },
+      delete: async () => { await send({ op: "delete", id }); delete cache[id]; emit(); },
+    }),
+  }) };
+}
+function localDb() {
+  const KEY = "ms-tracker";
+  localStorage.setItem(KEY + "-probe", "1"); localStorage.removeItem(KEY + "-probe");
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
+  const subs = new Set();
+  const emit = () => { const all = read(); const snap = { docs: Object.entries(all).map(([id, v]) => ({ id, data: () => v })) }; subs.forEach(f => f(snap)); };
+  const writeAll = all => {
+    try { localStorage.setItem(KEY, JSON.stringify(all)); }
+    catch (e) { const err = new Error("storage full"); err.code = "quota_exceeded"; throw err; }
+    emit();
+  };
+  return { collection: () => ({
+    onSnapshot(cb) { subs.add(cb); setTimeout(emit, 0); return () => subs.delete(cb); },
+    doc: id => ({
+      set: async v => { const all = read(); all[id] = v; writeAll(all); },
+      update: async p => { const all = read(); all[id] = { ...(all[id] || {}), ...p }; writeAll(all); },
+      delete: async () => { const all = read(); delete all[id]; writeAll(all); },
+    }),
+  }) };
+}
+</script>
+<script>
+// Data: inlined at build time (scripts/ev-board.mjs). A hosted copy beside a
+// data.json refreshes itself from it (poll() at the end); the artifact keeps
+// its snapshot.
+let ROWS = [];
+let ARBS = [];
+let SCANNED = "";
+const appLink = function appLink(u, st) {
+  if (!u || !st) return u;
+  return String(u)
+    .replace(/^https:\/\/(?:www\.|sports\.)?(?:[a-z]{2}\.)?betmgm\.com\/([a-z]{2})\/(?!sportsapp\/)/, `https://www.${st}.betmgm.com/$1/sportsapp/`)
+    .replace(/^https:\/\/sportsbook\.caesars\.com\/(?!us\/|ca\/)/, `https://sportsbook.caesars.com/us/${st}/bet/`)
+    .replace(/^https:\/\/[a-z]{2}\.sportsbook\.fanduel\.com\//, "https://sportsbook.fanduel.com/")
+    .replace(/^https:\/\/www\.(?:[a-z]{2}\.)?bet365\.com\//, `https://www.${st}.bet365.com/`);
+};
+const isSlip = u => /[?&]outcomes=|addToBetslip|sportsbookredirect\?(?:.*&)?bs=[^&]*~|addtobetslip|%2Fautofill%2F|\/autofill\/|betslip|betmgm\.com\/[a-z]{2}\/(sportsapp\/)?sports\?options=/i.test(u ?? "");
+const trackProfit = function trackProfit(legs, outcomes) {
+  const p = legs.reduce((s, l, i) => s + (outcomes[i] === "win" ? l.stake * (l.decNet - 1) : outcomes[i] === "loss" ? -l.stake : 0), 0);
+  return Math.round(p * 100) / 100;
+};
+const VENUES = [["kalshi", "Kalshi"], ["polymarket", "Polymarket US"], ["novig", "Novig"], ["prophetx", "ProphetX"], ["book", "Sportsbooks"]];
+const BOOKS = { draftkings: "DraftKings", fanduel: "FanDuel", betmgm: "BetMGM", williamhill_us: "Caesars", fanatics: "Fanatics", hardrockbet: "Hard Rock",
+  espnbet: "theScore Bet", betrivers: "BetRivers", ballybet: "Bally Bet", fliff: "Fliff", bovada: "Bovada", betonlineag: "BetOnline", betus: "BetUS", mybookieag: "MyBookie", bet365: "bet365" };
+const VNAME = { ...Object.fromEntries(VENUES), ...BOOKS };
+// Venue logos, inlined by ev-board.mjs from ev/logos (initials badges where there is none).
+const LOGO = {"ballybet":"data:image/jpeg;base64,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","bet365":"data:image/jpeg;base64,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","betmgm":"data:image/jpeg;base64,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","betonlineag":"data:image/jpeg;base64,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","betrivers":"data:image/jpeg;base64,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","betus":"data:image/jpeg;base64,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","bovada":"data:image/jpeg;base64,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","draftkings":"data:image/jpeg;base64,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","espnbet":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/+EAekV4aWYAAE1NACoAAAAIAAGHaQAEAAAAAQAAABoAAAAAAASShgAHAAAAIgAAAFCgAQADAAAAAQABAACgAgAEAAAAAQAAAgCgAwAEAAAAAQAAAgAAAAAAQVNDSUkAAABQU1ZDMjJPV1JCVlpXTFRSSVRFRzVHRExJVf/bAEMABQMEBAQDBQQEBAUFBQYHDAgHBwcHDwsLCQwRDxISEQ8RERMWHBcTFBoVEREYIRgaHR0fHx8TFyIkIh4kHB4fHv/bAEMBBQUFBwYHDggIDh4UERQeHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHv/AABEIAGAAYAMBIgACEQEDEQH/xAAdAAACAgMBAQEAAAAAAAAAAAAACAQHAwUGAQkC/8QARBAAAQIEBAEJBAUICwAAAAAAAQIDAAQFEQYHEiETCBQXMVFWYZTSIkFxkRUWIzKBNkJicoKhotNGVGRldHWTlbGy0f/EABwBAAICAwEBAAAAAAAAAAAAAAQFAwYBAgcACP/EADwRAAEDAgMEBQkFCQAAAAAAAAEAAgMEEQUSIQYTMUEUFZGx0QcWUVJhgaHB0hciMlOiM0JUY3GCk8Lx/9oADAMBAAIRAxEAPwCitUGqMGuDXH0FvlRMiz6oNUYNcGuPb5eyLPqg1R2OUWWeI8yauuVpCES8lLkc7n3geEzfqG26ln3JH4kDeGnwfya8u6Mwg1aXmq/NAe05NulDd/BtBAA8CVfGEmJbS0eHuyPN3egcffyCNp8OlnFxoPakmKrdZAgCweoj5x9FZHLTL6SQES+CsPJA7ae2o/MgmMszl3gKYQUPYLw6oH+7Wh/wmEfn5Df9ke0IzqR/rBfObVaPNUPbiTk+5X1hlQRQPot5XU9T3lNEfs7o/hhYc/8AKJeWExIvtVtqoyFQWtEulxGiYQUgE6gPZI3HtC256hDjDdqqOvkETbtceRHzF0LUYZLA3MdQqw1Qaow64NUP98gMiwa4NURtfjBrhP0hF5FJ1x+mEuPvIZZSVuuKCEJH5yibAfMxE1+MbLCtRZpmKKTU5lJWxKTzD7qQL3ShxKj+4GMOqSGkhZbGCdV9HMqcHyeBsB0zDsohIUw0FTLgG7r6hdxZ7bq/cAPdHUxHps7KVGQYn5GYbmZWYbS6y62q6VoULhQPvBESI41LI+R5e/iTqra1oaABwSz8pbPTFmDcdjC2GmZWTTLy7bz0zMy/EU8VgmyASBpA2J3N7ja0XflhiOZr+XtCrdZ5tLz89ItPvtoVpSFKF9gTcA9dvdeJ2LcI4ZxXKCVxJQ5CqNJ+5zhkKUj9VXWn8CIqfEvJcy4qQWulqq1EdP3ebzXFbB/VcCtvgRDbf0E9OyJzcjhxcBe/xB70NkmY9zgbg8uFldvO5X+sM/6g/wDYSrlq4lTVs1maOw6FsUeSQ2dKrjiu/aK/h4Y/CNJnTkJinLuRcrTMy3W6E2oByaZQUOMAmwLjdzYX21Akdtop7XFjwLC6eCUVUcucWI4Wse30d6X1tTI9u7c2yka4NfjEfXBri29ISrIo+uDXEXiQa4R9IRm7UrXHSYHwNi/Gxm/qrQ5mqcz0c4LSkJDeq+m5UR16T1dkclrh7eQzhz6KybNZdbs9W55yYBPWWkfZI/6rP7UA4hiZpYc7dSp6emEj7Hgqiy1pHKawAyJSg4fqCqeFauYzamHmAb3OkFy6L/okRaMznbmhhGiqq2YeUplKe2tCHJuUqCEAKUbCzaiom58YYew7BFUcqDLrEGZOAJai4dnpOWmJefRNLbmlKQh5KULTbUkGxBUCNrRWOsI6qUb+NoB4nUH4FM9y6JpyOK3OT+bWFMzpSZXQHJlmblAkzMnNNhDrYVeytiQpJIIuCfG0d9FKclvJicyvkanP1ydlZqs1IIQpMsVFphpFyEhRAKiSbk2A2AHbF1wvq2wtmcITdqmiLi0Z+K02O0SS8E1xNSSlUkadMc4Chtw+GrVf8I+W6F+wn9UQ8fLUzHlMNZdu4RlJhJrNeRwlISfaalb/AGiz2araB23V2QinEiy7PB0ULnH949yX11nOA9Ck64NfjEbiQcSH/SEBu1F4njBxPGIvEg4kIOlI3dqVxPGGbyJ5UzOEsNU7CmK8Oqep8gymXl5ym2DiUJ6tbaiAo/pBQv2XijMlcNsYuzGptInWi7I+2/NpCim7SEkkXG4udI27YZjoSy17vq8696opW022+GYTM2lq2uc4jN90DTUjm4a6J1huDVNUwyxEAcNf+K2aHyj8naoylQxgxIuHrbnpd1hSfiSnT8jG8GdGVJRrGYOG7f49F/leKKGSeWo/o+rzr3qg6E8te76vOveqKkfKLgXJkvY36k1Gz9b6W9p8Fb9X5Q+TtNbUpzG0jMqA2RKNuPqPw0JI/fFP5lcsOTEq7J4AoL7j6hpTP1MBCEeKWkklX7RT8DHvQnlr3fV5171QdCWWtvyeV5171RJH5SMBabmOQ+5v1LV2z1ceDm9p8EqGJMQVfEdbmq3Xag/P1CaXrefeN1KPuHYABsANgNhGu4njHQ5vS1DpuYtXpeHZUStPknRLpSHFLutIAWbqJP3r/KOT4njHVaLEW1FOyZoLQ4AgHiARexsqvNTmORzCbkGyl8TxjziRF4njBxPGCelKPdqLxDBrh1+hPK/umx5l71wdCeV/dNjzL3rjjf2o4d+W/sb9St3mzUes34+CUPB+Lq9hKoOz+H57mUy81wVucJCyUXBt7QNtwOrsjqenHM7vOvyjHohlOhPK/umx5l71xrqrlfkrSnENVSl0eQccTqQmZqS2ioA2uApwXEAy7b4DXS5pKMveeZYwnvJUzMFroW2bMGj+pHyS+dOGZ3edflGPRHnTjmd3nX5Rn0RfAwJkCTYIw3/vR/mxMqWV+SlMDJqVLo8kH06mTMVNbfEHanU4LjcdXbGp2m2fBDThxuf5TPFbDDa+1+kfqKXvpxzO7zr8mx6I9GeOZ4N/rOvb+xseiL3OBcgevThq3+dH+bGWby7yJlH1MTUrQJd5IBLbtXUlQBFxsXb7gg/AiM+cmAXt1cf8TPFY6trv4j9RShzc2/NzT01MOKcfecU44s9alKJJP4kmMesw3iMBZBrWlCG8OKUohKQKySSTsAPtY3nQnlf3TY8y/wCuGT/KTQwgB0Mg9wH+yHGzkz9Q9p958Ek/Eg4kOv0J5X902PMveuDoTyv7pseZe9cafajh35b+xv1LPmzUes34+CsOCCCOGq6ohXsxUVDHHKIn2KfhlvFMpQJYS7ki5NiXbVYEKJXcdTjh2G50w0I2MVVP5CYFnalNVCYcrapmadU88sT1tSlKKifu9pizbMYjS4dLLLOSCW5W2BNr8To5p4C2hB1S3EqeWoa1rBpe51t8j3Kj83qIaRRpFqoZX03CAm5sJTPMVIzblki6khsK7CDv2W98bfG9Kmaxm/ScH0Wh/WeSwlSGZZck7MiXS8EoBWpSyRp9paLgb7Wi4KJkVl/S6tLVIStQnXZZYcbRNzZcb1A3BKbC+46jtH4rOROCKtWp2rzrlaVNzr633lpnrXUokn83q36otke1uHtLQXu+611jZxGZ1hexkLtGgj8Y46WSs4VObmw1I5jgP7ban2clx2Gsvkztdk5Wr5G0imSDjgD839OqdLSdySEBd1H3W8Yn8pGh4Iw1heZxSrDFPm65PTjbTa5lbqkqUQSolIWNghJFhYDaOxwXk9g/CeIWK5SxUlzjCVhvnE3xEDUkpJtYb2J+cbnH2A6DjZdONd52tFPdLrLTT2hClG19Qsb/AHbfAmEjtoYus4pd6/dN42zi/O1nSP0NhfUD2aIwUDujPblGY8L27dGj28lzmA8qMFtUWi1aoYUp7VaSyzMulpToS29YL2SVkbG3XfqizIIIqlbX1FbIXzPLuNrkm1+QvwCawwMhbZgsiCCCA1Kv/9k=","fanatics":"data:image/jpeg;base64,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","fanduel":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/+EAekV4aWYAAE1NACoAAAAIAAGHaQAEAAAAAQAAABoAAAAAAASShgAHAAAAIgAAAFCgAQADAAAAAQABAACgAgAEAAAAAQAAAgCgAwAEAAAAAQAAAgAAAAAAQVNDSUkAAABIWEJYNkRTSllTT09YRlNTVkdGVjRKVlFJSf/bAEMABQMEBAQDBQQEBAUFBQYHDAgHBwcHDwsLCQwRDxISEQ8RERMWHBcTFBoVEREYIRgaHR0fHx8TFyIkIh4kHB4fHv/bAEMBBQUFBwYHDggIDh4UERQeHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHv/AABEIAGAAYAMBIgACEQEDEQH/xAAcAAACAwEBAQEAAAAAAAAAAAAAAwQHCAkGBQH/xAA4EAABAwMCAwYEAgoDAAAAAAABAgMEAAUSBhEHIWEIEyIxMkFRcYGhFGIVFjNCUmNykbGykqLD/8QAGwEAAwEBAQEBAAAAAAAAAAAAAAQFBgIBBwP/xAAvEQABBAECBAMGBwAAAAAAAAABAAIDEgQFERMhMbEGUWEVQYGRodEWIiNxweHw/9oADAMBAAIRAxEAPwCrc6M6j5daMutfb7r5VRSM6M6j5daMutF0UUjOjOo+XWjLrRdFFIzozqPl1oy60XRRSM6M6j5daMutF0UUjOjOo+XWjLrRdFEnKjKkZ0Z0pdNUT8qbFZflSER4rLr7yzsltpBWpXyA5mra7N/CW18Qmp12vVwkNwoMhLJix9kqdUUhW5X+6nntsBufiK1hpPSOmtKxPwun7NDt6NtlKab8a/6lnxK+pNQNR8RRYjzE1tnD4BV8LRZMhoe47NKxjYeDPEu8IDjGl5MZsjfOatMf7KOX2r1UTs08QHkZPTbDHPwVJcUfs3WvypKQSSAB5mvH8Q9f2HTOlLtcRd7cubFjLWxGElBW47tshITvufFtUL8S5876xNA39N/5Vb2JiRN3eT81jqBw21DcuIk/RFpdgz7hAz795t1QYTgBl4infkSE+XnU2/cGOJdnQpx7TEiU2OecJxD/ANknL7VcfY/Zs8LT1z1BcrxAVervKUlSHJKO9DaCeZBO4KllSuvKtChSVAEEEHyNN53iLJxcgxtAIHI7g8z7/ql8XRYJ4bkkE/Qe5c2pbMiJIXGlMOx30HZTbqChafmDzFKyrohqvSWm9UwzF1BZodwb22SXW/Gj+lY8ST8iKyj2j+Edq4fR4d5sdwkLhTZJY/CSPEppWJVulfunkRsRuPiapad4jiy3iJzauPxCSzNFkx2l7TuAqdyoypGdGdX7qPRIy60ZdaRlRlSt01Rap7C09ComqbYVeNLseQkdClaT/qKujjPd7zYeF9+vOn3EN3GFG75pa2wsJAUMzseR8OXnWU+x5qFFo4vtW91wJau8RyLzPLvBs4j/AFUPrW0bxb411tEy2TElcaYwth1I90LSUn7GsHrLRFqPEcNwdj9+y1mmEyYdQeY3C53an1rqrUbqnL9qK4zgT6HZBDY+SBskfQV8RbLrTaHVsLbQ5vgtTZAVt57HbnXQHRfCrQWk2UC06chF9IA/FSUd++oj3zXuR9NhWf8At0TT+tem7aDshiA68EjyGbgT/wCdXcHW455xBDHs3z6fQfdSsrTHxRGWR+5/3vWet0+4B+lff0zrPVOnHUrsWoblA2PoakK7s/NB3SfqK81lU6wW2Ve73Cs0FBXKnSER2QP4lq2H9t9/pVyQsc03G49VLjDg4V6roBwRvN61Bwtsd61C6h64zGC64tDQbCklasDsOW5TieVU726J6EWvS9tCvE5IkSCOiUpSD/3NaGsFtj2axQbRFG0eFGbjt8tvChISP8Vjbtj6hTdeLZtjSwpq0Q2452PLvF7uL+ykD6VhtGaJdRu0bAbn7d1qdRJjw6k8zsFTuXWjLrSMqMq3l1k6JGVGVJz6UZ9KVumqL6Vjukuz3mFdoC+7lwn0SGVfBaFBQ+4rpFofUULVekrbqK3qBjz46XUjfcoJ9SD1SrcH5VzLz6VozsZ8Tm7PeF6CvMjCFcXe8tq1nk3IPm30C9ht+YfmqFruKZ4eI3q3sqmlz8J9D0PdXl2jNfam4e6RYvOn7NEnNuPdzIkSFKKYpI8BKE7ZAncb7gA7DnvWKuIOuNQ66vaLvqSW3Iktshhvu2UtpQ2CVBIA6qPM7mui98tcC92eXabpFblQpbSmn2ljktJGxHT5+xrn/wAdeGs/hpq79HuOGTa5eTtuknzW2DzSr4LTuAfY7gjz2Cfh+aAbsLQH+fmExqsUpFgfy+S8LlWkuxXw+cm3h7X9yYIiw8o9tCh+0eI2W4OiQSkH4qPwqqeBvC+78S9SiMylyNZ4ywbhOx5Np88EexcI8h7eZ6790/aLfYbJEs9qjIiwYbSWmWkDklI/yfcnzJO9M63qQZGYGHmevoP77L8dMwi53Fd0HRRtZX+DpbSty1Dcl4xYEdTy/irYckjqo7AdTXN2/wB3l3u+TrzPXnLnSFyHj+ZaiT9Bvt9Kvztm8TkXS6J0BZpGcSA6HLm4g8nHx6Wt/cI8z+Ygfu1m/Ou9CxTBEZHdXdlzqk/FfQdB3TsqMqTn0oz6VdupdEjOjOkZdaMutK3TNE/Ov1t1SFpWhSkqSQUqSdiCPIg+xqPl1oy60XXtFuDswcb4+soDOldTykt6ljoxZdWQBcEAeofzAPUn39Q9wIHbvsq5fD2z31pOSrbcC0vYeSHkEb/8kI/vWMY8h6O+2/HdW082oLbcQopUhQO4II5gg+4rQFp48saw4XXjh/xJUQ/JhKRCvKG8t3UeJrvkJG++SU+NI5+4HMmDLgGDIbkQjlvzHfZVI8kSxGKTr5rVvCBiwtcNLA5puExCtr8Fp9tpocgVpBUSfMq333J5k1WXad43xtF297TGmpSHdTSEbOOIIIt6CPUf5hHpT7eo+wOftLdoLU2meD0fQ9ljoYnMuOpRc1qyUywo5BKE/wAYJUMjuANthv5VBJkvyZDkiQ84886srcccWVKWoncqJPMkn3NcY2knjGSbmN+Xr+66mzv0w2Prt8k1x5bjinHFqWtZKlKUdyonmST7mvzOkZdaMutaG6k0T86M6Rl1oy60XXlEjOjOkZUZUrdNUT86M6RlRlRdFE/OjPrSMqMqLoon5UZ0jKjKi6KJ+dGdIyoyouiifnRnSMqMqLoov//Z","fliff":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/+EAekV4aWYAAE1NACoAAAAIAAGHaQAEAAAAAQAAABoAAAAAAASShgAHAAAAIgAAAFCgAQADAAAAAQABAACgAgAEAAAAAQAAAgCgAwAEAAAAAQAAAgAAAAAAQVNDSUkAAABITERPWTIzSFJZUExQNk40R0VaQ1ZMNk9DSf/bAEMABQMEBAQDBQQEBAUFBQYHDAgHBwcHDwsLCQwRDxISEQ8RERMWHBcTFBoVEREYIRgaHR0fHx8TFyIkIh4kHB4fHv/AAAsIAGAAYAEBEQD/xAAcAAABBAMBAAAAAAAAAAAAAAADAgQFBgEHCAD/xAA8EAABAwIDBAYFCgcAAAAAAAABAAIDBBEFITEGEhNBBwgUIlFhUnGRwtIYIzIzU4GTlOHiJUNFpLHB0f/aAAgBAQAAPwDlaOC5R+AAEkxWSHsuDZAc23JBLcykGO+iQYisCLySuHZJc2yEWq0xRZ6Iroha4Q3x91CFPI76Lbob6Gocfqz7Eg4bUW+rPsXmYdUc4z7Fl2Gz/Zn2JtJSSMPeaQhOjsEJzLofDKuDYcsgsiLkstpiSBZbl6BujXCtre2HEu0fM8PcETw3W975HwW6o+rtsoWA7tf+MPhSvk67KejX/jD4Vj5Ouyno1/4w+FYf1dtlAwndr9Pth8K0Z1hOjXCtjxROw3tFp+IHiV4d9G1rZDxWhp4rPcPNB4a8Yb8lcWRhF4A8FmCNvEGfNdO9VANY3ENBcxe8um4Xx8MZjRL34/SC9vx+kEiV8fDdmNFyr1xt10WGWI1m91ckTs+dd60lkKK2HyVmBAS2OJyTiGIb4K2z0QbXS7OccR0vH427o/dta/l5rbDelysDB/Cnafb/AKJDumKrb/SXfmP0QZemmqjaScIP5j9qi6zrAPhBa7Cf7n9q1B0x9Ih2zFOOydnEG/8AzN7e3reQ8FqR8G84kBZbAfBFEHkpN5AbmkskN7BSVGblu8t4dCmx1DtThWJUdSXRSfNmGZusbu9Y+Y8RzUtPslWYHij8NxKLcmjzBBu2RvJzTzB/RWXBMDp32uxp+5WyLZ2kFIXcGM5egFyp000YptscUZEA1gqDYNFgteGN7uaLHTC2YXjABdDLQFmqcbEIdMb5cwpSjd32+F1071Ws21p84/eW+9p9naLaDDGw1ADJ4xeCYDvRn/YPMLWraWfB659HXM4csZ+5w5EHmCp+PEKfsZG+NPFcp9MzmTbZ4oRmDUFUHgNaLpIACw9o3So+q7oIRZYw/NDbHuuvbNPaIO4jb+K6Q6s2JU1PUVNM+QNkkDHNBOoF7/5XT1JOyWnDmkHJah6wOKSUOGU80TtyRsxAcNbbpyXPdVt9jrHOZHiM7R5EKpYtWTYhUSVNTI6SWQ7znOOZKjHghpTd58QgveBfNMKt17p7EwuNjyRuEPWiU0RDlbNlcTqMPqo54JXxvYQQ5psQV0/0U9IsWK07KSse1lWG6XsJB4j/AIobrDTsqMFgLSDeb3Sua6qnvM71prI3d1CZSPFimM0gzzTCaYZ3KYVE5IsCrDGx29knTY+dk4iYGp5A4M0NlLYTjctHM2SKRzHNN2uabEHyVn2l27lxzAoKWpB7TFJdzxo8WIv5FUmWYOcTdMqyQBhKhpJO8bFM6h2t1HVLrDVR73Z6q5wuBTuJ4t5LL5GgXCB2m5OeQRYpgdCjCQhmqH2kBtiU3qJi5pzUe45kkplVSDOxUZUyixuo6SUAlXenJAR3PyyQnyjS6b3zOqJHJu+tE7UbW5prU1ZadUIVZI7xQ5agHVM5nXBUZVuyIUZK7vL/2Q==","hardrockbet":"data:image/jpeg;base64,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","kalshi":"data:image/jpeg;base64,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","mybookieag":"data:image/jpeg;base64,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","novig":"data:image/jpeg;base64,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","polymarket":"data:image/jpeg;base64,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","prophetx":"data:image/jpeg;base64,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","williamhill_us":"data:image/jpeg;base64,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"};
+const group = v => v in BOOKS ? "book" : v;   // the four exchanges, or "book" for any sportsbook
+// Venue badges: initials on the venue's colour (the same in both themes).
+const VSTYLE = { kalshi: ["K", "#00b46a", "#fff"], polymarket: ["P", "#2d5cf6", "#fff"], novig: ["N", "#101216", "#fff"], prophetx: ["X", "#0d1410", "#3ddc84"],
+  bet365: ["365", "#126e51", "#ffdf1b"], fanduel: ["FD", "#1493ff", "#fff"], draftkings: ["DK", "#141414", "#9ae64a"], betmgm: ["MGM", "#b8975a", "#111"],
+  williamhill_us: ["CZR", "#0b3d2e", "#d9bd72"], hardrockbet: ["HR", "#5b2d90", "#fff"], espnbet: ["SCR", "#0a2a6b", "#fff"], fanatics: ["F", "#d50032", "#fff"],
+  betrivers: ["BR", "#1b365d", "#fff"], ballybet: ["BB", "#c4001b", "#fff"], fliff: ["FL", "#6d3cff", "#fff"], bovada: ["BOV", "#b40e2a", "#fff"],
+  betonlineag: ["BOL", "#222428", "#fff"], betus: ["BUS", "#0a3d91", "#fff"], mybookieag: ["MB", "#e85d00", "#fff"] };
+const NFL = { "Arizona Cardinals": ["ARI", "#97233F", "#fff"], "Atlanta Falcons": ["ATL", "#A71930", "#fff"], "Baltimore Ravens": ["BAL", "#241773", "#fff"],
+  "Buffalo Bills": ["BUF", "#00338D", "#fff"], "Carolina Panthers": ["CAR", "#0085CA", "#fff"], "Chicago Bears": ["CHI", "#0B162A", "#F26522"],
+  "Cincinnati Bengals": ["CIN", "#FB4F14", "#000"], "Cleveland Browns": ["CLE", "#311D00", "#FF3C00"], "Dallas Cowboys": ["DAL", "#003594", "#fff"],
+  "Denver Broncos": ["DEN", "#FB4F14", "#002244"], "Detroit Lions": ["DET", "#0076B6", "#fff"], "Green Bay Packers": ["GB", "#203731", "#FFB612"],
+  "Houston Texans": ["HOU", "#03202F", "#fff"], "Indianapolis Colts": ["IND", "#002C5F", "#fff"], "Jacksonville Jaguars": ["JAX", "#006778", "#fff"],
+  "Kansas City Chiefs": ["KC", "#E31837", "#FFB81C"], "Las Vegas Raiders": ["LV", "#000000", "#C4C9CC"], "Los Angeles Chargers": ["LAC", "#0080C6", "#FFC20E"],
+  "Los Angeles Rams": ["LAR", "#003594", "#FFD100"], "Miami Dolphins": ["MIA", "#008E97", "#fff"], "Minnesota Vikings": ["MIN", "#4F2683", "#FFC62F"],
+  "New England Patriots": ["NE", "#002244", "#fff"], "New Orleans Saints": ["NO", "#D3BC8D", "#101820"], "New York Giants": ["NYG", "#0B2265", "#fff"],
+  "New York Jets": ["NYJ", "#125740", "#fff"], "Philadelphia Eagles": ["PHI", "#004C54", "#fff"], "Pittsburgh Steelers": ["PIT", "#FFB612", "#101820"],
+  "San Francisco 49ers": ["SF", "#AA0000", "#fff"], "Seattle Seahawks": ["SEA", "#002244", "#69BE28"], "Tampa Bay Buccaneers": ["TB", "#D50A0A", "#fff"],
+  "Tennessee Titans": ["TEN", "#0C2340", "#4B92DB"], "Washington Commanders": ["WAS", "#5A1414", "#FFB612"] };
+// Same rules as ev/calc.mjs: power-only informs, it does not hide.
+const HIDING = new Set(["longshot", "thin", "dispersed", "stale", "small"]);
+const leadOf = x => x.lead !== undefined ? x.lead || null
+  : x.venue === "kalshi" && x.family !== "prop" && x.p > 0.75 && x.evNet >= 0.02 ? "kalshi"
+  : x.venue in BOOKS && x.venue !== "bet365" && x.family === "prop" && x.evNet >= 0.02 && x.evNet < 0.08 ? "book-prop" : null;
+const isLead = x => !!leadOf(x);
+const LEADNAME = { kalshi: "Kalshi lead", "book-prop": "Book-prop lead" };
+const SPORT = { americanfootball_nfl: "NFL", americanfootball_ncaaf: "College", baseball_mlb: "MLB" };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pct = (x, d = 1) => `${x >= 0 ? "+" : "−"}${Math.abs(100 * x).toFixed(d)}%`;
+const am = a => a > 0 ? `+${a}` : `${a}`.replace("-", "−");
+const money = x => { const r = Math.round(x * 100) / 100; return "$" + (r >= 1000 ? Math.round(r).toLocaleString() : Number.isInteger(r) ? String(r) : r.toFixed(2)); };
+const smoney = x => (x < -0.004 ? "−" : x > 0.004 ? "+" : "") + money(Math.abs(x));
+// Stake rounding: st.round is 1 or 5 (dollars) or 0 (exact cents). A stake that
+// rounds to nothing shows as one unit rather than vanishing.
+const rnd = x => !(x > 0) ? 0 : !st.round ? Math.round(x * 100) / 100 : Math.max(st.round, Math.round(x / st.round) * st.round);
+// Track ids: the same bet tracked twice is one document.
+const h32 = (str, seed) => { let h = seed >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
+const hid = str => h32(str, 2166136261) + h32(str, 3735928559);
+const aid = a => "arb-" + hid(`${a.event}|${a.market}|${a.subject ?? a.who}|${a.point}|${a.legs.map(l => `${l.venue}:${l.side}`).join("|")}`);
+const eid = x => "ev-" + hid(`${x.event}|${x.market}|${x.subject}|${x.point}|${x.side}|${x.venue}`);
+const dayKey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+function when(c) {
+  const d = new Date(c); if (isNaN(d)) return "";
+  const now = new Date(), tm = new Date(now); tm.setDate(now.getDate() + 1);
+  const t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const day = dayKey(d) === dayKey(now) ? "Today" : dayKey(d) === dayKey(tm) ? "Tomorrow" : d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+  return `${day} · ${t}`;
+}
+// A quote's age NOW: its age when scanned plus the time since the scan (the board may be hours old).
+const seenS = s => s == null ? null : Math.round(s + Math.max(0, (Date.now() - Date.parse(SCANNED)) / 1000));
+const age = s => s == null ? "" : s < 90 ? `seen ${s}s ago` : s < 90 * 60 ? `seen ${Math.round(s / 60)} min ago` : s < 48 * 3600 ? `seen ${Math.round(s / 3600)} h ago` : `seen ${Math.round(s / 86400)} days ago`;
+const vlogo = v => { if (LOGO[v]) return `<img class="vlogo" src="${LOGO[v]}" alt="" width="36" height="36" decoding="async">`;
+  const [t, c, f] = VSTYLE[v] || [String(VNAME[v] || v).slice(0, 2).toUpperCase(), "#3a3f4b", "#fff"];
+  return `<span class="vlogo${t.length > 2 ? " sm" : ""}" style="--c:${c};--t:${f}" aria-hidden="true">${esc(t)}</span>`; };
+const badge = name => { const t = NFL[name]; return t ? `<span class="tb" style="--c:${t[1]};--t:${t[2]}" aria-hidden="true">${t[0]}</span>` : ""; };
+function matchup(x) {
+  if (x.sport === "americanfootball_nfl" && NFL[x.away] && NFL[x.home])
+    return `<div class="mu">${badge(x.away)}<span>${esc(x.away.split(" ").at(-1))}</span><span class="at">@</span>${badge(x.home)}<span>${esc(x.home.split(" ").at(-1))}</span></div>`;
+  return `<div class="mu"><span>${esc(x.game)}</span></div>`;
+}
+const metaLine = x => `${esc(SPORT[x.sport] || "")}${SPORT[x.sport] ? " · " : ""}${esc(when(x.commence))}`;
+const chips = (f, cls = "") => f.map(x => `<span class="flag${cls}">${esc(x)}</span>`).join("");
+
+// appLink and isSlip are ev/owls.mjs's own, injected by ev-board.mjs.
+const href = u => appLink(u, $("state").value);
+// One leg: venue badge, the pick, and an odds tile that opens the bet (stake under the price).
+function legRow(l, stakeHtml, subParts, linkable = true) {
+  const u = linkable ? l.link : null, slip = u && isSlip(u), name = VNAME[l.venue] || l.venue;
+  const face = `<span class="o num">${am(l.am)}</span><span class="s num">${stakeHtml}</span>`;
+  const tile = u ? `<a class="odds" href="${esc(href(u))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${slip ? "Bet slip" : "Game page"} at ${name}: ${l.label} ${am(l.am)}`)}">${face}<span class="arr" aria-hidden="true">↗</span></a>`
+    : `<div class="odds">${face}</div>`;
+  const sub = [esc(name), ...subParts, linkable ? (u ? (slip ? "opens bet slip" : "opens game") : "no link") : ""].filter(Boolean).join(" · ");
+  return `<div class="leg">${vlogo(l.venue)}<div class="lt"><div class="sel">${esc(l.label)}</div><div class="sub">${sub}</div></div>${tile}</div>`;
+}
+
+// Every venue the board knows (listed even when a scan has no price there), plus any other in the data.
+let ALLV = [];
+const st = { off: new Set(), toff: new Set(), pair: [], view: "arbs", sport: "", evv: "", tkind: "", shownA: 40, shownE: 40, round: 1, db: null, dbState: "wait", bets: new Map(), busy: new Set() };
+const SETTINGS = ["amode", "emode", "bank", "frac", "flat", "total", "tmax", "awin", "ewin"];
+try {
+  const s = JSON.parse(localStorage.getItem("evboard2") || "{}");
+  if (Array.isArray(s.off)) st.off = new Set(s.off);
+  if (Array.isArray(s.toff)) st.toff = new Set(s.toff);
+  if (Array.isArray(s.pair)) st.pair = s.pair.filter(v => typeof v === "string").slice(-2);
+  else if (Array.isArray(s.books)) st.off = new Set((s.knownBooks || []).filter(b => !s.books.includes(b)));   // older saves listed the books that were on
+  if (s.state) $("state").value = s.state;
+  if (["ev", "arbs", "track", "learn", "set"].includes(s.view)) st.view = s.view;
+  if ([0, 1, 5].includes(s.round)) st.round = s.round;
+  if (typeof s.sport === "string") st.sport = s.sport;
+  if (typeof s.evv === "string") st.evv = s.evv;
+  for (const k of SETTINGS) if (s[k] != null) $(k).value = s[k];
+} catch {}
+const save = () => { try { localStorage.setItem("evboard2", JSON.stringify({ off: [...st.off], toff: [...st.toff], pair: st.pair, state: $("state").value, view: st.view, round: st.round, sport: st.sport, evv: st.evv,
+  ...Object.fromEntries(SETTINGS.map(k => [k, $(k).value])) })); } catch {} };
+const onBook = v => !st.off.has(v);
+// Bet types, one setting for both views (st.toff: the types turned OFF). A
+// market is one type (moneyline, spread, total, team total, or a prop group)
+// and one period (full game, or a half or quarter). Alternate lines are
+// already the main line at their point (lines.mjs canon), so they need no type.
+const TYPES = [["Game lines", [["ml", "Moneyline"], ["spread", "Spread"], ["total", "Total"], ["tt", "Team total"]]],
+  ["Player props", [["pass", "Passing"], ["rush", "Rushing"], ["rec", "Receiving"], ["td", "Touchdowns"], ["oprop", "Other props"]]],
+  ["Period", [["full", "Full game"], ["part", "Halves & quarters"]]]];
+const GAMEK = TYPES[0][1].map(t => t[0]), PROPK = TYPES[1][1].map(t => t[0]), ALLT = TYPES.flatMap(g => g[1].map(t => t[0]));
+const PARTRE = /_(h1|h2|q\d)$/;
+function btype(m) {
+  const b = String(m).replace(PARTRE, "");
+  if (b === "h2h") return "ml"; if (b === "spreads") return "spread"; if (b === "totals") return "total"; if (b === "team_totals") return "tt";
+  if (/^player_(tds|anytime_td|1st_td|last_td)/.test(b)) return "td";
+  if (/^player_pass/.test(b)) return "pass";
+  if (/^player_(reception|rush_reception)/.test(b)) return "rec";
+  if (/^player_rush/.test(b)) return "rush";
+  return "oprop";
+}
+const typeOn = m => !st.toff.has(btype(m)) && !st.toff.has(PARTRE.test(m) ? "part" : "full");
+function syncTypes() {
+  const html = TYPES.map(([g, ts]) => `<div><h3>${g}</h3><div class="chips wrap">${ts.map(([k, n]) =>
+    `<label class="chip tg"><input type="checkbox" data-bt="${k}" ${st.toff.has(k) ? "" : "checked"}>${n}</label>`).join("")}</div></div>`).join("")
+    + `<div class="acts"><button type="button" class="btn" data-btq="all">All types</button><button type="button" class="btn quiet" data-btq="game">Game lines only</button><button type="button" class="btn quiet" data-btq="props">Props only</button></div>`;
+  for (const id of ["atypes", "etypes"]) $(id).innerHTML = html;
+  const n = ALLT.filter(k => !st.toff.has(k)).length;
+  document.querySelectorAll(".btsum").forEach(e => { e.textContent = n === ALLT.length ? "All" : `${n} of ${ALLT.length}`; });
+}
+// Kickoff window, one setting for both views: "" any, "N" kickoff within N hours
+// from now (games already started are left out), ">N" more than N hours away.
+// Judged against the clock, so it stays right as the page ages.
+const inWin = c => { const w = $("awin").value, h = (Date.parse(c) - Date.now()) / 3600e3;
+  return !w || (w[0] === ">" ? h > Number(w.slice(1)) : h > 0 && h <= Number(w)); };
+
+function show(v) {
+  st.view = v;
+  for (const b of document.querySelectorAll(".tabbar button")) b.setAttribute("aria-selected", String(b.dataset.view === v));
+  for (const k of ["arbs", "ev", "track", "learn", "set"]) $(`v-${k}`).hidden = v !== k;
+  stateHint(); save(); window.scrollTo(0, 0);
+}
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-view]"); if (b) show(b.dataset.view); });
+const stateHint = () => { const none = !$("state").value; $("nostate").hidden = !none || !(st.view === "arbs" || st.view === "ev"); $("statepick").classList.toggle("need", none); };
+
+// Rounding: the two switches act like a pair (turning one on turns the other
+// off; both off = exact cents).
+const syncRound = () => { $("r1").checked = st.round === 1; $("r5").checked = st.round === 5; };
+function onRound(b) {
+  const u = b.id === "r5" ? 5 : 1;
+  st.round = b.checked ? u : st.round === u ? 0 : st.round;
+  syncRound(); save(); renderArbs(); render();
+}
+
+function trkBtn(id) {
+  if (!st.db) return "";
+  const d = st.bets.get(id), on = !!d;
+  return `<button type="button" class="btn trk" data-trk="${esc(id)}" aria-pressed="${on}">${on ? (d.status === "settled" ? "Settled ✓" : "Tracked ✓") : "Track"}</button>`;
+}
+// Sport chips with counts, from the list the other filters leave.
+function sportChips(el, list) {
+  const n = k => list.filter(x => !k || x.sport === k).length;
+  el.innerHTML = [["", "All"], ...Object.entries(SPORT)].filter(([k]) => !k || n(k) || st.sport === k)
+    .map(([k, name]) => `<button type="button" class="chip" data-sport="${k}" aria-pressed="${st.sport === k}">${name} <span class="ct num">${n(k)}</span></button>`).join("");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest?.("[data-sport]"); if (!b) return;
+  st.sport = b.dataset.sport; st.shownA = st.shownE = 40; save(); renderArbs(); render();
+});
+
+// ---- Arbs ----
+const STALE_S = 300;
+const DEEP = new Set(["novig", "prophetx"]);
+// Prop arbs: the dollars resting at the exchange side's price (limit: Novig, ProphetX, Kalshi report
+// it; sportsbooks publish none), and Pinnacle's maximum stake on the prop (propLimit), a guide to how
+// tightly books cap it. LOW_LIMIT matches ev/calc.mjs.
+const LOW_LIMIT = 250;
+const exSize = (a, i) => a.family === "prop" && !(a.legs[i].venue in BOOKS) && a.legs[i].limit != null ? a.legs[i].limit : null;
+const lowLimit = x => x.propLimit != null && x.propLimit <= LOW_LIMIT;
+// The market in words: "Keon Coleman 2.5 receptions", "1st Half Spread 3.5", "Baltimore Ravens Team Total 20.5".
+const PERIOD = { h1: "1st Half ", h2: "2nd Half ", q1: "1st Quarter " };
+const MKT = { h2h: "Moneyline", spreads: "Spread", totals: "Total", team_totals: "Team Total" };
+function mktTitle(a) {
+  const m = /^(h2h|spreads|totals|team_totals)(?:_(h1|h2|q1))?$/.exec(String(a.market).replace(/^alternate_/, "").replace(/_alternate$/, ""));
+  if (!m) return a.legs[0].label.replace(/\s*\b(Over|Under|Yes|No)\b\s*/, " ").replace(/\s+/g, " ").trim();
+  const per = PERIOD[m[2]] || "", pt = a.point == null || m[1] === "h2h" ? "" : ` ${Math.abs(a.point)}`;
+  return m[1] === "team_totals" ? `${a.who ? a.who + " " : ""}${per}Team Total${pt}` : `${per}${MKT[m[1]]}${pt}`;
+}
+// One side in words: "Over 2.5", "Yes", or the team line as quoted ("Carolina Panthers +9.5").
+// NFL by nickname ("Ravens @ Bills"), so a row's game fits a phone; college as listed.
+const shortGame = a => a.sport === "americanfootball_nfl" && NFL[a.away] && NFL[a.home] ? `${a.away.split(" ").at(-1)} @ ${a.home.split(" ").at(-1)}` : a.game;
+const pickOf = l => (/\b(Over|Under)\s+-?[\d.]+/.exec(l.label) || /\b(Yes|No)\b/.exec(l.label) || [l.label])[0];
+const shortAge = s => !(s >= 0) ? "" : s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`;
+function arbRow(a, T) {
+  const id = aid(a), s = arbStakes(a, T), tot = s[0] + s[1], pmin = Math.min(...s.map((x, i) => x * a.legs[i].decNet)) - tot;
+  const fi = firstLeg(a), ageMax = seenS(Math.max(...a.legs.map(l => l.ageS ?? 0))), tk = st.bets.get(id);
+  return `<button type="button" class="arow" data-arb="${esc(id)}" aria-label="${esc(`${(100 * a.ret).toFixed(1)}% arb, ${a.game}, ${mktTitle(a)}: details`)}">
+    <span class="ret${a.ret < 0.01 ? " lo" : ""}">${(100 * a.ret).toFixed(1)}<small>%</small></span>
+    <span class="amain"><span class="ag">${esc(shortGame(a))}</span><span class="amk">${esc(mktTitle(a))}</span>
+      <span class="ameta"><span>${esc(when(a.commence))}</span>${SPORT[a.sport] ? `<span class="spt">${SPORT[a.sport]}</span>` : ""}<span><b class="${pmin < 0 ? "neg" : ""}">${smoney(pmin)}</b> on ${money(tot)}</span>${tk ? `<span class="tkd">Tracked ✓</span>` : ""}${a.legs.map((l, i) => { const z = exSize(a, i);
+        return z != null && s[i] > z + 0.005 ? `<span class="lowlim">Only ${money(z)} at ${esc(VNAME[l.venue] || l.venue)}</span>` : ""; }).join("")}${lowLimit(a) ? `<span class="lowlim">Low limit</span>` : ""}</span></span>
+    <span class="alogos">${vlogo(a.legs[fi].venue)}${vlogo(a.legs[1 - fi].venue)}<span class="aage${ageMax > STALE_S ? " old" : ""}" title="${esc(`Older price ${age(ageMax)}`)}">${shortAge(ageMax)}</span></span>
+  </button>`;
+}
+
+// ---- The detail sheet: both sides, editable odds and stakes (a price that moved can be typed in), locks, profit ----
+let SH = null;
+const am2d = x => x > 0 ? 1 + x / 100 : 1 - 100 / x;
+// A typed price keeps the leg's fee as a share of the winnings: exact for ProphetX's 2%, close for Kalshi's and Polymarket's per-contract fee.
+const netOf = (l, x) => x === l.am ? l.decNet : 1 + (am2d(x) - 1) * (l.dec > 1 ? (l.decNet - 1) / (l.dec - 1) : 1);
+const LOCK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
+function openArb(id) {
+  const a = ARB_BY.get(id); if (!a) return;
+  const k = bookLeg(a);
+  SH = { id, a, am: a.legs.map(l => l.am), st: arbStakes(a, stakeT()), lock: [false, false], anchor: k >= 0 ? k : firstLeg(a), gone: false };
+  $("sheet").hidden = false; document.body.style.overflow = "hidden"; drawSheet(); $("sheet").scrollTop = 0;
+  $("sheet").querySelector(".back")?.focus();
+}
+function closeSheet() { if (!SH) return; const id = SH.id; SH = null; $("sheet").hidden = true; document.body.style.overflow = ""; renderArbs();
+  document.querySelector(`[data-arb="${CSS.escape(id)}"]`)?.focus(); }
+const shNet = () => SH.a.legs.map((l, i) => netOf(l, SH.am[i]));
+// The other side follows the side last edited, so both pay the same, unless it is locked.
+function rebalance() { const dn = shNet(), j = SH.anchor, k = 1 - j; if (!SH.lock[k]) SH.st[k] = rnd(SH.st[j] * dn[j] / dn[k]); }
+function drawSheet() {
+  const a = SH.a, fi = firstLeg(a), other = 1 - fi, ex = a.legs.map(l => !(l.venue in BOOKS)), nm = i => esc(VNAME[a.legs[i].venue] || a.legs[i].venue);
+  const side = i => { const l = a.legs[i], u = l.link, name = VNAME[l.venue] || l.venue, slip = u && isSlip(u), logo = `${vlogo(l.venue)}<span class="bkn">${esc(name)}</span>`;
+    return `<div class="side">
+      ${u ? `<a class="bk" href="${esc(href(u))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${slip ? "Bet slip" : "Game page"} at ${name}`)}">${logo}</a>` : `<span class="bk">${logo}</span>`}
+      ${i === fi && ex[i] ? `<span class="first">Bet first</span>` : ""}
+      <span class="pick">${esc(pickOf(l))}</span>
+      <label class="fld"><span class="lab">Odds</span><input class="bigin num" type="text" autocomplete="off" data-sam="${i}" value="${am(SH.am[i])}" aria-label="Odds at ${esc(name)}"></label>
+      <div class="fld"><span class="lab">Stake</span><div class="srow"><span class="money">$<input class="bigin stk num" type="number" min="0" step="any" inputmode="decimal" data-sst="${i}" value="${SH.st[i]}" aria-label="Stake at ${esc(name)}"></span><button type="button" class="lock" data-lock="${i}" aria-pressed="${SH.lock[i]}" aria-label="Lock the ${esc(name)} stake">${LOCK}</button></div></div>
+      ${u ? `<a class="open" href="${esc(href(u))}" target="_blank" rel="noopener noreferrer">${slip ? "Open bet slip" : "Open game"} ↗</a>` : `<span class="open dim">No link</span>`}
+      ${exSize(a, i) != null ? `<span class="sub avail" data-avail="${i}"></span>` : ""}
+      <span class="sub" data-age="${l.ageS ?? ""}">${esc(age(seenS(l.ageS)))}</span>
+    </div>`; };
+  const tip = !ex[fi] ? "" : ex[other] ? `Bet ${nm(fi)} first and check it filled at its price before betting ${nm(other)}.`
+    : `Bet ${nm(fi)} first and check it filled at its price for the full stake. If less filled, lower its stake here and ${nm(other)} follows.`;
+  const flags = [];
+  if (a.legs.some(l => l.ageS != null && l.ageS > STALE_S)) flags.push("stale leg");
+  if (a.family === "prop" && a.ret > 0.03) flags.push("check player is active");
+  if (a.ret > 0.10) flags.push("suspect");
+  if (lowLimit(a)) flags.push("low limit");
+  const limTip = a.propLimit == null ? "" : `Pinnacle caps this prop at ${money(a.propLimit)}.${lowLimit(a) ? " Sportsbooks usually limit props this low or lower, and per account:" : " Sportsbooks set their own limits per account:"} type the full stake on the bet slip first and check it is accepted.`;
+  $("sheetin").innerHTML = `
+    <div class="shead"><button type="button" class="back" data-close>‹ Arbs</button><span id="shtrk" class="trk">${trkBtn(SH.id)}</span></div>
+    <div class="stitle"><span class="meta">${metaLine(a)}</span>${matchup(a)}<span class="amk" id="stitle">${esc(mktTitle(a))}</span></div>
+    <p class="gone" id="shgone" hidden>This arb was not in the latest scan: check both prices before betting.</p>
+    <div class="ring" id="shring"><b id="shret"></b><span>return</span></div>
+    <div class="duo">${[fi, other].map(side).join("")}</div>
+    <div class="sumbox"><div class="row"><span class="lab">Profit</span><span class="pv" id="shp"></span></div>
+      <div class="row"><span class="sm" id="shpay"></span><span class="sm" id="shtot"></span></div>
+      ${!a.legs.some(l => DEEP.has(l.venue)) && a.payout != null ? `<div class="row"><span class="sm">Max payout at these prices</span><span class="sm">$${Math.round(a.payout).toLocaleString()}</span></div>` : ""}</div>
+    ${tip ? `<p class="tip">${tip}</p>` : ""}
+    ${limTip ? `<p class="tip">${limTip}</p>` : ""}
+    ${flags.length ? `<div class="flags">${chips(flags)}</div>` : ""}
+    <div class="acts"><button type="button" class="btn quiet" data-sreset>Reset prices and stakes</button></div>`;
+  updateSheet();
+}
+function updateSheet() {
+  const dn = shNet(), S = 1 / dn[0] + 1 / dn[1], ret = 1 / S - 1, tot = SH.st[0] + SH.st[1], pay = SH.st.map((x, i) => x * dn[i]);
+  const pmin = Math.min(...pay) - tot, pmax = Math.max(...pay) - tot;
+  $("shret").textContent = `${(100 * ret).toFixed(2)}%`; $("shring").classList.toggle("bad", ret < 0);
+  $("shp").textContent = pmax - pmin < 0.005 ? smoney(pmin) : `${smoney(pmin)} to ${smoney(pmax)}`; $("shp").classList.toggle("neg", pmin < 0);
+  const a = SH.a, fi = firstLeg(a);
+  $("shpay").textContent = `Pays ${[fi, 1 - fi].map(i => money(pay[i])).join(" | ")}`; $("shtot").textContent = `Staked ${money(tot)}`;
+  for (const e of $("sheet").querySelectorAll("[data-sst]")) if (e !== document.activeElement) e.value = SH.st[Number(e.dataset.sst)];
+  for (const e of $("sheet").querySelectorAll("[data-sam]")) e.classList.toggle("moved", SH.am[Number(e.dataset.sam)] !== a.legs[Number(e.dataset.sam)].am);
+  for (const e of $("sheet").querySelectorAll("[data-lock]")) e.setAttribute("aria-pressed", String(SH.lock[Number(e.dataset.lock)]));
+  for (const e of $("sheet").querySelectorAll("[data-avail]")) { const i = Number(e.dataset.avail), z = exSize(a, i), over = SH.st[i] > z + 0.005;
+    e.textContent = over ? `Only ${money(z)} available at this price: lower the stake` : `${money(z)} available at this price`; e.classList.toggle("over", over); }
+  $("shtrk").innerHTML = trkBtn(SH.id); $("shgone").hidden = !SH.gone;
+}
+document.addEventListener("click", e => { const r = e.target.closest?.("[data-arb]"); if (r) openArb(r.dataset.arb); });
+$("sheet").addEventListener("click", e => {
+  if (e.target.closest("[data-close]")) return closeSheet();
+  const l = e.target.closest("[data-lock]"); if (l) { SH.lock[Number(l.dataset.lock)] = !SH.lock[Number(l.dataset.lock)]; return updateSheet(); }
+  if (e.target.closest("[data-sreset]")) { const id = SH.id; SH = null; openArb(id); }
+});
+$("sheet").addEventListener("input", e => {
+  const t = e.target; e.stopPropagation();
+  if (t.dataset.sst != null) { const i = Number(t.dataset.sst); SH.st[i] = Math.max(0, Number(t.value) || 0); SH.anchor = i; rebalance(); updateSheet(); }
+  if (t.dataset.sam != null) { const i = Number(t.dataset.sam), x = Number(String(t.value).replace(/[−–]/g, "-").replace(/^\+/, "").trim());
+    if (Number.isFinite(x) && Math.abs(x) >= 100) { SH.am[i] = x; rebalance(); updateSheet(); } }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && SH) closeSheet(); });
+// Which side to bet first: the exchange side (its resting order can go); with
+// two exchange sides, the one with less size at its price; else either.
+const firstLeg = a => { const ex = a.legs.map(l => !(l.venue in BOOKS)); if (ex[0] !== ex[1]) return ex[0] ? 0 : 1;
+  const s = a.legs.map(l => l.limit ?? Infinity); return s[1] < s[0] ? 1 : 0; };
+// Stakes that pay the same either way. "total": T across both legs; "book": T on
+// the sportsbook leg, which only an arb with exactly one sportsbook leg has
+// (two sportsbooks, or two exchanges, split T as a total).
+const bookLeg = a => { const b = a.legs.map(l => l.venue in BOOKS); return b[0] !== b[1] ? (b[0] ? 0 : 1) : -1; };
+const arbStakes = (a, T) => {
+  const inv = a.legs.map(l => 1 / l.decNet), S = inv[0] + inv[1];
+  const k = bookLeg(a);
+  if ($("amode").value !== "book" || k < 0) return inv.map(i => rnd(T * i / S));
+  return inv.map((i, j) => rnd(j === k ? T : T * i / inv[k]));
+};
+// The slider runs 10 to the chosen max; typing a bigger stake is always allowed.
+function syncSlider() {
+  const mx = Math.max(20, Number($("tmax").value) || 2000), r = $("totalr");
+  r.max = mx; r.step = r.min = mx > 5000 ? 50 : 10; r.value = Math.min(mx, Math.max(10, Number($("total").value) || 10));
+}
+const stakeT = () => Math.max(1, Number($("total").value) || 100);
+const labels = () => { const b = $("amode").value === "book"; $("totallab").textContent = b ? "Sportsbook stake" : "Total stake"; $("amodenote").hidden = !b;
+  const flat = $("emode").value === "flat"; document.querySelectorAll(".kk").forEach(e => { e.hidden = flat; }); document.querySelector(".ff").hidden = !flat; };
+// Pair (Arbs only): one book picked = every arb with that book on one side;
+// two = only arbs between those two. A third pick replaces the older one; a
+// book turned off in "Your books" leaves the pair.
+const pairOk = (a, P = st.pair) => P.every(v => a.legs.some(l => l.venue === v));
+function syncPair(arbs) {
+  const P = st.pair, nm = v => VNAME[v] || v;
+  $("pairsum").textContent = P.length ? P.map(nm).join(" + ") : "Any";
+  // What a tap would show: with one picked, that book and this one; with two, the newer pick and this one (the older is swapped out).
+  const cnt = v => arbs.filter(a => pairOk(a, P.includes(v) || !P.length ? [v] : [P.at(-1), v])).length;
+  $("apair").innerHTML = `<p class="hint">${P.length === 0 ? "Pick one book to see every arb with it on one side, or two to see only arbs between those two."
+      : P.length === 1 ? `Arbs with ${esc(nm(P[0]))} on one side. Pick a second book to see only arbs between the two (counts show how many).`
+      : `Only arbs between ${esc(nm(P[0]))} and ${esc(nm(P[1]))}. Tap one to drop it, or another book to pair it with ${esc(nm(P[1]))} instead (counts show how many).`}</p>
+    <div class="chips wrap">${ALLV.filter(onBook).map(v => { const n = cnt(v), on = P.includes(v);
+      return `<button type="button" class="chip pv${n || on ? "" : " none"}" data-pairv="${esc(v)}" aria-pressed="${on}">${vlogo(v)}${esc(nm(v))} <span class="ct">${n}</span></button>`; }).join("")}</div>
+    ${P.length ? `<div class="acts"><button type="button" class="btn quiet" data-pairv="">Clear pair</button></div>` : ""}`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest?.("[data-pairv]"); if (!b) return;
+  const v = b.dataset.pairv;
+  st.pair = !v ? [] : st.pair.includes(v) ? st.pair.filter(x => x !== v) : [...st.pair, v].slice(-2);
+  st.shownA = 40; save(); renderArbs();
+});
+
+function renderArbs() {
+  const T = stakeT(), min = Number($("minret").value) / 100, exch = $("exch").checked, fresh = $("fresh").checked, q = $("aq").value.trim().toLowerCase(), k = $("asort").value;
+  st.pair = st.pair.filter(onBook);
+  const pre = ARBS.filter(a => a.legs.every(l => onBook(l.venue)) && inWin(a.commence) && typeOn(a.market) && a.ret >= min - 1e-9 && (!exch || a.legs.some(l => !(l.venue in BOOKS)))
+    && (!fresh || a.legs.every(l => l.ageS == null || l.ageS <= STALE_S)) && (!q || `${a.game} ${a.legs[0].label} ${a.legs[1].label}`.toLowerCase().includes(q)));
+  syncPair(pre.filter(a => !st.sport || a.sport === st.sport));
+  const base = pre.filter(a => pairOk(a));
+  sportChips($("asports"), base);
+  const r = base.filter(a => !st.sport || a.sport === st.sport);
+  const val = a => k === "commence" ? -Date.parse(a.commence) : k === "profit" ? (a.payout ?? 1e9) * a.margin : a.ret;
+  r.sort((x, y) => val(y) - val(x));
+  $("narbs").textContent = ARBS.length || "";
+  $("acount").textContent = `${r.length} of ${ARBS.length} arbs`;
+  $("aempty").hidden = r.length > 0;
+  $("acards").innerHTML = r.slice(0, st.shownA).map(a => arbRow(a, T)).join("");
+  $("amore").hidden = r.length <= st.shownA;
+}
+$("amore").addEventListener("click", () => { st.shownA += 40; renderArbs(); });
+
+// ---- +EV ----
+function renderStrip() {
+  $("strip").innerHTML = VENUES.map(([k, name]) => {
+    const all = ROWS.filter(r => group(r.venue) === k), pos = all.filter(r => r.evNet > 0), clean = pos.filter(r => !r.flags.some(f => HIDING.has(f))), leads = all.filter(isLead).length;
+    const best = clean.reduce((a, r) => Math.max(a, r.evNet), -Infinity);
+    return `<button type="button" class="tile" data-evv="${k}" aria-pressed="${st.evv === k}" aria-label="${esc(`${st.evv === k ? "Show all venues" : `Show ${name} only`}: ${clean.length} clean +EV`)}" style="--vc:var(--${k})"><span class="v">${name}</span><span class="big">${clean.length}</span>
+      <span class="s2">clean +EV${leads ? ` · ${leads} lead` : ""}${clean.length ? ` · best ${pct(best)}` : ""}</span></button>`;
+  }).join("");
+}
+// "Your books": one list in Settings; the chips on Arbs and +EV show how many are on.
+function syncBooks() {
+  $("bkl").innerHTML = `<div class="acts"><button type="button" class="btn" data-bk="all">All on</button><button type="button" class="btn quiet" data-bk="none">All off</button></div>`
+    + ALLV.map(k => `<label class="bkit">${vlogo(k)}<span>${esc(VNAME[k] || k)}</span><input type="checkbox" data-bkv="${esc(k)}" ${onBook(k) ? "checked" : ""} aria-label="${esc(VNAME[k] || k)}"></label>`).join("");
+  bkSum();
+}
+const bkSum = () => { const n = ALLV.filter(onBook).length; document.querySelectorAll(".bksum").forEach(e => { e.textContent = n === ALLV.length ? `All ${n}` : n === 0 ? "None" : `${n} of ${ALLV.length}`; }); };
+document.addEventListener("click", e => {
+  const b = e.target.closest?.("[data-evv]"); if (!b) return;
+  st.evv = st.evv === b.dataset.evv ? "" : b.dataset.evv; st.shownE = 40; save(); renderStrip(); render();
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest?.("[data-bk]"); if (!b) return;
+  st.off = new Set(b.dataset.bk === "all" ? [] : ALLV); syncBooks(); save(); st.shownA = st.shownE = 40; renderArbs(); render();
+});
+// Bet types: the chip opens its view's panel; the quick buttons set the whole list.
+document.addEventListener("click", e => {
+  const b = e.target.closest?.("[data-types]");
+  if (b) { const p = $(b.dataset.types), open = p.hidden; p.hidden = !open; b.setAttribute("aria-expanded", String(open)); return; }
+  const q = e.target.closest?.("[data-btq]"); if (!q) return;
+  st.toff = new Set(q.dataset.btq === "game" ? PROPK : q.dataset.btq === "props" ? GAMEK : []);
+  syncTypes(); save(); st.shownA = st.shownE = 40; renderArbs(); render();
+});
+
+function evCard(x) {
+  const lead = leadOf(x), s = evStake(x);
+  return `<article class="card">
+    <div class="ctop"><span class="meta">${metaLine(x)}</span><span class="pill ${x.evNet >= 0 ? "good" : "bad"} num">${pct(x.evNet)} EV</span></div>
+    ${matchup(x)}
+    <div class="legs">${legRow(x, s > 0 ? money(s) : "—", [age(seenS(x.ageS))])}</div>
+    <div class="facts"><span>Fair <b>${(100 * x.p).toFixed(1)}%</b></span><span>Price <b>${(100 * x.price).toFixed(1)}¢</b></span><span><b>${x.n}</b> books</span>${s > 0 ? `<span>${stakeLab()} <b>${money(s)}</b></span>` : ""}</div>
+    ${lead || x.flags.length || st.db ? `<div class="cfoot"><div class="flags">${lead ? `<span class="flag lead">${LEADNAME[lead]}</span>` : ""}${chips(x.flags)}</div>${trkBtn(eid(x))}</div>` : ""}
+  </article>`;
+}
+// +EV stake: Kelly f = (p x decNet - 1) / (decNet - 1) of the bankroll, times the
+// chosen fraction (nothing at no edge), or a flat amount; then rounded.
+const FRAC = { 1: "Full Kelly", 0.5: "½ Kelly", 0.25: "¼ Kelly", 0.125: "⅛ Kelly" };
+const stakeLab = () => $("emode").value === "flat" ? "Stake" : FRAC[$("frac").value] || "Kelly";
+function evStake(x) {
+  if ($("emode").value === "flat") return rnd(Math.max(0, Number($("flat").value) || 0));
+  const f = (x.p * x.decNet - 1) / (x.decNet - 1);
+  return f > 0 ? rnd((Number($("bank").value) || 0) * Number($("frac").value) * f) : 0;
+}
+function render() {
+  const slip = $("slip").checked, lead = $("lead").checked, min = Number($("minev").value) / 100, clean = $("clean").checked, longs = $("longs").checked, q = $("q").value.trim().toLowerCase(), k = $("sort").value;
+  const base = ROWS.filter(x => onBook(x.venue) && inWin(x.commence) && typeOn(x.market) && (!st.evv || group(x.venue) === st.evv) && x.evNet >= min - 1e-9
+    && (!lead || isLead(x)) && (!slip || isSlip(x.link))
+    && (longs || !x.flags.includes("longshot")) && (!clean || !x.flags.some(f => f !== "longshot" && HIDING.has(f)))
+    && (!q || `${x.label} ${x.game}`.toLowerCase().includes(q)));
+  sportChips($("esports"), base);
+  const r = base.filter(x => !st.sport || x.sport === st.sport);
+  const val = x => k === "commence" ? -Date.parse(x.commence) : k === "stake" ? evStake(x) : x[k] ?? 0;
+  r.sort((a, b) => val(b) - val(a));
+  $("nev").textContent = ROWS.filter(x => x.evNet > 0).length || "";
+  $("count").textContent = `${r.length} of ${ROWS.length} prices${st.evv ? ` · ${VNAME[st.evv] || st.evv} only (tap its tile again for all)` : ""}`;
+  $("empty").hidden = r.length > 0;
+  $("cards").innerHTML = r.slice(0, st.shownE).map(evCard).join("");
+  $("more").hidden = r.length <= st.shownE;
+}
+$("more").addEventListener("click", () => { st.shownE += 40; render(); });
+
+// One listener for every setting and filter: rounding and books have their own
+// rules; tracker stake boxes save on change, not on every keystroke.
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.classList.contains("tst")) return;
+  if (t.id === "r1" || t.id === "r5") return onRound(t);
+  if (t.dataset.bkv) { t.checked ? st.off.delete(t.dataset.bkv) : st.off.add(t.dataset.bkv); bkSum(); }
+  if (t.id === "totalr") $("total").value = t.value;
+  if (t.id === "total" || t.id === "tmax") syncSlider();
+  if (t.id === "state") stateHint();
+  if (t.dataset.bt) { t.checked ? st.toff.delete(t.dataset.bt) : st.toff.add(t.dataset.bt); syncTypes(); }
+  if (t.hasAttribute("data-win")) document.querySelectorAll("[data-win]").forEach(x => { x.value = t.value; });
+  labels();
+  st.shownA = st.shownE = 40; save(); renderArbs(); render();
+});
+
+// ---- Tracker (db collection "bets"; scripts/track-settle.mjs settles it on results) ----
+let ARB_BY = new Map(), EV_BY = new Map();
+const baseDoc = x => ({ trackedAt: new Date().toISOString(), scannedAt: SCANNED, sport: x.sport, event: x.event, game: x.game, home: x.home ?? null, away: x.away ?? null,
+  commence: x.commence, market: x.market, subject: x.subject ?? null, who: x.who ?? null, point: x.point ?? null, family: x.family ?? null, status: "pending" });
+const legOf = (l, stake) => ({ venue: l.venue, side: l.side, label: l.label, am: l.am, dec: l.dec, decNet: l.decNet, stake });
+function trackDoc(id) {
+  if (SH && SH.id === id) { const a = SH.a, dn = shNet(); return { kind: "arb", ...baseDoc(a), ret: 1 / (1 / dn[0] + 1 / dn[1]) - 1,
+    legs: a.legs.map((l, i) => ({ ...legOf(l, SH.st[i]), am: SH.am[i], dec: am2d(SH.am[i]), decNet: dn[i] })) }; }
+  if (ARB_BY.has(id)) { const a = ARB_BY.get(id), s = arbStakes(a, stakeT()); return { kind: "arb", ...baseDoc(a), ret: a.ret, legs: a.legs.map((l, i) => legOf(l, s[i])) }; }
+  const x = EV_BY.get(id); if (!x) return null;
+  return { kind: "ev", ...baseDoc(x), evNet: x.evNet, p: x.p, legs: [legOf(x, evStake(x) || rnd(st.round || 1))] };
+}
+const msg = t => { $("tmsg").textContent = t; };
+async function write(id, f) {
+  if (!st.db || st.busy.has(id)) return;
+  st.busy.add(id);
+  try { await f(st.db.collection("bets").doc(id)); msg(""); }
+  catch (e) { msg(e?.code === "quota_exceeded" ? "Storage is full: remove some settled bets." : e?.code === "invalid_argument" ? "This view can't save changes." : "Couldn't save that. Try again in a moment."); }
+  finally { st.busy.delete(id); }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest?.("[data-trk]"); if (!b) return;
+  const id = b.dataset.trk, d = st.bets.get(id);
+  if (d && d.status === "settled") { show("track"); return; }
+  if (d) write(id, r => r.delete());
+  else { const doc = trackDoc(id); if (doc) write(id, r => r.set(doc)); }
+});
+
+const staked = d => d.legs.reduce((s, l) => s + (Number(l.stake) || 0), 0);
+const outsOf = d => d.results?.map(r => r.outcome) ?? [];
+const expected = d => d.kind === "arb" ? Math.min(...d.legs.map(l => l.stake * l.decNet)) - staked(d) : d.legs[0].stake * (d.evNet ?? 0);
+const OC = { win: "Won", loss: "Lost", push: "Push", void: "Void" };
+function trackCard(id, d) {
+  const done = d.status === "settled", outs = outsOf(d), profit = done ? trackProfit(d.legs, outs) : null, begun = Date.parse(d.commence) < Date.now();
+  const head = d.kind === "arb" ? `Arb ${(100 * (d.ret ?? 0)).toFixed(2)}%` : `+EV ${pct(d.evNet ?? 0)}`;
+  const leg = (l, i) => legRow(l, done ? money(l.stake)
+      : `<input class="tst" type="number" min="0" step="any" inputmode="decimal" value="${l.stake}" data-id="${esc(id)}" data-i="${i}" aria-label="Stake on ${esc(l.label)}">`,
+    [done && outs[i] ? `<span class="oc ${outs[i]}">${OC[outs[i]] || outs[i]}</span>` : ""], false);
+  const acts = done ? `<button type="button" class="btn quiet" data-res="${esc(id)}|undo">Undo result</button>`
+    : (d.kind === "arb" ? d.legs.map((l, i) => `<button type="button" class="btn" data-res="${esc(id)}|w${i}">${esc(VNAME[l.venue] || l.venue)} side won</button>`).join("")
+      : `<button type="button" class="btn" data-res="${esc(id)}|w0">Won</button><button type="button" class="btn" data-res="${esc(id)}|l0">Lost</button>`)
+      + `<button type="button" class="btn" data-res="${esc(id)}|p">Push / void</button><button type="button" class="btn quiet" data-res="${esc(id)}|rm">Remove</button>`;
+  return `<article class="card">
+    <div class="ctop"><span class="meta">${metaLine(d)}</span>${done ? `<span class="pill ${profit >= 0 ? "good" : "bad"} num">${smoney(profit)}</span>` : `<span class="pill kind">${head}</span>`}</div>
+    ${matchup(d)}
+    <div class="legs">${d.legs.map(leg).join("")}</div>
+    <div class="facts"><span>Staked <b>${money(staked(d))}</b></span>${done ? `<span>${d.settledBy === "manual" ? "Marked by you" : "Settled from the box score"}</span>`
+      : `<span>${d.kind === "arb" ? "Locks in" : "Expected"} <b>${smoney(expected(d))}</b></span><span>${begun ? "Waiting for the result" : "Not started"}</span>`}</div>
+    ${!done && d.why ? `<p class="why">${esc(d.why)}</p>` : ""}
+    <div class="acts">${acts}</div>
+  </article>`;
+}
+function renderTrack() {
+  $("tnodb").hidden = st.dbState !== "off" && st.dbState !== "error";
+  for (const b of document.querySelectorAll("[data-tk]")) b.setAttribute("aria-pressed", String(b.dataset.tk === st.tkind));
+  const all = [...st.bets].filter(([, d]) => !st.tkind || d.kind === st.tkind);
+  const pend = all.filter(([, d]) => d.status !== "settled").sort((x, y) => Date.parse(x[1].commence) - Date.parse(y[1].commence));
+  const done = all.filter(([, d]) => d.status === "settled").sort((x, y) => String(y[1].settledAt).localeCompare(String(x[1].settledAt)));
+  $("ntrack").textContent = [...st.bets.values()].filter(d => d.status !== "settled").length || "";
+  const sum = (xs, f) => xs.reduce((s, [, d]) => s + f(d), 0);
+  const pl = d => trackProfit(d.legs, outsOf(d)), sPend = sum(pend, staked), sDone = sum(done, staked), prof = sum(done, pl);
+  const evDone = done.filter(([, d]) => d.kind === "ev"), rec = o => evDone.filter(([, d]) => outsOf(d)[0] === o).length;
+  const tile = (v, big, sub, cls = "") => `<div class="tile"><span class="lab">${v}</span><span class="big ${cls} num">${big}</span><span class="s2">${sub}</span></div>`;
+  $("tstrip").innerHTML = tile("Pending", pend.length, `${money(sPend)} staked · expect ${smoney(sum(pend, expected))}`)
+    + tile("Profit", smoney(prof), `${done.length} settled · ${sDone ? pct(prof / sDone) : "—"} on ${money(sDone)}`, done.length ? (prof >= 0 ? "good" : "bad") : "")
+    + tile("+EV record", `${rec("win")}–${rec("loss")}${rec("push") + rec("void") ? `–${rec("push") + rec("void")}` : ""}`, `won–lost · ${smoney(sum(evDone, pl))}`);
+  $("tpend").innerHTML = pend.map(([id, d]) => trackCard(id, d)).join(""); $("tpempty").hidden = pend.length > 0;
+  $("tdone").innerHTML = done.map(([id, d]) => trackCard(id, d)).join(""); $("tdempty").hidden = done.length > 0;
+}
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-tk]"); if (b) { st.tkind = b.dataset.tk; renderTrack(); } });
+$("v-track").addEventListener("click", e => {
+  const b = e.target.closest("[data-res]"); if (!b) return;
+  const [id, what] = b.dataset.res.split("|"), d = st.bets.get(id); if (!d) return;
+  if (what === "rm") return write(id, r => r.delete());
+  if (what === "undo") return write(id, r => r.update({ status: "pending", results: null, profit: null, settledBy: null, settledAt: null }));
+  const n = d.legs.length, outs = what === "p" ? Array(n).fill("push") : d.legs.map((_, i) => (what === `w${i}` ? "win" : what === `l${i}` ? "loss" : n > 1 ? "loss" : "win"));
+  write(id, r => r.update({ status: "settled", results: outs.map(o => ({ outcome: o, why: null })), profit: trackProfit(d.legs, outs), settledBy: "manual", settledAt: new Date().toISOString(), why: null }));
+});
+$("v-track").addEventListener("change", e => {
+  const t = e.target; if (!t.classList.contains("tst")) return;
+  const d = st.bets.get(t.dataset.id); if (!d || d.status === "settled") return;
+  const v = Math.max(0, Math.round((Number(t.value) || 0) * 100) / 100), legs = d.legs.map((l, i) => i === Number(t.dataset.i) ? { ...l, stake: v } : l);
+  write(t.dataset.id, r => r.update({ legs }));
+});
+(async () => {
+  let db = null;
+  try { db = await window.__siteDbReady; } catch {}
+  if (!db) { st.dbState = "off"; renderTrack(); return; }
+  st.db = db;
+  db.collection("bets").onSnapshot(snap => {
+    st.bets = new Map(snap.docs.map(x => [x.id, x.data()])); st.dbState = "on";
+    render(); renderArbs(); renderTrack(); if (SH) updateSheet();
+  }, () => { st.dbState = "error"; renderTrack(); });
+  render(); renderArbs();
+})();
+
+// ---- Data and freshness ----
+function useData(d) {
+  ROWS = d.rows || []; ARBS = d.arbs || []; SCANNED = d.scannedAt || SCANNED;
+  ALLV = [...new Set([...VENUES.map(v => v[0]).filter(v => v !== "book"), ...Object.keys(BOOKS), ...ROWS.map(x => x.venue), ...ARBS.flatMap(a => a.legs.map(l => l.venue))])]
+    .sort((a, b) => ((a in BOOKS) - (b in BOOKS)) || String(VNAME[a] || a).localeCompare(VNAME[b] || b));
+  ARB_BY = new Map(ARBS.map(a => [aid(a), a])); EV_BY = new Map(ROWS.map(x => [eid(x), x]));
+  syncBooks(); syncTypes(); renderStrip(); renderArbs(); render(); fresh();
+  if (SH) { SH.gone = !ARB_BY.has(SH.id); updateSheet(); }
+}
+// "Updated N min ago"; amber once the prices are over 15 minutes old.
+function fresh() {
+  const t = Date.parse(SCANNED), m = Math.max(0, Math.round((Date.now() - t) / 60000));
+  if (!Number.isFinite(t)) return;
+  $("updt").textContent = m < 1 ? "Just now" : m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+  $("upd").title = `Prices taken ${new Date(t).toLocaleString()}`;
+  $("upd").classList.toggle("old", m > 15);
+}
+setInterval(fresh, 30e3);
+setInterval(() => { renderArbs(); render(); if (SH) for (const e of $("sheet").querySelectorAll("[data-age]")) if (e.dataset.age !== "") e.textContent = age(seenS(Number(e.dataset.age))); }, 60e3);
+// A hosted copy sits beside data.json, rewritten every few minutes; read it
+// each minute while the page is open. Where there is none (the artifact),
+// the first read fails and the page keeps its built-in snapshot.
+async function poll() {
+  if (document.visibilityState === "hidden") return void setTimeout(poll, 60e3);
+  try {
+    const r = await fetch(boardUrl(), { cache: "no-store" });
+    const d = await r.json().catch(() => null);
+    if (!r.ok || !d) siteError(d?.error || `HTTP ${r.status}`); else { siteError(null); siteData(d); }
+  } catch (e) { siteError(e.message); }
+  setTimeout(poll, 60e3);
+}
+
+syncRound(); syncSlider(); labels(); stateHint();
+useData({ rows: ROWS, arbs: ARBS, scannedAt: SCANNED });
+renderTrack(); show(st.view);
+</script>
+<script>
+// The site's side: who is reading, which board they may see, and what is locked.
+let ME = null, LOCKED = null;
+const boardUrl = () => (ME && ME.user ? "/api/sports-board?tier=member" : "/api/sports-board");
+function siteError(msg) {
+  const el = $("loaderr");
+  if (!msg) { el.hidden = true; return; }
+  el.hidden = false;
+  el.textContent = /not configured/.test(msg) ? "The sports board is not connected yet." : `The board could not be read (${msg}). It tries again every minute.`;
+}
+function lockCard(el, title, detail) {
+  const cta = ME && ME.user ? '<a href="/pricing">See plans</a>' : '<a href="/signup?next=/sports">Sign up free</a>';
+  el.innerHTML = `<span aria-hidden="true">🔒</span><div class="lt"><b>${esc(title)}</b><span>${esc(detail)}</span></div>${cta}`;
+  el.hidden = false;
+}
+const bySport = m => Object.entries(m || {}).map(([s, n]) => `${SPORT[s] || s} ${n}`).join(" · ");
+function showLocked() {
+  const L = LOCKED;
+  const capTxt = c => `+${Math.round(c * 1000) / 10}%`;
+  if (L && L.arb && L.arb.count) {
+    const n = L.arb.count, cap = L.arb.cap != null ? capTxt(L.arb.cap) : null;
+    lockCard($("lockA"), `${n} ${ARBS.length ? "more " : ""}arbitrage ${n === 1 ? "pair" : "pairs"}${cap ? ` at ${cap} or better` : ""} right now`,
+      `${bySport(L.arb.bySport)}.${cap ? ` Free shows arbs under ${cap}.` : ""} Pro shows every one, with the stakes and the return.`);
+  } else $("lockA").hidden = true;
+  if (L && L.ev && L.ev.count) {
+    const n = L.ev.count, cap = capTxt(L.ev.cap);
+    lockCard($("lockE"), `${n} more ${n === 1 ? "price" : "prices"} at ${cap} EV or better`, `Free shows edges under ${cap}. Pro shows all of them.`);
+  } else $("lockE").hidden = true;
+}
+const _renderArbs = renderArbs;
+// Free with no arb under the cap right now: the lock card says what there
+// is, so the filters' "nothing clears" message would mislead.
+renderArbs = function () { _renderArbs(); if (LOCKED && LOCKED.arb && LOCKED.arb.count && !ARBS.length) { $("aempty").hidden = true; $("narbs").textContent = ""; $("acount").textContent = ""; } };
+function siteData(d) {
+  LOCKED = d.locked || null;
+  if (d.scannedAt !== SCANNED) useData(d);   // same scan as last minute: nothing to redraw
+  showLocked();
+}
+async function siteBoot() {
+  $("acount").textContent = "Loading the board…"; $("aempty").hidden = true; $("empty").hidden = true;
+  try { const r = await fetch("/api/me", { cache: "no-store" }); ME = await r.json(); } catch { ME = { enabled: false }; }
+  const acct = $("acct");
+  if (ME && ME.enabled) { acct.hidden = false; acct.textContent = ME.user ? "Account" : "Sign up"; acct.href = ME.user ? "/account" : "/signup?next=/sports"; }
+  $("propill").hidden = !(ME && ME.entitlements && ME.entitlements.arb);
+  await siteTracker();
+  poll();
+}
+async function siteTracker() {
+  let impl = null;
+  if (ME && ME.user) {
+    impl = remoteDb();
+    // Bets tracked in this browser before signing in move into the account
+    // once, never overwriting one already there.
+    try {
+      const local = JSON.parse(localStorage.getItem("ms-tracker") || "{}");
+      if (Object.keys(local).length) {
+        const r = await fetch("/api/tracker", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "import", bets: local }) });
+        if (r.ok) localStorage.removeItem("ms-tracker");
+      }
+    } catch {}
+  } else {
+    try { impl = localDb(); } catch { impl = null; }
+    if (ME && ME.enabled) {
+      const b = $("tsign"); b.hidden = false;
+      b.innerHTML = 'Saved in this browser only. <a href="/signup?next=/sports">Sign in</a> to keep tracked bets in your account, on any device.';
+    }
+  }
+  if (ME && ME.features && ME.features.trackerResults) {
+    $("trkhow").innerHTML = "<b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. <b>Results</b> for signed-in members are filled in from the final box score each morning after the games. You can also mark a result yourself, and undo it.";
+  }
+  window.__siteDbResolve(impl);
+}
+</script>
+<script>siteBoot();</script>
+
+</body></html>

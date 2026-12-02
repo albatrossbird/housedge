@@ -8,15 +8,17 @@ import { billingEnabled, testMode } from "../../lib/billing/stripe.js";
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "private, no-store");
   const mode = accountsMode();
-  if (mode === "off") return res.status(200).json({ enabled: false });
+  // What the site can do right now, for pages that describe it.
+  const features = { trackerResults: Boolean(process.env.SPORTS_RESULTS_URL) };
+  if (mode === "off") return res.status(200).json({ enabled: false, features });
   const billing = { enabled: billingEnabled(), test: billingEnabled() && testMode() };
   const s = await getSession(req, res);
-  if (!s.user) return res.status(200).json({ enabled: true, mode, billing, user: null, ...(s.unavailable ? { unavailable: true } : {}) });
+  if (!s.user) return res.status(200).json({ enabled: true, mode, billing, features, user: null, ...(s.unavailable ? { unavailable: true } : {}) });
   try {
     const profile = (await getProfile(s.user.id)) || (await ensureProfile(s.user));
     const ent = entitlementsOf(profile);
     return res.status(200).json({
-      enabled: true, mode, billing,
+      enabled: true, mode, billing, features,
       user: { email: s.user.email },
       hasBilling: Boolean(profile.stripe_customer_id),
       plan: { id: ent.plan, name: PLAN_NAMES[ent.plan], until: ent.plan === "free" ? null : profile.plan_until, passUntil: ent.pass ? profile.pass_until : null },

@@ -1384,6 +1384,9 @@ export default function HouseEdge() {
   // tab's data under another tab's heading.
   const [homeData, setHomeData] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  // Who is reading, for the header's Account / Sign up link.
+  const [me, setMe] = useState(null);
+  useEffect(() => { fetch("/api/me").then(r => r.json()).then(setMe).catch(() => setMe({ enabled: false })); }, []);
   // Cleared when the tab changes: a matchup pinned on sports has no
   // meaning above a politics list, and leaving it there would be a
   // stale row the reader did not put here.
@@ -1698,6 +1701,17 @@ export default function HouseEdge() {
             </span>
           </button>
 
+          {/* The site's pages, always in view: Sports is half the product
+              and lived only inside the menu until 2026-12-02. */}
+          <nav aria-label="Site" style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "clamp(12px, 3.5vw, 20px)", fontSize: 15, fontWeight: 650 }}>
+            <a href="/sports" style={{ color: T.text, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <span aria-hidden="true">🎯</span>Sports
+            </a>
+            <a href="/pricing" style={{ color: T.muted, textDecoration: "none" }}>Pricing</a>
+            {me?.enabled && (
+              <a href={me.user ? "/account" : "/signup"} style={{ color: T.muted, textDecoration: "none" }}>{me.user ? "Account" : "Sign up"}</a>
+            )}
+          </nav>
           <button
             onClick={() => setMenuOpen(o => !o)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -1741,7 +1755,9 @@ export default function HouseEdge() {
                   thing is any good, which is the wrong order. It also
                   commits publicly to a price nobody has set. Put it back
                   the day there is a number behind it. */}
-              {["About", "Contact", "FAQ", "Sign in"].map(label => (
+              <MenuItem label="Pricing" onClick={() => { window.location.href = "/pricing"; }} />
+              {me?.enabled && <MenuItem label={me.user ? "Account" : "Sign up or sign in"} onClick={() => { window.location.href = me.user ? "/account" : "/signup"; }} />}
+              {["About", "Contact", "FAQ"].map(label => (
                 <MenuItem key={label} label={label} soon />
               ))}
             </div>

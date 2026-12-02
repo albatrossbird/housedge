@@ -36,8 +36,8 @@ export default function Privacy() {
         <li style={li}><b>Short-lived sign-in cookies</b> (about 10 minutes) are used while you sign in with Google.</li>
       </ul>
       <p style={p}>
-        If you choose your state on the sports page, so that sportsbook links open your state's site, that choice is saved
-        in your browser's storage on your device. It is not sent to us.
+        On the sports page, your settings (such as your state, so that sportsbook links open your state's site) and any
+        bets you track are saved in your browser's storage on your device. They are not sent to us.
       </p>
       <p style={p}>
         When you pay, you do so on Stripe's checkout page, which sets its own cookies to process the payment and prevent
