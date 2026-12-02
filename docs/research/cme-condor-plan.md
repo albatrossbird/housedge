@@ -116,3 +116,14 @@ $0.17 (127,698). `W3E`/`W4E` resolve but their per-day quote was refused
 on a day the code had nothing listed, and `WM` did not finish. A buy needs
 all of `W1E`-`W4E` (and `W5E` where a month has five Fridays) plus `WM`
 for the last Friday of each month.
+
+## Amendment, 2026-12-03 (before any price is read): the micro contract
+
+The user approved up to $5 for the micro Friday weeklies (`W1E`-`W5E`)
+and micro monthlies (`WM`, which expire on the last Friday). The rule is
+unchanged and runs on them. One input changes, because it is a fact about
+the contract and not about results: **the fee**. A micro option covers
+0.1 bitcoin, so about $3.50 a contract (exchange plus broker, an
+estimate) is **$35 per bitcoin per leg**, not the $2.50 assumed for the
+5-bitcoin contract. The primary is judged at $35; the $2.50 figure is
+printed as a reference row only.

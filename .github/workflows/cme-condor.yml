@@ -16,6 +16,9 @@ on:
         type: choice
         options: [plumbing, score]
         default: plumbing
+      options:
+        description: "Option parents: BTC.OPT (full size) or W1E.OPT,W2E.OPT,W3E.OPT,W4E.OPT,W5E.OPT,WM.OPT (micro)"
+        default: "W1E.OPT,W2E.OPT,W3E.OPT,W4E.OPT,W5E.OPT,WM.OPT"
 
 concurrency:
   group: databento
@@ -44,4 +47,5 @@ jobs:
         env:
           DATABENTO_API_KEY: ${{ secrets.DATABENTO_API_KEY }}
           MODE: ${{ github.event.inputs.mode || 'plumbing' }}
-        run: python3 -u scripts/cme-condor.py --dir=databento "--$MODE"
+          OPTIONS: ${{ github.event.inputs.options || 'W1E.OPT,W2E.OPT,W3E.OPT,W4E.OPT,W5E.OPT,WM.OPT' }}
+        run: python3 -u scripts/cme-condor.py --dir=databento "--$MODE" "--options=$OPTIONS"

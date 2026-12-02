@@ -23,7 +23,8 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 DATASET = "GLBX.MDP3"
-FEE = 2.50                                  # dollars per bitcoin per leg, at entry
+FEE_FULL = 2.50        # dollars per bitcoin per leg at entry, full-size (5 BTC, ~$12.50 a contract)
+FEE_MICRO = 35.00      # micro (0.1 BTC, ~$3.50 a contract: exchange plus broker), per bitcoin
 OPT_RE = re.compile(r"\s([CP])(\d+(?:\.\d+)?)$")
 LONDON = ZoneInfo("Europe/London")
 
@@ -231,7 +232,11 @@ def main():
     ap.add_argument("--dir", default="databento")
     ap.add_argument("--plumbing", action="store_true")
     ap.add_argument("--score", action="store_true")
+    ap.add_argument("--options", default="BTC.OPT", help="option parents: BTC.OPT (full size) or the micro W1E.OPT,...,WM.OPT")
     a = ap.parse_args()
+    parents = [p.strip() for p in a.options.split(",") if p.strip()]
+    micro = parents != ["BTC.OPT"]
+    FEE = FEE_MICRO if micro else FEE_FULL
     if not (a.plumbing or a.score):
         print("pass --plumbing or --score")
         return 2
@@ -242,13 +247,32 @@ def main():
     import databento as db
     client = db.Historical(key)
 
-    of, ff = files(a.dir, "BTCOPT"), files(a.dir, "BTCFUT")
-    print(f"CME WEEKLY BITCOIN CONDOR: {'SCORE' if a.score else 'PLUMBING'}; {len(of)} option and {len(ff)} futures snapshots")
+    of = {}
+    for p in parents:
+        for d, path in files(a.dir, p.replace(".", "")):
+            of.setdefault(d, []).append(path)
+    of = sorted(of.items())
+    ff = files(a.dir, "BTCFUT")
+    print(f"CME WEEKLY BITCOIN CONDOR: {'SCORE' if a.score else 'PLUMBING'}; options {','.join(parents)} "
+          f"({'micro, fee $' + str(FEE) + ' per BTC per leg' if micro else 'full size'}); {len(of)} option and {len(ff)} futures Fridays")
     start, end = "2024-01-01", "2026-12-02"   # Databento holds data to 2026-12-03; an option still listed then ends on a Tuesday and matches no entry Friday
-    opt_last = resolve_children(client, "BTC.OPT", start, end)
+    opt_last = {}
+    for p in parents:
+        try:
+            for iid, sp in resolve_children(client, p, start, end).items():
+                opt_last.setdefault(iid, []).extend(sp)
+        except Exception as err:
+            print(f"  {p}: symbology refused ({str(err)[:120]})")
+    for iid in opt_last:
+        opt_last[iid].sort()
     fut_last = resolve_children(client, "BTC.FUT", start, end)
 
-    oq = {d: last_quotes(db, p) for d, p in of}
+    oq = {}
+    for d, paths in of:
+        q = {}
+        for p in paths:
+            q.update(last_quotes(db, p))
+        oq[d] = q
     fq = {d: last_quotes(db, p) for d, p in ff}
     ids = set(i for q in oq.values() for i in q) | set(i for q in fq.values() for i in q)
     raw = resolve_raw(client, ids, start, end)
@@ -338,7 +362,7 @@ def main():
         ratio = ff_[1] / cb_1445 if ff_ else 1.0
         return cb_exp * ratio
 
-    def run(build, nlegs_fee=True):
+    def run(build, fee_leg=None):
         out, skipped = [], {}
         for d, exp, F, ch in weeks:
             c, r = build(F, ch)
@@ -349,7 +373,7 @@ def main():
             if FT is None:
                 skipped["no settlement price"] = skipped.get("no settlement price", 0) + 1
                 continue
-            fee = FEE * len(c["legs"])
+            fee = (FEE if fee_leg is None else fee_leg) * len(c["legs"])
             pnl = c["credit"] + payoff(c["legs"], FT) - fee
             ks = {(t, s): k for t, k, s in c["legs"]}
             width = max(ks.get(("C", 1), 0) - ks.get(("C", -1), 0), ks.get(("P", -1), 0) - ks.get(("P", 1), 0))
@@ -382,6 +406,8 @@ def main():
     print("\nREFERENCE ONLY (never a second chance)")
     print(head)
     print(row("at mid prices", run(lambda F, ch: condor(F, ch, 1, 2, "mid"))[0]))
+    if micro:
+        print(row(f"at the full-size fee (${FEE_FULL} per BTC a leg)", run(lambda F, ch: condor(F, ch, 1, 2, "touch"), FEE_FULL)[0]))
     print(row("wings at 3 sigma", run(lambda F, ch: condor(F, ch, 1, 3, "touch"))[0]))
     print(row("sold at 0.5 sigma, wings 2", run(lambda F, ch: condor(F, ch, 0.5, 2, "touch"))[0]))
     print(row("sold at 1.5 sigma, wings 3", run(lambda F, ch: condor(F, ch, 1.5, 3, "touch"))[0]))
