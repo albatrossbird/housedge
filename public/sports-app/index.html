@@ -12,6 +12,7 @@ nav.site a:hover { color: var(--accent); }
 .sitefoot { color: var(--muted); font-size: 12px; line-height: 1.5; display: grid; gap: 4px; margin-top: 8px; }
 .sitefoot p { margin: 0; }
 .sitefoot a { color: inherit; }
+#tsign a { color: var(--accent); font-weight: 650; }
 </style></head><body>
 <title>Sports board · MarketSlap</title>
 <meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees.">
@@ -384,6 +385,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
 
   <section class="view" id="v-track" aria-label="Tracker" hidden>
     <h2 class="vh">Tracker</h2>
+    <p class="banner" id="tsign" hidden></p>
     <p class="banner" id="tnodb" hidden><span>Tracking could not save in this browser. Private browsing can block it.</span></p>
     <div class="tiles" id="tstrip"></div>
     <div class="seg" role="group" aria-label="Show"><button type="button" data-tk="" aria-pressed="true">All</button><button type="button" data-tk="arb" aria-pressed="false">Arbs</button><button type="button" data-tk="ev" aria-pressed="false">+EV</button></div>
@@ -482,7 +484,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
       </div></details>
       <details class="li acc"><summary>How tracking works</summary><div class="accb"><ul>
         <li><b>Track</b> saves the bet with the stakes on the card when you tapped it. If you bet a different amount, change the stake on the pending card.</li>
-        <li><b>Saved in this browser</b>, on this device only, not in your account. Mark each result yourself once the game is over, and undo it if you need to.</li>
+        <li id="trkhow"><b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. Mark each result yourself once the game is over, and undo it if you need to.</li>
         <li><b>Profit is after fees</b>: a won leg pays stake × (decimal − 1), less ProphetX's 2% of winnings; a push or void gives the stake back. Novig settles a voided market at fair value, so mark those by hand.</li>
         <li><b>Expected</b>: an arb's is the profit it locks in at its smaller payout; a +EV bet's is its stake × EV.</li>
       </ul></div></details>
@@ -503,9 +505,41 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle" hidden><div class="sheet-in" id="sheetin"></div></div>
 
 <script>
-// Tracker storage on the site: this browser's localStorage, behind the small
-// slice of the artifact database API the app uses (collection("bets") with
-// onSnapshot, and doc(id).set/update/delete).
+// Tracker storage on the site, behind the small slice of the artifact
+// database API the app uses (collection("bets") with onSnapshot, and
+// doc(id).set/update/delete): the member's account when signed in
+// (remoteDb), this browser otherwise (localDb). siteBoot decides, once it
+// knows who is reading; the app waits on __siteDbReady.
+window.__siteDbReady = new Promise(r => { window.__siteDbResolve = r; });
+function remoteDb() {
+  let cache = {}, timer = null;
+  const subs = new Set();
+  const emit = () => { const snap = { docs: Object.entries(cache).map(([id, v]) => ({ id, data: () => v })) }; subs.forEach(f => f(snap)); };
+  const load = async () => {
+    const r = await fetch("/api/tracker", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json(); cache = Object.fromEntries((j.bets || []).map(b => [b.id, b.doc])); emit();
+  };
+  const send = async body => {
+    const r = await fetch("/api/tracker", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || "HTTP " + r.status); e.code = j.code; throw e; }
+    return j;
+  };
+  return { collection: () => ({
+    onSnapshot(cb, err) {
+      subs.add(cb); load().catch(e => err && err(e));
+      // Results land overnight; pick them up while the page stays open.
+      if (!timer) timer = setInterval(() => { if (document.visibilityState === "visible") load().catch(() => {}); }, 300e3);
+      return () => subs.delete(cb);
+    },
+    doc: id => ({
+      set: async v => { const j = await send({ op: "set", id, doc: v }); cache[id] = j.doc; emit(); },
+      update: async p => { const j = await send({ op: "update", id, patch: p }); cache[id] = j.doc; emit(); },
+      delete: async () => { await send({ op: "delete", id }); delete cache[id]; emit(); },
+    }),
+  }) };
+}
 function localDb() {
   const KEY = "ms-tracker";
   localStorage.setItem(KEY + "-probe", "1"); localStorage.removeItem(KEY + "-probe");
@@ -1067,7 +1101,7 @@ $("v-track").addEventListener("change", e => {
 });
 (async () => {
   let db = null;
-  try { db = localDb(); } catch {}
+  try { db = await window.__siteDbReady; } catch {}
   if (!db) { st.dbState = "off"; renderTrack(); return; }
   st.db = db;
   db.collection("bets").onSnapshot(snap => {
@@ -1155,7 +1189,33 @@ async function siteBoot() {
   const acct = $("acct");
   if (ME && ME.enabled) { acct.hidden = false; acct.textContent = ME.user ? "Account" : "Sign up"; acct.href = ME.user ? "/account" : "/signup?next=/sports"; }
   $("propill").hidden = !(ME && ME.entitlements && ME.entitlements.arb);
+  await siteTracker();
   poll();
+}
+async function siteTracker() {
+  let impl = null;
+  if (ME && ME.user) {
+    impl = remoteDb();
+    // Bets tracked in this browser before signing in move into the account
+    // once, never overwriting one already there.
+    try {
+      const local = JSON.parse(localStorage.getItem("ms-tracker") || "{}");
+      if (Object.keys(local).length) {
+        const r = await fetch("/api/tracker", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "import", bets: local }) });
+        if (r.ok) localStorage.removeItem("ms-tracker");
+      }
+    } catch {}
+  } else {
+    try { impl = localDb(); } catch { impl = null; }
+    if (ME && ME.enabled) {
+      const b = $("tsign"); b.hidden = false;
+      b.innerHTML = 'Saved in this browser only. <a href="/signup?next=/sports">Sign in</a> to keep tracked bets in your account, on any device.';
+    }
+  }
+  if (ME && ME.features && ME.features.trackerResults) {
+    $("trkhow").innerHTML = "<b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. <b>Results</b> for signed-in members are filled in from the final box score each morning after the games. You can also mark a result yourself, and undo it.";
+  }
+  window.__siteDbResolve(impl);
 }
 </script>
 <script>siteBoot();</script>

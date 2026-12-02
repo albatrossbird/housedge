@@ -13,8 +13,9 @@
 //     (lib/entitlements.js); nothing here widens either.
 //   - what a plan does not unlock arrives as `locked` counts, shown as cards
 //     that say how many and lead to sign-up or pricing.
-//   - Tracker saves in the browser (localStorage) where the artifact used its
-//     own database, and results are marked by hand.
+//   - Tracker: a signed-in member's bets live in their account
+//     (/api/tracker, 0037), settled each morning from the scanner's results
+//     feed once that is connected; a signed-out reader's live in the browser.
 //   - site navigation, the Pro badge only for a reader who has Pro, and the
 //     legal footer.
 //
@@ -59,8 +60,9 @@ once("lock ev", '<p class="count num" id="count"></p>', '<p class="count num" id
 once("tracker banner", "Tracking saves to this page's own storage. Open the board in Claude while signed in to use it.",
   "Tracking could not save in this browser. Private browsing can block it.");
 once("tracker learn", "<li><b>Results</b> come from the final box score, checked once a day after the games. You can also mark a result yourself, and undo it.</li>",
-  "<li><b>Saved in this browser</b>, on this device only, not in your account. Mark each result yourself once the game is over, and undo it if you need to.</li>");
-once("tracker db", 'try { db = await window.claude?.use?.("db"); } catch {}', "try { db = localDb(); } catch {}");
+  '<li id="trkhow"><b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. Mark each result yourself once the game is over, and undo it if you need to.</li>');
+once("tracker db", 'try { db = await window.claude?.use?.("db"); } catch {}', "try { db = await window.__siteDbReady; } catch {}");
+once("tracker sign-in banner", '<p class="banner" id="tnodb" hidden>', '<p class="banner" id="tsign" hidden></p>\n    <p class="banner" id="tnodb" hidden>');
 
 // ---- Footer on every view
 once("footer", "  </section>\n</main>",
@@ -94,12 +96,45 @@ nav.site a:hover { color: var(--accent); }
 .sitefoot { color: var(--muted); font-size: 12px; line-height: 1.5; display: grid; gap: 4px; margin-top: 8px; }
 .sitefoot p { margin: 0; }
 .sitefoot a { color: inherit; }
+#tsign a { color: var(--accent); font-weight: 650; }
 </style>`;
 
 const PRE = `<script>
-// Tracker storage on the site: this browser's localStorage, behind the small
-// slice of the artifact database API the app uses (collection("bets") with
-// onSnapshot, and doc(id).set/update/delete).
+// Tracker storage on the site, behind the small slice of the artifact
+// database API the app uses (collection("bets") with onSnapshot, and
+// doc(id).set/update/delete): the member's account when signed in
+// (remoteDb), this browser otherwise (localDb). siteBoot decides, once it
+// knows who is reading; the app waits on __siteDbReady.
+window.__siteDbReady = new Promise(r => { window.__siteDbResolve = r; });
+function remoteDb() {
+  let cache = {}, timer = null;
+  const subs = new Set();
+  const emit = () => { const snap = { docs: Object.entries(cache).map(([id, v]) => ({ id, data: () => v })) }; subs.forEach(f => f(snap)); };
+  const load = async () => {
+    const r = await fetch("/api/tracker", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json(); cache = Object.fromEntries((j.bets || []).map(b => [b.id, b.doc])); emit();
+  };
+  const send = async body => {
+    const r = await fetch("/api/tracker", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || "HTTP " + r.status); e.code = j.code; throw e; }
+    return j;
+  };
+  return { collection: () => ({
+    onSnapshot(cb, err) {
+      subs.add(cb); load().catch(e => err && err(e));
+      // Results land overnight; pick them up while the page stays open.
+      if (!timer) timer = setInterval(() => { if (document.visibilityState === "visible") load().catch(() => {}); }, 300e3);
+      return () => subs.delete(cb);
+    },
+    doc: id => ({
+      set: async v => { const j = await send({ op: "set", id, doc: v }); cache[id] = j.doc; emit(); },
+      update: async p => { const j = await send({ op: "update", id, patch: p }); cache[id] = j.doc; emit(); },
+      delete: async () => { await send({ op: "delete", id }); delete cache[id]; emit(); },
+    }),
+  }) };
+}
 function localDb() {
   const KEY = "ms-tracker";
   localStorage.setItem(KEY + "-probe", "1"); localStorage.removeItem(KEY + "-probe");
@@ -164,7 +199,33 @@ async function siteBoot() {
   const acct = $("acct");
   if (ME && ME.enabled) { acct.hidden = false; acct.textContent = ME.user ? "Account" : "Sign up"; acct.href = ME.user ? "/account" : "/signup?next=/sports"; }
   $("propill").hidden = !(ME && ME.entitlements && ME.entitlements.arb);
+  await siteTracker();
   poll();
+}
+async function siteTracker() {
+  let impl = null;
+  if (ME && ME.user) {
+    impl = remoteDb();
+    // Bets tracked in this browser before signing in move into the account
+    // once, never overwriting one already there.
+    try {
+      const local = JSON.parse(localStorage.getItem("ms-tracker") || "{}");
+      if (Object.keys(local).length) {
+        const r = await fetch("/api/tracker", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "import", bets: local }) });
+        if (r.ok) localStorage.removeItem("ms-tracker");
+      }
+    } catch {}
+  } else {
+    try { impl = localDb(); } catch { impl = null; }
+    if (ME && ME.enabled) {
+      const b = $("tsign"); b.hidden = false;
+      b.innerHTML = 'Saved in this browser only. <a href="/signup?next=/sports">Sign in</a> to keep tracked bets in your account, on any device.';
+    }
+  }
+  if (ME && ME.features && ME.features.trackerResults) {
+    $("trkhow").innerHTML = "<b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. <b>Results</b> for signed-in members are filled in from the final box score each morning after the games. You can also mark a result yourself, and undo it.";
+  }
+  window.__siteDbResolve(impl);
 }
 </script>`;
 
