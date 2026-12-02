@@ -220,7 +220,7 @@ def main():
 
     of, ff = files(a.dir, "BTCOPT"), files(a.dir, "BTCFUT")
     print(f"CME WEEKLY BITCOIN CONDOR: {'SCORE' if a.score else 'PLUMBING'}; {len(of)} option and {len(ff)} futures snapshots")
-    start, end = "2024-01-01", "2026-12-06"
+    start, end = "2024-01-01", "2026-12-02"   # Databento holds data to 2026-12-03; an option still listed then ends on a Tuesday and matches no entry Friday
     opt_last = resolve_children(client, "BTC.OPT", start, end)
     fut_last = resolve_children(client, "BTC.FUT", start, end)
 
