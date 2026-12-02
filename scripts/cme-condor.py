@@ -154,6 +154,9 @@ def coinbase_close(cache, t):
     key = t.strftime("%Y-%m-%dT%H:%M")
     if key in cache:
         return cache[key]
+    if t + timedelta(minutes=1) > datetime.now(timezone.utc):   # an expiry still to come
+        cache[key] = None
+        return None
     s, e = t.strftime("%Y-%m-%dT%H:%M:%SZ"), (t + timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
     url = f"https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60&start={s}&end={e}"
     for attempt in range(6):
