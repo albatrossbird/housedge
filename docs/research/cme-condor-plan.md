@@ -90,3 +90,22 @@ from symbols and listing dates only (no price compared with a result):
 - **A Friday expiry's listing runs through the weekend** (the last listed
   day landed mostly on Saturday). An expiry on a Saturday or Sunday is read
   as that Friday. The rule is otherwise unchanged.
+
+## Plumbing, 2026-12-02: FAILS on the data, not the rule
+
+`BTC.OPT` holds only the **monthly and quarterly** options (one root,
+`BTC`, with month codes). Of 150 usable Fridays, **3** had an option
+expiring 7 days later, and those three were monthly expiries. The weekly
+options are separate CME products, listed under their own codes, so the
+$2.05 purchase cannot test this plan. No price was compared with any
+result, and nothing was scored.
+
+- The data does show 3,000-6,000 monthly options quoted each Friday.
+  A monthly version of this rule gives ~35 trades in three years, under
+  the 100 the bar needs, so it is not a substitute.
+- The micro bitcoin options are the ones a small account would trade
+  (CME's product page: Friday weeklies `W1E`-`W4E`, monthly `WM`;
+  cmegroup.com/markets/cryptocurrencies/micro-bitcoin-and-micro-ether-options.html).
+  `WM.OPT` resolves on Databento with bitcoin-range strikes. Quoting the
+  micro Friday weeklies is the next step, and buying them needs the
+  user's decision. If bought, this plan is run unchanged on them.
