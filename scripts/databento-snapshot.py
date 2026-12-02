@@ -44,7 +44,9 @@ from datetime import date, datetime, timedelta, timezone
 
 DATASET = "GLBX.MDP3"
 SCHEMA = "cbbo-1m"
-PARENTS = {"BTCOPT": "BTC.OPT", "BTCFUT": "BTC.FUT"}   # file root -> Databento parent symbol
+# File root -> Databento parent symbol. The default is the first purchase
+# (2026-12-01). The micro Friday weeklies (W1E-W5E) and micro monthlies (WM)
+# are a --parents list; a code with nothing listed on a Friday is skipped.
 
 
 WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -97,8 +99,10 @@ def main():
     ap.add_argument("--weekdays", default="mon,tue,wed,thu,fri,sun", help="which days of the week, e.g. fri")
     ap.add_argument("--max-usd", type=float, default=1.00)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--parents", default="BTC.OPT,BTC.FUT", help="Databento parent symbols, comma list")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
+    PARENTS = {p.strip().replace(".", ""): p.strip() for p in a.parents.split(",") if p.strip()}
     key = os.environ.get("DATABENTO_API_KEY")
     if not key:
         print("::error::DATABENTO_API_KEY is not set")
@@ -121,7 +125,8 @@ def main():
     # many records that day's minute holds.
     print("\nCOVERAGE CHECK (free): options listed that day vs records in the minute")
     try:
-        res = with_retry(lambda: client.symbology.resolve(dataset=DATASET, symbols=["BTC.OPT"], stype_in="parent",
+        first = next(iter(PARENTS.values()))
+        res = with_retry(lambda: client.symbology.resolve(dataset=DATASET, symbols=[first], stype_in="parent",
                                                           stype_out="instrument_id", start_date=a.start, end_date=a.end))
         res = res.get("result", {}) if isinstance(res, dict) else getattr(res, "result", {})
         spans = [(x["d0"], x["d1"]) for v in res.values() for x in v]
@@ -129,7 +134,7 @@ def main():
             ds = d.isoformat()
             listed = sum(1 for d0, d1 in spans if d0 <= ds < d1)
             s, e = window_ms(d, a.minute)
-            n = with_retry(lambda: client.metadata.get_record_count(dataset=DATASET, symbols=["BTC.OPT"], stype_in="parent",
+            n = with_retry(lambda: client.metadata.get_record_count(dataset=DATASET, symbols=[first], stype_in="parent",
                                                                     schema=SCHEMA, start=iso(s), end=iso(e)))
             print(f"  {ds} {d.strftime('%a')}: {listed:5d} listed, {n:5d} records in the minute")
     except Exception as err:
@@ -138,10 +143,19 @@ def main():
     print(f"\nQUOTE (Databento's metadata.get_cost, before any download):")
     lock, total, per = threading.Lock(), [0.0], {r: 0.0 for r in PARENTS}
 
+    empty = set()
+
     def quote(job):
         root, s, e = job
-        c = with_retry(lambda: client.metadata.get_cost(dataset=DATASET, symbols=[PARENTS[root]], stype_in="parent",
-                                                        schema=SCHEMA, start=iso(s), end=iso(e)))
+        try:
+            c = with_retry(lambda: client.metadata.get_cost(dataset=DATASET, symbols=[PARENTS[root]], stype_in="parent",
+                                                            schema=SCHEMA, start=iso(s), end=iso(e)), tries=3)
+        except Exception as err:
+            if "symbology_invalid_request" in str(err):   # nothing listed under this code that day
+                with lock:
+                    empty.add(job)
+                return
+            raise
         with lock:
             total[0] += c
             per[root] += c
@@ -153,7 +167,9 @@ def main():
         print(f"::error::Databento refused the cost quote: {err}. Nothing was bought.")
         return 1
     for r in PARENTS:
-        print(f"  {PARENTS[r]:8s} ${per[r]:.4f}")
+        n_empty = sum(1 for j in empty if j[0] == r)
+        print(f"  {PARENTS[r]:8s} ${per[r]:.4f}" + (f"   ({n_empty} Fridays with nothing listed, skipped)" if n_empty else ""))
+    jobs = [j for j in jobs if j not in empty]
     print(f"  total ${total[0]:.4f}  (cap ${a.max_usd:.2f})")
     if a.dry:
         print("\ndry run: nothing bought.")
