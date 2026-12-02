@@ -207,11 +207,11 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   Monday it qualified, held to settlement: -3.62c a contract, t -6.14 on
   6,328 trades in 2,573 events. Favourites won 75.2% at 77.6c paid. The
   favourite-longshot family on Kalshi is closed for now.
-- CME weekly bitcoin iron condor (`cme-condor-plan.md`, 2026-12-02):
-  plan fixed before the data; plumbing FAILED on the data. The $2.05
-  Friday snapshot (`BTC.OPT`) holds monthly options only; CME lists
-  weeklies under separate codes (micro Friday weeklies `W1E`-`W4E`).
-  Quoting those; buying needs the user.
+- CME weekly bitcoin iron condor (`cme-condor-plan.md`, 2026-12-03):
+  FAIL. On CME's micro Friday weeklies (data $2.34, plus $2.05 for the
+  full-size monthlies that could not test it): -$338.81 per bitcoin a
+  week, t -2.80 on 125 weeks, negative in both halves and at mid prices.
+  The bid-ask is ~99% of the credit. Bitcoin options selling is closed.
 
 **Candidates, not started**
 - **Kalshi 5pm bitcoin vs options, any edge above the fee**: a reference

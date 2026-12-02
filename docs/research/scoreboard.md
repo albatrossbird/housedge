@@ -31,12 +31,13 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 | strategy | market | status | key figure | doc |
 |---|---|---|---|---|
-| selling bitcoin volatility (defined risk) | CME bitcoin options | gate passed 2026-11-29; plan fixed 2026-12-02; the bought data holds monthly options only, weeklies still to buy | +6.11 vol points a month, t 2.80, 2021..2026; +1.80 (t 0.65) since 2024; 2026 negative | `vrp-plan.md`, `cme-condor-plan.md` |
+| none (2026-12-03) | | | | |
 
 ## Failed and stopped
 
 | strategy | market | result | doc |
 |---|---|---|---|
+| selling weekly bitcoin options (iron condor) | CME micro bitcoin options | -$338.81 per bitcoin a week, t -2.80 on 125 weeks; loses at mid prices too; the bid-ask is ~99% of the credit. Options selling closed | `cme-condor-plan.md`, `vrp-plan.md` |
 | buying political favourites at 60-90c | Kalshi Politics + Elections | -3.62c a contract, t -6.14 on 6,328 trades in 2,573 events; favourites won 75.2% at 77.6c paid. Family closed | `political-favourites-plan.md` |
 | a published 15-minute rule with a cooldown after losses | Kalshi BTC 15-minute | -1.33c a contract, t -1.28 on 1,284 trades (Sep-Oct); the skipped trades did better | `cooldown-plan.md` |
 | Kalshi 5pm bitcoin markets against the options market | Kalshi `KXBTCD` vs Deribit | +4.36c, t 1.51 on 161 trades (needs 200, t 2); the two markets agree except in the tails | `digital-vs-options-plan.md` |
@@ -54,21 +55,17 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 ## Queue (next first)
 
-1. Bitcoin volatility selling on CME (`cme-condor-plan.md`): plan fixed
-   2026-12-02. Plumbing failed on the data: the $2.05 snapshot holds only
-   monthly options, not the weeklies the plan sells. Next: quote CME's
-   micro Friday weeklies (`W1E`-`W4E`) and ask the user before buying.
-2. Gotobi USD/JPY (`ideas.md`, 2026-12-01): long 03:00-09:55 Tokyo on
+1. Gotobi USD/JPY (`ideas.md`, 2026-12-01): long 03:00-09:55 Tokyo on
    settlement days, against ordinary mornings as the control. Free
    1-minute data back to 2006, tradeable through OANDA US.
-3. Kalshi daily highs against a weather-model forecast (`ideas.md`,
+2. Kalshi daily highs against a weather-model forecast (`ideas.md`,
    2026-12-02): free archived forecasts and settlements over years of
    markets in 24 cities, and our recorders already hold the books.
-4. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
+3. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
    sets).
-5. Trend across CME futures: metals, energy, rates (no index futures).
-6. Kalshi's Fed markets against CME fed funds futures.
-7. Kalshi perp against spot gaps (needs a keyed recorder).
+4. Trend across CME futures: metals, energy, rates (no index futures).
+5. Kalshi's Fed markets against CME fed funds futures.
+6. Kalshi perp against spot gaps (needs a keyed recorder).
 
 Sources for new ideas: academic papers, venue launches (new markets are
 least efficient early), our own recorders, and what other traders
