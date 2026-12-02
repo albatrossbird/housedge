@@ -78,3 +78,15 @@ fails plumbing, and nothing is scored.
   expiry price only, so intraday volatility does not enter, but margin
   calls during the week do.
 - That 2024-2026's calm and storms repeat.
+
+## Plumbing amendment, 2026-12-02 (before any scoring)
+
+The first plumbing run found two facts about Databento's symbology, read
+from symbols and listing dates only (no price compared with a result):
+
+- **CME reuses instrument ids after expiry.** Taking an id's latest raw
+  symbol turned bitcoin options into gold, oil and rates contracts. Every
+  lookup is now made on the snapshot's own day.
+- **A Friday expiry's listing runs through the weekend** (the last listed
+  day landed mostly on Saturday). An expiry on a Saturday or Sunday is read
+  as that Friday. The rule is otherwise unchanged.

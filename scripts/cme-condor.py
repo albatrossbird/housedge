@@ -56,20 +56,41 @@ def last_quotes(db, path):
 
 
 def resolve_children(client, parent, start, end):
-    """instrument_id -> last listed day (d1 - 1), from free symbology."""
+    """instrument_id -> merged listing intervals [(d0, d1)] under the parent (free symbology).
+    CME REUSES instrument ids after expiry, so an id means different
+    contracts at different times: always look one up on a given day."""
     r = client.symbology.resolve(dataset=DATASET, symbols=[parent], stype_in="parent",
                                  stype_out="instrument_id", start_date=start, end_date=end)
     res = r.get("result", {}) if isinstance(r, dict) else r.result
-    last = {}
+    spans = {}
     for v in res.values():
         for x in v:
-            iid, d1 = int(x["s"]), date.fromisoformat(x["d1"])
-            last[iid] = max(last.get(iid, date.min), d1 - timedelta(days=1))
-    return last
+            spans.setdefault(int(x["s"]), []).append((date.fromisoformat(x["d0"]), date.fromisoformat(x["d1"])))
+    out = {}
+    for iid, v in spans.items():
+        merged = []
+        for d0, d1 in sorted(v):
+            if merged and d0 <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], d1))
+            else:
+                merged.append((d0, d1))
+        out[iid] = merged
+    return out
+
+
+def last_listed(spans, iid, d):
+    """The last day the contract id meant on day d is listed. Symbology runs a
+    Friday expiry through the weekend (CME has no session then), so a
+    Saturday or Sunday is read as that Friday."""
+    for d0, d1 in spans.get(iid, []):
+        if d0 <= d < d1:
+            last = d1 - timedelta(days=1)
+            return last - timedelta(days={5: 1, 6: 2}.get(last.weekday(), 0))
+    return None
 
 
 def resolve_raw(client, ids, start, end):
-    """instrument_id -> raw symbol, 2,000 ids a request (free)."""
+    """instrument_id -> [(d0, d1, raw symbol)], 2,000 ids a request (free)."""
     ids, out = sorted(ids), {}
     for i in range(0, len(ids), 2000):
         chunk = [str(x) for x in ids[i:i + 2000]]
@@ -84,9 +105,12 @@ def resolve_raw(client, ids, start, end):
                 time.sleep(2 * 2 ** attempt)
         res = r.get("result", {}) if isinstance(r, dict) else r.result
         for k, v in res.items():
-            if v:
-                out[int(k)] = v[-1]["s"]
+            out[int(k)] = [(date.fromisoformat(x["d0"]), date.fromisoformat(x["d1"]), x["s"]) for x in v]
     return out
+
+
+def raw_on(raw, iid, d):
+    return next((s for d0, d1, s in raw.get(iid, []) if d0 <= d < d1), None)
 
 
 def coinbase_close(cache, t):
@@ -229,34 +253,41 @@ def main():
     ids = set(i for q in oq.values() for i in q) | set(i for q in fq.values() for i in q)
     raw = resolve_raw(client, ids, start, end)
     print(f"  instruments with a record: {len(ids)}; raw symbols resolved: {len(raw)}")
-    print(f"  example option symbols: {[raw[i] for i in list(next(iter(oq.values())))[:4] if i in raw]}")
-    print(f"  example futures symbols: {[raw[i] for i in list(next(iter(fq.values())))[:4] if i in raw]}")
+    d0_, q0_ = next(iter(oq.items()))
+    print(f"  example option symbols on {d0_}: {[raw_on(raw, i, d0_) for i in list(q0_)[:6]]}")
+    d1_, q1_ = next(iter(fq.items()))
+    print(f"  example futures symbols on {d1_}: {[raw_on(raw, i, d1_) for i in list(q1_)[:6]]}")
 
     # Expiry weekday of the options: how 'last listed day' lands.
     wd = {}
-    for i in set(i for q in oq.values() for i in q):
-        if i in opt_last:
-            w = opt_last[i].strftime("%a")
-            wd[w] = wd.get(w, 0) + 1
-    print(f"  options by weekday of last listed day: {dict(sorted(wd.items(), key=lambda x: -x[1]))}")
+    for d, q in oq.items():
+        for i in q:
+            ll = last_listed(opt_last, i, d)
+            if ll:
+                wd[ll.strftime("%a")] = wd.get(ll.strftime("%a"), 0) + 1
+    print(f"  option records by weekday of expiry: {dict(sorted(wd.items(), key=lambda x: -x[1]))}")
 
     # Front future each Friday: an outright (no '-') with the nearest last listed day on or after it.
     fut_front = {}
     for d, q in fq.items():
-        cands = [(fut_last[i], i) for i in q if i in raw and "-" not in raw[i] and i in fut_last
-                 and fut_last[i] >= d and mid(q[i]) is not None]
+        cands = []
+        for i in q:
+            r_, ll = raw_on(raw, i, d), last_listed(fut_last, i, d)
+            if r_ and re.fullmatch(r"BTC[FGHJKMNQUVXZ]\d", r_) and ll and ll >= d and mid(q[i]) is not None:
+                cands.append((ll, i))
         if cands:
             fut_front[d] = (min(cands)[1], mid(q[min(cands)[1]]))
     # Option chains per (entry Friday, expiry day)
     chains, unparsed = {}, 0
     for d, q in oq.items():
         for i, bq in q.items():
-            s = raw.get(i)
+            s = raw_on(raw, i, d)
             mt = OPT_RE.search(s) if s else None
-            if not mt or i not in opt_last:
+            ll = last_listed(opt_last, i, d)
+            if not mt or not ll:
                 unparsed += 1
                 continue
-            ch = chains.setdefault((d, opt_last[i]), {})
+            ch = chains.setdefault((d, ll), {})
             ch.setdefault(float(mt.group(2)), {})[mt.group(1)] = bq
     print(f"  option records not parsed as a single call or put: {unparsed}")
     weeks, skips = build_weeks(oq, {d: v[1] for d, v in fut_front.items()}, chains)
