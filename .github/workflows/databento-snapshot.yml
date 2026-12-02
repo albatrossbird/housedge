@@ -4,7 +4,8 @@
 # than max_usd: Databento's own quote for everything not already held is
 # taken first, and a quote over the cap buys nothing. The user approved
 # up to $1.00 on 2026-12-01; every day quoted $10.57, so the user then
-# approved Fridays only at up to $5.
+# approved Fridays only at up to $5. 2026-12-03: micro Friday weeklies
+# (W1E-W5E) and micro monthlies (WM) approved at up to $5.
 #
 # What is bought is kept in the private bucket (stream-archive/databento/,
 # scripts/databento-store.mjs), pulled before the quote so nothing is
@@ -41,6 +42,10 @@ on:
         description: "Days of the week, e.g. fri (Saturday never trades)"
         default: "fri"
         required: false
+      parents:
+        description: "Databento parent symbols (BTC.OPT,BTC.FUT = the first purchase; micro: W1E.OPT..W5E.OPT,WM.OPT)"
+        default: "BTC.OPT,BTC.FUT"
+        required: false
 
 concurrency:
   group: databento
@@ -76,8 +81,9 @@ jobs:
           TO: ${{ github.event.inputs.to || '2026-11-28' }}
           MINUTE: ${{ github.event.inputs.minute || '14:45' }}
           WEEKDAYS: ${{ github.event.inputs.weekdays || 'fri' }}
+          PARENTS: ${{ github.event.inputs.parents || 'BTC.OPT,BTC.FUT' }}
         run: |
-          args=(--dir=databento "--from=$FROM" "--to=$TO" "--minute=$MINUTE" "--weekdays=$WEEKDAYS" "--max-usd=$MAX_USD")
+          args=(--dir=databento "--from=$FROM" "--to=$TO" "--minute=$MINUTE" "--weekdays=$WEEKDAYS" "--parents=$PARENTS" "--max-usd=$MAX_USD")
           if [ "$DRY" != "false" ]; then args+=(--dry); fi
           python3 -u scripts/databento-snapshot.py "${args[@]}"
       # Even when the fetch failed part way: every piece it finished was paid for.
