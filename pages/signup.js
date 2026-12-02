@@ -8,6 +8,7 @@
 // a gambling site's. The server still requires the agreement on every
 // request (agree: true / ?agree=1) and stores when it was given.
 import { useEffect, useState } from "react";
+import { FREE_EV_CAP, FREE_ARB_CAP } from "../lib/entitlements.js";
 import { useRouter } from "next/router";
 import AccountShell, { ACCENT, T, input, primary, secondary } from "../components/AccountShell.js";
 import { safeNext } from "../lib/auth/config.js";
@@ -33,6 +34,8 @@ function GoogleMark() {
 }
 
 const link = { color: T.muted, textDecoration: "underline" };
+
+const evCap = `+${Math.round(FREE_EV_CAP * 100)}%`, arbCap = `+${Math.round(FREE_ARB_CAP * 1000) / 10}%`;
 
 export default function SignUp() {
   const router = useRouter();
@@ -75,7 +78,11 @@ export default function SignUp() {
       {!sentTo ? (
         <>
           <h1 style={{ font: "800 26px/1.15 var(--display)", letterSpacing: "-0.02em", margin: "0 0 6px" }}>Create your free account</h1>
-          <p style={{ margin: "0 0 22px", color: T.muted, fontSize: 14 }}>Already have one? The same buttons log you in.</p>
+          <p style={{ margin: "0 0 10px", color: T.muted, fontSize: 14, lineHeight: 1.5 }}>
+            Free: Kalshi and Polymarket prices side by side, today's biggest moves, sports arbs under {arbCap} and +EV prices under {evCap}.
+            Pro unlocks every arb and every +EV price.
+          </p>
+          <p style={{ margin: "0 0 22px", color: T.muted, fontSize: 14 }}>Already have an account? The same buttons log you in.</p>
           <button type="button" onClick={google} style={{ ...secondary, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
             <GoogleMark /> Continue with Google
           </button>

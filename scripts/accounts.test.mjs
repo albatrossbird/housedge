@@ -8,7 +8,7 @@ process.env.SPORTS_BOARD_URL = "https://scanner.example/data.json";
 
 const { accountsMode, emailAllowed, safeNext } = await import("../lib/auth/config.js");
 const { parseCookies, serializeCookie } = await import("../lib/auth/cookies.js");
-const { entitlementsOf, limitBoard, FREE_EV_CAP } = await import("../lib/entitlements.js");
+const { entitlementsOf, limitBoard, FREE_EV_CAP, FREE_ARB_CAP } = await import("../lib/entitlements.js");
 const { normalizeCode, ensureProfile } = await import("../lib/auth/profiles.js");
 const { getSession } = await import("../lib/auth/session.js");
 const board = (await import("../pages/api/sports-board.js")).default;
@@ -122,6 +122,8 @@ ok(free.rows.map(r => r.label).join() === "low" && !/"edge"|"big"|https:\/\/b|ht
 ok(free.locked.ev.count === 3 && free.locked.ev.bySport.mlb === 2 && free.locked.arb.count === 2 && free.locked.arb.bySport.nba === 1 && free.arbs.length === 0, "free: what is locked is counted, by sport");
 const evOnly = limitBoard(B, { ev: true, arb: false });
 ok(evOnly.rows.length === 4 && evOnly.arbs.length === 0 && !evOnly.locked.ev && evOnly.locked.arb.count === 2, "+EV plan: every price, arbs counted");
+const small = limitBoard({ ...B, arbs: [...B.arbs, { sport: "nfl", ret: 0.003, legs: [{ link: "https://small" }] }, { sport: "nfl", ret: FREE_ARB_CAP, legs: [] }, { sport: "nfl", legs: [] }] });
+ok(small.arbs.length === 1 && small.arbs[0].ret === 0.003 && small.locked.arb.count === 4 && small.locked.arb.cap === FREE_ARB_CAP, "free: arbs under the arb cap in full; at the cap, above it, or with no return, counted only");
 const pro = limitBoard(B, { ev: true, arb: true });
 ok(pro.rows.length === 4 && pro.arbs.length === 2 && pro.locked === null, "Sports Pro: the whole board");
 
