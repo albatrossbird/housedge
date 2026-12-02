@@ -28,6 +28,10 @@ on:
         description: "Optional HH:MM-HH:MM (UTC): quote only this window on each day"
         default: ""
         required: false
+      weekdays:
+        description: "With daily: which days, e.g. fri"
+        default: "mon,tue,wed,thu,fri,sat,sun"
+        required: false
 
 concurrency:
   group: databento
@@ -54,4 +58,5 @@ jobs:
           FROM: ${{ github.event.inputs.from || '2024-01-01' }}
           TO: ${{ github.event.inputs.to || '2026-11-28' }}
           DAILY: ${{ github.event.inputs.daily || '' }}
-        run: python3 -u scripts/databento-quote.py "--parents=$PARENTS" "--schemas=$SCHEMAS" "--from=$FROM" "--to=$TO" "--daily=$DAILY"
+          WEEKDAYS: ${{ github.event.inputs.weekdays || 'mon,tue,wed,thu,fri,sat,sun' }}
+        run: python3 -u scripts/databento-quote.py "--parents=$PARENTS" "--schemas=$SCHEMAS" "--from=$FROM" "--to=$TO" "--daily=$DAILY" "--weekdays=$WEEKDAYS"
