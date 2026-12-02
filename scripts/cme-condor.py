@@ -290,6 +290,25 @@ def main():
             ch = chains.setdefault((d, ll), {})
             ch.setdefault(float(mt.group(2)), {})[mt.group(1)] = bq
     print(f"  option records not parsed as a single call or put: {unparsed}")
+    # Shape only (symbols and dates, no prices): which roots expire how far out.
+    roots, ahead = {}, {}
+    for d, q in oq.items():
+        for i in q:
+            s_, ll = raw_on(raw, i, d), last_listed(opt_last, i, d)
+            if s_ and OPT_RE.search(s_) and ll:
+                r_ = s_.split(" ")[0]
+                roots[r_[:-2] if len(r_) > 2 else r_] = roots.get(r_[:-2] if len(r_) > 2 else r_, 0) + 1
+                ahead[(ll - d).days] = ahead.get((ll - d).days, 0) + 1
+    print(f"  option roots (symbol less its month code): {dict(sorted(roots.items(), key=lambda x: -x[1])[:15])}")
+    print(f"  days from snapshot to expiry: {dict(sorted(ahead.items())[:30])}")
+    last_d = max(oq)
+    ex = {}
+    for i in oq[last_d]:
+        s_, ll = raw_on(raw, i, last_d), last_listed(opt_last, i, last_d)
+        if s_ and OPT_RE.search(s_) and ll:
+            ex.setdefault((s_.split(" ")[0], str(ll)), 0)
+            ex[(s_.split(" ")[0], str(ll))] += 1
+    print(f"  on {last_d}: {sorted(ex.items(), key=lambda x: x[0][1])}")
     weeks, skips = build_weeks(oq, {d: v[1] for d, v in fut_front.items()}, chains)
     usable, why = [], dict(skips)
     for d, exp, F, ch in weeks:
