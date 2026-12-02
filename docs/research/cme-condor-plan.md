@@ -1,0 +1,80 @@
+# Selling weekly bitcoin options on CME: plan, fixed before the data is read
+
+Written 2026-12-02. Test 3 of `options-survey.md`, opened by the variance
+premium gate (`vrp-plan.md`: +6.11 vol points a month at t 2.80, but +1.80
+at t 0.65 since 2024). Data: one minute of CME quotes (cbbo-1m, from 14:45
+UTC) on each of 152 Fridays, 2024-01-05..2026-11-27, for every BTC.OPT
+option and BTC.FUT future, bought 2026-12-01 for $2.05. Nothing in it has
+been read: not a price, not a symbol.
+
+## The rule (one primary cell)
+
+Every Friday at the 14:45 UTC snapshot, **sell an iron condor on the
+weekly option expiring the next Friday** (7 days), hold to expiry.
+
+- **Forward F:** the mid of the front BTC future (the listed future with
+  the nearest expiry on or after the option's).
+- **Move size:** the at-the-money straddle mid at the strike nearest F,
+  divided by 0.7979 F, is the expected one-sigma move m over the week.
+- **Strikes:** sell the call at the listed strike nearest F(1 + m) and the
+  put nearest F(1 - m); buy the call nearest F(1 + 2m) and the put nearest
+  F(1 - 2m). The sold strikes must be outside F and the bought strikes
+  further out, or the week is skipped.
+- **Prices:** sold legs at their BID, bought legs at their ASK, from the
+  last record of each option in the minute. A leg with no record, or no
+  bid where it is sold or no ask where it is bought, skips the week.
+- **Cost:** $2.50 per bitcoin per leg at entry (a CME exchange fee plus a
+  broker's, about $12.50 per 5-bitcoin contract). Nothing at expiry.
+- **Settlement:** at 4:00 pm London on the expiry Friday (15:00 UTC in
+  British summer time, 16:00 UTC otherwise). The futures price then is
+  Coinbase BTC-USD at that minute times the futures/Coinbase ratio at the
+  14:45 snapshot that same Friday. Each leg pays its intrinsic value.
+- **Units:** dollars per bitcoin of notional (CME quotes these options in
+  dollars per bitcoin). A condor's maximum loss is the wider wing's width
+  minus the credit.
+- **Which options are weeklies:** an option is taken to expire on its last
+  listed day in Databento's free symbology. A week whose expiry Friday has
+  no listed option ending that day (a holiday) is skipped.
+
+## The bar (all three)
+
+1. Mean profit per condor after costs above zero at **t >= 2** (one trade
+   a week, non-overlapping).
+2. Positive in both halves (trades split in two by count, in date order).
+3. At least **100 trades** of the 152 Fridays.
+
+Printed beside it, not a pass condition: the worst week, as the number of
+average weeks it erases. A worst week erasing more than 52 average weeks
+is recorded as not worth selling, whatever the t.
+
+## Reference only (never a second chance)
+
+- At mid prices (no spread): how much of the result is the bid-ask.
+- Each leg's quoted spread as a share of the condor's credit.
+- Wings at 3m instead of 2m; sold strikes at 0.5m and 1.5m.
+- The naked short straddle at the money (not defined risk).
+- By calendar year, and return on maximum loss.
+- How often the week was skipped, and why.
+
+## Stop rule
+
+FAIL: selling bitcoin options stops (Deribit and CME both measured). PASS:
+it needs micro option quotes (MBT options, 0.1 bitcoin, not yet found on
+Databento) before any paper record, since the full-size contract's
+maximum loss is tens of thousands of dollars a condor.
+
+## Plumbing (before any price is compared with any result)
+
+How many Fridays have a weekly expiring 7 days later; how many of those
+have all four legs quoted; raw symbols parse into strike and put/call;
+Coinbase prices exist at every expiry minute. Under 100 usable Fridays
+fails plumbing, and nothing is scored.
+
+## What a pass would not show
+
+- That the micro contract is quoted as tightly.
+- That a quote at 14:45 is fillable at size.
+- Path risk: held to expiry and unhedged, the condor's payoff is the
+  expiry price only, so intraday volatility does not enter, but margin
+  calls during the week do.
+- That 2024-2026's calm and storms repeat.
