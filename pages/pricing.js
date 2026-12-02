@@ -14,13 +14,14 @@
 import { useEffect, useState } from "react";
 import AccountShell, { ACCENT, T, card } from "../components/AccountShell.js";
 import { CATALOG, dollars } from "../lib/billing/plans.js";
-import { FREE_EV_CAP } from "../lib/entitlements.js";
+import { FREE_EV_CAP, FREE_ARB_CAP } from "../lib/entitlements.js";
 
 const cap = `+${Math.round(FREE_EV_CAP * 100)}%`;
+const arbCap = `+${Math.round(FREE_ARB_CAP * 1000) / 10}%`;
 
 const PLANS = [
   { id: "free", name: "Free", blurb: "See what MarketSlap finds.",
-    features: ["Kalshi and Polymarket prices side by side, with search", `Sports +EV prices under ${cap}, with how picks like them have actually done`, "How many arbs are open right now, by sport"] },
+    features: ["Kalshi and Polymarket prices side by side, with search", `Sports +EV prices under ${cap}, with how picks like them have actually done`, `Sports arbs under ${arbCap}, and how many more are open`] },
   { id: "pro", name: CATALOG.pro.name, blurb: "Every sports arb and +EV price.", month: "pro", year: "pro_year", trial: "trial", best: true, founding: true,
     features: ["Every pregame arb we find across 17 sportsbooks and exchanges", "Returns after each venue's fees", "Stake calculator, with links that open the bet",
       "Every +EV price, with quality flags and our published track record", "Filters for your books, kickoff window and bet types",

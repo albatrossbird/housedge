@@ -1165,19 +1165,21 @@ function lockCard(el, title, detail) {
 const bySport = m => Object.entries(m || {}).map(([s, n]) => `${SPORT[s] || s} ${n}`).join(" · ");
 function showLocked() {
   const L = LOCKED;
-  if (L && L.arb) {
-    const n = L.arb.count || 0;
-    lockCard($("lockA"), n ? `${n} arbitrage ${n === 1 ? "pair" : "pairs"} right now` : "No arbitrage right now",
-      n ? `${bySport(L.arb.bySport)}. Pro shows both legs, the stakes and the return.` : "Pro shows every pair as soon as a scan finds it.");
-    $("aempty").hidden = true;
+  const capTxt = c => `+${Math.round(c * 1000) / 10}%`;
+  if (L && L.arb && L.arb.count) {
+    const n = L.arb.count, cap = L.arb.cap != null ? capTxt(L.arb.cap) : null;
+    lockCard($("lockA"), `${n} ${ARBS.length ? "more " : ""}arbitrage ${n === 1 ? "pair" : "pairs"}${cap ? ` at ${cap} or better` : ""} right now`,
+      `${bySport(L.arb.bySport)}.${cap ? ` Free shows arbs under ${cap}.` : ""} Pro shows every one, with the stakes and the return.`);
   } else $("lockA").hidden = true;
   if (L && L.ev && L.ev.count) {
-    const n = L.ev.count, cap = Math.round(L.ev.cap * 100);
-    lockCard($("lockE"), `${n} more ${n === 1 ? "price" : "prices"} at +${cap}% EV or better`, `Free shows edges under +${cap}%. Pro shows all of them.`);
+    const n = L.ev.count, cap = capTxt(L.ev.cap);
+    lockCard($("lockE"), `${n} more ${n === 1 ? "price" : "prices"} at ${cap} EV or better`, `Free shows edges under ${cap}. Pro shows all of them.`);
   } else $("lockE").hidden = true;
 }
 const _renderArbs = renderArbs;
-renderArbs = function () { _renderArbs(); if (LOCKED && LOCKED.arb) { $("aempty").hidden = true; $("narbs").textContent = ""; $("acount").textContent = ""; } };
+// Free with no arb under the cap right now: the lock card says what there
+// is, so the filters' "nothing clears" message would mislead.
+renderArbs = function () { _renderArbs(); if (LOCKED && LOCKED.arb && LOCKED.arb.count && !ARBS.length) { $("aempty").hidden = true; $("narbs").textContent = ""; $("acount").textContent = ""; } };
 function siteData(d) {
   LOCKED = d.locked || null;
   if (d.scannedAt !== SCANNED) useData(d);   // same scan as last minute: nothing to redraw

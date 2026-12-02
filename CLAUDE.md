@@ -478,8 +478,12 @@ are in [`docs/accounts-setup.md`](docs/accounts-setup.md); the migration is
   the token would leave the real click with "expired".
 - **The free view is cut on the server** (`lib/entitlements.js`).
   - Blurring in the browser would still send every price to the network tab.
-  - Free sees +EV prices under `FREE_EV_CAP` (3%). Arbs and higher prices
-    arrive only as `locked` counts by sport.
+  - Free sees +EV prices under `FREE_EV_CAP` (2%) and arbs under
+    `FREE_ARB_CAP` (0.5%), decided 2026-12-02; everything at or above a cap
+    arrives only as `locked` counts by sport (with the cap). Under +2% is
+    what the board itself calls no real edge, so every edge is Pro; 0.5%
+    gave free about a third of arbs on the scan it was set against (18 of
+    53, median 0.7%), where the 2% first asked for would have given ~90%.
   - Plans are `free | ev | arb | pro`, held until `plan_until`.
   - A day pass is a separate `pass_until`, so buying one never overwrites a
     subscription.
@@ -2062,6 +2066,21 @@ fixture. The strongest thing to be judged on was in the last slot.
 The order of the four now follows the `CATEGORIES` map, so one place
 decides it. Selection WITHIN a category is still most-traded, which is
 what the caption claims.
+
+### The account wall (`proxy.js`, 2026-12-02)
+
+**With `ACCOUNTS_MODE=on`, nothing is readable without an account**, free
+things included (decided by the owner; it supersedes the reasoning in the
+next section). `proxy.js` (Next 16's middleware) runs before pages, APIs
+and the CDN cache and only checks that a session cookie is PRESENT; what a
+plan unlocks is still verified by the routes. It walls an explicit list
+(`/`, `/sports`, `/sports-app/*`, `/fees`, `/api/markets`, `/api/movers`,
+`/api/search`, `/api/sports-board`), so job routes and crons are never
+walled by accident. Pages go to `/signup?next=…&ref=…` (the affiliate code
+survives), APIs answer 401. Pricing, Terms, Privacy, sign-up and account
+stay open. Off in `off`/`preview`; `REQUIRE_ACCOUNT=0` turns it off in `on`.
+The cost is the share card and indexing; `/signup` now says what free and
+Pro include, since it is the front door for anyone new.
 
 ### An alpha notice, instead of a password
 
