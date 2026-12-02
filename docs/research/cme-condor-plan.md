@@ -109,3 +109,10 @@ result, and nothing was scored.
   `WM.OPT` resolves on Databento with bitcoin-range strikes. Quoting the
   micro Friday weeklies is the next step, and buying them needs the
   user's decision. If bought, this plan is run unchanged on them.
+
+**Quote so far (free, 2026-12-02, cut off at 15 minutes):** over the 152
+Fridays' 14:45 UTC minute, `W1E.OPT` $0.17 (124,945 records), `W2E.OPT`
+$0.17 (127,698). `W3E`/`W4E` resolve but their per-day quote was refused
+on a day the code had nothing listed, and `WM` did not finish. A buy needs
+all of `W1E`-`W4E` (and `W5E` where a month has five Fridays) plus `WM`
+for the last Friday of each month.
