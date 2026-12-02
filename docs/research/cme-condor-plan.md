@@ -138,3 +138,34 @@ symbol**: `W<n>E<month><year>` is the n-th Friday of that month, `WM` and
 the futures the last Friday. Weeks whose expiry Friday is a CME holiday
 (2024-03-29, 2025-04-18, 2025-07-04, 2026-04-03; the expiry moves to
 Thursday) are skipped. The rule is otherwise unchanged.
+
+## Result, 2026-12-03: FAIL
+
+Run on the micro Friday weeklies and monthlies (bought $2.34), fee $35
+per bitcoin per leg. Plumbing: 143 Fridays with a weekly expiring 7 days
+later, 126 with all four legs quoted; 125 scored (the last expiry,
+2026-12-04, had not happened).
+
+| sell 1-sigma / buy 2-sigma weekly condor, held to expiry | trades | per BTC a week | t | won | worst week | on max loss |
+|---|---|---|---|---|---|---|
+| **rule** | 125 | **-$338.81** | **-2.80** | 68.8% | -$5,510 | -7.0% |
+| first half (to 2025-05-16) | 62 | -$203.44 | -1.30 | 72.6% | -$4,800 | -4.0% |
+| second half (from 2025-05-23) | 63 | -$472.02 | -2.56 | 65.1% | -$5,510 | -10.3% |
+
+- **It loses in both halves and every year** (2024 -$225, 2025 -$392,
+  2026 -$418). Winning seven weeks in ten does not cover the losing ones.
+- **There is no premium to sell even before costs.** At mid prices with
+  no spread it still loses (-$105.96, t -0.86), and at the full-size fee
+  it loses (-$208.81, t -1.73).
+- **The bid-ask takes the whole credit.** The four legs' quoted spreads
+  are a median 99% of the credit taken in (quartiles 75% / 127%); the
+  median credit is $420 per bitcoin on a ~$75,700 forward.
+- Reference rows, all negative but one: wings at 3 sigma -$404.86, sold
+  at 0.5 sigma -$170.57, sold at 1.5 sigma -$456.45 (t -3.04). The naked
+  short straddle made +$88.11 at t 0.28, and its worst week erased 147
+  average weeks.
+
+**Stop rule applied:** selling bitcoin options stops. Both venues are
+measured: Deribit's variance premium has shrunk to nothing since 2024
+(`vrp-plan.md`), and on CME the micro contract's spreads take the whole
+credit.
