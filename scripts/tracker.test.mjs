@@ -1,0 +1,106 @@
+// lib/tracker.js and /api/tracker-settle — tracked bets in the account, and
+// results from the scanner's feed. A fake PostgREST stands in for Supabase.
+import { handleTracker, checkDoc, gradeBet, indexResults, lineKey, profitOf, TrackerError, MAX_BETS } from "../lib/tracker.js";
+import { settle } from "../pages/api/tracker-settle.js";
+
+let failed = 0;
+const ok = (c, w, extra = "") => { if (c) console.log(`  ok  ${w}`); else { failed++; console.error(`FAIL ${w} ${extra}`); } };
+const throwsCode = async (f, status) => { try { await f(); return false; } catch (e) { return e instanceof TrackerError && e.status === status; } };
+
+// A tiny PostgREST over one table, enough for the calls lib/tracker.js makes.
+function fakeDb() {
+  const rows = [];
+  const parse = path => { const u = new URL(`http://x${path}`); const f = {}; for (const [k, v] of u.searchParams) if (/^eq\.|^lt\./.test(v)) f[k] = v; return f; };
+  const match = (r, f) => Object.entries(f).every(([k, v]) => v.startsWith("eq.") ? String(r[k]) === v.slice(3) : String(r[k]) < v.slice(3));
+  const db = async (path, { method = "GET", body, prefer = "" } = {}) => {
+    const f = parse(path);
+    if (method === "GET") return rows.filter(r => match(r, f)).map(r => ({ ...r }));
+    if (method === "POST") {
+      for (const b of body) {
+        const i = rows.findIndex(r => r.profile_id === b.profile_id && r.id === b.id);
+        if (i < 0) rows.push({ created_at: new Date().toISOString(), ...b });
+        else if (!prefer.includes("ignore-duplicates")) rows[i] = { ...rows[i], ...b };
+      }
+      return null;
+    }
+    if (method === "PATCH") { rows.filter(r => match(r, f)).forEach(r => Object.assign(r, body)); return null; }
+    if (method === "DELETE") { for (let i = rows.length - 1; i >= 0; i--) if (match(rows[i], f)) rows.splice(i, 1); return null; }
+  };
+  db.rows = rows;
+  return db;
+}
+
+const P = "11111111-1111-1111-1111-111111111111", Q = "22222222-2222-2222-2222-222222222222";
+const evDoc = (over = {}) => ({ kind: "ev", status: "pending", sport: "americanfootball_nfl", event: "owls:a@b:2026-12-06", game: "A @ B", commence: "2026-12-06T18:00:00Z",
+  market: "player_receptions", subject: "Jo Smith", point: 3.5, evNet: 0.05, legs: [{ venue: "fanduel", side: "Over", label: "Jo Smith Over 3.5", am: 120, dec: 2.2, decNet: 2.2, stake: 10 }], ...over });
+const arbDoc = (over = {}) => ({ kind: "arb", status: "pending", sport: "americanfootball_nfl", event: "owls:a@b:2026-12-06", game: "A @ B", commence: "2026-12-06T18:00:00Z",
+  market: "player_receptions", subject: "Jo Smith", point: 3.5, ret: 0.02,
+  legs: [{ venue: "novig", side: "Over", stake: 48, decNet: 2.1 }, { venue: "bet365", side: "Under", stake: 52, decNet: 1.96 }], ...over });
+
+console.log("handleTracker");
+const db = fakeDb();
+ok(await throwsCode(() => handleTracker({ method: "GET", profileId: null }, { db }), 401), "signed out: 401");
+await handleTracker({ method: "POST", profileId: P, body: { op: "set", id: "ev-abc123", doc: evDoc() } }, { db });
+await handleTracker({ method: "POST", profileId: Q, body: { op: "set", id: "ev-zzz999", doc: evDoc() } }, { db });
+let got = await handleTracker({ method: "GET", profileId: P }, { db });
+ok(got.bets.length === 1 && got.bets[0].id === "ev-abc123", "a member reads only their own bets");
+ok(db.rows.find(r => r.id === "ev-abc123").commence === "2026-12-06T18:00:00.000Z" && db.rows[0].status === "pending", "status and kickoff copied out for the settle job");
+let u = await handleTracker({ method: "POST", profileId: P, body: { op: "update", id: "ev-abc123", patch: { status: "settled", results: [{ outcome: "win" }], profit: 12, settledBy: "manual" } } }, { db });
+ok(u.doc.status === "settled" && u.doc.market === "player_receptions" && db.rows.find(r => r.id === "ev-abc123").status === "settled", "update merges into the document and the status column");
+ok(await throwsCode(() => handleTracker({ method: "POST", profileId: P, body: { op: "update", id: "ev-abc123", patch: { kind: "arb" } } }, { db }), 400), "update may not touch fields outside the result/stake set");
+ok(await throwsCode(() => handleTracker({ method: "POST", profileId: Q, body: { op: "update", id: "ev-abc123", patch: { profit: 1 } } }, { db }), 404), "another member cannot update it");
+await handleTracker({ method: "POST", profileId: Q, body: { op: "delete", id: "ev-abc123" } }, { db });
+ok(db.rows.some(r => r.profile_id === P && r.id === "ev-abc123"), "another member's delete removes nothing of yours");
+ok(await throwsCode(() => handleTracker({ method: "POST", profileId: P, body: { op: "set", id: "../x", doc: evDoc() } }, { db }), 400), "bad ids refused");
+ok(await throwsCode(() => handleTracker({ method: "POST", profileId: P, body: { op: "set", id: "ev-big", doc: evDoc({ game: "x".repeat(9000) }) } }, { db }), 413), "an oversized bet is refused");
+ok(await throwsCode(() => handleTracker({ method: "POST", profileId: P, body: { op: "set", id: "ev-nolegs", doc: evDoc({ legs: [] }) } }, { db }), 400), "a bet with no legs is refused");
+await handleTracker({ method: "POST", profileId: P, body: { op: "delete", id: "ev-abc123" } }, { db });
+ok(!db.rows.some(r => r.profile_id === P), "the owner's delete works");
+const imp = await handleTracker({ method: "POST", profileId: P, body: { op: "import", bets: { "ev-loc1": evDoc(), "arb-loc2": arbDoc(), "bad id": evDoc(), "ev-broken": { kind: "ev" } } } }, { db });
+ok(imp.imported === 2, "import takes the valid bets and skips the rest", JSON.stringify(imp));
+await handleTracker({ method: "POST", profileId: P, body: { op: "import", bets: { "ev-loc1": evDoc({ game: "OVERWRITTEN" }) } } }, { db });
+ok(db.rows.find(r => r.id === "ev-loc1").doc.game === "A @ B", "import never overwrites a bet already in the account");
+const big = fakeDb();
+for (let i = 0; i < MAX_BETS; i++) big.rows.push({ profile_id: P, id: `ev-${i.toString(36)}aa`, doc: {}, status: "pending" });
+ok(await throwsCode(() => handleTracker({ method: "POST", profileId: P, body: { op: "set", id: "ev-onemore", doc: evDoc() } }, { db: big }), 413), `capped at ${MAX_BETS} bets`);
+let threw = false; try { checkDoc({ kind: "ev", legs: [{ stake: -1 }] }); } catch { threw = true; }
+ok(threw, "a negative stake is refused");
+
+console.log("grading");
+const feed = { results: [
+  { event: "owls:a@b:2026-12-06", market: "player_receptions", subject: "Jo Smith", point: 3.5, side: "Over", outcome: "win", note: "5 receptions" },
+  { event: "owls:a@b:2026-12-06", market: "player_receptions", subject: "Jo Smith", point: 3.5, side: "Under", outcome: "loss" },
+  { event: "x", market: "h2h", side: "A", outcome: "bogus" },
+] };
+const R = indexResults(feed);
+ok(R.size === 2, "only real outcomes are indexed");
+ok(lineKey(evDoc(), "Over") === "owls:a@b:2026-12-06|player_receptions|Jo Smith|3.5|Over", "keyed as the board keys a line");
+const NOW = Date.parse("2026-12-07T10:00:00Z");
+const g = gradeBet(evDoc(), R, NOW);
+ok(g.status === "settled" && g.settledBy === "box score" && g.profit === 12 && g.results[0].why === "5 receptions", "an +EV bet settles from the feed with its profit", JSON.stringify(g));
+const ga = gradeBet(arbDoc({ legs: [{ venue: "kalshi", side: "Over", stake: 48, decNet: 2.1 }, { venue: "bet365", side: "Under", stake: 52, decNet: 1.96 }] }), R, NOW);
+ok(ga.status === "settled" && ga.profit === profitOf([{ stake: 48, decNet: 2.1 }, { stake: 52, decNet: 1.96 }], ["win", "loss"]) && ga.profit === 0.8, "an arb settles both legs: +52.80 - 52 = +0.80", JSON.stringify(ga));
+ok(gradeBet(evDoc({ point: 4.5 }), R, NOW) === null, "a line the feed does not grade stays pending, quietly");
+ok(/mark it yourself/.test(gradeBet(evDoc({ point: 4.5 }), R, Date.parse("2026-12-14T10:00:00Z")).why), "...and says so after 7 days");
+ok(gradeBet(evDoc({ point: 4.5, why: "No result found for this line: mark it yourself." }), R, Date.parse("2026-12-14T10:00:00Z")) === null, "...once, not every night");
+const V = indexResults({ results: [{ ...feed.results[0], outcome: "void" }, { ...feed.results[1], outcome: "void" }] });
+ok(/Novig/.test(gradeBet(arbDoc(), V, NOW).why) && !gradeBet(arbDoc(), V, NOW).status, "a voided Novig leg is left for the member to mark");
+ok(gradeBet(evDoc({ status: "settled" }), R, NOW) === null, "a settled bet is never regraded");
+
+console.log("settle");
+const sdb = fakeDb();
+sdb.rows.push({ profile_id: P, id: "ev-a1", doc: evDoc(), status: "pending", commence: "2026-12-06T18:00:00.000Z" });
+sdb.rows.push({ profile_id: P, id: "ev-a2", doc: evDoc({ commence: "2026-12-07T09:00:00Z" }), status: "pending", commence: "2026-12-07T09:00:00.000Z" });
+const feedOk = async () => new Response(JSON.stringify(feed), { status: 200 });
+let out = await settle({ env: {}, now: NOW, fetchImpl: feedOk, dbImpl: sdb });
+ok(out.status === 503, "inert until SPORTS_RESULTS_URL is set");
+out = await settle({ env: { SPORTS_RESULTS_URL: "https://board/results.json" }, now: NOW, fetchImpl: feedOk, dbImpl: sdb });
+ok(out.status === 200 && out.body.settled === 1 && out.body.pending === 1, "settles games over 4h ago, leaves the rest", JSON.stringify(out.body));
+ok(sdb.rows.find(r => r.id === "ev-a1").status === "settled" && sdb.rows.find(r => r.id === "ev-a1").doc.profit === 12, "written with its status column");
+out = await settle({ env: { SPORTS_RESULTS_URL: "https://board/results.json" }, now: NOW, fetchImpl: async () => new Response("no", { status: 401 }), dbImpl: sdb });
+ok(out.status === 502 && /401/.test(out.body.error), "a feed that cannot be read is a 502");
+out = await settle({ env: { SPORTS_RESULTS_URL: "https://board/results.json" }, now: NOW, fetchImpl: async () => new Response("{}", { status: 200 }), dbImpl: sdb });
+ok(out.status === 502, "a body that is not a results feed is a 502, not 'nothing to settle'");
+
+if (failed) { console.error(`\n${failed} failed`); process.exit(1); }
+console.log("\nall passed");

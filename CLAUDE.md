@@ -369,7 +369,7 @@ minutes as `{ scannedAt, rows, arbs }`.
   401 for anything else; `scannedAt` is when the scan began reading odds,
   and a failed scan leaves the last file in place. The home page and its
   menu link `/sports`. First read through the site: 200 in 0.4-0.9s,
-  382 rows and 29 arbs. Bet tracking is not built yet.
+  382 rows and 29 arbs.
 - **`/sports` IS the Pro board app** (2026-12-02), not a page of our own:
   `public/sports-app/index.html`, served by a rewrite in `next.config.mjs`,
   built by `scripts/build-sports-app.mjs` from the scanner's board (the
@@ -380,10 +380,22 @@ minutes as `{ scannedAt, rows, arbs }`.
     (it reads `/api/sports-board`, or `?tier=member` when `/api/me` says
     someone is signed in, every minute), `locked` counts as sign-up/pricing
     cards, the Pro badge only for a reader with arbs, site nav and a legal
-    footer, and the Tracker in localStorage (`ms-tracker`) behind the slice
-    of the artifact db API the app uses, results marked by hand. Every edit
+    footer, and the Tracker behind the slice of the artifact db API the app
+    uses (see the Tracker bullet below). Every edit
     is an exact match that must hit once, so an app change that moves one
     FAILS the build instead of shipping a page with a piece missing.
+  - **Tracker (2026-12-02): in the member's account** (`tracked_bets`,
+    0037, via `/api/tracker`, `lib/tracker.js`); signed out it stays in the
+    browser (`ms-tracker`), and a browser's bets move into the account once
+    on sign-in, never overwriting one already there. Results:
+    `/api/tracker-settle` (daily cron) grades pending bets from the
+    scanner's results feed, `SPORTS_RESULTS_URL` (same server and token as
+    the board), keyed EXACTLY as the board keys a line
+    (`event|market|subject|point|side`). Inert until that variable is set;
+    `/api/me` reports `features.trackerResults` so the Learn text only
+    promises automatic results once they exist. A voided Novig leg is left
+    for the member (Novig settles a void at fair value), and a line still
+    ungraded 7 days on says so. `scripts/tracker.test.mjs`.
   - **To re-sync** after the scanner changes the app: read the artifact,
     save its HTML, `node scripts/build-sports-app.mjs <file>`, look at it.
   - **The whitelist still decides what reaches the page.** The app also
