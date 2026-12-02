@@ -61,11 +61,14 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 2. Gotobi USD/JPY (`ideas.md`, 2026-12-01): long 03:00-09:55 Tokyo on
    settlement days, against ordinary mornings as the control. Free
    1-minute data back to 2006, tradeable through OANDA US.
-3. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
+3. Kalshi daily highs against a weather-model forecast (`ideas.md`,
+   2026-12-02): free archived forecasts and settlements over years of
+   markets in 24 cities, and our recorders already hold the books.
+4. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
    sets).
-4. Trend across CME futures: metals, energy, rates (no index futures).
-5. Kalshi's Fed markets against CME fed funds futures.
-6. Kalshi perp against spot gaps (needs a keyed recorder).
+5. Trend across CME futures: metals, energy, rates (no index futures).
+6. Kalshi's Fed markets against CME fed funds futures.
+7. Kalshi perp against spot gaps (needs a keyed recorder).
 
 Sources for new ideas: academic papers, venue launches (new markets are
 least efficient early), our own recorders, and what other traders

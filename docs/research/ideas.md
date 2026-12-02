@@ -154,3 +154,86 @@ Status: **new** (logged), **queued** (in the scoreboard Queue), **known**
   archive, Kalshi tape), but ~12 releases a year.
 - **Passed over by the scout:** fading YES on Kalshi earnings-mention
   markets (lost forward), Polymarket calibration and copy trading (lost).
+
+## 2026-12-02
+
+**Venues and products** (new Kalshi series found as recurring series with
+nothing in the historical tier, whose cutoff is 2026-10-02)
+- **Kalshi TGA closing balance** (`KXTGAW`, since 2026-10-06; 88 settled,
+  ~107k contracts). *New*. The Treasury's cash balance moves mostly on
+  known flows (auction settlements, coupons, tax dates), so a few-days-out
+  forecast from the Daily Treasury Statement should be tight. All free
+  (fiscaldata.treasury.gov, TreasuryDirect schedule, Kalshi). Small sample
+  so far.
+- **Kalshi daily TSA screenings** (`KXTSAD`, since 2026-10-09; 804 settled,
+  ~198k contracts). *New*. Strongly seasonal (same weekday last year,
+  holidays); free TSA daily counts. Only ~55 days of history, one holiday
+  season.
+- **Kalshi daily state gas-price change** (`KXAAAGASCD<ST>`, all 50 states,
+  since 2026-11-10). *New*, low: AAA state averages lag wholesale gasoline
+  by days, but books are thin and past AAA days must be recorded by us.
+  Sibling of the queued-for-later `KXDIESELW`.
+- **Kalshi Zillow city home values** (`KX<city>HOME`, ~20 cities, since
+  2026-11-09). *New*, low: Zillow's index is smoothed, so momentum should
+  forecast it, but one settlement per city a month.
+- **Polymarket US daily commodity Up/Down** (WTI, natural gas, gold,
+  silver; first events 2026-11-30). *New*. Settles on a Chainlink
+  front-month price that rolls contract month without adjustment (product
+  terms CPNGF), so a roll day's outcome is largely the known calendar
+  spread. Needs Chainlink history at past rolls (free) and our own record
+  of the .us book. polymarketexchange.com/files/product-terms/CPNGF.pdf
+- Also new, weaker: Dutch TTF gas (`KXTTFD/W/MON`, Pyth), daily city rain
+  and weekly wind (near-zero volume), more power hubs, daily USD/CNY,
+  USD/SGD, USD/MYR (zero volume). No new CME, Coinbase or Kraken product
+  for US retail in Oct-Nov.
+
+**Research**
+- **Kalshi CPI ladders price the tails too thin** (Int. Rev. Econ. & Fin.
+  110, 2026, 105577): the print fell inside the ladder's 10-90 band 67% of
+  the time, not 80%; ladder width predicts surprise size. *New*: buy the
+  outer buckets, or only when the ladder is narrow. Free (Kalshi, BLS). N
+  ~45, the effect is mostly 2022-23, and our tests found Kalshi long shots
+  priced rich, the opposite direction.
+- **Quarter-hour order imbalance in crypto perps** (arXiv 2607.09426): the
+  net signed volume in the first 10 seconds after each quarter-hour
+  predicts 4-12h returns on 4 of 6 Binance perps (in sample only); the
+  10-second effect itself is ~0.5bp, below fees. *New*, low: no net
+  backtest, Binance flow, would need to hold on Coinbase.
+- **ETH overnight long, daytime reversal** (J. Risk Fin. Mgmt 19(9) 692,
+  2026): long 17:00-05:00 UTC, fade the prior daytime return by day.
+  *New*, low: the authors' own multiple-testing check does not reject,
+  BTC lost out of sample, and costs assumed 0-2bp.
+- **Capital lock-up discount on near-certain contracts** (arXiv
+  2605.31431): 96c+ sides on Polymarket yield 3-7% a year, less on Kalshi.
+  *Known in effect*: our political 90-97c reference band lost (-1.53c,
+  t -3.85) and the confirmed-weather test failed; the excess over T-bills
+  is likely near zero.
+- **Gold returns come outside pit hours**: a bank practitioner (FIA,
+  2026-02) says COMEX gold made ~+61% in 2025 held only outside 08:20-13:30
+  ET and lost ~7% inside; a forum post finds 18:00-03:00 NY long, Mon-Thu,
+  +2.74bp a trade at t 2.86 over 2011-2026, picked from ~49,000 variants,
+  nothing in its first half. *New*, low: one bull market, heavy search.
+  Testable on micro gold with cheap Databento hourly bars (paid, small).
+  fia.org/marketvoice/articles/retail-focused-precious-metals-derivatives-trading-surges-outpacing
+- **Kalshi Fed markets vs fed funds futures**: *known* (Queue). New
+  evidence: a Fed staff paper (FEDS 2026-010) finds Kalshi's median exact
+  the day before each meeting, and gaps of ~20c weeks out that close by
+  decision day. federalreserve.gov/econres/feds/files/2026010pap.pdf
+
+**What other traders publish (checked, never trusted)**
+- **Kalshi daily highs against a weather-model ensemble** (an open-source
+  bot; a vendor backtest): bracket probability = share of 31 GFS members
+  in it; buy when it beats the price by 8+ points at 70c or less. *New*.
+  The bot only simulates and ignores fees; the vendor's 500-variant
+  backtest on one city had a median -41.6%. Testable free (Open-Meteo
+  forecast archives, NWS climate reports, Kalshi candles), and our
+  recorders already hold the weather markets. **Queued** (below).
+- **G10 FX value** (an independent research write-up): long cheap / short
+  dear on BIS real exchange rates, monthly; Sharpe 0.46 over 1971-2026.
+  *New*, low: REER is revised and published late, few independent bets,
+  and our FX carry and trend both failed.
+- **Passed over by the scout:** fading the prior 15-minute candle on
+  Binance pairs (arXiv 2608.21888: ~1.3bp gross against 5bp costs, the
+  authors say so); Polymarket 5-minute settlement sniping (settlement moved
+  to a 60-second average); the Polymarket crypto favourite-longshot bias
+  (family closed here).

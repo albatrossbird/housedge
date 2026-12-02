@@ -1,0 +1,47 @@
+# Selling weekly bitcoin options on CME (docs/research/cme-condor-plan.md).
+#
+# BUYS NOTHING. Reads the Friday snapshots already bought
+# (stream-archive/databento/, put there by 'Databento options snapshot').
+# Its only Databento calls are the free symbology lookups.
+#
+# Needs DATABENTO_API_KEY, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY as
+# repository secrets.
+name: CME condor
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "plumbing = data checks only; score = the test"
+        type: choice
+        options: [plumbing, score]
+        default: plumbing
+
+concurrency:
+  group: databento
+  cancel-in-progress: false
+
+jobs:
+  condor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the Databento client
+        run: pip install --quiet databento==0.87.0
+      - name: Pull the bought data from Storage
+        run: node scripts/databento-store.mjs pull --dir=databento
+      - name: Run
+        env:
+          DATABENTO_API_KEY: ${{ secrets.DATABENTO_API_KEY }}
+          MODE: ${{ github.event.inputs.mode || 'plumbing' }}
+        run: python3 -u scripts/cme-condor.py --dir=databento "--$MODE"
