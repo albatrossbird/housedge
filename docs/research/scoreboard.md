@@ -73,14 +73,18 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
    fair, any take-profit rule earns minus its costs (~4-5c a round trip
    near 50c); the earlier take-profit test on our bots lost 5-7c a
    contract (`m15.md`). Cheap to settle for good.
-5. Kalshi daily highs against a weather-model forecast (`ideas.md`,
+5. Sell weather favourites late (`ideas.md`, 2026-12-03, arXiv
+   2610.13593): NO on daily-high buckets at 75-95c, 1-12 hours before the
+   peak. Free Kalshi weather candles and NWS highs over years, and it
+   matches our own finding that Kalshi favourites are overpriced.
+6. Kalshi daily highs against a weather-model forecast (`ideas.md`,
    2026-12-02): free archived forecasts and settlements over years of
    markets in 24 cities, and our recorders already hold the books.
-6. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
+7. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
    sets).
-7. Trend across CME futures: metals, energy, rates (no index futures).
-8. Kalshi's Fed markets against CME fed funds futures.
-9. Kalshi perp against spot gaps (needs a keyed recorder).
+8. Trend across CME futures: metals, energy, rates (no index futures).
+9. Kalshi's Fed markets against CME fed funds futures.
+10. Kalshi perp against spot gaps (needs a keyed recorder).
 
 Sources for new ideas: academic papers, venue launches (new markets are
 least efficient early), our own recorders, and what other traders
