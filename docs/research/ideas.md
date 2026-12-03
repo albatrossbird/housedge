@@ -262,3 +262,98 @@ this pipeline)**
   friend (capped, terms vary; CFTC filings are the reliable source).
 - Sportsbook sign-up bonuses: real but one-time per book and state, and
   books limit winning accounts.
+
+## 2026-12-03 (scout)
+
+**Venues and products**
+- **Kalshi foreign inflation prints** (`KXEAHICPYOY`, `KXJPNCPIYOY`,
+  `KXUKINFYOY`, `KXCANCPIYOY`, `KXMXCPIYOY`, `KXAUCPIYOY`; first markets
+  2026-11-20..27). *New*. Thin books (1-10c spreads). Lead indicators
+  publish first: Germany/France/Italy/Spain flashes 1-2 days before the
+  euro-area flash it settles on, Tokyo CPI ~3 weeks before Japan's. Free
+  (statistics offices, Kalshi). Only a few prints so far.
+- **Kalshi strongest earthquake this month** (`KXBIGGESTQUAKEMONTH`, since
+  2026-11-10, settles on USGS). *New*. Priceable from the long-run rate of
+  large quakes (~15 M7+ a year) plus the month to date; December's books
+  are wide. Free USGS catalogue. One settlement a month.
+- **Kalshi monthly city rainfall** (`KXRAIN<city>M`, ~20 cities, since
+  2026-10-26; Phoenix 113k contracts). *New*. Month-to-date rain plus
+  climatology and extended outlooks. Settles on The Weather Company, not
+  the NWS report: a source difference to measure.
+- **Polymarket US shipping chokepoint traffic** (Hormuz, Suez, Panama and
+  others, weekly and monthly, settles on IMF PortWatch, which publishes
+  late). *New*, low: live ship-tracking would nowcast it but is paid.
+- **Polymarket US crypto price ladders and touch markets** (BTC, ETH, SOL,
+  XRP on BRTI; weekly/monthly touch, daily/weekly/hourly strikes). *New
+  in part*: the same idea as our failed Kalshi-vs-options test, but touch
+  markets add barrier maths. .us keeps no price history, so it needs our
+  own recording.
+
+**Research**
+- **Sell weather favourites late** (arXiv 2610.13593): in daily-high
+  markets, buy NO on buckets at 75-95c 1-12 hours before the peak;
+  favourites ~10 points overpriced at 6 hours out (Polymarket, one month
+  out of sample). *New*, consistent with our own finding that Kalshi
+  political favourites are overpriced. Free: Kalshi weather candles and
+  NWS highs, years of them. Other 2026 work finds Kalshi temperature
+  markets well calibrated. **Queued** (below).
+- **Kalshi single-name markets overbet YES** (Stanford/NBER 2026, 41.6M
+  trades): makers earn more in single-name markets outside economics.
+  *Known in effect*: maker tests failed here (`mm-plan.md`,
+  `maker-plan.md`); insider risk is the paper's own subject.
+- **Sell 8+ leg Kalshi parlays** (arXiv 2607.14430): parlays trade at
+  1.07x (8 legs) to 1.31x (11 legs) the product of their legs. *New*, low:
+  a sliver of a cent on a ~97c stake, before fees.
+- **Spot bitcoin ETF flows predict next-day BTC** (SSRN 6592830, 7545019):
+  *new*, low: flows mostly follow returns, and final figures arrive late.
+- **Prediction markets vs options on BTC thresholds** (arXiv 2606.19517):
+  *known*: our Kalshi `KXBTCD` vs Deribit test failed (+4.36c, t 1.51).
+- Commodity seasonality (arXiv 2609.12227) and FX momentum/carry on majors
+  (SSRN 6871118): both null after costs, consistent with our FX results.
+
+**What other traders publish (checked, never trusted)**
+- **Kalshi makers on contracts at 50c+** (a replication of a UCD working
+  paper, 377M fills): +2.1-2.4% gross. *Known in effect*: assumes the
+  fills happened; our maker tests failed on adverse selection.
+- **Kalshi Fed markets hedged with fed funds futures** (a data vendor's
+  write-up, two meetings): *known* (Queue); needs paid intraday ZQ.
+- **Crypto perp pairs** (an open-source draft): walk-forward 6.2% a year,
+  Sharpe 0.54, p 0.31, drawdown -36%. Folded into the queued pairs test as
+  a warning: survivorship and tuning on the same windows.
+- **Commodity skew + carry, 4 long / 4 short** (a research blog): Sharpe
+  0.94 out of sample claimed, 8 positions, paid data. *New*, low.
+- **FX carry blended with 12-month trend** (an open-source backtester):
+  *known in parts* (both failed here alone); no out-of-sample split.
+
+**Ways to earn (not trading)**
+- **Prediction-market referral agreements (best today).** Polymarket US
+  runs a CFTC-filed referral program for approved partners, paid monthly
+  per referred user who deposits and trades (amounts redacted in the
+  filing; cftc.gov/filings/orgrules/rules08242621074.pdf). Kalshi pays
+  30% of a referred user's net perps fees (capped $1,000 a user, FCM users
+  only) and is hiring an affiliate partnerships manager. No state gambling
+  licence (CFTC-regulated venues); the CFTC's 2026 marketing notice bars
+  "risk-free" or easy-profit claims, and counsel should confirm per-referral
+  pay does not need introducing-broker registration. Build: tracked links
+  on the Kalshi and .us legs the site already shows.
+- **Sportsbook affiliate CPA** ($100-300 per first depositor at the large
+  books, reported): CPA keeps most states on the cheap tier (NJ vendor
+  registration filed by the operator at no fee; PA ~$3,000; MI reported
+  $200; OH none; IL bans revenue share). Start with no-licence states and
+  NJ. Sources: vantegris.com/blog/us-affiliate-licence-state-by-state,
+  bettingusa.com/affiliate.
+- **Kalshi builder codes: not usable.** They run through a Solana partner
+  that requires geoblocking US users. Polymarket's builder fees are for
+  polymarket.com only.
+- **Data licensing: not as resale.** Kalshi's Developer Agreement (v1.1)
+  limits API use to a member's own trading and bars sharing API data with
+  third parties without written authorization; Polymarket US's
+  Participant Agreement says its data may not be redistributed. **The same
+  Kalshi clause may cover MarketSlap showing Kalshi prices publicly**:
+  worth counsel's read, or written authorization from Kalshi while
+  pitching a referral deal.
+- Newsletter sponsorship: $50-250 a placement under 5,000 subscribers; X
+  now bars paid gambling promotion. Slow; best as a channel for the above.
+- Venue liquidity programs (Kalshi ~$811k in live incentives; Polymarket
+  US market-maker rebates): trading in disguise, and our quoting test
+  lost on fills.

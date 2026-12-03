@@ -31,7 +31,7 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 | strategy | market | status | key figure | doc |
 |---|---|---|---|---|
-| none (2026-12-03) | | | | |
+| Gotobi USD/JPY (long 03:00-09:55 Tokyo on settlement days) | spot FX (OANDA US) | passed 2026-12-03, weakening; forward record from 2026-12-04, scored monthly | +3.20 pips a trade after 1 pip, t 3.89 on 1,261; vs ordinary days +4.49 (t 4.56); 2016-26 +1.86 (t 1.59), 2024-26 about zero | `gotobi-plan.md` |
 
 ## Failed and stopped
 
@@ -55,9 +55,12 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 ## Queue (next first)
 
-1. Gotobi USD/JPY (`ideas.md`, 2026-12-01): long 03:00-09:55 Tokyo on
-   settlement days, against ordinary mornings as the control. Free
-   1-minute data back to 2006, tradeable through OANDA US.
+1. Selling S&P 500 options, defined risk (the user opened this one
+   stock-market test, 2026-12-03). Bitcoin's version failed on spreads
+   (~99% of the credit); S&P options trade far tighter and the premium
+   has lasted decades. Gate first on Cboe's free benchmark indices (the
+   S&P 500 iron condor, put-write and buy-write indices); quotes for
+   XSP (OPRA, paid) only if the gate passes, and only with the user's OK.
 2. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
    first, on free data (FX minute bars, Coinbase daily); trade a 2-sigma
    stretch back to the mean, judged only on years after the pair was
@@ -67,16 +70,21 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
    fair, any take-profit rule earns minus its costs (~4-5c a round trip
    near 50c); the earlier take-profit test on our bots lost 5-7c a
    contract (`m15.md`). Cheap to settle for good.
-4. Kalshi daily highs against a weather-model forecast (`ideas.md`,
+4. Sell weather favourites late (`ideas.md`, 2026-12-03, arXiv
+   2610.13593): NO on daily-high buckets at 75-95c, 1-12 hours before the
+   peak. Free Kalshi weather candles and NWS highs over years, and it
+   matches our own finding that Kalshi favourites are overpriced.
+5. Kalshi daily highs against a weather-model forecast (`ideas.md`,
    2026-12-02): free archived forecasts and settlements over years of
    markets in 24 cities, and our recorders already hold the books.
-5. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
+6. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
    sets).
-6. Trend across CME futures: metals, energy, rates (no index futures).
-7. Kalshi's Fed markets against CME fed funds futures.
-8. Kalshi perp against spot gaps (needs a keyed recorder).
+7. Trend across CME futures: metals, energy, rates (no index futures).
+8. Kalshi's Fed markets against CME fed funds futures.
+9. Kalshi perp against spot gaps (needs a keyed recorder).
 
 Sources for new ideas: academic papers, venue launches (new markets are
 least efficient early), our own recorders, and what other traders
 publish, which is checked, never trusted. No stock-market strategies
+(except the S&P 500 options test above)
 (the user's rule).
