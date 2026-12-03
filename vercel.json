@@ -10,7 +10,7 @@
     },
     {
       "path": "/api/tracker-settle",
-      "schedule": "23 10 * * *"
+      "schedule": "23 */3 * * *"
     }
   ]
 }

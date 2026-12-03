@@ -389,8 +389,10 @@ minutes as `{ scannedAt, rows, arbs }`.
     browser (`ms-tracker`), and a browser's bets move into the account once
     on sign-in, never overwriting one already there. Results:
     `/api/tracker-settle` (daily cron) grades pending bets from the
-    scanner's results feed, `SPORTS_RESULTS_URL` (same server and token as
-    the board), keyed EXACTLY as the board keys a line
+    scanner's results feed, `SPORTS_RESULTS_URL`
+    (`https://board.marketslap.com/results.json`, live 2026-12-03, same
+    token as the board, rebuilt every 30 min, a line graded 3.5h after its
+    game began; run every 3 hours here), keyed EXACTLY as the board keys a line
     (`event|market|subject|point|side`). Inert until that variable is set;
     `/api/me` reports `features.trackerResults` so the Learn text only
     promises automatic results once they exist. A voided Novig leg is left
@@ -2066,6 +2068,19 @@ fixture. The strongest thing to be judged on was in the last slot.
 The order of the four now follows the `CATEGORIES` map, so one place
 decides it. Selection WITHIN a category is still most-traded, which is
 what the caption claims.
+
+### Two doors, and only one thing called Sports (2026-12-03)
+
+The home page no longer opens on a headline ("Same event, different
+market" introduced a site that was only a price comparison). It opens on
+two doors, **Prediction markets** (scrolls to the most-traded cards,
+`#markets`) and **Sports board** (`/sports`). The prediction-market
+category is **"Sports games"**, never "Sports", and the menu is grouped
+Prediction markets / Sportsbooks / MarketSlap, because a menu holding
+"Sports" and "Sports board" read as one thing listed twice. Every header
+says **Sports board**. On a phone the home header keeps only Sports board
+beside the menu button and shrinks the wordmark, or four links wrapped
+the button onto a line of its own.
 
 ### The account wall (`proxy.js`, 2026-12-02)
 

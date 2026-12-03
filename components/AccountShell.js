@@ -67,7 +67,7 @@ export function ShellHeader({ width = 1080, right = null }) {
         </a>
         <nav style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)", fontSize: 14, fontWeight: 650 }}>
           <a href="/" style={{ color: T.muted, textDecoration: "none" }}>Markets</a>
-          <a href="/sports" style={{ color: T.muted, textDecoration: "none" }}>Sports</a>
+          <a href="/sports" style={{ color: T.muted, textDecoration: "none" }}>Sports board</a>
           <a href="/pricing" style={{ color: T.muted, textDecoration: "none" }}>Pricing</a>
           {right}
         </nav>
