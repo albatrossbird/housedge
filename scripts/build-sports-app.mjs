@@ -36,7 +36,7 @@ function once(name, from, to) {
 
 // ---- Head
 once("title", "<title>MarketSlap Pro</title>",
-  `<title>Sports board · MarketSlap</title>\n<meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees.">`);
+  `<title>MarketSlap: sports arbitrage and +EV</title>\n<meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, rescanned every 5 minutes.">`);
 once("claude meta", '<meta name="claude:viewport-fit-sides" content="cover">\n', "");
 
 // ---- The scan is read from the site, never inlined
@@ -49,7 +49,7 @@ once("updated", /<p class="upd" id="upd"[^>]*><span id="updt">[^<]*<\/span><\/p>
 once("brand", '<h1 class="brand" aria-label="MarketSlap Pro">', '<h1 class="brand" aria-label="MarketSlap"><a href="/" class="home" aria-label="MarketSlap home">');
 once("pro pill", '<span class="pro" aria-hidden="true">Pro</span></h1>', '</a><span class="pro" id="propill" hidden>Pro</span></h1>');
 once("nav", "</select></label>\n  </div>\n</header>",
-  `</select></label>\n    <nav class="site" aria-label="Site"><a href="/">Markets</a><a href="/pricing">Pricing</a><a href="/account" id="acct" hidden>Account</a></nav>\n  </div>\n</header>`);
+  `</select></label>\n    <nav class="site" aria-label="Site"><a href="/" aria-current="page">Sports</a><a href="/markets"><span class="long">Prediction markets</span><span class="short">Markets</span></a><a href="/pricing">Pricing</a><a href="/account" id="acct" hidden>Account</a></nav>\n  </div>\n</header>`);
 
 // ---- Locked counts and read errors
 once("err banner", '<p class="banner" id="nostate">', '<p class="banner" id="loaderr" role="status" hidden></p>\n  <p class="banner" id="nostate">');
@@ -66,7 +66,7 @@ once("tracker sign-in banner", '<p class="banner" id="tnodb" hidden>', '<p class
 
 // ---- Footer on every view
 once("footer", "  </section>\n</main>",
-  `  </section>\n  <footer class="sitefoot"><p>Information only, not betting advice. Prices move between scans, so check the venue before you bet, and only bet where it is legal for you.</p><p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="mailto:support@marketslap.com">support@marketslap.com</a></p></footer>\n</main>`);
+  `  </section>\n  <footer class="sitefoot"><p>Information only, not betting advice. Prices move between scans, so check the venue before you bet, and only bet where it is legal for you.</p><p><a href="/about">About</a> · <a href="/faq">FAQ</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p></footer>\n</main>`);
 
 // ---- Reading the board: replace the app's data.json poll
 once("poll", /async function poll\(\) \{[\s\S]*?\n\}\n/, `async function poll() {
@@ -86,8 +86,11 @@ const SITE_CSS = `<style>
 .brand .home { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
 nav.site { display: flex; gap: 14px; }
 nav.site a { color: var(--muted); font-weight: 650; font-size: 14px; text-decoration: none; white-space: nowrap; }
-nav.site a:hover { color: var(--accent); }
-@media (max-width: 640px) { nav.site { order: 4; flex-basis: 100%; justify-content: flex-end; margin: -4px 0 2px; } }
+nav.site a:hover { color: var(--fg); }
+nav.site a { padding: 4px 0; border-bottom: 2px solid transparent; }
+nav.site a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+nav.site .short { display: none; }
+@media (max-width: 640px) { nav.site { order: 4; flex-basis: 100%; justify-content: flex-start; gap: 18px; margin: -2px 0 2px; } nav.site .long { display: none; } nav.site .short { display: inline; } }
 .lockc { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 14px 16px; border-radius: 18px; background: var(--accent-soft); border: 1px dashed var(--accent); }
 .lockc .lt { flex: 1; min-width: 200px; display: grid; gap: 3px; }
 .lockc b { font-size: 15px; }
@@ -168,7 +171,7 @@ function siteError(msg) {
   el.textContent = /not configured/.test(msg) ? "The sports board is not connected yet." : \`The board could not be read (\${msg}). It tries again every minute.\`;
 }
 function lockCard(el, title, detail) {
-  const cta = ME && ME.user ? '<a href="/pricing">See plans</a>' : '<a href="/signup?next=/sports">Sign up free</a>';
+  const cta = ME && ME.user ? '<a href="/pricing">See plans</a>' : '<a href="/signup">Sign up free</a>';
   el.innerHTML = \`<span aria-hidden="true">🔒</span><div class="lt"><b>\${esc(title)}</b><span>\${esc(detail)}</span></div>\${cta}\`;
   el.hidden = false;
 }
@@ -199,7 +202,7 @@ async function siteBoot() {
   $("acount").textContent = "Loading the board…"; $("aempty").hidden = true; $("empty").hidden = true;
   try { const r = await fetch("/api/me", { cache: "no-store" }); ME = await r.json(); } catch { ME = { enabled: false }; }
   const acct = $("acct");
-  if (ME && ME.enabled) { acct.hidden = false; acct.textContent = ME.user ? "Account" : "Sign up"; acct.href = ME.user ? "/account" : "/signup?next=/sports"; }
+  if (ME && ME.enabled) { acct.hidden = false; acct.textContent = ME.user ? "Account" : "Sign up"; acct.href = ME.user ? "/account" : "/signup"; }
   $("propill").hidden = !(ME && ME.entitlements && ME.entitlements.arb);
   await siteTracker();
   poll();
@@ -221,7 +224,7 @@ async function siteTracker() {
     try { impl = localDb(); } catch { impl = null; }
     if (ME && ME.enabled) {
       const b = $("tsign"); b.hidden = false;
-      b.innerHTML = 'Saved in this browser only. <a href="/signup?next=/sports">Sign in</a> to keep tracked bets in your account, on any device.';
+      b.innerHTML = 'Saved in this browser only. <a href="/signup">Sign in</a> to keep tracked bets in your account, on any device.';
     }
   }
   if (ME && ME.features && ME.features.trackerResults) {

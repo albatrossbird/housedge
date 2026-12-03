@@ -19,7 +19,7 @@ export default function Confirm() {
       const r = await fetch("/api/auth/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token_hash: tokenHash, type }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
-      window.location.assign(typeof next === "string" && /^\/(?![/\\])/.test(next) ? next : "/sports");
+      window.location.assign(typeof next === "string" && /^\/(?![/\\])/.test(next) ? next : "/");
       return;
     } catch (e) { setError(e.message); }
     setBusy(false);

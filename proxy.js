@@ -8,7 +8,10 @@
 // anything a plan unlocks (/api/sports-board?tier=member, /api/tracker), so a
 // forged cookie gets at most the free view, which is all this wall guards.
 //
-// Open without an account: sign-up and sign-in, Pricing, Terms, Privacy,
+// The home page is decided first (homeTarget, below).
+//
+// Open without an account: the landing page and its counts, sign-up and sign-in,
+// About, FAQ, Contact, Pricing, Terms, Privacy,
 // the account and billing routes, and every job route (crons carry no
 // session; they have CRON_SECRET). The wall is an explicit list of content
 // paths below, so a new job route is never walled by accident.
@@ -42,9 +45,21 @@ export function signupUrl(url) {
   return to;
 }
 
+// Where "/" goes (2026-12-03): Sports is the home page. A reader with a
+// session, or anyone while the wall is off, gets the board app itself; a
+// visitor without one gets the landing page, which shows the board blurred
+// with live counts (/api/board-summary) and never a price. Rewrites, not
+// redirects, so the address stays marketslap.com.
+export function homeTarget({ isWalled, signedIn }) {
+  return isWalled && !signedIn ? "/welcome" : "/sports-app/index.html";
+}
+
 export function proxy(request) {
-  if (!walled() || hasSession(request.cookies)) return NextResponse.next();
   const url = request.nextUrl;
+  const signedIn = hasSession(request.cookies);
+  if (url.pathname === "/") return NextResponse.rewrite(new URL(homeTarget({ isWalled: walled(), signedIn }), url));
+  if (url.pathname === "/welcome") return signedIn ? NextResponse.redirect(new URL("/", url)) : NextResponse.next();
+  if (!walled() || signedIn) return NextResponse.next();
   if (url.pathname.startsWith("/api/")) {
     return NextResponse.json({ error: "sign in to see MarketSlap", signIn: true }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
   }
@@ -53,7 +68,7 @@ export function proxy(request) {
 
 export const config = {
   matcher: [
-    "/", "/sports", "/sports-app/:path*", "/fees",
+    "/", "/welcome", "/markets", "/sports-app/:path*", "/fees",
     "/api/markets", "/api/movers", "/api/search", "/api/sports-board",
   ],
 };

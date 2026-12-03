@@ -8,6 +8,7 @@
 // a hex-plus-alpha trick like `${T.yes}12` does not work on a variable, so
 // the soft fills have their own tokens (--good-soft and the rest).
 import Head from "next/head";
+import SiteHeader, { SiteFooter } from "./SiteHeader.js";
 
 export const THEME_CSS = `
 :root {
@@ -53,30 +54,13 @@ export const primary = {
 export const secondary = { ...primary, color: T.text, background: T.raised, border: `1px solid ${T.border}`, fontWeight: 650 };
 export const card = { background: T.surface, border: `1px solid ${T.border}`, borderRadius: 20, boxShadow: T.shadow };
 
-// The site header: logo, wordmark, and a way back to the board.
-export function ShellHeader({ width = 1080, right = null }) {
-  return (
-    <header style={{ position: "sticky", top: 0, zIndex: 20, background: T.bg, padding: "0 max(16px, env(safe-area-inset-left, 0px))" }}>
-      <div style={{ maxWidth: width, margin: "0 auto", minHeight: 58, display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px 12px", padding: "6px 0" }}>
-        <a href="/" aria-label="MarketSlap home" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
-          <picture style={{ display: "block" }}>
-            <source srcSet="/logo-mark-dark.svg" media="(prefers-color-scheme: dark)" />
-            <img src="/logo-mark.svg" alt="" aria-hidden="true" width={30} height={31} style={{ display: "block" }} />
-          </picture>
-          <span style={{ font: `800 clamp(15px, 4.4vw, 18px)/1 ${T.display}`, letterSpacing: "0.06em", color: T.text }}>MARKET<span className="ms-slap">SLAP</span></span>
-        </a>
-        <nav style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)", fontSize: 14, fontWeight: 650 }}>
-          <a href="/" style={{ color: T.muted, textDecoration: "none" }}>Markets</a>
-          <a href="/sports" style={{ color: T.muted, textDecoration: "none" }}>Sports board</a>
-          <a href="/pricing" style={{ color: T.muted, textDecoration: "none" }}>Pricing</a>
-          {right}
-        </nav>
-      </div>
-    </header>
-  );
+// The site header lives in SiteHeader.js (one header for every page);
+// ShellHeader is kept as the name the account and legal pages import.
+export function ShellHeader({ width = 1080, active = null }) {
+  return <SiteHeader width={width} active={active} />;
 }
 
-export default function AccountShell({ title, children, wide = false, index = false }) {
+export default function AccountShell({ title, children, wide = false, index = false, active = null }) {
   return (
     <div className="ms-page" style={{ minHeight: "100vh", background: T.bg, fontFamily: T.ui, color: T.text, fontSize: 15, lineHeight: 1.4 }}>
       <Head>
@@ -86,7 +70,7 @@ export default function AccountShell({ title, children, wide = false, index = fa
         <meta name="theme-color" content="#f2f3f6" media="(prefers-color-scheme: light)" />
       </Head>
       <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
-      <ShellHeader width={wide ? 1080 : 900} />
+      <ShellHeader width={wide ? 1080 : 900} active={active} />
       {wide
         ? <main style={{ maxWidth: 1080, margin: "0 auto", padding: "20px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px))" }}>{children}</main>
         : (
@@ -94,6 +78,7 @@ export default function AccountShell({ title, children, wide = false, index = fa
             <div style={{ ...card, padding: "26px 22px" }}>{children}</div>
           </main>
         )}
+      <SiteFooter width={wide ? 1080 : 900} />
     </div>
   );
 }

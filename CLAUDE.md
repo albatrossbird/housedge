@@ -379,7 +379,7 @@ minutes as `{ scannedAt, rows, arbs }`.
   and a failed scan leaves the last file in place. The home page and its
   menu link `/sports`. First read through the site: 200 in 0.4-0.9s,
   382 rows and 29 arbs.
-- **`/sports` IS the Pro board app** (2026-12-02), not a page of our own:
+- **The home page IS the Pro board app** (2026-12-02 at `/sports`; at `/` since 2026-12-03), not a page of our own:
   `public/sports-app/index.html`, served by a rewrite in `next.config.mjs`,
   built by `scripts/build-sports-app.mjs` from the scanner's board (the
   "MarketSlap Pro" artifact; its own repo builds it with the scan inlined).
@@ -2078,18 +2078,35 @@ The order of the four now follows the `CATEGORIES` map, so one place
 decides it. Selection WITHIN a category is still most-traded, which is
 what the caption claims.
 
-### Two doors, and only one thing called Sports (2026-12-03)
+### Sports is the home page; one header everywhere (2026-12-03)
 
-The home page no longer opens on a headline ("Same event, different
-market" introduced a site that was only a price comparison). It opens on
-two doors, **Prediction markets** (scrolls to the most-traded cards,
-`#markets`) and **Sports board** (`/sports`). The prediction-market
-category is **"Sports games"**, never "Sports", and the menu is grouped
-Prediction markets / Sportsbooks / MarketSlap, because a menu holding
-"Sports" and "Sports board" read as one thing listed twice. Every header
-says **Sports board**. On a phone the home header keeps only Sports board
-beside the menu button and shrinks the wordmark, or four links wrapped
-the button onto a line of its own.
+Superseded the "two doors" home page the same day: on a phone the alpha
+notice under the doors read as labelling the sports board, and the board
+read as second to the prediction markets. Now:
+
+- **`/` is Sports.** `proxy.js` (`homeTarget`) rewrites `/` to the board
+  app (`/sports-app/index.html`) for anyone with a session cookie, or for
+  everyone while the wall is off; a signed-out visitor with the wall on gets
+  `/welcome` instead, at the same address. `/sports` redirects to `/`
+  (`next.config.mjs`), so shared links still land.
+- **`/welcome` shows the board BLURRED, and what is blurred is placeholder
+  rows.** A blur is CSS: real rows under it would be in the network tab.
+  The only live data is `/api/board-summary` (`summarizeBoard` in
+  `lib/sportsBoard.js`: arbs, +EV prices, games, books, sports, scan age;
+  no game, line, price or link), outside the wall and edge-cached.
+  `scripts/board-summary.test.mjs` pins that it carries nothing else.
+- **Prediction markets are `/markets`** (`pages/markets.js`, the old
+  `pages/index.js`), walled like the board. Categories are
+  `/markets?category=`.
+- **One header, `components/SiteHeader.js`**: Sports | Prediction markets
+  (Markets on a phone) | Pricing | Account, and a menu adding About, FAQ,
+  Contact. No emoji anywhere in navigation. `AccountShell`, `LegalPage`
+  and the markets page use it; the board app carries the same tabs,
+  written in by `scripts/build-sports-app.mjs`. `SiteFooter` is the shared
+  disclaimer and links.
+- **`/about`, `/faq`, `/contact`** are drafts. The FAQ reads its prices from
+  `lib/billing/plans.js` and the free caps from `lib/entitlements.js`, so it
+  cannot quote a number the site does not charge or show.
 
 ### The account wall (`proxy.js`, 2026-12-02)
 
@@ -2098,8 +2115,8 @@ things included (decided by the owner; it supersedes the reasoning in the
 next section). `proxy.js` (Next 16's middleware) runs before pages, APIs
 and the CDN cache and only checks that a session cookie is PRESENT; what a
 plan unlocks is still verified by the routes. It walls an explicit list
-(`/`, `/sports`, `/sports-app/*`, `/fees`, `/api/markets`, `/api/movers`,
-`/api/search`, `/api/sports-board`), so job routes and crons are never
+(`/sports-app/*`, `/markets`, `/fees`, `/api/markets`, `/api/movers`,
+`/api/search`, `/api/sports-board`; `/` is decided by `homeTarget`), so job routes and crons are never
 walled by accident. Pages go to `/signup?next=…&ref=…` (the affiliate code
 survives), APIs answer 401. Pricing, Terms, Privacy, sign-up and account
 stay open. Off in `off`/`preview`; `REQUIRE_ACCOUNT=0` turns it off in `on`.
