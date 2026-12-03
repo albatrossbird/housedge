@@ -58,14 +58,23 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 1. Gotobi USD/JPY (`ideas.md`, 2026-12-01): long 03:00-09:55 Tokyo on
    settlement days, against ordinary mornings as the control. Free
    1-minute data back to 2006, tradeable through OANDA US.
-2. Kalshi daily highs against a weather-model forecast (`ideas.md`,
+2. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
+   first, on free data (FX minute bars, Coinbase daily); trade a 2-sigma
+   stretch back to the mean, judged only on years after the pair was
+   picked. CME gold/silver later if one holds (cheap paid data).
+3. Buy near 50c at a 15-minute window's open, sell at +x (the user,
+   2026-12-03): on our own recorded KXBTC15M books, free. If the price is
+   fair, any take-profit rule earns minus its costs (~4-5c a round trip
+   near 50c); the earlier take-profit test on our bots lost 5-7c a
+   contract (`m15.md`). Cheap to settle for good.
+4. Kalshi daily highs against a weather-model forecast (`ideas.md`,
    2026-12-02): free archived forecasts and settlements over years of
    markets in 24 cities, and our recorders already hold the books.
-3. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
+5. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
    sets).
-4. Trend across CME futures: metals, energy, rates (no index futures).
-5. Kalshi's Fed markets against CME fed funds futures.
-6. Kalshi perp against spot gaps (needs a keyed recorder).
+6. Trend across CME futures: metals, energy, rates (no index futures).
+7. Kalshi's Fed markets against CME fed funds futures.
+8. Kalshi perp against spot gaps (needs a keyed recorder).
 
 Sources for new ideas: academic papers, venue launches (new markets are
 least efficient early), our own recorders, and what other traders
