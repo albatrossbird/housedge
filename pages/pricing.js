@@ -86,7 +86,7 @@ export default function Pricing() {
     if (!me) return <span style={btn("secondary", true)}>&nbsp;</span>;
     if (plan.id === "free") {
       if (signedIn) return <span style={btn("secondary", true)}>{held === "free" ? "Current plan" : "Included"}</span>;
-      return me.enabled ? <a href="/signup?next=/pricing" style={btn("secondary")}>Sign up free</a> : <a href="/" style={btn("secondary")}>Use it now</a>;
+      return me.enabled ? <a href="/signup?next=/pricing" style={btn("secondary")}>Sign up free</a> : <a href="/" style={btn("secondary")}>Open the board</a>;
     }
     const kind = plan.best ? "primary" : "secondary";
     if (!open) return <span style={btn(kind, true)}>Coming soon</span>;
@@ -135,7 +135,7 @@ export default function Pricing() {
     background: on ? T.surface : "transparent", color: on ? T.text : T.muted, boxShadow: on ? T.shadow : "none" });
 
   return (
-    <AccountShell title="Pricing" wide>
+    <AccountShell title="Pricing" wide active="pricing">
       <div style={{ textAlign: "center", maxWidth: 620, margin: "8px auto 22px", display: "grid", gap: 10, justifyItems: "center" }}>
         <h1 style={{ font: `800 clamp(28px, 6vw, 38px)/1.1 ${T.display}`, letterSpacing: "-0.02em", margin: 0 }}>Pricing</h1>
         <p style={{ color: T.muted, fontSize: 16, margin: 0, lineHeight: 1.5 }}>

@@ -50,14 +50,14 @@ export default function Account() {
     setBusy(false);
   }
 
-  if (!me) return <AccountShell title="Account"><p style={{ color: T.muted, margin: 0 }}>Loading…</p></AccountShell>;
-  if (!me.enabled) return <AccountShell title="Account"><p style={{ color: T.muted, margin: 0 }}>Accounts are not open yet.</p></AccountShell>;
+  if (!me) return <AccountShell title="Account" active="account"><p style={{ color: T.muted, margin: 0 }}>Loading…</p></AccountShell>;
+  if (!me.enabled) return <AccountShell title="Account" active="account"><p style={{ color: T.muted, margin: 0 }}>Accounts are not open yet.</p></AccountShell>;
   const link = me.affiliateCode && typeof window !== "undefined" ? `${window.location.origin}/?ref=${me.affiliateCode}` : null;
   const row = { display: "flex", justifyContent: "space-between", gap: 12, padding: "12px 0", borderBottom: `1px solid ${T.border}`, fontSize: 14 };
   const free = me.plan?.id === "free";
 
   return (
-    <AccountShell title="Account">
+    <AccountShell title="Account" active="account">
       <h1 style={{ font: "800 26px/1.15 var(--display)", letterSpacing: "-0.02em", margin: "0 0 12px" }}>Your account</h1>
       {notice && <p role="status" style={{ background: T.yesSoft, color: T.yes, borderRadius: 12, padding: "10px 12px", fontSize: 14, margin: "0 0 8px" }}>{notice}</p>}
       <div style={row}><span style={{ color: T.muted }}>Email</span><span style={{ overflowWrap: "anywhere", textAlign: "right" }}>{me.user?.email}</span></div>
