@@ -53,3 +53,35 @@ gotobi day, and the size question (pips a trade against the account).
 
 - That OANDA fills at the bid/ask assumed, at 18:00 UTC (thin liquidity).
 - That the flow has not been arbitraged away since the posts.
+
+## Result, 2026-12-03: PASS on the bar, weakening
+
+`python3 -I scripts/gotobi.py --score`. Plumbing: 7.4M one-minute bars
+(2006-01-03..2026-11-13); 4,229 weekdays with both prices (1,261 gotobi,
+2,968 control). Mondays drop out by the rule: 03:00 Tokyo Monday is 18:00
+UTC Sunday, before the FX market opens. HistData's 2023 file has a gap
+(132 days of the year).
+
+| long 03:00-09:55 Tokyo, 1 pip round trip | trades | pips a trade | t | won |
+|---|---|---|---|---|
+| **gotobi days** | 1,261 | **+3.20** | **3.89** | 58.7% |
+| 2006-2015 | 612 | +4.63 | 4.00 | 59.8% |
+| 2016-2026 | 649 | +1.86 | 1.59 | 57.6% |
+| control days (every other weekday) | 2,968 | -1.29 | -2.40 | 49.4% |
+
+Gotobi minus control, before costs: **+4.49 pips, t 4.56**. All four
+parts of the bar pass.
+
+- **It is fading.** The second half is +1.86 (t 1.59), 2021 onwards +1.60
+  (t 0.94), and 2024-2026 are about zero (-0.89, +0.53, +0.66). Most of
+  the full-period figure comes from 2010-2014.
+- **Reference rows** (never a second chance): 1.5-pip cost +2.70 (t
+  3.28); exit 09:00 +2.58; the 5/10/15/20/25 days alone +4.75 (t 4.17);
+  the month-end day alone -1.66 (t -0.87); dropping fixed-date Japanese
+  holidays +3.47. The month-end split is a candidate at most.
+- **Size:** 3 pips on USD/JPY is about $2 a trade on 10,000 dollars
+  traded, with ~60 trades a year. It is small even if it holds.
+
+**Next (stop rule):** a forward record from 2026-12-04, scored once a
+month from HistData's free monthly file, on the same rule. Trading it
+needs OANDA's prices and the user's decision; nothing is traded now.

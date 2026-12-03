@@ -215,6 +215,11 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   full-size monthlies that could not test it): -$338.81 per bitcoin a
   week, t -2.80 on 125 weeks, negative in both halves and at mid prices.
   The bid-ask is ~99% of the credit. Bitcoin options selling is closed.
+- Gotobi USD/JPY (`gotobi-plan.md`, 2026-12-03): PASS on the bar,
+  weakening. Long 03:00-09:55 Tokyo on settlement days: +3.20 pips a trade
+  after a 1-pip cost, t 3.89 on 1,261; ordinary days -1.29; the
+  difference +4.49 pips, t 4.56. But 2016-26 is +1.86 (t 1.59) and
+  2024-26 about zero. Forward record from 2026-12-04, scored monthly.
 
 **Candidates, not started**
 - **Kalshi 5pm bitcoin vs options, any edge above the fee**: a reference
