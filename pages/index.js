@@ -1140,25 +1140,6 @@ function HomeView({ data, onCategory, query, setQuery, searchMode }) {
           />
         </div>
 
-        {/* SAY WHAT THIS IS, RATHER THAN LOCKING THE DOOR.
-            A password gate was the alternative, and it would have cost
-            the share card, indexing, and anyone we send here — while
-            not touching the risk it was standing in for. The risk is a
-            reader ACTING on a pair the matcher got wrong, and the
-            honest fix for that is to say so, next to the prices, in the
-            reader's own line of sight. Muted and small: a warning that
-            shouts on every visit stops being read by the third one. */}
-        <p style={{
-          margin: "12px 0 0", fontSize: 12, color: T.muted, lineHeight: 1.45,
-          maxWidth: 620, display: "flex", gap: 8, alignItems: "baseline",
-        }}>
-          <span style={{
-            flexShrink: 0, fontSize: 10, fontWeight: 700, letterSpacing: "0.06em",
-            textTransform: "uppercase", color: ACCENT,
-            background: `${tint(ACCENT, "14")}`, padding: "2px 7px", borderRadius: 99,
-          }}>Alpha</span>
-          <span>Matching is still being tuned, and prices come from a scheduled read. Check the venue before you trade.</span>
-        </p>
       </div>
 
       {/* UNDER the hero, not above it. A control before any context
@@ -1663,6 +1644,17 @@ export default function HouseEdge() {
         if (!res.ok) throw new Error(`API error: ${res.status}`);
         const body = await res.json();
         if (!cancelled) setHomeData(body);
+        // The front door asks for fresh prices too. Only the category
+        // tabs used to, so when the box's scheduled refresh stopped, the
+        // page most people land on showed day-old prices with nothing
+        // asking for new ones (2026-12-03, ~21 hours).
+        const ages = (body.pairs || []).map(cardAge).filter(a => a != null);
+        if (ages.length && Math.max(...ages) >= ON_DEMAND_AFTER_SECONDS) {
+          if (await requestPriceRefresh(ON_DEMAND_AFTER_SECONDS)) {
+            const again = await fetch(`/api/markets?category=all&perCategory=3&fresh=${Date.now()}`);
+            if (again.ok && !cancelled) setHomeData(await again.json());
+          }
+        }
       } catch {
         // Silent by design. The home page is a way in, not a place to
         // report an outage — every category tile still works, and the
@@ -2179,10 +2171,10 @@ export default function HouseEdge() {
             prominently, so saying it is NOT affiliated with either is
             the one a reader could otherwise get wrong. And it shows
             numbers someone may act on with money, from a scheduled read
-            that can be hours old — the alpha notice says the matching
-            is being tuned, this says the prices are not the venue's
-            live book. Both are already true elsewhere on the page; a
-            footer is where someone looks for them deliberately. */}
+            that can be minutes old, so it says the prices are not the
+            venue's live book. A footer is where someone looks for that
+            deliberately. (The alpha notice beside the doors was removed
+            2026-12-03: on a phone it read as labelling the sports board.) */}
         <div style={{ marginTop: 14, paddingBottom: 28, fontSize: 11, lineHeight: 1.6, color: T.muted }}>
           <p style={{ margin: 0 }}>
             MarketSlap is not affiliated with, endorsed by or operated by Kalshi or Polymarket.

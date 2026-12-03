@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/refresh",
+      "schedule": "*/10 * * * *"
+    },
+    {
       "path": "/api/arb-record",
       "schedule": "*/2 * * * *"
     },
