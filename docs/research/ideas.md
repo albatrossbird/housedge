@@ -237,3 +237,28 @@ nothing in the historical tier, whose cutoff is 2026-10-02)
   authors say so); Polymarket 5-minute settlement sniping (settlement moved
   to a 60-second average); the Polymarket crypto favourite-longshot bias
   (family closed here).
+
+## 2026-12-03 (from the user)
+
+- **Pairs trading on non-stock pairs**: AUD/NZD, USD/CAD against oil,
+  ETH/BTC, SOL/ETH, gold/silver, Brent/WTI. **Queued** (FX and crypto
+  first, free data).
+- **Buy a 15-minute market near 50c, sell at +x, repeat**: **queued**.
+  On a fair price this is a coin flip that wins small often and loses
+  big rarely; the expected result is minus the round-trip fee and spread.
+  It only works if the 15-minute books drift or overreact.
+
+**Other ways to earn online (not trading; for the site and business, not
+this pipeline)**
+- **Sportsbook affiliate deals** for the sports board: US books
+  reportedly pay $100-600 per first-time depositor, or 20-40% revenue
+  share (affiliate-industry sources, unverified).
+- **Kalshi pays interest** on cash and open positions (3.50% APY at a
+  $250+ monthly average, per its help pages, variable). Idle trading cash
+  on Kalshi earns roughly what a T-bill does.
+- **Prediction-market data resale**: several resellers sell Kalshi and
+  Polymarket data by the record; the venues' resale terms are unchecked.
+- **Referral programs**: Kalshi and Polymarket US pay users per referred
+  friend (capped, terms vary; CFTC filings are the reliable source).
+- Sportsbook sign-up bonuses: real but one-time per book and state, and
+  books limit winning accounts.
