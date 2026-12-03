@@ -73,6 +73,9 @@ On KXBTC15M only. Gold, the other coins and the shadow rules are retired.
   result, squash-merged.
 - **No stock-market trading** (the user, 2026-11-19): no stocks, equity
   perps or stock-index products, as research targets or trades.
+  **One exception, for testing only** (the user, 2026-12-03): S&P 500
+  options (SPX/XSP), to test selling defined-risk options. Nothing else
+  on stocks is opened, and nothing trades without the user's OK.
 
 **Data and secrets**
 - Recorded and downloaded Kalshi data is private. Never make the

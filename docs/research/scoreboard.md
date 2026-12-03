@@ -58,25 +58,32 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 1. Gotobi USD/JPY (`ideas.md`, 2026-12-01): long 03:00-09:55 Tokyo on
    settlement days, against ordinary mornings as the control. Free
    1-minute data back to 2006, tradeable through OANDA US.
-2. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
+2. Selling S&P 500 options, defined risk (the user opened this one
+   stock-market test, 2026-12-03). Bitcoin's version failed on spreads
+   (~99% of the credit); S&P options trade far tighter and the premium
+   has lasted decades. Gate first on Cboe's free benchmark indices (the
+   S&P 500 iron condor, put-write and buy-write indices); quotes for
+   XSP (OPRA, paid) only if the gate passes, and only with the user's OK.
+3. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
    first, on free data (FX minute bars, Coinbase daily); trade a 2-sigma
    stretch back to the mean, judged only on years after the pair was
    picked. CME gold/silver later if one holds (cheap paid data).
-3. Buy near 50c at a 15-minute window's open, sell at +x (the user,
+4. Buy near 50c at a 15-minute window's open, sell at +x (the user,
    2026-12-03): on our own recorded KXBTC15M books, free. If the price is
    fair, any take-profit rule earns minus its costs (~4-5c a round trip
    near 50c); the earlier take-profit test on our bots lost 5-7c a
    contract (`m15.md`). Cheap to settle for good.
-4. Kalshi daily highs against a weather-model forecast (`ideas.md`,
+5. Kalshi daily highs against a weather-model forecast (`ideas.md`,
    2026-12-02): free archived forecasts and settlements over years of
    markets in 24 cities, and our recorders already hold the books.
-5. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
+6. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
    sets).
-6. Trend across CME futures: metals, energy, rates (no index futures).
-7. Kalshi's Fed markets against CME fed funds futures.
-8. Kalshi perp against spot gaps (needs a keyed recorder).
+7. Trend across CME futures: metals, energy, rates (no index futures).
+8. Kalshi's Fed markets against CME fed funds futures.
+9. Kalshi perp against spot gaps (needs a keyed recorder).
 
 Sources for new ideas: academic papers, venue launches (new markets are
 least efficient early), our own recorders, and what other traders
 publish, which is checked, never trusted. No stock-market strategies
+(except the S&P 500 options test above)
 (the user's rule).
