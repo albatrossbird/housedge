@@ -12,6 +12,10 @@
 import { cronAuthorized, effectiveIfStale } from "../../lib/cronAuth.js";
 import { runRefresh, ON_DEMAND_FLOOR_SECONDS } from "../../lib/refreshPrices.js";
 
+// A full sweep took 134s on 2026-12-03 (379 series, ~6,400 Kalshi
+// markets). The ceiling is stated rather than left to the plan default.
+export const config = { maxDuration: 300 };
+
 export default async function handler(req, res) {
   // REFRESH IS NOT GATED THE WAY THE OTHER JOB ROUTES ARE, and the
   // reason is that the browser calls it.
@@ -35,7 +39,14 @@ export default async function handler(req, res) {
     // An unauthenticated caller gets the floor whether or not it asked
     // for one — otherwise omitting ifStale entirely would buy an
     // unconditional venue sweep, which is the thing being bounded.
-    const requested = parseInt(req.query.ifStale, 10);
+    //
+    // Vercel's own cron (vercel.json, every 10 minutes) is the BACKUP to
+    // the box's 5-minute timer, which stopped for ~21 hours unnoticed on
+    // 2026-12-02/03. It reads at 600s, so while the box keeps prices
+    // fresh this is one cheap freshness read and returns. Matched on the
+    // user agent: spoofing it only buys a longer cooldown.
+    const fromVercelCron = /vercel-cron/i.test(req.headers["user-agent"] || "");
+    const requested = fromVercelCron && req.query.ifStale == null ? 600 : parseInt(req.query.ifStale, 10);
     const ifStale = effectiveIfStale(auth, requested, ON_DEMAND_FLOOR_SECONDS);
 
     const result = await runRefresh({

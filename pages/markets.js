@@ -8,7 +8,9 @@ import { useRouter } from "next/router";
 import { positionAtSize } from "../lib/fees.js";
 import { positionOnCurve } from "../lib/depthLadder.js";
 import { legsForUsView } from "../lib/venueDisplay.js";
+import Head from "next/head";
 import { THEME_CSS } from "../components/AccountShell.js";
+import SiteHeader, { MenuHeading, MenuLink, SiteFooter } from "../components/SiteHeader.js";
 import Movers from "../components/Movers.js";
 
 // Brand palette, sampled from the MarketSlap logo artwork rather than
@@ -920,58 +922,8 @@ function PinnedStrip({ market, onClear }) {
   );
 }
 
-// One of the home page's two ways in: a link (href) or an in-page action.
-function Door({ icon, title, text, meta, href, onClick, cta }) {
-  const style = {
-    display: "flex", flexDirection: "column", gap: 6, textAlign: "left", padding: "16px 18px",
-    background: T.surface, border: `1px solid ${T.border}`, borderRadius: 18, boxShadow: "var(--shadow)",
-    textDecoration: "none", color: T.text, cursor: "pointer", font: "inherit", width: "100%", boxSizing: "border-box",
-  };
-  const body = (
-    <>
-      <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <span aria-hidden="true" style={{ fontSize: 22 }}>{icon}</span>
-        <span style={{ font: "800 19px/1.2 var(--display)", letterSpacing: "-0.01em" }}>{title}</span>
-      </span>
-      <span style={{ fontSize: 14, color: T.muted, lineHeight: 1.45 }}>{text}</span>
-      <span style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, marginTop: 4, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 12.5, color: T.muted }}>{meta}</span>
-        <span style={{ color: ACCENT, fontWeight: 700, fontSize: 14, whiteSpace: "nowrap" }}>{cta}</span>
-      </span>
-    </>
-  );
-  return href ? <a href={href} style={style}>{body}</a> : <button type="button" onClick={onClick} style={style}>{body}</button>;
-}
 
-// A label over a group of menu items.
-function MenuHeading({ children }) {
-  return (
-    <div style={{ padding: "10px 16px 6px", borderTop: `1px solid ${T.border}`, fontSize: 11, fontWeight: 700, letterSpacing: "0.07em", textTransform: "uppercase", color: T.muted }}>
-      {children}
-    </div>
-  );
-}
 
-function MenuItem({ label, onClick, active, soon }) {
-  return (
-    <button
-      onClick={soon ? undefined : onClick}
-      disabled={!!soon}
-      style={{
-        width: "100%", textAlign: "left", padding: "11px 16px",
-        background: active ? `${tint(ACCENT, "0E")}` : "transparent",
-        border: "none", borderTop: `1px solid ${T.border}`,
-        color: soon ? T.muted : (active ? ACCENT : T.text),
-        fontWeight: active ? 700 : 500, fontSize: 14,
-        cursor: soon ? "default" : "pointer",
-        display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10,
-      }}
-    >
-      <span>{label}</span>
-      {soon && <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: "0.04em", color: T.muted, textTransform: "uppercase" }}>Soon</span>}
-    </button>
-  );
-}
 
 // ── Home ───────────────────────────────────────────────────────
 //
@@ -1119,45 +1071,12 @@ function HomeView({ data, onCategory, query, setQuery, searchMode }) {
 
   return (
     <div>
-      {/* TWO DOORS, NOT A HEADLINE (2026-12-02). "Same event, different
-          market" introduced a site that was only a price comparison; with
-          the sports board beside it, the front door names the two products
-          and lets the reader pick, instead of announcing one of them. */}
-      <div style={{ marginBottom: 26 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: 12 }}>
-          <Door
-            icon="⚖️" title="Prediction markets"
-            text="The same question on Kalshi and Polymarket, priced side by side after fees."
-            meta={total > 0 ? `${total.toLocaleString()} matched markets` : null}
-            onClick={() => document.getElementById("markets")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            cta="See markets ↓"
-          />
-          <Door
-            icon="🎯" title="Sports board"
-            text="Arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks."
-            meta="Rescanned every 5 minutes"
-            href="/sports" cta="Open board →"
-          />
-        </div>
-
-        {/* SAY WHAT THIS IS, RATHER THAN LOCKING THE DOOR.
-            A password gate was the alternative, and it would have cost
-            the share card, indexing, and anyone we send here — while
-            not touching the risk it was standing in for. The risk is a
-            reader ACTING on a pair the matcher got wrong, and the
-            honest fix for that is to say so, next to the prices, in the
-            reader's own line of sight. Muted and small: a warning that
-            shouts on every visit stops being read by the third one. */}
-        <p style={{
-          margin: "12px 0 0", fontSize: 12, color: T.muted, lineHeight: 1.45,
-          maxWidth: 620, display: "flex", gap: 8, alignItems: "baseline",
-        }}>
-          <span style={{
-            flexShrink: 0, fontSize: 10, fontWeight: 700, letterSpacing: "0.06em",
-            textTransform: "uppercase", color: ACCENT,
-            background: `${tint(ACCENT, "14")}`, padding: "2px 7px", borderRadius: 99,
-          }}>Alpha</span>
-          <span>Matching is still being tuned, and prices come from a scheduled read. Check the venue before you trade.</span>
+      {/* A plain page title (2026-12-03). Sports is the home page now and
+          this is the second tab, so it names itself rather than pitching. */}
+      <div style={{ marginBottom: 22 }}>
+        <h1 style={{ font: "800 clamp(24px, 6vw, 30px)/1.15 var(--display)", letterSpacing: "-0.02em", margin: "0 0 6px" }}>Prediction markets</h1>
+        <p style={{ margin: 0, fontSize: 15, color: T.muted, lineHeight: 1.5, maxWidth: 620 }}>
+          The same question on Kalshi and Polymarket, priced side by side after fees{total > 0 ? `: ${total.toLocaleString()} matched markets` : ""}.
         </p>
       </div>
 
@@ -1191,7 +1110,6 @@ function HomeView({ data, onCategory, query, setQuery, searchMode }) {
               display: "flex", flexDirection: "column", gap: 4, transition: "border-color 0.15s",
             }}
           >
-            <span style={{ fontSize: 18 }}>{cat.icon}</span>
             <span style={{ fontSize: 14, fontWeight: 700, color: T.text }}>{cat.label}</span>
             <span style={{ fontSize: 12, color: T.muted }}>
               {/* undefined and 0 are different answers: one is "still
@@ -1210,7 +1128,7 @@ function HomeView({ data, onCategory, query, setQuery, searchMode }) {
           cards, one per category, so the first screen answers "what do
           I get" by handing it over rather than describing it. */}
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
-        <h2 id="markets" style={{ margin: 0, fontSize: 15, fontWeight: 700, color: T.text, scrollMarginTop: 80 }}>Prediction markets: most traded in each category</h2>
+        <h2 id="markets" style={{ margin: 0, fontSize: 15, fontWeight: 700, color: T.text, scrollMarginTop: 80 }}>Most traded in each category</h2>
         <span style={{ fontSize: 11, color: T.muted }}>
           most traded on Kalshi, tradable from the US
         </span>
@@ -1238,7 +1156,7 @@ function HomeView({ data, onCategory, query, setQuery, searchMode }) {
                     fontSize: 11, fontWeight: 700, letterSpacing: "0.05em",
                     textTransform: "uppercase", color: T.muted,
                   }}>
-                    {CATEGORIES[tab]?.icon} {CATEGORIES[tab]?.label || tab}
+                    {CATEGORIES[tab]?.label || tab}
                   </span>
                   <button
                     onClick={() => onCategory(tab)}
@@ -1406,10 +1324,6 @@ export default function HouseEdge() {
   // places holding "which tab" is how a back button ends up showing one
   // tab's data under another tab's heading.
   const [homeData, setHomeData] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  // Who is reading, for the header's Account / Sign up link.
-  const [me, setMe] = useState(null);
-  useEffect(() => { fetch("/api/me").then(r => r.json()).then(setMe).catch(() => setMe({ enabled: false })); }, []);
   // Cleared when the tab changes: a matchup pinned on sports has no
   // meaning above a politics list, and leaving it there would be a
   // stale row the reader did not put here.
@@ -1437,14 +1351,14 @@ export default function HouseEdge() {
   const activeCategory = view === "category" ? urlCategory : "sports";
 
   const goHome = useCallback(() => {
-    router.push("/", undefined, { shallow: true });
+    router.push("/markets", undefined, { shallow: true });
   }, [router]);
 
   const goCategory = useCallback((key) => {
     setQuery("");
     setLeague("all");
     setPinnedId(null);
-    router.push({ pathname: "/", query: { category: key } }, undefined, { shallow: true });
+    router.push({ pathname: "/markets", query: { category: key } }, undefined, { shallow: true });
   }, [router]);
   // "Show me only the ones I can act on." The arb badge already exists;
   // this makes it a filter rather than something to scroll for.
@@ -1663,6 +1577,17 @@ export default function HouseEdge() {
         if (!res.ok) throw new Error(`API error: ${res.status}`);
         const body = await res.json();
         if (!cancelled) setHomeData(body);
+        // The front door asks for fresh prices too. Only the category
+        // tabs used to, so when the box's scheduled refresh stopped, the
+        // page most people land on showed day-old prices with nothing
+        // asking for new ones (2026-12-03, ~21 hours).
+        const ages = (body.pairs || []).map(cardAge).filter(a => a != null);
+        if (ages.length && Math.max(...ages) >= ON_DEMAND_AFTER_SECONDS) {
+          if (await requestPriceRefresh(ON_DEMAND_AFTER_SECONDS)) {
+            const again = await fetch(`/api/markets?category=all&perCategory=3&fresh=${Date.now()}`);
+            if (again.ok && !cancelled) setHomeData(await again.json());
+          }
+        }
       } catch {
         // Silent by design. The home page is a way in, not a place to
         // report an outage — every category tile still works, and the
@@ -1678,118 +1603,27 @@ export default function HouseEdge() {
   return (
     <div style={{ minHeight: "100vh", background: T.bg, fontFamily: "var(--ui)", color: T.text }} className="ms-page">
       <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
-      {/* Nav */}
-      <div style={{ background: T.bg, borderBottom: `1px solid ${T.border}`, padding: "0 clamp(12px, 4vw, 24px)", position: "sticky", top: 0, zIndex: 10 }}>
-        <div style={{ maxWidth: 900, margin: "0 auto", minHeight: 56, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", paddingTop: 6, paddingBottom: 6 }}>
-          <button
-            onClick={goHome}
-            aria-label="MarketSlap home"
-            style={{
-              display: "flex", alignItems: "center", gap: 12, minWidth: 0,
-              background: "transparent", border: "none", padding: 0,
-              cursor: view === "home" ? "default" : "pointer", font: "inherit",
-            }}
-          >
-            {/* No tile on the page. The tile was there to stop an S set
-                flush against a wordmark beginning with M reading as one
-                word, but the RULE below does that job now, and the mark
-                carries a violet-to-teal gradient the near-black MARKET
-                does not — two separations where the run-on needed one.
-                What the tile added on top was weight: even as a tint it
-                was a box drawn around the one element that did not need
-                one.
-
-                The FAVICON keeps its dark tile. A tab icon sits at 16px
-                against browser chrome of unknown colour and needs its own
-                ground; a 44px mark on a known white header does not. They
-                are the same artwork with different jobs. */}
-            {/* The brighter variant on the dark theme, which follows the
-                device: the regular gradient's teal end is near-black. */}
-            <picture style={{ display: "block", flexShrink: 0 }}>
-              <source srcSet="/logo-mark-dark.svg" media="(prefers-color-scheme: dark)" />
-              <img
-                src="/logo-mark.svg"
-                alt=""
-                aria-hidden="true"
-                width={44}
-                height={45}
-                className="brandmk"
-                style={{ display: "block" }}
-              />
-            </picture>
-            {/* Carries the separation the tile used to. */}
-            <span aria-hidden="true" style={{ width: 1, height: 28, background: T.border, flexShrink: 0 }} />
-            <span className="brandwm" style={{ fontSize: 21, fontWeight: 800, letterSpacing: "0.1em", whiteSpace: "nowrap", lineHeight: 1 }}>
-              <span style={{ color: BRAND.ink }}>MARKET</span>
-              <span className="ms-slap">SLAP</span>
-            </span>
-          </button>
-
-          {/* The site's pages, always in view: Sports is half the product
-              and lived only inside the menu until 2026-12-02. */}
-          <nav aria-label="Site" style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "clamp(12px, 3.5vw, 20px)", fontSize: 15, fontWeight: 650 }}>
-            {/* On a phone only Sports board stays beside the menu button;
-                the menu carries the rest, and four links wrapped the
-                button onto a line of its own. */}
-            <style dangerouslySetInnerHTML={{ __html: "@media (max-width: 600px) { .navx { display: none !important } .brandmk { width: 32px !important; height: auto !important } .brandwm { font-size: 15.5px !important; letter-spacing: 0.07em !important } .navsb { font-size: 14px } }" }} />
-            <a href="/" className="navx" onClick={e => { e.preventDefault(); goHome(); }} style={{ color: T.muted, textDecoration: "none" }}>Markets</a>
-            <a href="/sports" className="navsb" style={{ color: T.text, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
-              <span aria-hidden="true">🎯</span>Sports board
-            </a>
-            <a href="/pricing" className="navx" style={{ color: T.muted, textDecoration: "none" }}>Pricing</a>
-            {me?.enabled && (
-              <a href={me.user ? "/account" : "/signup"} className="navx" style={{ color: T.muted, textDecoration: "none" }}>{me.user ? "Account" : "Sign up"}</a>
-            )}
-          </nav>
-          <button
-            onClick={() => setMenuOpen(o => !o)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            style={{
-              width: 38, height: 38, borderRadius: 8, flexShrink: 0,
-              border: `1px solid ${menuOpen ? ACCENT : T.border}`,
-              background: menuOpen ? `${tint(ACCENT, "12")}` : T.surface,
-              color: menuOpen ? ACCENT : T.text,
-              cursor: "pointer", fontSize: 16, lineHeight: 1,
-              display: "inline-flex", alignItems: "center", justifyContent: "center",
-            }}
-          >
-            {menuOpen ? "\u2715" : "\u2630"}
-          </button>
-        </div>
-
-        {menuOpen && (
-          <div style={{ maxWidth: 900, margin: "0 auto", paddingBottom: 14 }}>
-            <div style={{ border: `1px solid ${T.border}`, borderRadius: 10, background: T.surface, overflow: "hidden" }}>
-              <MenuItem label="Home" onClick={() => { goHome(); setMenuOpen(false); }} active={view === "home"} />
-              {/* Grouped, so the two products read as two: the categories
-                  are prediction markets; the board is sportsbooks. */}
-              <MenuHeading>Prediction markets</MenuHeading>
-              {Object.entries(CATEGORIES).map(([key, cat]) => (
-                <MenuItem
-                  key={key}
-                  label={`${cat.icon}  ${cat.label}`}
-                  onClick={() => { goCategory(key); setMenuOpen(false); }}
-                  active={view === "category" && activeCategory === key}
-                />
-              ))}
-              <MenuHeading>Sportsbooks</MenuHeading>
-              <MenuItem label="🎯  Sports board: arbs and +EV" onClick={() => { window.location.href = "/sports"; }} />
-              <MenuHeading>MarketSlap</MenuHeading>
-              <MenuItem label="Pricing" onClick={() => { window.location.href = "/pricing"; }} />
-              {me?.enabled && <MenuItem label={me.user ? "Account" : "Sign up or sign in"} onClick={() => { window.location.href = me.user ? "/account" : "/signup"; }} />}
-              {["About", "Contact", "FAQ"].map(label => (
-                <MenuItem key={label} label={label} soon />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Inside the sticky nav rather than a sibling with a top offset:
-            the nav wraps at narrow widths, so any hard-coded offset would
-            be wrong on exactly the screens this matters most on. */}
-        {pinnedCard && <PinnedStrip market={pinnedCard} onClear={() => setPinnedId(null)} />}
-      </div>
+      <Head>
+        <title>Prediction markets · MarketSlap</title>
+        <meta name="description" content="The same question on Kalshi and Polymarket, priced side by side after fees." />
+      </Head>
+      {/* The site's one header (components/SiteHeader.js). This page adds
+          its categories to the menu, and its pinned card rides inside the
+          sticky bar: the bar wraps at narrow widths, so a sibling with a
+          hard-coded top offset would be wrong on exactly those screens. */}
+      <SiteHeader
+        active="markets"
+        width={900}
+        menuExtra={<>
+          <MenuHeading>Prediction markets</MenuHeading>
+          <MenuLink onClick={goHome} current={view === "home"}>Most traded</MenuLink>
+          {Object.entries(CATEGORIES).map(([key, cat]) => (
+            <MenuLink key={key} onClick={() => goCategory(key)} current={view === "category" && activeCategory === key}>{cat.label}</MenuLink>
+          ))}
+        </>}
+      >
+        {pinnedCard && <div style={{ maxWidth: 900, margin: "0 auto" }}><PinnedStrip market={pinnedCard} onClear={() => setPinnedId(null)} /></div>}
+      </SiteHeader>
 
       <div style={{ maxWidth: 900, margin: "0 auto", padding: "28px clamp(12px, 4vw, 24px)" }}>
         {/* SEARCH IS ABOVE EVERYTHING, ON EVERY VIEW.
@@ -1878,7 +1712,7 @@ export default function HouseEdge() {
                 opacity: cat.supported ? 1 : 0.5,
               }}
             >
-              <span>{cat.icon}</span> {cat.label}
+              {cat.label}
             </button>
           ))}
         </div>
@@ -2179,10 +2013,10 @@ export default function HouseEdge() {
             prominently, so saying it is NOT affiliated with either is
             the one a reader could otherwise get wrong. And it shows
             numbers someone may act on with money, from a scheduled read
-            that can be hours old — the alpha notice says the matching
-            is being tuned, this says the prices are not the venue's
-            live book. Both are already true elsewhere on the page; a
-            footer is where someone looks for them deliberately. */}
+            that can be minutes old, so it says the prices are not the
+            venue's live book. A footer is where someone looks for that
+            deliberately. (The alpha notice beside the doors was removed
+            2026-12-03: on a phone it read as labelling the sports board.) */}
         <div style={{ marginTop: 14, paddingBottom: 28, fontSize: 11, lineHeight: 1.6, color: T.muted }}>
           <p style={{ margin: 0 }}>
             MarketSlap is not affiliated with, endorsed by or operated by Kalshi or Polymarket.

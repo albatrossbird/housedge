@@ -99,7 +99,7 @@ async function run(handler, reqOpts) { const res = mkRes(); await handler(mkReq(
 // ---- config, cookies -----------------------------------------------------
 ok(accountsMode({}) === "off" && accountsMode({ ACCOUNTS_MODE: "ON" }) === "on" && accountsMode({ ACCOUNTS_MODE: "yes" }) === "off", "the flag: off by default, unknown values read as off");
 ok(emailAllowed("A@x.com", { ACCOUNTS_MODE: "preview", ACCOUNTS_ALLOWLIST: "a@x.com, b@y.com" }) && !emailAllowed("c@x.com", { ACCOUNTS_MODE: "preview", ACCOUNTS_ALLOWLIST: "a@x.com" }) && !emailAllowed("a@x.com", {}), "preview admits only the allowlist; off admits nobody");
-ok(safeNext("/account") === "/account" && safeNext("//evil.com") === "/sports" && safeNext("https://evil.com") === "/sports" && safeNext("/\\evil.com") === "/sports" && safeNext(undefined) === "/sports", "only on-site paths are post-sign-in destinations");
+ok(safeNext("/account") === "/account" && safeNext("//evil.com") === "/" && safeNext("https://evil.com") === "/" && safeNext("/\\evil.com") === "/" && safeNext(undefined) === "/", "only on-site paths are post-sign-in destinations");
 const c = serializeCookie("ms_at", "a b", { maxAge: 60, secure: true });
 ok(/HttpOnly/.test(c) && /Secure/.test(c) && /SameSite=Lax/.test(c) && /Max-Age=60/.test(c) && parseCookies("x=1; ms_at=a%20b").ms_at === "a b", "session cookies are httpOnly, Secure, Lax; values round-trip");
 

@@ -1,0 +1,45 @@
+// FAQ. Prices come from lib/billing/plans.js and the free caps from
+// lib/entitlements.js, so this page cannot quote a number the site does not
+// charge or show.
+import LegalPage, { h2, p } from "../components/LegalPage.js";
+import { CATALOG, dollars } from "../lib/billing/plans.js";
+import { FREE_ARB_CAP, FREE_EV_CAP } from "../lib/entitlements.js";
+import { LEGAL } from "../lib/legal.js";
+
+const pct = x => `${Math.round(x * 1000) / 10}%`;
+
+const QA = [
+  ["What is an arb?",
+    "Both sides of the same line priced on two venues so that, after fees, backing both returns more than you stake in total, whichever side wins. The board works out each side's stake for the amount you enter. Most arbs are small, often under 1%, and they close as prices move."],
+  ["What is +EV?",
+    "A price better than the fair price, which we work out from the sportsbooks with their margin removed. It is a long-run idea, not a sure thing: any single bet can lose, and our own published record shows exchange picks losing after fees. The board's Learn tab has the full history."],
+  ["Which venues do you cover?",
+    "The exchanges Kalshi, Polymarket US, Novig and ProphetX, and the major US sportsbooks, including DraftKings, FanDuel, BetMGM, Caesars, bet365, Fanatics, ESPN BET and others."],
+  ["How fresh are the prices?",
+    "The board is rescanned every 5 minutes and shows when the last scan ran. Prices can move between scans, so check the price in the venue's app before you bet. On an arb, bet the exchange side first and confirm it filled."],
+  ["What does Free include, and what is Pro?",
+    `Free shows arbs under ${pct(FREE_ARB_CAP)} and +EV prices under ${pct(FREE_EV_CAP)}, and counts the rest so you can see what is there. Pro shows every arb and every +EV price, for ${dollars(CATALOG.pro.amount)} a month or ${dollars(CATALOG.pro_year.amount)} a year. There is also a ${dollars(CATALOG.pass.amount)} day pass, and a ${dollars(CATALOG.trial.amount)} trial: ${CATALOG.trial.trialDays} days of Pro that becomes Pro monthly unless you cancel first.`],
+  ["How do I cancel?",
+    "From your account page: Manage billing, then cancel. No email or phone call needed."],
+  ["Can I use this where sports betting is not legal?",
+    "No. Only bet where it is legal for you and you are of age. MarketSlap shows prices; it does not take bets or hold money."],
+  ["Will a sportsbook limit me?",
+    "It can. Sportsbooks limit accounts that win, especially on player props, and can void a bet they call an obvious error. No one can see your own account's limit but the book, so check the full stake is accepted before you bet the other side."],
+  ["What is the Prediction markets tab?",
+    "The same question on Kalshi and Polymarket priced side by side after fees, for politics, economics, crypto and sports games. It is free with an account."],
+];
+
+export default function Faq() {
+  return (
+    <LegalPage title="FAQ" active="faq" effective={false} description="Arbs, +EV, venues, plans and cancelling, answered.">
+      {QA.map(([q, a]) => (
+        <section key={q}>
+          <h2 style={h2}>{q}</h2>
+          <p style={p}>{a}</p>
+        </section>
+      ))}
+      <h2 style={h2}>Something else?</h2>
+      <p style={p}>Email <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.</p>
+    </LegalPage>
+  );
+}

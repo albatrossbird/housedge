@@ -69,12 +69,12 @@ export default function SignUp() {
   const google = () => window.location.assign(`/api/auth/google?agree=1&next=${encodeURIComponent(next)}`);
 
   if (me && !me.enabled) {
-    return <AccountShell title="Sign up"><h1 style={{ font: "800 26px/1.15 var(--display)", letterSpacing: "-0.02em", margin: 0 }}>Accounts are coming soon</h1>
+    return <AccountShell title="Sign up" active="account"><h1 style={{ font: "800 26px/1.15 var(--display)", letterSpacing: "-0.02em", margin: 0 }}>Accounts are coming soon</h1>
       <p style={{ color: T.muted, fontSize: 14, lineHeight: 1.5 }}>MarketSlap accounts are not open yet. Everything on the site is free to use in the meantime.</p></AccountShell>;
   }
 
   return (
-    <AccountShell title="Sign up">
+    <AccountShell title="Sign up" active="account">
       {!sentTo ? (
         <>
           <h1 style={{ font: "800 26px/1.15 var(--display)", letterSpacing: "-0.02em", margin: "0 0 6px" }}>Create your free account</h1>
