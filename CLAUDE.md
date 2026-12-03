@@ -192,6 +192,15 @@ public repo, so the loop moved to the runner — the same move
   because refreshing nothing because the read broke is the silent no-op
   this job keeps being rewritten to stop.
 
+**Backed up by a Vercel cron since 2026-12-03.** The box timer stopped
+for ~21 hours unnoticed (every category ~77,000s old, movers on the same
+box fresh), and the home page never asked for an on-demand read: only the
+category tabs did. Now `vercel.json` hits `/api/refresh` every 10 minutes,
+read as `ifStale=600` (matched on the `vercel-cron` user agent), so while
+the box is healthy it is one freshness read; and the home page asks for a
+read like the tabs. A full sweep took 134s; the route states `maxDuration:
+300`.
+
 **And now on the box.** `deploy/marketslap-refresh.timer` runs the same
 `scripts/refresh-prices.mjs` every 5 minutes for real, where Actions asks
 for `*/5` and gets 45 minutes to 3.5 hours. Oneshot, `Nice=10` beside
@@ -2098,6 +2107,9 @@ The cost is the share card and indexing; `/signup` now says what free and
 Pro include, since it is the front door for anyone new.
 
 ### An alpha notice, instead of a password
+
+**Removed 2026-12-03.** It sat under the two doors and on a phone read as
+labelling the sports board alpha. The footer keeps the not-live-book line.
 
 Gating the site was the alternative and it is worse on every axis: it
 costs the share card, indexing, and anyone we send to the domain —
