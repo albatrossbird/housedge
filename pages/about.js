@@ -27,8 +27,7 @@ export default function About() {
   return (
     <LegalPage title="About MarketSlap" active="about" effective={false} description="What MarketSlap shows: sports arbitrage and +EV prices across the sportsbooks and exchanges, after fees.">
       <p style={{ ...p, fontSize: 16.5, lineHeight: 1.6 }}>
-        MarketSlap compares the same market across venues, with each venue's fees taken off, so you can see where it is
-        priced best. It has two parts: <b>Sports</b>, across the sportsbooks and sports exchanges, and <b>Prediction
+        MarketSlap compares the same market across venues, with each venue's fees taken off. It has two parts: <b>Sports</b>, across the sportsbooks and sports exchanges, and <b>Prediction
         markets</b>, across Kalshi and Polymarket.
       </p>
 
@@ -48,7 +47,7 @@ export default function About() {
             ["Sportsbooks push back.", "A book can void a price it calls an obvious error, and books limit accounts that win."],
           ]}
         >
-          An arb, short for arbitrage, is when two venues disagree enough that you can bet both sides of the same line and be
+          An arb is when two venues disagree enough that you can bet both sides of the same line and be
           paid the same whichever side wins. One book has the Over at +120, another the Under at +105, and the stakes are split
           so both outcomes pay the same amount. The return is the profit as a share of your total stake, after fees. Most are
           small, often under 1%.
