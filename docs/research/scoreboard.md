@@ -79,7 +79,9 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
    markets in 24 cities, and our recorders already hold the books.
 6. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
    sets).
-7. Trend across CME futures: metals, energy, rates (no index futures).
+7. Trend across CME futures: metals, energy, rates (no index futures);
+   judge on large-tick contracts, where trend survived after 2009
+   (arXiv 2607.01550).
 8. Kalshi's Fed markets against CME fed funds futures.
 9. Kalshi perp against spot gaps (needs a keyed recorder).
 
