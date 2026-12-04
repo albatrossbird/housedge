@@ -58,7 +58,7 @@ export default function About() {
             ["A long-run edge, not a sure thing.", "Any single bet can lose. The edge only shows up over many bets, so stake size matters."],
             ["The record is published.", "The board's Learn tab shows how these prices have done by venue, losses included: exchange picks have lost after fees."],
             ["Kelly sizing", "sets each stake from its edge and your bankroll. Most bettors use a fraction, a quarter Kelly being common, because the fair odds are only an estimate. A flat amount on every pick works too."],
-            ["Flags", "mark prices to be careful with: longshots, a fair price drawn from only a few books, books that disagree widely, and stale quotes. \"Hide risky\" takes them out of the list."],
+            ["Flags", "mark prices to be careful with: longshots, a fair price drawn from only a few books, books that disagree widely, stale quotes, and player props with a low betting limit. \"Hide risky\" takes them out of the list."],
           ]}
         >
           A +EV (positive expected value) bet is priced better than the odds really are. We estimate the fair chance of each

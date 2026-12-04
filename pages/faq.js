@@ -14,7 +14,7 @@ const QA = [
   ["What is +EV?",
     "A price better than the fair price, which we work out from the sportsbooks with their margin removed. It is a long-run idea, not a sure thing: any single bet can lose, and our own published record shows exchange picks losing after fees. The board's Learn tab has the full history."],
   ["Which venues do you cover?",
-    "The exchanges Kalshi, Polymarket US, Novig and ProphetX, and US sportsbooks: DraftKings, FanDuel, BetMGM, Caesars, bet365 and 3 others (Hard Rock, BetRivers and Bally Bet). Turn on only the books you have accounts with."],
+    "The exchanges Kalshi, Polymarket US, Novig and ProphetX, and US sportsbooks: DraftKings, FanDuel, BetMGM, Caesars, bet365 and 4 others (Fanatics, Hard Rock, BetRivers and Bally Bet). Sports are NFL and college football for now. Turn on only the books you have accounts with."],
   ["Why pregame only, and why every 5 minutes?",
     "The board covers games before they start and is rescanned every 5 minutes; it shows when the last scan ran. Pregame arbs often stay open for minutes or hours, so there is time to place both sides with care. Live arbs close in seconds, one side can be repriced or rejected before you finish, and many come from one book's price lagging the game, which books tend to void as an obvious error and are quick to limit accounts for. Pregame is not limit-proof: any account that keeps winning can be limited. Prices can still move between scans, so check the price in the venue's app, and on an arb bet the exchange side first and confirm it filled."],
   ["What does Free include, and what is Pro?",

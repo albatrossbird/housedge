@@ -409,10 +409,19 @@ minutes as `{ scannedAt, rows, arbs }`.
     ungraded 7 days on says so. `scripts/tracker.test.mjs`.
   - **To re-sync** after the scanner changes the app: read the artifact,
     save its HTML, `node scripts/build-sports-app.mjs <file>`, look at it.
-  - **The whitelist still decides what reaches the page.** The app also
-    reads `propLimit` (Pinnacle's prop cap), which `lib/sportsBoard.js` does
-    not pass, so its "low limit" flag is simply absent on the site. Its
-    lead tags are computed in the browser from public fields.
+  - **The whitelist still decides what reaches the page.** `propLimit`
+    (Pinnacle's own prop cap) is never passed; since 2026-12-04 the scanner
+    sends a yes/no `lowLimit` (cap of $250 or less) on rows, arbs and the
+    sportsbook leg, which is, and the build points the app's `lowLimit()`
+    at it. Its lead tags are computed in the browser from public fields.
+  - **Scanner facts, 2026-12-04:** bettable books are DraftKings, FanDuel,
+    BetMGM, Caesars, bet365, Fanatics (no links), Hard Rock, BetRivers, Bally
+    Bet, plus Kalshi, Polymarket US, Novig and ProphetX; Pinnacle, Circa,
+    Station, South Point, Wynn, Betr and the offshore books feed the fair
+    price only and are never offered. NFL and college football, pregame
+    only. data.json rescans every 5 minutes while it has been fetched in the
+    last 10 minutes, else every 30, so `/api/arb-record` (every 2 minutes)
+    keeps it on the 5-minute pace around the clock.
   - **State links are the app's own** (`appLink`, from the scanner's rules
     of 2026-11-29): no state in what the scanner sends; with a state picked,
     BetMGM, Caesars and bet365 get their state's app URL. The state and the
