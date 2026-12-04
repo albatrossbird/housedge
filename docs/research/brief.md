@@ -74,7 +74,8 @@ On KXBTC15M only. Gold, the other coins and the shadow rules are retired.
 - **No stock-market trading** (the user, 2026-11-19): no stocks, equity
   perps or stock-index products, as research targets or trades.
   **One exception, for testing only** (the user, 2026-12-03): S&P 500
-  options (SPX/XSP), to test selling defined-risk options. Nothing else
+  options (SPX/XSP), to test selling defined-risk options. Tested
+  2026-12-04: FAIL (`spx-options-plan.md`). Nothing else
   on stocks is opened, and nothing trades without the user's OK.
 
 **Data and secrets**
@@ -220,6 +221,11 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   after a 1-pip cost, t 3.89 on 1,261; ordinary days -1.29; the
   difference +4.49 pips, t 4.56. But 2016-26 is +1.86 (t 1.59) and
   2024-26 about zero. Forward record from 2026-12-04, scored monthly.
+- Selling S&P 500 options, the gate (`spx-options-plan.md`, 2026-12-04):
+  FAIL. Cboe's iron condor index over cash: +0.194% a month (t 2.13) over
+  1986-2026, but -0.031% since 2006 and negative in 2010-19 and 2020-26,
+  before any bid-ask. Worst month erases 54 average months. Option selling
+  is closed on both S&P 500 and bitcoin; nothing bought.
 
 **Candidates, not started**
 - **Kalshi 5pm bitcoin vs options, any edge above the fee**: a reference

@@ -357,3 +357,95 @@ this pipeline)**
 - Venue liquidity programs (Kalshi ~$811k in live incentives; Polymarket
   US market-maker rebates): trading in disguise, and our quoting test
   lost on fills.
+
+## 2026-12-04 (scout)
+
+**Venues and products**
+- **Kalshi price-at-a-macro-release ladders** (`KXBTCEVENT`, `KXETHEVENT`,
+  `KXSOLEVENT`, `KXHYPEEVENT`, `KXGOLDEVENT`, `KXSILVEREVENT`,
+  `KXCOPPEREVENT`; since 2026-11-10): ~17 strikes settling at the minute
+  of a scheduled release. *New*. Thin, wide books (0.02 / 0.83 seen);
+  priceable from options-implied volatility plus a release jump. Free
+  inputs (Deribit, Coinbase, Pyth history); little history yet.
+- **Holiday snow on two venues** (Kalshi `KXSNOWCHRISTMAS`, `KXSNOWNYE`, 23
+  cities, ~32k contracts; Polymarket US `snow-christmas-2026-12-25`,
+  `snow-newyearseve-2026-12-31`, 10 cities). *New*. Overlapping cities
+  across venues, and NOAA's snowfall probabilities are free. Check that
+  "trace" means the same thing in both rule books first.
+- **Kalshi seasonal snow and rain day counts** (`KXSNOWDAYS` to
+  2027-04-01, `KXPRECIPDAYSWEEKDAYS`, `KXPRECIPNIGHTSWEEKENDS`; linear
+  payouts). *New*. Fair value is mostly climatology (GHCN-Daily, free) plus
+  the CPC outlook, marked to the count as it builds. One season per test.
+- **Polymarket US AAA gas and diesel ladders** (daily/weekly/monthly,
+  since 2026-11-30) against Kalshi's `KXAAAGASW/M`, `KXDIESELW/MON`.
+  *New*: cross-venue gaps on the same strike and date, if both read the
+  same AAA timestamp.
+- **CME NBA team index futures** (announced for 2026-12-15, pending
+  review). *New*, low: needs paid prop lines and an index methodology.
+- Also new, tiny volume: Kalshi bitcoin mining difficulty
+  (`KXBTCDIFFICULTY`), USDA turkey and grapefruit markets.
+
+**Research**
+- **Trend works on large-tick futures only** (arXiv 2607.01550): since
+  2009 trend profits went to about zero on contracts whose tick is small
+  against daily volatility, but held (Sharpe ~1.0-1.2) on large-tick
+  ones, which include rates and most commodities. *Folded into the
+  queued CME futures trend test*: it names which contracts to judge on.
+- **SPX 0DTE: iron condors lose after costs** (a 2026 working paper with
+  public code; github.com/vilkovgr/0dte-strategies): condors Sharpe 0.77
+  gross, -0.20 net of half the spread; conditioned put ratio spreads 0.93
+  net. *Relevant to the queued S&P test*: same failure as our bitcoin
+  condors, on SPX's tightest options. Our S&P gate uses Cboe's monthly
+  indices, where spreads are a smaller share of the credit.
+- **Kalshi NBA in-game prices underreact** (arXiv 2606.07811): prices move
+  0.64 per 1.0 of a model's move; a 10-point gap drifts 4.6 points in 5
+  minutes, but taking it loses 0.4-1.2c after the spread. *New*, low: a
+  maker version needs our own recorded in-game books.
+- **Treasury futures and positioning** (SSRN 6754141): risk premiums move
+  against commercials' and asset managers' net positions. *New*, low: a
+  premium study, not a strategy; free CFTC data.
+- **Kalshi macro markets forecast crypto volatility** (arXiv 2604.01431):
+  1-4% better forecasts. *New*, low: no trading test, and selling bitcoin
+  volatility already failed here.
+
+**What other traders publish (checked, never trusted)**
+- **Crude long-only timed by another market's positioning report** and
+  **natural gas stochastic dip-buy** (a strategy seller's posts, rules
+  paywalled): profit factor 2.25 and 1.66-3.53 claimed. *New*, low: the
+  input market was picked after looking (another report's version lost),
+  124 trades, hidden parameters.
+- **SPX 1DTE iron condor at 3:50pm** (a personal blog): 717 trades, 82.6%
+  won, negative after fees; "profitable when the day's range is under
+  51.7 points" is fitted after the fact and not knowable in advance.
+  Reference for the S&P test, consistent with the paper above.
+- Seen again: Kalshi parlays (logged 12-03), fading the prior 15-minute
+  candle (logged 12-02).
+
+**Ways to earn (not trading)**
+- **Our odds feed's terms limit reselling (check first).** The board's
+  data provider changed its self-serve terms on 2026-11-18: no sharing,
+  reselling or sublicensing API data without written consent, no use "in
+  any shared, multi-user, or public workspace", and no competing product
+  (owlsinsight.com/terms, section 7). Confirm that our written
+  arrangement covers showing derived results on a public site. Paid
+  Discords and a white-label feed both need a signed reselling contract.
+- **Sell alerts as an app on the provider's own marketplace (best
+  today).** Its new app store lets us charge $1-499 a month; it handles
+  checkout and tax; up to 15 founding builders keep 90% for 12 months
+  (then 85%), others 80%; free hosting until 2027-03-01 (owlets.app,
+  terms Part C). It is the sanctioned route into Discord. Listings may not
+  show earnings, win rates or backtests, or link out to our site. Price it
+  so it does not undercut Pro.
+- **iOS app with a subscription**: odds and tracker apps are live on the
+  US App Store; Apple's licence rule covers apps that take bets, not
+  tools; a US app may link to our own web checkout. Google Play bars odds
+  trackers that link to sportsbooks. Needs a native app with push alerts
+  ($99/year developer account). Reach, not new revenue.
+- **DFS and pick'em affiliate deals** ($25-60 per depositor reported for
+  one large operator): needs a pick'em view the board does not have, and
+  operators limit winning arb-style players. Medium-low.
+- **Avoid sweepstakes operators**: California's AB 831 (from 2026-01-01)
+  makes promoting illegal online sweepstakes a misdemeanour, affiliates
+  included.
+- Small: our odds provider pays a month of the cheaper plan per referred
+  paying customer; another odds API pays up to 20% recurring.
