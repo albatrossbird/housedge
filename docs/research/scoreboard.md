@@ -38,6 +38,7 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 | strategy | market | result | doc |
 |---|---|---|---|
 | selling weekly bitcoin options (iron condor) | CME micro bitcoin options | -$338.81 per bitcoin a week, t -2.80 on 125 weeks; loses at mid prices too; the bid-ask is ~99% of the credit. Options selling closed | `cme-condor-plan.md`, `vrp-plan.md` |
+| selling S&P 500 iron condors (defined risk) | Cboe CNDR index, 1986-2026 | +0.194% a month over cash, t 2.13, but -0.031% since 2006 and negative every decade since 2010, at Cboe's prices with no spread; worst month erases 54 average months. Closed | `spx-options-plan.md` |
 | buying political favourites at 60-90c | Kalshi Politics + Elections | -3.62c a contract, t -6.14 on 6,328 trades in 2,573 events; favourites won 75.2% at 77.6c paid. Family closed | `political-favourites-plan.md` |
 | a published 15-minute rule with a cooldown after losses | Kalshi BTC 15-minute | -1.33c a contract, t -1.28 on 1,284 trades (Sep-Oct); the skipped trades did better | `cooldown-plan.md` |
 | Kalshi 5pm bitcoin markets against the options market | Kalshi `KXBTCD` vs Deribit | +4.36c, t 1.51 on 161 trades (needs 200, t 2); the two markets agree except in the tails | `digital-vs-options-plan.md` |
@@ -55,35 +56,29 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 ## Queue (next first)
 
-1. Selling S&P 500 options, defined risk (the user opened this one
-   stock-market test, 2026-12-03). Bitcoin's version failed on spreads
-   (~99% of the credit); S&P options trade far tighter and the premium
-   has lasted decades. Gate first on Cboe's free benchmark indices (the
-   S&P 500 iron condor, put-write and buy-write indices); quotes for
-   XSP (OPRA, paid) only if the gate passes, and only with the user's OK.
-2. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
+1. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
    first, on free data (FX minute bars, Coinbase daily); trade a 2-sigma
    stretch back to the mean, judged only on years after the pair was
    picked. CME gold/silver later if one holds (cheap paid data).
-3. Buy near 50c at a 15-minute window's open, sell at +x (the user,
+2. Buy near 50c at a 15-minute window's open, sell at +x (the user,
    2026-12-03): on our own recorded KXBTC15M books, free. If the price is
    fair, any take-profit rule earns minus its costs (~4-5c a round trip
    near 50c); the earlier take-profit test on our bots lost 5-7c a
    contract (`m15.md`). Cheap to settle for good.
-4. Sell weather favourites late (`ideas.md`, 2026-12-03, arXiv
+3. Sell weather favourites late (`ideas.md`, 2026-12-03, arXiv
    2610.13593): NO on daily-high buckets at 75-95c, 1-12 hours before the
    peak. Free Kalshi weather candles and NWS highs over years, and it
    matches our own finding that Kalshi favourites are overpriced.
-5. Kalshi daily highs against a weather-model forecast (`ideas.md`,
+4. Kalshi daily highs against a weather-model forecast (`ideas.md`,
    2026-12-02): free archived forecasts and settlements over years of
    markets in 24 cities, and our recorders already hold the books.
-6. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
+5. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
    sets).
-7. Trend across CME futures: metals, energy, rates (no index futures);
+6. Trend across CME futures: metals, energy, rates (no index futures);
    judge on large-tick contracts, where trend survived after 2009
    (arXiv 2607.01550).
-8. Kalshi's Fed markets against CME fed funds futures.
-9. Kalshi perp against spot gaps (needs a keyed recorder).
+7. Kalshi's Fed markets against CME fed funds futures.
+8. Kalshi perp against spot gaps (needs a keyed recorder).
 
 Sources for new ideas: academic papers, venue launches (new markets are
 least efficient early), our own recorders, and what other traders
