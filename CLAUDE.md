@@ -445,8 +445,14 @@ Two Vercel crons (`vercel.json`; Vercel Pro allows minute schedules).
 - **A one-scan arb was open "under a scan", not zero minutes**:
   `summarize()` adds the 5-minute scan interval to every duration.
 - **`/api/marketing/drafts`, daily 12:07 UTC**, drafts posts with Claude
-  from FACTS (`lib/marketing/facts.js`: top moves, most traded, the biggest
-  cross-venue gap, arb summaries) and EMAILS them for review. It posts
+  from FACTS (`lib/marketing/facts.js`) in two sections, drafted separately
+  and EMAILED together for review: **Sports** (the scanner's `facts.json`
+  via `SPORTS_FACTS_URL` and the board's token, gated by `sportsFacts`:
+  known kinds only, ids prefixed `s_`, refused if built over 30 hours ago;
+  plus the arb log's counts) and **Prediction markets** (moves, most
+  traded, the biggest cross-venue gap). **Trends only** (owner's rule,
+  2026-12-04): never a specific arb or +EV bet, never a price to take, so
+  the arb facts are counts and medians and the single best arb is gone. It posts
   nothing. `checkDraft` flags any number not in the facts the post cites,
   banned profit-promise phrases, X length, and arb figures not framed as
   past. Flags are shown, never silently fixed. Weekly arb figures wait

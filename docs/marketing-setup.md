@@ -5,7 +5,7 @@ Two Vercel cron jobs (`vercel.json`):
 | Job | When | What |
 |---|---|---|
 | `/api/arb-record` | every 2 minutes | Logs every arb the sports scanner reports into `arb_episodes` (migration 0036), so posts can quote measured figures: how many, median return, how long open. |
-| `/api/marketing/drafts` | 12:07 UTC daily (7:07 ET) | Turns the day's movers and arb figures into 3 X posts and 1 longer post, checks them, and **emails them to you**. It posts nothing anywhere. |
+| `/api/marketing/drafts` | 12:07 UTC daily (7:07 ET) | Two sections, each up to 3 X posts and 1 longer post, checked and **emailed to you** together. **Sports**: the scanner's facts.json (line moves, timing, key numbers, props, prediction markets against the books, closing lines, the next slate) plus the arb log's counts. **Prediction markets**: moves, most traded and venue gaps. It posts nothing anywhere. |
 
 ## Setup
 
@@ -20,6 +20,9 @@ Two Vercel cron jobs (`vercel.json`):
    - `MARKETING_EMAIL_TO` (optional): where drafts go. The default is the
      support address.
    - `SUPABASE_SERVICE_ROLE_KEY`: already set for accounts.
+   - `SPORTS_FACTS_URL`: `https://board.marketslap.com/facts.json`, once the
+     scanner confirms it is live. It uses the same `SPORTS_BOARD_TOKEN` as
+     the board. Without it, the Sports section is the arb log's counts alone.
 3. Redeploy. Crons register on a production deploy; **Settings → Cron
    Jobs** should list both.
 
@@ -30,6 +33,13 @@ Two Vercel cron jobs (`vercel.json`):
 - A dry run of the drafts, in a browser, sends no email:
   `https://marketslap.com/api/marketing/drafts?dry=1&key=<CRON_SECRET>`.
   It returns the facts count, each draft and its `flags`.
+
+## The rule for every post
+
+Trends and line movement only: never a specific arb or +EV bet, and never a
+price to take (the owner's rule, 2026-12-04). The drafting instructions say
+so, the arb facts carry counts and medians only, and the scanner's facts
+reach a draft only if their kind is on the list in `lib/marketing/facts.js`.
 
 ## Reading the email
 
