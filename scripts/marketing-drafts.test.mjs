@@ -1,7 +1,8 @@
 // lib/marketing — the daily post drafts: facts, the checks, and the call.
 // No API is called: Claude is a stand-in that returns what each case needs.
-import { moverFacts, arbFacts, checkDraft, numbersIn } from "../lib/marketing/facts.js";
-import { draftPosts, draftsEmail, MODEL, X_MAX } from "../lib/marketing/drafts.js";
+import { moverFacts, arbFacts, checkDraft, numbersIn, sportsFacts } from "../lib/marketing/facts.js";
+import { draftPosts, draftsEmail, MODEL, X_MAX, SYSTEM } from "../lib/marketing/drafts.js";
+import { gatherFacts } from "../pages/api/marketing/drafts.js";
 
 let failed = 0;
 const ok = (c, w, extra = "") => { if (c) console.log(`  ok  ${w}`); else { failed++; console.error(`FAIL ${w} ${extra}`); } };
@@ -24,8 +25,9 @@ ok(/62% on Kalshi and 55% on Polymarket US, a 7-point gap/.test(mf.find(f => f.i
 ok(!moverFacts({ moves: { all: [{ ...shaped.moves.all[0], also: [{ venue: "polymarket_us", price: 0.61 }] }] } }).some(f => f.id === "gap1"), "a 1-point gap is not a fact worth posting");
 const sum = { episodes: 14, medianRetPct: 0.6, medianOpenMin: 15, bestProfit: { profit: 6.2, stake: 1000, retPct: 0.62, game: "Lakers @ Suns" } };
 const af = arbFacts(sum, "the last 24 hours");
-ok(af.length === 2 && /14 arbitrage pairs .* median return of 0\.6% after fees .* about 15 minutes open/.test(af[0].text), "arb summary");
-ok(/at most \$6\.2 profit on \$1000 staked/.test(af[1].text), "the best arb carries its stake");
+ok(af.length === 1 && /14 arbitrage pairs .* median return of 0\.6% after fees .* about 15 minutes open/.test(af[0].text), "arb summary");
+ok(!af.some(f => /Lakers|6\.2/.test(f.text)), "trends only: no fact names a single arb, its game or its profit");
+ok(/Trends and line movement only/.test(SYSTEM) && /never name a price to take/.test(SYSTEM), "the drafting rules carry the trends-only rule");
 ok(arbFacts({ episodes: 0 }, "x").length === 0, "no arbs: no fact, not a zero post");
 ok(numbersIn("$1,250 and 0.6% at 15").join() === "1250,0.6,15", "numbers read as written");
 
@@ -61,6 +63,58 @@ const mail = draftsEmail({ posts: [{ ...clean, angle: "a", flags: [] }, { ...cle
 ok(mail.subject === "Post drafts 2026-11-30: 2 ready, 1 flagged", "subject counts the flagged ones", mail.subject);
 ok(/Nothing has been posted/.test(mail.text) && /CHECK: banned phrase/.test(mail.text) && /move1: Fed cuts/.test(mail.text), "says nothing was posted, shows flags and the facts");
 ok(!/<script/.test(draftsEmail({ posts: [{ ...clean, text: "<script>x</script>", angle: "", flags: [] }], facts, today: "t", site: "s" }).html), "html is escaped");
+
+console.log("sports facts (the scanner's facts.json)");
+const NOW = Date.parse("2026-12-05T11:30:00Z");
+const fj = { generatedAt: "2026-12-05T10:40:00Z", period: { from: "2026-12-04T05:00:00Z", to: "2026-12-05T05:00:00Z" }, facts: [
+  { id: "sl1", kind: "slate", sport: "NFL", text: "Sunday's 12 NFL games: the US sportsbooks disagree most on Detroit Lions @ Atlanta Falcons, where the spread ran from Detroit Lions -6.5 at FanDuel to Detroit Lions -5.5 at bet365 this afternoon.", url: null },
+  { id: "mt1", kind: "move_timing", sport: "NFL", text: "Of the movement in the US sportsbooks' median spreads on Sunday's 4 NFL games from 2 days out to kickoff, 67% came\nin the last 3 hours.", url: "javascript:alert(1)" },
+  { id: "x1", kind: "best_arb", sport: "NFL", text: "The best arb yesterday was 3.1% on some game at two books.", url: null },
+  { id: "../bad", kind: "line_move", sport: "NFL", text: "A fact with an id that is not an id at all, so it goes.", url: null },
+  { id: "sl1", kind: "slate", sport: "NFL", text: "A second fact reusing the id sl1, which would make citations ambiguous.", url: null },
+] };
+const sf = sportsFacts(fj, NOW);
+ok(sf.facts.length === 2 && sf.facts[0].id === "s_sl1" && sf.facts[0].kind === "sports:slate", "known kinds pass, ids prefixed", JSON.stringify(sf.facts.map(f => f.id)));
+ok(sf.dropped === 3, "unknown kind, bad id and duplicate id are dropped and counted", String(sf.dropped));
+ok(!sf.facts.some(f => /best arb/.test(f.text)), "a kind not on the list (e.g. a specific arb) never reaches a draft");
+ok(sf.facts[1].url === null && !/\n/.test(sf.facts[1].text), "non-https links dropped, text kept to one line");
+let threw2 = null; try { sportsFacts({ ...fj, generatedAt: "2026-12-03T10:40:00Z" }, NOW); } catch (e) { threw2 = e.message; }
+ok(/stale/.test(threw2 || ""), "a file built over 30 hours ago is refused, not drafted again");
+threw2 = null; try { sportsFacts({ rows: [] }, NOW); } catch (e) { threw2 = e.message; }
+ok(/not a facts file/.test(threw2 || ""), "a body that is not a facts file is an error, not a quiet day");
+const spPost = { kind: "x", text: "Sunday's 12 NFL games: the books disagree most on Lions @ Falcons, from -6.5 at FanDuel to -5.5 at bet365.", facts: ["s_sl1"] };
+ok(checkDraft(spPost, sf.facts).length === 0, "a sports draft quoting the fact's numbers passes");
+ok(checkDraft({ ...spPost, text: spPost.text.replace("-5.5", "-4.5") }, sf.facts).some(f => /4\.5/.test(f)), "a sports number not in the fact is flagged");
+
+console.log("gatherFacts: two sections, and a broken scanner file is named");
+const env2 = { SUPABASE_URL: "https://db.test", SUPABASE_ANON_KEY: "anon", SUPABASE_SERVICE_ROLE_KEY: "sb_secret_x", SPORTS_FACTS_URL: "https://board.test/facts.json", SPORTS_BOARD_TOKEN: "tok" };
+let factsAuth = null;
+const routeFetch = body => async (url, init = {}) => {
+  const u = String(url);
+  if (u.includes("facts.json")) { factsAuth = init.headers?.authorization; return body; }
+  if (u.includes("/movers")) return new Response(JSON.stringify([]), { status: 200 });
+  return new Response(JSON.stringify([]), { status: 200 });
+};
+globalThis.fetch = routeFetch(null);
+let g = await gatherFacts({ env: env2, now: NOW, fetchImpl: routeFetch(new Response(JSON.stringify(fj), { status: 200 })) });
+ok(g.sections.sports.some(f => f.id === "s_sl1") && g.sections.prediction.every(f => !f.id.startsWith("s_")), "scanner facts go to Sports, movers to Prediction markets");
+ok(factsAuth === "Bearer tok", "facts.json is read with the board's bearer token");
+g = await gatherFacts({ env: env2, now: NOW, fetchImpl: routeFetch(new Response("nope", { status: 401 })) });
+ok(g.sections.sports.length === 0 && g.warnings.some(w => /sports facts: HTTP 401/.test(w)), "a failed read is a named warning, not a silent empty section");
+g = await gatherFacts({ env: { ...env2, SPORTS_FACTS_URL: "" }, now: NOW, fetchImpl: routeFetch(null) });
+ok(!g.warnings.some(w => /sports facts/.test(w)), "without SPORTS_FACTS_URL the scanner is not asked at all");
+
+console.log("two-section email");
+const m2 = draftsEmail({ sections: [
+  { name: "Sports", posts: [{ ...spPost, angle: "a", flags: [] }], facts: sf.facts, note: null },
+  { name: "Prediction markets", posts: [], facts: [], note: "Note: movers: HTTP 500" },
+], today: "2026-12-05", site: "https://marketslap.com" });
+ok(/===== SPORTS =====[\s\S]*===== PREDICTION MARKETS =====/.test(m2.text), "Sports first, then Prediction markets");
+ok(/No prediction markets drafts today/.test(m2.text) && /movers: HTTP 500/.test(m2.text), "an empty section says so, with why");
+ok(m2.subject === "Post drafts 2026-12-05: 1 ready", "subject counts every section", m2.subject);
+let sent2 = null;
+await draftPosts(sf.facts, { section: "sports", client: { beta: { messages: { create: async p => { sent2 = p; return { stop_reason: "end_turn", content: [{ type: "text", text: "{\"posts\":[]}" }] }; } } } } });
+ok(/SPORTS section/.test(sent2.messages[0].content), "each section is drafted with its own brief");
 
 if (failed) { console.error(`\n${failed} failed`); process.exit(1); }
 console.log("\nall passed");
