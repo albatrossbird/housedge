@@ -412,16 +412,17 @@ minutes as `{ scannedAt, rows, arbs }`.
   - **The whitelist still decides what reaches the page.** `propLimit`
     (Pinnacle's own prop cap) is never passed; since 2026-12-04 the scanner
     sends a yes/no `lowLimit` (cap of $250 or less) on rows, arbs and the
-    sportsbook leg, which is, and the build points the app's `lowLimit()`
-    at it. Its lead tags are computed in the browser from public fields.
+    sportsbook leg, which is passed, and the app's own `lowLimit()` reads it. Its lead tags are computed in the browser from public fields.
   - **Scanner facts, 2026-12-04:** bettable books are DraftKings, FanDuel,
     BetMGM, Caesars, bet365, Fanatics (no links), Hard Rock, BetRivers, Bally
     Bet, plus Kalshi, Polymarket US, Novig and ProphetX; Pinnacle, Circa,
     Station, South Point, Wynn, Betr and the offshore books feed the fair
     price only and are never offered. NFL and college football, pregame
-    only. data.json rescans every 5 minutes while it has been fetched in the
-    last 10 minutes, else every 30, so `/api/arb-record` (every 2 minutes)
-    keeps it on the 5-minute pace around the clock.
+    only. data.json rescans every 5 minutes while a PERSON has fetched it in
+    the last 10 minutes, else every 30 (plus scans as kickoffs approach).
+    `/api/arb-record` sends `X-Board-Background: 1` (`fetchBoard(env,
+    { background: true })`) so the cron never counts as a person; page
+    reads must never send it.
   - **State links are the app's own** (`appLink`, from the scanner's rules
     of 2026-11-29): no state in what the scanner sends; with a state picked,
     BetMGM, Caesars and bet365 get their state's app URL. The state and the
@@ -433,7 +434,9 @@ minutes as `{ scannedAt, rows, arbs }`.
 Two Vercel crons (`vercel.json`; Vercel Pro allows minute schedules).
 - **`/api/arb-record`, every 2 minutes**, logs the scanner's arbs as
   EPISODES in `arb_episodes` (0036): one row per arb per stretch of
-  consecutive sightings, a gap over 12 minutes starts a new one. Keyed on
+  consecutive sightings. A gap over 12 minutes starts a new one, stretched
+  to the gap since the previous recorded scan (`gapFor`, capped at 45) so
+  the scanner's 30-minute overnight pace does not split one arb into many. Keyed on
   game, market, line and legs, never on price. `arb_scans` (keyed on the
   scanner's `scannedAt`) makes a scan seen twice count once, and is written
   LAST so a failed episode write is retried. Reads through the same

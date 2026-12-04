@@ -1,5 +1,6 @@
 // lib/arbLog.js and /api/arb-record — the arb log's episodes.
-import { arbKey, planScan, summarize, GAP_MS } from "../lib/arbLog.js";
+import { arbKey, planScan, summarize, GAP_MS, MAX_GAP_MS, gapFor } from "../lib/arbLog.js";
+import { fetchBoard } from "../lib/sportsBoard.js";
 import { recordScan } from "../pages/api/arb-record.js";
 
 let failed = 0;
@@ -54,7 +55,11 @@ const store = { scans: new Set(), episodes: [], failEpisodes: false };
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url); const method = init.method || "GET"; const j = (v, s = 200) => new Response(v == null ? "" : JSON.stringify(v), { status: s });
   if (u.pathname.endsWith("/arb_scans")) {
-    if (method === "GET") return j(store.scans.has(u.searchParams.get("scanned_at").slice(3)) ? [{}] : []);
+    if (method === "GET") {
+      const q = u.searchParams.get("scanned_at");
+      if (q.startsWith("lt.")) { const prev = [...store.scans].filter(x => x < q.slice(3)).sort().pop(); return j(prev ? [{ scanned_at: prev }] : []); }
+      return j(store.scans.has(q.slice(3)) ? [{}] : []);
+    }
     for (const r of JSON.parse(init.body)) store.scans.add(r.scanned_at); return j(null, 201);
   }
   if (u.pathname.endsWith("/arb_episodes")) {
@@ -65,7 +70,8 @@ globalThis.fetch = async (url, init = {}) => {
   }
   return j({}, 404);
 };
-const boardAt = (m, arbs) => async () => ({ board: { scannedAt: at(m), rows: [], arbs, truncated: false } });
+let lastOpts = null;
+const boardAt = (m, arbs) => async (_env, opts) => { lastOpts = opts; return { board: { scannedAt: at(m), rows: [], arbs, truncated: false } }; };
 let r = await recordScan({ env, fetchBoardImpl: boardAt(0, [arb()]) });
 ok(r.status === 200 && r.body.started === 1 && store.episodes.length === 1 && store.scans.size === 1, "first scan: one episode, scan recorded");
 r = await recordScan({ env, fetchBoardImpl: boardAt(0, [arb()]) });
@@ -76,8 +82,22 @@ ok(err && !store.scans.has(at(5)), "a failed episode write leaves the scan unrec
 store.failEpisodes = false;
 r = await recordScan({ env, fetchBoardImpl: boardAt(5, [arb()]) });
 ok(r.body.continued === 1 && store.episodes[0].scans === 2, "the retry continues the episode");
+ok(lastOpts && lastOpts.background === true, "the recorder reads the board as a background fetch");
+r = await recordScan({ env, fetchBoardImpl: boardAt(35, [arb()]) });
+ok(r.body.continued === 1 && store.episodes.length === 1 && r.body.gapMin === 31, "after a 30-minute overnight scan gap, a still-open arb continues its episode", JSON.stringify(r.body));
 r = await recordScan({ env, fetchBoardImpl: async () => ({ status: 502, error: "scanner answered 401" }) });
 ok(r.status === 502 && /401/.test(r.body.error), "scanner unreadable: 502 with the reason");
+
+console.log("gapFor and the background header");
+ok(gapFor(at(5), at(0)) === GAP_MS, "a 5-minute pace keeps the 12-minute window");
+ok(gapFor(at(30), at(0)) === 31 * 60000, "a 30-minute pace stretches it to the gap plus a minute");
+ok(gapFor(at(300), at(0)) === MAX_GAP_MS, "an outage of hours still splits episodes");
+ok(gapFor(at(5), undefined) === GAP_MS, "no previous scan: the default window");
+const seen = [];
+globalThis.fetch = async (url, init) => { seen.push(init.headers); return new Response(JSON.stringify({ scannedAt: at(0), rows: [], arbs: [] }), { status: 200 }); };
+await fetchBoard({ SPORTS_BOARD_URL: "https://board.test/data.json" }, { background: true });
+await fetchBoard({ SPORTS_BOARD_URL: "https://board.test/data.json" });
+ok(seen[0]["x-board-background"] === "1" && !("x-board-background" in seen[1]), "only a background read carries X-Board-Background: 1");
 
 if (failed) { console.error(`\n${failed} failed`); process.exit(1); }
 console.log("\nall passed");
