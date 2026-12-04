@@ -51,11 +51,6 @@ once("pro pill", '<span class="pro" aria-hidden="true">Pro</span></h1>', '</a><s
 once("nav", "</select></label>\n  </div>\n</header>",
   `</select></label>\n    <nav class="site" aria-label="Site"><a href="/" aria-current="page">Sports</a><a href="/markets"><span class="long">Prediction markets</span><span class="short">Markets</span></a><a href="/pricing">Pricing</a><a href="/account" id="acct" hidden>Account</a></nav>\n  </div>\n</header>`);
 
-// ---- Low limit: the site passes the scanner's yes/no lowLimit, never
-// Pinnacle's propLimit (lib/sportsBoard.js), so the flag reads that first.
-once("low limit", "const lowLimit = x => x.propLimit != null && x.propLimit <= LOW_LIMIT;",
-  "const lowLimit = x => x.lowLimit === true || (x.propLimit != null && x.propLimit <= LOW_LIMIT);");
-
 // ---- Locked counts and read errors
 once("err banner", '<p class="banner" id="nostate">', '<p class="banner" id="loaderr" role="status" hidden></p>\n  <p class="banner" id="nostate">');
 once("lock arbs", '<p class="count num" id="acount"></p>', '<p class="count num" id="acount"></p>\n    <div class="lockc" id="lockA" hidden></div>');
