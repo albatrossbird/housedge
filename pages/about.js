@@ -2,7 +2,8 @@
 // (2026-12-04), with what the site does not do taken out: no "lock in a
 // profit", no low-limit flag (lib/sportsBoard.js does not pass propLimit),
 // and the legal age as the state's rather than a flat 21 (Terms say 18+).
-// Arbs and +EV sit side by side as equals.
+// Arbs and +EV sit side by side as equals, and Prediction markets has the
+// same shape (two cards), so the two parts of the site read as one.
 import LegalPage, { h2, p, li } from "../components/LegalPage.js";
 import { T, card } from "../components/AccountShell.js";
 import { LEGAL } from "../lib/legal.js";
@@ -25,11 +26,17 @@ function Kind({ title, children, points }) {
 export default function About() {
   return (
     <LegalPage title="About MarketSlap" active="about" effective={false} description="What MarketSlap shows: sports arbitrage and +EV prices across the sportsbooks and exchanges, after fees.">
-      <h2 style={{ ...h2, marginTop: 0 }}>What you get</h2>
+      <p style={{ ...p, fontSize: 16.5, lineHeight: 1.6 }}>
+        MarketSlap compares the same market across venues, with each venue's fees taken off, so you can see where it is
+        priced best. It has two parts: <b>Sports</b>, across the sportsbooks and sports exchanges, and <b>Prediction
+        markets</b>, across Kalshi and Polymarket.
+      </p>
+
+      <h2 style={h2}>Sports</h2>
       <p style={p}>
-        MarketSlap compares prices from the big US sportsbooks and the sports exchanges (Kalshi, Polymarket US, Novig and
-        ProphetX), rescanned every 5 minutes with each venue's fees already taken off. It shows two kinds of bets, each with
-        its stake worked out for you and a link that opens it at the venue.
+        Prices from the big US sportsbooks and the sports exchanges (Kalshi, Polymarket US, Novig and ProphetX), rescanned
+        every 5 minutes. It shows two kinds of bets, each with its stake worked out for you and a link that opens it at the
+        venue.
       </p>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 12, margin: "14px 0 8px", alignItems: "start" }}>
@@ -62,7 +69,7 @@ export default function About() {
         </Kind>
       </div>
 
-      <h2 style={h2}>Using the board</h2>
+      <h3 style={{ font: "750 16px/1.3 var(--display)", margin: "18px 0 8px" }}>Using Sports</h3>
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
         <li style={li}><b>Your books.</b> Turn on only the books you have accounts with. Pair shows arbs between one or two particular books.</li>
         <li style={li}><b>Filters.</b> Sport, kickoff time, and bet type: game lines, player props, halves and quarters.</li>
@@ -73,9 +80,36 @@ export default function About() {
 
       <h2 style={h2}>Prediction markets</h2>
       <p style={p}>
-        The <a href="/markets">Prediction markets</a> tab puts the same question on Kalshi and Polymarket side by side, after
-        fees, for politics, economics, crypto and sports games.
+        Questions on politics, economics, crypto and sports games, on Kalshi, Polymarket US and Polymarket's global site,
+        free with an account.
       </p>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 12, margin: "14px 0 8px", alignItems: "start" }}>
+        <Kind
+          title="Matched markets"
+          points={[
+            ["Read the rules.", "Two markets can read alike and still settle differently. Each card shows the resolution rules, so check they match before you trade both."],
+            ["US or global.", "Polymarket US and Polymarket's global site are separate exchanges, and a US account can only trade the US one. Each price says which it is."],
+            ["Size matters.", "A gap is only worth what you can fill. The card shows how many contracts are on offer at that price."],
+          ]}
+        >
+          The same question on each venue, matched and priced side by side after fees. Sports games are matched exactly by
+          game; politics, economics and crypto are matched by meaning, then checked line by line (the number, the date, the
+          region) and left out when anything disagrees. Each card shows the price gap and what it costs to own both sides,
+          and flags when that comes to under $1.
+        </Kind>
+        <Kind
+          title="Today on the markets"
+          points={[
+            ["Biggest moves", "are markets whose price moved most over about a day, with at least $5,000 traded, leaving out markets about to settle."],
+            ["Most traded", "ranks markets by money traded over about a day. Each venue reports volume its own way, so venues are never added together."],
+            ["Search", "covers every market on Kalshi and Polymarket, matched or not. \"Only on Kalshi\" is an answer too."],
+          ]}
+        >
+          What happened across Kalshi, Polymarket US and Polymarket's global site over the last day, updated every 15
+          minutes. When a market moved on more than one venue, it shows once, with each venue's price beside it.
+        </Kind>
+      </div>
 
       <h2 style={h2}>Good to know</h2>
       <p style={p}>
