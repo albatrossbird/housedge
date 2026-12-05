@@ -73,7 +73,9 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
    2026-12-02): free archived forecasts and settlements over years of
    markets in 24 cities, and our recorders already hold the books.
 5. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
-   sets).
+   sets), plus logical-implication violations: an earlier deadline priced
+   above a later one, a narrower event above a wider one (arXiv
+   2610.23517). Free: Kalshi candles and our recorded books.
 6. Trend across CME futures: metals, energy, rates (no index futures);
    judge on large-tick contracts, where trend survived after 2009
    (arXiv 2607.01550).

@@ -449,3 +449,84 @@ this pipeline)**
   included.
 - Small: our odds provider pays a month of the cheaper plan per referred
   paying customer; another odds API pays up to 20% recurring.
+
+## 2026-12-05 (scout)
+
+**Venues and products**
+- **Kalshi "BTC hits $40,000 before $50,000"** (`KXBTC40VS50`, one market,
+  opened 2026-12-04, to 2027-12-31). *New*. With BTC near $43,970 a
+  driftless first-passage model gives ~0.58-0.60 for "40k first" against
+  a 0.51 ask (scout's reading, not tested). A single market: a trade
+  idea, not a backtest.
+- **Polymarket US Bank of Canada and Brazil rate decisions** (events from
+  2026-12-03, five legs each). *New*. Near-empty books; fair value from
+  CORRA and DI1 futures (free delayed settlements).
+- **Kalshi open-weight AI token share on OpenRouter**
+  (`KXOPENSOURCESHAREOR`, weekly, ~3 weeks old). *New*, low: the
+  settlement page shows the share during the week, so a nowcast should
+  beat the quotes; no history, so record snapshots first.
+- **Kalshi USDA half-ham price** (`KXMASHAM`): same template as the known
+  USDA turkey/grapefruit markets. Low.
+- Coming, not listed: Kalshi CPI futures (reported for December), CME
+  CORSIA carbon offsets (2027-01-25).
+
+**Research**
+- **Combinatorial arbitrage across related contracts** (arXiv 2610.23517):
+  1.9M logical relations over 255k Polymarket contracts ("X by June"
+  above "X by December", a team's title above its conference); an
+  idealised arbitrageur made 3.5% a week after spreads and fees (upper
+  bound). *Folded into the queued bracket-sums test* as its second half:
+  deadline and implication violations inside Kalshi and Polymarket US.
+- **Kalshi earnings-call mention markets priced against a text model**
+  (arXiv 2611.41813): +5.4c a contract after fees on held-out calls, t
+  3.7; the price-only rule +0.3c. *New*. Needs past call transcripts
+  (paid or scraped). Ask the user whether contracts on company earnings
+  calls fall under the no-stocks rule before going further.
+- **FX option volume predicts spot FX** (Canadian Derivatives Institute WP
+  26-01): Sharpe 1.33 on confidential trade-repository data. *New*, low:
+  the free public swap feed is not the same measure.
+- **Slow calendar seasonality in bond futures** (arXiv 2611.15657):
+  day-of-year patterns positive after costs. *New*, low: easy to mine,
+  and may repeat the known Treasury auction and month-end effects.
+- **Bitcoin options risk reversal predicts BTC** (an SMU dissertation,
+  abstract only, a reported structural break). *New*, low; a trader post
+  found the same signal insignificant (33 of 56).
+
+**What other traders publish (checked, never trusted)**
+- **Fade crypto liquidation cascades** (a blog and an open-source repo,
+  Hyperliquid): +85 bps at 15 minutes on 2,722 cascades, ~+30 bps without
+  crash days, and the entries a live bot could take lost. *New*, low:
+  and Hyperliquid is not a US venue.
+- **Residual spot-ETF flow** (an open-source repo): +0.17% next day per
+  $100M of unexpected flow, t 3.43, no trading test. *Known in part*
+  (ETF flows, 12-03): the residual is the new piece; half the move lands
+  before the flow figures are out.
+- **Cross-sectional perp funding contrarian** (an open-source repo,
+  Binance): Sharpe 1.10 out of sample, but most of it is funding carry
+  (already failed here) and ~60 variants were tried. *Known in effect*.
+- **Polymarket complete-set buys under $1** (two repos): 5 of 38 events
+  ever complete, best 2.7% gross locked for months. *Known* (bracket
+  sums).
+- **Rebuilding the settlement average for Kalshi hourly BTC** (an
+  open-source bot): +$20 over 210 live windows, t ~1.0. *Known in effect*
+  (late favourites, the KXBTCD vs options test).
+
+**Ways to earn (not trading)**
+- **Creators paid through our own referral program (best today).** Betting
+  YouTubers charge $500-2,500 a video at 10-100k subscribers; instead,
+  offer recurring commission through the referral codes the site already
+  supports (`affiliates.commission_pct`), with FTC disclosure and approved
+  no-profit copy. Needs a partner page and outreach.
+- **Search traffic**: there is no robots.txt or sitemap, and the account
+  wall hides every page from search engines. Public pages per matched pair
+  and free fee/odds calculators would bring searchers in, but that
+  reverses part of the owner's decision to wall the site; the owner's call.
+- **License the matching engine as an API** (matches, ids and gate
+  verdicts, no prices): comparable APIs charge $49-249 a month, and
+  Polymarket bought one such startup in 2026. Check the venues' terms on
+  republishing ids and titles first.
+- **An education product** (e-book or course on how prediction-market
+  pricing really works, $97 comparable): education only, never signals
+  or personal advice (CFTC Rule 4.14(a)(9)), and no earnings claims (FTC).
+- **Grants and credits**: Kalshi's ecosystem grants (terms unpublished;
+  ask), AWS Activate $1,000 credits.
