@@ -33,22 +33,29 @@ export default function App({ Component, pageProps }) {
 
         {/* There was no <title> in the app at all, so the browser tab
             rendered the bare URL and a bookmark saved as the hostname. */}
-        <title>MarketSlap — compare prediction markets across Kalshi and Polymarket</title>
+        <title>MarketSlap: sports arbitrage, +EV and prediction markets</title>
         <meta
           name="description"
-          content="Same event, different market. Kalshi and Polymarket side by side, with each venue's fees already in the price — so you see what a trade actually costs."
+          content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, plus prediction markets compared."
         />
+        {/* The tab icon, for every browser. favicon.ico was Next's stock
+            file (the Vercel triangle) until 2026-12-05, and Safari, so every
+            iPhone, uses it or the touch icon rather than the SVG. Both are
+            rendered from favicon.svg. */}
+        <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
         <meta name="theme-color" content="#040F29" />
 
         {/* Share cards. A link posted to X or sent in a DM renders as a
             bare URL without these, which wastes the impression. og:image
             must be an ABSOLUTE url — crawlers do not resolve relative
             paths against the page. */}
-        <meta property="og:title" content="MarketSlap — compare prediction markets across Kalshi and Polymarket" />
+        <meta property="og:title" content="MarketSlap: sports arbitrage, +EV and prediction markets" />
         <meta
           property="og:description"
-          content="Same event, different market. Kalshi and Polymarket, side by side, with fees already in the price."
+          content="Every sports arb and +EV price across the sportsbooks and exchanges, after fees, rescanned every 5 minutes. Plus prediction markets compared."
         />
         <meta property="og:image" content="https://marketslap.com/og.png" />
         <meta property="og:image:width" content="1200" />
