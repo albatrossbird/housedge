@@ -60,12 +60,22 @@ const btn = (kind) => ({
 
 export default function Welcome() {
   const [sum, setSum] = useState(null);
+  // The scanner slows to every 30 minutes when nobody is looking, and this
+  // read is what tells it someone is: a fresh scan lands about a minute
+  // later. So an old first answer is asked again once, rather than leaving
+  // "Last scan 22 min ago" on the front page.
   useEffect(() => {
-    fetch("/api/board-summary").then(r => (r.ok ? r.json() : null)).then(setSum).catch(() => setSum(null));
+    let t = null;
+    const read = () => fetch(`/api/board-summary${t ? `?fresh=${Date.now()}` : ""}`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    read().then(d => {
+      setSum(d);
+      if (d && d.ageSeconds > 300) t = setTimeout(() => read().then(d2 => d2 && setSum(d2)), 90e3);
+    });
+    return () => clearTimeout(t);
   }, []);
 
   const counts = sum && sum.arbs != null
-    ? `Last scan ${ago(sum.ageSeconds)}: ${sum.arbs} ${sum.arbs === 1 ? "arb" : "arbs"} and ${sum.evPrices} +EV prices across ${sum.games} games and ${sum.books} books.`
+    ? `Last scan ${ago(sum.ageSeconds)}: ${sum.arbs.toLocaleString("en-US")} ${sum.arbs === 1 ? "arb" : "arbs"} and ${sum.evPrices.toLocaleString("en-US")} +EV prices across ${sum.games} games and ${sum.books} books.`
     : null;
 
   return (
@@ -83,7 +93,7 @@ export default function Welcome() {
             Every sports arb and +EV price, after fees.
           </h1>
           <p style={{ margin: "0 0 14px", fontSize: 17, lineHeight: 1.5, color: T.muted }}>
-            Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, compared line by line and rescanned every 5 minutes.
+            DraftKings, FanDuel, BetMGM, Caesars, bet365 and more, against Kalshi, Polymarket US, Novig and ProphetX. Compared line by line, rescanned every 5 minutes.
           </p>
           {counts && (
             <p style={{ margin: "0 0 18px", fontSize: 14, display: "flex", gap: 8, alignItems: "baseline" }}>
