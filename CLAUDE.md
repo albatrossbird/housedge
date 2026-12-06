@@ -418,7 +418,12 @@ minutes as `{ scannedAt, rows, arbs }`.
     Bet, plus Kalshi, Polymarket US, Novig and ProphetX; Pinnacle, Circa,
     Station, South Point, Wynn, Betr and the offshore books feed the fair
     price only and are never offered. NFL and college football, pregame
-    only. data.json rescans every 5 minutes while a PERSON has fetched it in
+    only. **NBA is built and waiting (2026-12-06)**: the board app (artifact
+    v35) has its chip, team badges, nicknames and basketball prop types, and
+    its Learn tab says NBA +EV has no record yet; `basketball_nba` and the
+    new market keys pass the whitelist unchanged. The scanner turns it on
+    only after we say ready (and its odds-plan upgrade). The FAQ names the
+    sports from `/api/board-summary`, so it needs no edit that day. data.json rescans every 5 minutes while a PERSON has fetched it in
     the last 10 minutes, else every 30 (plus scans as kickoffs approach).
     `/api/arb-record` sends `X-Board-Background: 1` (`fetchBoard(env,
     { background: true })`) so the cron never counts as a person; page

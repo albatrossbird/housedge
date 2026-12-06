@@ -1,6 +1,8 @@
 // FAQ. Prices come from lib/billing/plans.js and the free caps from
 // lib/entitlements.js, so this page cannot quote a number the site does not
-// charge or show.
+// charge or show. The sports named come from the last scan
+// (/api/board-summary), so NBA appears here the day the scanner turns it on.
+import { useEffect, useState } from "react";
 import LegalPage, { h2, p } from "../components/LegalPage.js";
 import { CATALOG, dollars } from "../lib/billing/plans.js";
 import { FREE_ARB_CAP, FREE_EV_CAP } from "../lib/entitlements.js";
@@ -8,13 +10,21 @@ import { LEGAL } from "../lib/legal.js";
 
 const pct = x => `${Math.round(x * 1000) / 10}%`;
 
-const QA = [
+// "NFL, college football and NBA" from the summary's display names.
+function sportsLine(names) {
+  const order = ["NFL", "College football", "NBA", "College basketball", "NHL", "MLB"], rank = x => (order.includes(x) ? order.indexOf(x) : 99);
+  const n = [...(names && names.length ? names : ["NFL", "College football"])].sort((a, b) => rank(a) - rank(b))
+    .map(x => (x.startsWith("College") ? x.toLowerCase() : x));
+  return n.length > 1 ? `${n.slice(0, -1).join(", ")} and ${n.at(-1)}` : n[0];
+}
+
+const qa = sports => [
   ["What is an arb?",
     "Both sides of the same line priced on two venues so that, after fees, backing both returns more than you stake in total, whichever side wins. The board works out each side's stake for the amount you enter. Most arbs are small, often under 1%, and they close as prices move."],
   ["What is +EV?",
     "A price better than the fair price, which we work out from the sportsbooks with their margin removed. It is a long-run idea, not a sure thing: any single bet can lose, and our own published record shows exchange picks losing after fees. The board's Learn tab has the full history."],
   ["Which venues do you cover?",
-    "The exchanges Kalshi, Polymarket US, Novig and ProphetX, and US sportsbooks: DraftKings, FanDuel, BetMGM, Caesars, bet365 and 4 others (Fanatics, Hard Rock, BetRivers and Bally Bet). Sports are NFL and college football for now. Turn on only the books you have accounts with."],
+    `The exchanges Kalshi, Polymarket US, Novig and ProphetX, and US sportsbooks: DraftKings, FanDuel, BetMGM, Caesars, bet365 and 4 others (Fanatics, Hard Rock, BetRivers and Bally Bet). Sports right now: ${sportsLine(sports)}. Turn on only the books you have accounts with.`],
   ["Why pregame only, and why every 5 minutes?",
     "The board covers games before they start and is rescanned every 5 minutes; it shows when the last scan ran. Pregame arbs often stay open for minutes or hours, so there is time to place both sides with care. Live arbs close in seconds, one side can be repriced or rejected before you finish, and many come from one book's price lagging the game, which books tend to void as an obvious error and are quick to limit accounts for. Pregame is not limit-proof: any account that keeps winning can be limited. Prices can still move between scans, so check the price in the venue's app, and on an arb bet the exchange side first and confirm it filled."],
   ["What does Free include, and what is Pro?",
@@ -32,9 +42,13 @@ const QA = [
 ];
 
 export default function Faq() {
+  const [sports, setSports] = useState(null);
+  useEffect(() => {
+    fetch("/api/board-summary").then(r => (r.ok ? r.json() : null)).then(d => d && Array.isArray(d.sports) && d.sports.length && setSports(d.sports)).catch(() => {});
+  }, []);
   return (
     <LegalPage title="FAQ" active="faq" effective={false} description="Arbs, +EV, venues, plans and cancelling, answered.">
-      {QA.map(([q, a]) => (
+      {qa(sports).map(([q, a]) => (
         <section key={q}>
           <h2 style={h2}>{q}</h2>
           <p style={p}>{a}</p>

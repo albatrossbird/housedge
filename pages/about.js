@@ -1,6 +1,6 @@
 // About MarketSlap. Built on the scanner session's description of the board
 // (2026-12-04), with what the site does not do taken out: no "lock in a
-// profit", no low-limit flag (lib/sportsBoard.js does not pass propLimit),
+// profit", propLimit is never passed (lowLimit, a yes/no, is),
 // and the legal age as the state's rather than a flat 21 (Terms say 18+).
 // Arbs and +EV sit side by side as equals, and Prediction markets has the
 // same shape (two cards), so the two parts of the site read as one.
@@ -71,7 +71,7 @@ export default function About() {
       <h3 style={{ font: "750 16px/1.3 var(--display)", margin: "18px 0 8px" }}>Using Sports</h3>
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
         <li style={li}><b>Your books.</b> Turn on only the books you have accounts with. Pair shows arbs between one or two particular books.</li>
-        <li style={li}><b>Filters.</b> Sport, kickoff time, and bet type: game lines, player props, halves and quarters.</li>
+        <li style={li}><b>Filters.</b> Sport, start time, and bet type: game lines, player props, halves and quarters.</li>
         <li style={li}><b>Bet links.</b> On most venues a tap opens the bet slip with the pick on it; on the rest it opens the game. Pick your state so links go to your state's site.</li>
         <li style={li}><b>Tracker.</b> Tracking a bet saves it with your stakes. Signed in, results come in from the final box scores, and you can mark any result yourself.</li>
         <li style={li}><b>Fees are built in.</b> Every price already has the venue's fee taken off: Kalshi's and Polymarket US's trading fees and ProphetX's commission on winnings. Novig charges nothing on pregame bets, and sportsbooks charge no fee.</li>
