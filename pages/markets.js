@@ -1616,7 +1616,7 @@ export default function HouseEdge() {
         width={900}
         menuExtra={<>
           <MenuHeading>Prediction markets</MenuHeading>
-          <MenuLink onClick={goHome} current={view === "home"}>Most traded</MenuLink>
+          <MenuLink onClick={goHome} current={view === "home"}>Overview</MenuLink>
           {Object.entries(CATEGORIES).map(([key, cat]) => (
             <MenuLink key={key} onClick={() => goCategory(key)} current={view === "category" && activeCategory === key}>{cat.label}</MenuLink>
           ))}

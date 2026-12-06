@@ -117,6 +117,16 @@ const shaped = shapeMovers([s1, s2], NOW);
 ok(shaped.moves.all.length === 1 && shaped.moves.all[0].venue === "kalshi", "a claim moving on two venues is one row, the bigger move leading");
 ok(near(shaped.moves.all[0].also[0].change, 0.16), "the other venue's move rides along");
 ok(shaped.venues.kalshi.ageSeconds === 300, "age per venue");
+// The US view: polymarket.com rows and .com counterparts are left out.
+const s3 = storedRow({ venue: "polymarket", market_id: "123", event_id: "g", category: "culture", title: "Global only", price: 0.94, prev: 0.04, volume_usd: 8000 }, "moves", [], at);
+const s4 = storedRow({ ...rows[0], market_id: "KX-B", event_id: "b", title: "B", url: "u" }, "moves",
+  [{ venue: "polymarket", market_id: "456", price: 0.4, prev: 0.3, url: "w" }, { venue: "polymarket_us", market_id: "us-b", price: 0.41, prev: 0.3, url: "x" }], at);
+const both = shapeMovers([s1, s2, s3, s4], NOW);
+ok(both.moves.all.some(r => r.venue === "polymarket"), "all venues keeps polymarket.com");
+ok(!both.us.moves.all.some(r => r.venue === "polymarket"), "US view drops polymarket.com rows");
+ok(both.us.moves.all.every(r => r.also.every(a => a.venue !== "polymarket")), "US view drops polymarket.com from also");
+ok(both.us.moves.all.find(r => r.title === "B")?.also.length === 1, "US view keeps a Polymarket US twin in also");
+ok(!both.us.moves.culture.length && both.moves.culture.length === 1, "a category only .com fills is empty in the US view");
 
 console.log("links");
 ok(kalshiMarketUrl("KXFED-26DEC-T4.00", "KXFED-26DEC", "fed-funds-rate") === "https://kalshi.com/markets/kxfed/fed-funds-rate/kxfed-26dec", "three-segment Kalshi url");

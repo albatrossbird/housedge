@@ -6,7 +6,9 @@ nav.site a:hover { color: var(--fg); }
 nav.site a { padding: 4px 0; border-bottom: 2px solid transparent; }
 nav.site a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
 nav.site .short { display: none; }
-@media (max-width: 640px) { nav.site { order: 4; flex-basis: 100%; justify-content: flex-start; gap: 18px; margin: -2px 0 2px; } nav.site .long { display: none; } nav.site .short { display: inline; } }
+/* The app wraps its bar only under 420px; the nav takes its own row under 640px, so the bar must wrap there too,
+   or a 430px phone scrolls sideways (2026-12-06). */
+@media (max-width: 640px) { .bar-in { flex-wrap: wrap; row-gap: 0; } nav.site { order: 4; flex-basis: 100%; justify-content: flex-start; gap: 18px; margin: -2px 0 2px; } nav.site .long { display: none; } nav.site .short { display: inline; } }
 .lockc { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 14px 16px; border-radius: 18px; background: var(--accent-soft); border: 1px dashed var(--accent); }
 .lockc .lt { flex: 1; min-width: 200px; display: grid; gap: 3px; }
 .lockc b { font-size: 15px; }
