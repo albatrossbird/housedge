@@ -530,3 +530,86 @@ this pipeline)**
   or personal advice (CFTC Rule 4.14(a)(9)), and no earnings claims (FTC).
 - **Grants and credits**: Kalshi's ecosystem grants (terms unpublished;
   ask), AWS Activate $1,000 credits.
+
+## 2026-12-06 (scout)
+
+**Venues and products**
+- **Kalshi annual biggest earthquake** (`KXBIGGESTQUAKEY`, 2027, M8.0-9.0
+  ladder, from 2026-12-02), plus Polymarket US one-offs (California M6.5+
+  in December, VEI 4+ eruption in 2027). *New*. Gutenberg-Richter and
+  volcano base rates price them; the scout read M9.0 at 0.06/0.14 against
+  a ~4-5% base rate. One settlement a year: a trade idea, not a backtest.
+- **Kalshi dollar index touch** (`KXDXYHIT`, above 110 any second in
+  December, Pyth feed). *New*, low: ~6 contracts traded.
+- **Kalshi holiday online spending and BNPL ladders** (`KXHOLIDAYONLINE`,
+  `KXHOLIDAYBNPL`, from 2026-11-30). *New*: Adobe's mid-season releases
+  are close to settlement-grade signals; thin books.
+- **Polymarket US hydrology and window weather** (Lake Mead lowest level
+  to mid-2027, Austin freeze, Miami coastal flood advisory, ski openings;
+  from 2026-12-03). *New*, all books empty so far. Lake Mead is priceable
+  from Reclamation's 24-Month Study.
+- **Kalshi BTC $25k before $100k** (`KXBTC25VS100`, ~70k contracts):
+  sibling of the logged race market; two barriers plus a deadline.
+
+**Research**
+- **Managing short options early does not obviously help** (arXiv
+  2610.13126, out of sample 2024-26): on 20-day SPX straddles priced at
+  bid/ask plus fees, holding to expiry made +11.6% (Sharpe 0.44) against
+  +1.9% for a 25% profit target with a 50% stop and +1.2% for the combined
+  rule (smaller drawdown). Independent weekly-strangle work (SSRN
+  5104300) found +0.52% a week net in 2010-19 and a negative 2020-21
+  holdout. No independent study of IV-rank entry filters was found; a
+  newsletter's VIX filter was fitted on the same 30 years with modelled
+  prices, and a replication of the 45-day rules on Nifty lost before
+  costs. Bears on the user's Sosnoff question.
+- **Scoring-rule bet sizing on Kalshi** (arXiv 2607.06166, with Kalshi
+  Research): stake 2(p - q) when a forecast beats the ask or bid; replay
+  +38.9% on 1,113 events at zero impact, a 26-day live pilot +24% trimmed.
+  *New*, but only useful with a forecaster that beats the market, which
+  we do not have.
+- **Long-only commodity basis momentum** (SSRN 7688304, secondary summary
+  only): the signal works on the long side, weaker after 2010. *New*, low;
+  paid daily data.
+- **Bitcoin timing from an option-implied SDF slope** (SSRN 7745858):
+  out-of-sample R-squared 2-3%. *New*, low; likely overlaps the risk
+  reversal.
+- **Delta-hedged WTI option selling** (a 2026 commodity-volatility
+  working paper): an equity curve with no stated costs. *Known in effect*:
+  option selling closed here.
+- Seen again: combinatorial arbitrage (in bracket sums), Kalshi parlays,
+  commodity seasonality null.
+
+**What other traders publish (checked, never trusted)**
+- **45-day SPY strangles, closed at 50% or 21 days, VIX >= 18** (a paid
+  newsletter): Sharpe 0.63 claimed, but from model prices at mid with the
+  filter fitted in sample. See the research note above.
+- **Kalshi daily S&P range buckets against same-day SPX options** (an
+  open-source project): no results yet, delayed option feed. Stock-index
+  product; outside the rules.
+
+**Ways to earn (not trading)**
+- **Before the off-season, convert and keep what we have (best today).**
+  The board is NFL and college football only, so after the Super Bowl a
+  monthly member has nothing to look at. Push the $329 annual plan in
+  December-January (shown as $27.42 a month), turn on pause and
+  cancellation offers in Stripe's customer portal for February-August,
+  confirm Smart Retries and failed-payment emails, and add three
+  onboarding emails (first arb, set your books, trial ends tomorrow).
+  Benchmarks: card-required trials convert ~49-51% (First Page Sage
+  2025); high-priced monthly plans keep ~7% after a year (RevenueCat
+  2025). Stripe settings and a few emails, 1-2 weeks.
+- **Creator partner program, with terms.** Competing betting tools pay
+  25-50% recurring, often for life, with 30-day cookies (sharp.app/affiliates,
+  rebelbetting.com/blog/affiliate-program, partners.dub.co pages).
+  Proposed: 30% for 12 months, a viewer offer on partner links, our 60-day
+  cookie. Needs a public /partners page, a partner dashboard from
+  `payments.referred_by`, W-9s, FTC disclosure inside the video, no
+  earnings claims, and the AGA code's 21+ audience rule.
+- **Age check:** sign-up says 18+, while the AGA marketing code expects
+  21+ and most US states set sports betting at 21. Worth the owner's look.
+- **Tax-season export from the bet tracker**: the 2026 tax year's 90%
+  gambling-loss cap makes a year-end wins/losses record useful from
+  January to April, the off-season. Small build; "not tax advice".
+- **Paid expert calls** (expert networks, ~$100-1,500 an hour) on
+  prediction-market structure: no build; disclose our trading, never
+  share recorded or licensed data.
