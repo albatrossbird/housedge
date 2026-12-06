@@ -407,6 +407,9 @@ minutes as `{ scannedAt, rows, arbs }`.
     promises automatic results once they exist. A voided Novig leg is left
     for the member (Novig settles a void at fair value), and a line still
     ungraded 7 days on says so. `scripts/tracker.test.mjs`.
+  - **The bar must wrap wherever the site nav takes its own row** (under
+    640px). The app wraps only under 420px, so a 430px phone scrolled
+    sideways to 632px until the build's CSS wrapped it too (2026-12-06).
   - **To re-sync** after the scanner changes the app: read the artifact,
     save its HTML, `node scripts/build-sports-app.mjs <file>`, look at it.
   - **The whitelist still decides what reaches the page.** `propLimit`
@@ -741,6 +744,11 @@ Rules live in `lib/movers.js`, pinned by `scripts/movers.test.mjs`.
   comparable figure, stated on the page and never summed across venues.
 - A claim moving on two venues is ONE row (the bigger move leads), the
   other venues' price and move riding in `also`, linked through `pairs`.
+- **US venues by default (2026-12-06).** The all-venue lists were mostly
+  polymarket.com (Poly US had 3 rows), which a US account cannot trade.
+  `shapeMovers` also returns `us` (Kalshi and Polymarket US, .com dropped
+  from `also` too) and the page opens on it, with an "All venues" switch,
+  like the category tabs. A move reads "4% -> 94%", not "+90 PTS".
 - A venue whose read did not complete keeps its previous rows and fails
   the unit.
 - **Memory: the venues are read ONE AFTER ANOTHER, under a 160MB heap

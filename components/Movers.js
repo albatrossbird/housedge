@@ -6,6 +6,11 @@
 // look: pill chips, a segmented control, 18px rows with the number on
 // the left and the venue's price as a tile on the right.
 //
+// US venues first (2026-12-06): the default view is Kalshi and Polymarket
+// US, which a US account can trade, like the category tabs; "All venues"
+// adds polymarket.com. A move reads "4% -> 94%", the prices themselves,
+// rather than "+90 PTS", which needed the reader to know what a point is.
+//
 // What it must admit, in the footnote: a move is about a day, money is
 // contracts x price on two of the three venues, and Polymarket US needs
 // a day of our own snapshots before it has a move or a volume at all.
@@ -30,6 +35,8 @@ const CSS = `
 .mv-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--raised); border: 1.5px solid transparent; font: 650 14px/1 var(--ui); color: var(--fg); white-space: nowrap; cursor: pointer; }
 .mv-chip[aria-pressed="true"] { background: var(--surface); border-color: var(--fg); }
 .mv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 10px; }
+.mv-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.mv-row.mv-m { grid-template-columns: minmax(0, 1fr) auto; padding-left: 16px; }
 .mv-row { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 12px 12px 6px; box-shadow: var(--shadow); }
 .mv-num { justify-self: center; text-align: center; font: 800 22px/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--fg); }
 .mv-num small { display: block; margin-top: 3px; font: 700 10.5px/1 var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -47,11 +54,15 @@ const CSS = `
 .mv-tile:hover { border-color: var(--accent); }
 .mv-tile .p { font: 750 17px/1.15 var(--display); font-variant-numeric: tabular-nums; }
 .mv-tile .s { font-weight: 700; font-size: 12px; color: var(--accent); }
+.mv-tile .was { font: 650 12.5px/1.2 var(--ui); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mv-tile .p.up { color: var(--good); } .mv-tile .p.down { color: var(--bad); }
+.mv-ch.up { color: var(--good); font-weight: 650; } .mv-ch.down { color: var(--bad); font-weight: 650; }
 .mv-empty { margin: 0; padding: 24px 18px; color: var(--muted); text-align: center; background: var(--surface); border: 1px dashed var(--line); border-radius: 18px; font-size: 14px; }
 .mv-foot { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 `;
 
-const pts = v => { const n = Math.round(v * 100); return n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0"; };
+// "Up 7 points" in words; points are percentage points of the price.
+const words = v => { const n = Math.round(v * 100); return n > 0 ? `Up ${n} ${n === 1 ? "point" : "points"}` : n < 0 ? `Down ${-n} ${n === -1 ? "point" : "points"}` : "Unchanged"; };
 const pct = v => `${Math.round(v * 100)}%`;
 export function usd(v) {
   if (v == null) return "—";
@@ -70,37 +81,47 @@ function Venue({ v }) {
   return <span className="mv-v" style={{ "--vc": VENUE_VAR[v] }}>{VENUE_LABEL[v] || v}</span>;
 }
 
+function Tile({ r, move }) {
+  const dir = r.change > 0 ? " up" : r.change < 0 ? " down" : "";
+  return (
+    <a className="mv-tile" href={r.url || "#"} target="_blank" rel="noopener noreferrer nofollow" aria-label={`Open on ${VENUE_LABEL[r.venue]}`}>
+      {move && <span className="was">{pct(r.prev)} →</span>}
+      <span className={`p${move ? dir : ""}`}>{pct(r.price)}</span>
+      <span className="s">Open ↗</span>
+    </a>
+  );
+}
+
 function Row({ r, list }) {
   const move = list === "moves";
   return (
-    <div className="mv-row">
-      <div className={`mv-num${move ? (r.change > 0 ? " up" : " down") : ""}`}>
-        {move ? pts(r.change) : usd(r.volumeUsd)}
-        <small>{move ? "pts" : "traded"}</small>
-      </div>
+    <div className={`mv-row${move ? " mv-m" : ""}`}>
+      {!move && (
+        <div className="mv-num">
+          {usd(r.volumeUsd)}
+          <small>traded</small>
+        </div>
+      )}
       <div className="mv-main">
         <div className="mv-t">{r.title}</div>
         {r.outcome && <div className="mv-o">{r.outcome}</div>}
         <div className="mv-meta">
           <Venue v={r.venue} />
-          {move ? <span>was {pct(r.prev)}</span> : r.change != null && <span>{pts(r.change)} pts today</span>}
-          {move && r.volumeUsd != null && <span>{usd(r.volumeUsd)} traded</span>}
+          {move ? r.volumeUsd != null && <span>{usd(r.volumeUsd)} traded</span>
+            : r.change != null && <span className={`mv-ch${r.change > 0 ? " up" : r.change < 0 ? " down" : ""}`}>{words(r.change)} today</span>}
         </div>
         {r.also?.length > 0 && (
           <div className="mv-meta mv-also">
             <span>Also:</span>
             {r.also.map(a => (
               <a key={a.venue} href={a.url || "#"} target="_blank" rel="noopener noreferrer nofollow">
-                {VENUE_LABEL[a.venue]} <b>{pct(a.price)}</b>{a.change != null ? ` (${pts(a.change)})` : ""}
+                {VENUE_LABEL[a.venue]} <b>{pct(a.price)}</b>
               </a>
             ))}
           </div>
         )}
       </div>
-      <a className="mv-tile" href={r.url || "#"} target="_blank" rel="noopener noreferrer nofollow" aria-label={`Open on ${VENUE_LABEL[r.venue]}`}>
-        <span className="p">{pct(r.price)}</span>
-        <span className="s">Open ↗</span>
-      </a>
+      <Tile r={r} move={move} />
     </div>
   );
 }
@@ -110,6 +131,7 @@ export default function Movers() {
   const [error, setError] = useState(null);
   const [list, setList] = useState("moves");
   const [cat, setCat] = useState("all");
+  const [scope, setScope] = useState("us");
 
   useEffect(() => {
     let cancelled = false;
@@ -130,7 +152,12 @@ export default function Movers() {
 
   const ages = data ? Object.values(data.venues || {}).map(v => v.ageSeconds).filter(v => v != null) : [];
   const age = ages.length ? Math.max(...ages) : null;
-  const rows = data?.[list]?.[cat] || [];
+  // An API from before the US view (cached at the edge) has no `us`: fall
+  // back to every venue rather than an empty section.
+  const view = scope === "us" && data?.us ? data.us : data;
+  const has = k => (view?.[list]?.[k] || []).length > 0;
+  const shownCat = cat === "all" || has(cat) ? cat : "all";
+  const rows = view?.[list]?.[shownCat] || [];
   const usWarm = data && (data.venues?.polymarket_us?.withDayAgo ?? 0) === 0;
 
   return (
@@ -140,13 +167,19 @@ export default function Movers() {
         <h2 className="mv-h">Today on the markets</h2>
         {age != null && <span className={`mv-upd${age > 45 * 60 ? " old" : ""}`}>Updated {ago(age)}</span>}
       </div>
-      <div className="mv-seg" role="group" aria-label="List">
-        <button type="button" aria-pressed={list === "moves"} onClick={() => setList("moves")}>Biggest moves</button>
-        <button type="button" aria-pressed={list === "traded"} onClick={() => setList("traded")}>Most traded</button>
+      <div className="mv-tools">
+        <div className="mv-seg" role="group" aria-label="List">
+          <button type="button" aria-pressed={list === "moves"} onClick={() => setList("moves")}>Biggest moves</button>
+          <button type="button" aria-pressed={list === "traded"} onClick={() => setList("traded")}>Most traded</button>
+        </div>
+        <div className="mv-seg" role="group" aria-label="Venues">
+          <button type="button" aria-pressed={scope === "us"} onClick={() => setScope("us")} title="Kalshi and Polymarket US, which a US account can trade">US venues</button>
+          <button type="button" aria-pressed={scope === "all"} onClick={() => setScope("all")} title="Adds Polymarket's global site, which a US account cannot trade">All venues</button>
+        </div>
       </div>
       <div className="mv-chips" role="group" aria-label="Category">
-        {CATS.map(([k, l]) => (
-          <button key={k} type="button" className="mv-chip" aria-pressed={cat === k} onClick={() => setCat(k)}>{l}</button>
+        {CATS.filter(([k]) => k === "all" || !data || has(k)).map(([k, l]) => (
+          <button key={k} type="button" className="mv-chip" aria-pressed={shownCat === k} onClick={() => setCat(k)}>{l}</button>
         ))}
       </div>
       {!data && !error && <p className="mv-empty">Loading today's markets…</p>}
@@ -157,6 +190,7 @@ export default function Movers() {
       {rows.length > 0 && <div className="mv-list">{rows.map((r, i) => <Row key={`${r.venue}${i}${r.title}`} r={r} list={list} />)}</div>}
       {data && (
         <p className="mv-foot">
+          {scope === "us" ? "US venues are Kalshi and Polymarket US, which a US account can trade; All venues adds Poly Global. " : "Poly Global is Polymarket's global site, which a US account cannot trade. "}
           Moves and money are over about the last day, one row per question, and a move needs $5,000 traded behind it. Money is dollars on Poly Global and contracts × price
           on Kalshi and Poly US. Moves skip markets that end within a day and prices now under 3% or over 97%: a game in progress or a
           number released this morning is a question being answered, not opinion changing.{usWarm ? " Poly US publishes no price history, so its moves and money appear once we have a day of our own readings." : " Poly US money is shown for the markets we read it on, since that venue gives volume one market at a time."}
