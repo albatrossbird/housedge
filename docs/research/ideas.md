@@ -636,3 +636,15 @@ and EIA (fuel), Reclamation (Lake Mead), NOAA tides. Two ways in:
   we may publish and index freely. A paid weather-only tool already sells
   this (polymart.app/wethr). Showing Kalshi's prices beside it still runs
   into the Kalshi developer-agreement question logged 12-03.
+- **Standalone public-data businesses (the user, 2026-12-07; not tied to
+  MarketSlap).** The data is free to everyone; what sells is turning it
+  into a timely answer for someone whose decision is worth money. Proven
+  shapes, with vendor prices: storm/hail alerts for roofers from NOAA
+  reports (published plans $59.95-89.95 a month at one vendor; others
+  reportedly $94-260); building-permit leads for contractors ($299 a
+  month for one city tool, raw permit rows already pennies per thousand);
+  government-contract bid alerts (SAM.gov free, tools $49-99 a month up to
+  $30k+ a year; city and county bids are scattered and less served);
+  new-business-filing lead lists (commoditised, $1.50-25 per thousand).
+  Also: clean APIs of messy government data sold per use on marketplaces
+  (Apify, AWS), and trading markets that settle on public data.
