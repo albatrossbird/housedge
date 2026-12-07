@@ -1231,13 +1231,13 @@ function useData(d) {
   syncBooks(); syncTypes(); renderStrip(); renderArbs(); render(); fresh();
   if (SH) refreshSheet();
 }
-// "Updated N min ago"; amber once the prices are over 15 minutes old.
+// "Updated N min ago"; amber once the prices are over 10 minutes old (scans run every 3).
 function fresh() {
   const t = Date.parse(SCANNED), m = Math.max(0, Math.round((Date.now() - t) / 60000));
   if (!Number.isFinite(t)) return;
   $("updt").textContent = m < 1 ? "Just now" : m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
   $("upd").title = `Prices taken ${new Date(t).toLocaleString()}`;
-  $("upd").classList.toggle("old", m > 15);
+  $("upd").classList.toggle("old", m > 10);
 }
 setInterval(fresh, 30e3);
 setInterval(() => { renderArbs(); render(); if (SH) for (const e of $("sheet").querySelectorAll("[data-age]")) if (e.dataset.age !== "") e.textContent = age(seenS(Number(e.dataset.age))); }, 60e3);

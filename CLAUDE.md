@@ -371,7 +371,10 @@ minutes as `{ scannedAt, rows, arbs }`.
 - **A body that is not a board is a 502,** never an empty board.
 - **The app's Learn tab states the measured record**: exchange picks lose
   after fees, and the leads are labelled promising, not proven. It explains
-  every flag, and goes amber when the scan is over 15 minutes old.
+  every flag, and goes amber when the scan is over 10 minutes old (two
+  failed scans in a row at the 3-minute pace; artifact v40, 2026-12-07).
+  A leg is marked stale at 5 minutes (`STALE_S`), not tighter, because
+  bet365's prices are already 2-3 minutes old when the feed delivers them.
 - **Live since 2026-11-29**: the scanner runs on its own Lightsail server
   (2 GB, holds only the Owls key) and serves
   `https://board.marketslap.com/data.json` behind a bearer token, gzipped,
@@ -444,7 +447,16 @@ minutes as `{ scannedAt, rows, arbs }`.
     so .us rows come and go more than other venues' by design.
     `/api/arb-record` sends `X-Board-Background: 1` (`fetchBoard(env,
     { background: true })`) so the cron never counts as a person; page
-    reads must never send it.
+    reads must never send it. **The scanner no longer reads it** (it no
+    longer slows down when nobody is looking) but asked us to keep sending
+    it: a capped odds plan would bring the slowdown back.
+  - **The arb log's 12-minute gap is safe for Polymarket US arbs** (scanner,
+    2026-12-07): a real .us arb drops out of data.json for at most about
+    one scan while its book is re-checked, and comes back with the same
+    game, market, line, side and venue. What can change is the price and
+    the OTHER leg's book, when another book takes the best price on that
+    side; that changes the arb's legs and so starts a new episode, for
+    every venue alike.
   - **State links are the app's own** (`appLink`, from the scanner's rules
     of 2026-11-29): no state in what the scanner sends; with a state picked,
     BetMGM, Caesars and bet365 get their state's app URL. The state and the
