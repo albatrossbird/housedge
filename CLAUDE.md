@@ -462,6 +462,14 @@ minutes as `{ scannedAt, rows, arbs }`.
     BetMGM, Caesars and bet365 get their state's app URL. The state and the
     app's settings live in localStorage (`evboard2`), said in the privacy
     page. `lib/stateLinks.js` went with the old page.
+  - **The state follows a signed-in member (2026-12-07)**, in their own
+    Supabase Auth metadata (`board_state`; no table, no migration): `/api/me`
+    returns `prefs.state`, `/api/prefs` writes it as the user (same-site
+    POST, two letters or "" only, the rest of the metadata kept, since the
+    referral and age agreement live there too). The build's `siteState()`:
+    the account's state wins over this browser's, a browser's state goes up
+    once when the account has none, and every change after is saved.
+    Signed out nothing is sent. `scripts/accounts.test.mjs` covers the route.
 
 ### The arb log and the daily post drafts (`docs/marketing-setup.md`)
 

@@ -1306,8 +1306,21 @@ async function siteBoot() {
   const acct = $("acct");
   if (ME && ME.enabled) { acct.hidden = false; acct.textContent = ME.user ? "Account" : "Sign up"; acct.href = ME.user ? "/account" : "/signup"; }
   $("propill").hidden = !(ME && ME.entitlements && ME.entitlements.arb);
+  siteState();
   await siteTracker();
   poll();
+}
+// The state follows a signed-in member (2026-12-07): the account's choice
+// wins, since it is the one made last on any device; a state picked in this
+// browser before the account had one is sent up once; every change after is
+// saved to the account. Signed out, the app's own localStorage keeps it.
+function siteState() {
+  if (!(ME && ME.user)) return;
+  const send = v => fetch("/api/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: v }) }).catch(() => {});
+  const mine = ME.prefs && ME.prefs.state, here = $("state").value;
+  if (mine && mine !== here && [...$("state").options].some(o => o.value === mine)) { $("state").value = mine; save(); stateHint(); }
+  else if (!mine && here) send(here);
+  $("state").addEventListener("change", () => send($("state").value));
 }
 async function siteTracker() {
   let impl = null;
