@@ -613,3 +613,26 @@ this pipeline)**
 - **Paid expert calls** (expert networks, ~$100-1,500 an hour) on
   prediction-market structure: no build; disclose our trading, never
   share recorded or licensed data.
+
+## 2026-12-07 (the user's question: can free public data feeds be turned into money?)
+
+Most new Kalshi and Polymarket US markets settle on free government data:
+NWS climate reports (temperature, rain, snow), USGS (earthquakes, rivers),
+TSA checkpoint numbers, the Daily Treasury Statement (cash balance), AAA
+and EIA (fuel), Reclamation (Lake Mead), NOAA tides. Two ways in:
+- **Trade by forecasting, not by racing.** Racing an outcome the data has
+  already decided is lost: our test found 4 tradeable of 9,076 confirmed
+  weather markets (`wx-confirmed-plan.md`). Forecasting from mechanical
+  data may not be: Kalshi's weekly TSA average (`KXTSAW`, listed since
+  2022, so years of settled weeks) against a seasonal model built from
+  TSA's own daily history is testable free. The Treasury cash balance,
+  seasonal snow and rain counts, earthquake ladders and Lake Mead are the
+  same shape with less history. Books are thin, so size is small.
+- **Build on it.** US government works are public domain (17 U.S.C. 105;
+  resources.data.gov/open-licenses), unlike the odds feed and the venues'
+  own data. A "settlement tracker" on MarketSlap (each market beside the
+  live official reading it settles on: temperature so far against the
+  bracket, latest TSA count, quakes this month, cash balance) is content
+  we may publish and index freely. A paid weather-only tool already sells
+  this (polymart.app/wethr). Showing Kalshi's prices beside it still runs
+  into the Kalshi developer-agreement question logged 12-03.
