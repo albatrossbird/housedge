@@ -36,7 +36,7 @@ function once(name, from, to) {
 
 // ---- Head
 once("title", "<title>MarketSlap Pro</title>",
-  `<title>MarketSlap: sports arbitrage and +EV</title>\n<link rel="icon" href="/favicon.ico" sizes="any">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">\n<meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, rescanned every 5 minutes.">`);
+  `<title>MarketSlap: sports arbitrage and +EV</title>\n<link rel="icon" href="/favicon.ico" sizes="any">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">\n<meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, rescanned every 3 minutes.">`);
 once("claude meta", '<meta name="claude:viewport-fit-sides" content="cover">\n', "");
 
 // ---- The scan is read from the site, never inlined

@@ -44,7 +44,7 @@ const eps = [
 const s = summarize(eps, { from: at(0), to: at(60) });
 ok(s.episodes === 3, "only episodes that started in the window");
 ok(s.medianRetPct === 0.6 && s.maxRetPct === 1.2, "median and max return, in percent");
-ok(s.medianOpenMin === 15 && s.openAtLeast30Min === 1, "one-scan arbs count as up to a scan open, not zero");
+ok(s.medianOpenMin === 13 && s.openAtLeast30Min === 1, "one-scan arbs count as up to a scan open, not zero");
 ok(s.bestProfit.profit === 6 && s.bestProfit.stake === 1000, "best profit comes with its stake");
 ok(s.venues.fanduel === 2 && s.venues.kalshi === 2 && s.bySport.nfl === 2, "venue and sport counts");
 ok(summarize([], { from: at(0), to: at(60) }).medianRetPct === null, "no episodes: nulls, not zeros");

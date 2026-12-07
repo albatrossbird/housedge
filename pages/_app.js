@@ -55,7 +55,7 @@ export default function App({ Component, pageProps }) {
         <meta property="og:title" content="MarketSlap: sports arbitrage, +EV and prediction markets" />
         <meta
           property="og:description"
-          content="Every sports arb and +EV price across the sportsbooks and exchanges, after fees, rescanned every 5 minutes. Plus prediction markets compared."
+          content="Every sports arb and +EV price across the sportsbooks and exchanges, after fees, rescanned every 3 minutes. Plus prediction markets compared."
         />
         {/* A NEW file name, not og.png overwritten: iMessage, X and Slack cache
             a preview by the image URL, so the old card would keep showing. */}

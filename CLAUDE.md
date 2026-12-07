@@ -434,8 +434,14 @@ minutes as `{ scannedAt, rows, arbs }`.
     each a display name, and the FAQ lists the sports from
     `/api/board-summary`, so a new sport needs a name there and nothing else.
   - **The scanner runs on a 4 GB server since 2026-12-07** (same IP,
-    hostname, token and URLs) and scans every 5 minutes round the clock, so
-    data.json is never more than ~5-6 minutes old.
+    hostname, token and URLs) and scans every 3 minutes round the clock,
+    plus a scan when a game reaches a fixed time before kickoff, so
+    data.json normally reads 0-3 minutes old. The site's copy says "every
+    3 minutes", and the arb log's `summarize()` counts a one-scan arb as
+    open up to 3 minutes. Every Polymarket US price is re-read from that
+    venue's own book and shown at the first level holding a whole contract
+    (`limit` is the dollars there); unchecked or dust prices are left out,
+    so .us rows come and go more than other venues' by design.
     `/api/arb-record` sends `X-Board-Background: 1` (`fetchBoard(env,
     { background: true })`) so the cron never counts as a person; page
     reads must never send it.
