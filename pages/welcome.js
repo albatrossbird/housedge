@@ -82,7 +82,7 @@ export default function Welcome() {
     <div className="ms-page" style={{ minHeight: "100vh", background: T.bg, fontFamily: T.ui, color: T.text }}>
       <Head>
         <title>MarketSlap: sports arbitrage and +EV</title>
-        <meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, rescanned every 5 minutes." />
+        <meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, rescanned every 3 minutes." />
       </Head>
       <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
       <SiteHeader active="sports" width={1000} />
@@ -93,7 +93,7 @@ export default function Welcome() {
             Every sports arb and +EV price, after fees.
           </h1>
           <p style={{ margin: "0 0 14px", fontSize: 17, lineHeight: 1.5, color: T.muted }}>
-            DraftKings, FanDuel, BetMGM, Caesars, bet365 and more, against Kalshi, Polymarket US, Novig and ProphetX. Compared line by line, rescanned every 5 minutes.
+            DraftKings, FanDuel, BetMGM, Caesars, bet365 and more, against Kalshi, Polymarket US, Novig and ProphetX. Compared line by line, rescanned every 3 minutes.
           </p>
           {counts && (
             <p style={{ margin: "0 0 18px", fontSize: 14, display: "flex", gap: 8, alignItems: "baseline" }}>
