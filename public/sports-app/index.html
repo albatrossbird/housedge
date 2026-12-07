@@ -289,10 +289,16 @@ input.sw:checked { background: var(--good); }
 input.sw:checked::before { transform: translateX(19px); }
 .bkl { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 12px 14px; }
 .bkl .acts { grid-column: 1 / -1; }
-.bkit { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--raised); cursor: pointer; font-weight: 600; font-size: 14px; min-width: 0; }
-.bkit .vlogo { width: 28px; height: 28px; font-size: 10px; flex: none; }
+.tpanel .bkl { padding: 0; }
+/* Settings take effect on Apply: the bar shows while something differs from what is applied. */
+.applybar { position: sticky; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--accent); box-shadow: 0 6px 24px rgba(0, 0, 0, .25); }
+.applybar span { flex: 1; font-weight: 650; }
+.setmsg { color: var(--good); font-weight: 650; font-size: 14px; margin: 0 4px; }
+.setmsg:empty { display: none; }
+.bkit { display: flex; align-items: center; gap: 7px; padding: 8px; border-radius: 12px; background: var(--raised); cursor: pointer; font-weight: 600; font-size: 13.5px; min-width: 0; }
+.bkit .vlogo { width: 26px; height: 26px; font-size: 10px; flex: none; }
 .bkit .vlogo.sm { font-size: 8px; }
-.bkit span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bkit span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: break-word; }
 .bkit input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; flex: none; }
 .bkit:has(input:not(:checked)) { opacity: .55; }
 .hint { color: var(--muted); font-size: 13px; margin: 0 4px; }
@@ -353,10 +359,11 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
       <label class="chip tg"><input type="checkbox" id="fresh" checked>Hide stale</label>
       <button type="button" class="chip" data-types="apair" aria-expanded="false" aria-controls="apair">Pair <span class="ct" id="pairsum">Any</span></button>
       <button type="button" class="chip" data-types="atypes" aria-expanded="false" aria-controls="atypes">Bet types <span class="ct btsum">All</span></button>
-      <button type="button" class="chip" data-view="set">Books <span class="ct bksum">All</span></button>
+      <button type="button" class="chip" data-types="abooks" aria-expanded="false" aria-controls="abooks">Books <span class="ct bksum">All</span></button>
     </div>
     <div class="tpanel" id="apair" hidden></div>
     <div class="tpanel" id="atypes" hidden></div>
+    <div class="tpanel" id="abooks" hidden></div>
     <div class="stakebar">
       <div class="row"><label class="lab" for="total" id="totallab">Total stake</label><span class="money">$<input type="number" id="total" min="1" step="1" value="100" inputmode="decimal"></span></div>
       <input type="range" id="totalr" min="10" max="2000" step="10" value="100" aria-label="Stake slider">
@@ -365,7 +372,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
     <div class="lockc" id="lockA" hidden></div>
     <div class="alist" id="acards"></div>
     <button type="button" class="btn more" id="amore" hidden>Show more</button>
-    <p class="empty" id="aempty" hidden>No arb clears these filters right now. Try "Any return" or "Any start time", turn off "Hide stale", turn on more bet types, clear the Pair, or add books in Settings.</p>
+    <p class="empty" id="aempty" hidden>No arb clears these filters right now. Try "Any return" or "Any start time", turn off "Hide stale", turn on more bet types, clear the Pair, or turn on more Books.</p>
   </section>
 
   <section class="view" id="v-ev" aria-label="Plus EV" hidden>
@@ -381,9 +388,10 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
       <label class="chip tg"><input type="checkbox" id="longs">Longshots</label>
       <label class="chip tg"><input type="checkbox" id="slip">Bet-slip links</label>
       <button type="button" class="chip" data-types="etypes" aria-expanded="false" aria-controls="etypes">Bet types <span class="ct btsum">All</span></button>
-      <button type="button" class="chip" data-view="set">Books <span class="ct bksum">All</span></button>
+      <button type="button" class="chip" data-types="ebooks" aria-expanded="false" aria-controls="ebooks">Books <span class="ct bksum">All</span></button>
     </div>
     <div class="tpanel" id="etypes" hidden></div>
+    <div class="tpanel" id="ebooks" hidden></div>
     <p class="count num" id="count"></p>
     <div class="lockc" id="lockE" hidden></div>
     <div class="cards" id="cards"></div>
@@ -428,8 +436,10 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
       <label class="li"><span>Round stakes to $1</span><input type="checkbox" class="r1 sw" id="r1" checked></label>
       <label class="li"><span>Round stakes to $5</span><input type="checkbox" class="r5 sw" id="r5"></label>
     </div><p class="hint">Rounded arb stakes no longer pay exactly the same either way, so the card shows profit as a range.</p></div>
-    <div class="group"><h3 class="lab">Your books <span class="bksum">All</span></h3><div class="list"><div class="bkl" id="bkl"></div></div>
-      <p class="hint">An arb shows only when both sides are at books you have; a +EV price only when its book is on.</p></div>
+    <div class="group"><h3 class="lab">Your books <span id="bkdsum">All</span></h3><div class="list"><div class="bkl" id="bkl"></div></div>
+      <p class="hint">An arb shows only when both sides are at books you have; a +EV price only when its book is on. The Books button on Arbs and +EV changes the same list.</p></div>
+    <p class="setmsg" id="setmsg" role="status"></p>
+    <div class="applybar" id="applybar" hidden><span>Unsaved changes</span><button type="button" class="btn quiet" id="setdiscard">Discard</button><button type="button" class="btn primary" id="setapply">Apply changes</button></div>
     <p class="hint">MarketSlap is not affiliated with, endorsed by or operated by any venue shown here.</p>
   </section>
 
@@ -463,6 +473,8 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
 <li><b>Kalshi is the one open lead:</b> heavy favourites on game lines, mostly alt spreads. NFL +4.7% ±2.6 on 270 bets; then a pre-registered test on fresh college data came in at +1.1% ±2.8 on 300. Pooled, about +3% ±1.9. Promising but not proven: the next test is forward, on prices recorded from now on.</li>
 <li><b>The lead lives in "power-only" rows.</b> Kalshi bets the calculator flagged power-only made +4.8% (NFL, 275) and +3.0% (college, 308); Kalshi bets with no flag at all lost (−13.6% on 46, −22.9% on 23). Use the "Kalshi lead only" toggle to see the pattern.</li>
 <li><b>Sportsbook props are the second lead.</b> A soft book's prop priced against every other book returned +6.6% ±2.2, on overs (+5.4%) and unders (+8.1%) alike. It mirrors the exchange result: on props the exchanges are right, so a sportsbook's outlier prop price is the one to take. Game lines lose (−5.4%). Limits are the catch: books cut back accounts that win.</li>
+<li><b>Soccer is new: no record yet</b> (Premier League, Champions League; MLS when its season starts). Every soccer line here settles on 90 minutes plus stoppage time, never extra time or penalties. A match result is shown as three Yes/No bets, one per outcome (home win, draw, away win): a book's result price is the Yes, and its opposite double chance, or Kalshi's and Polymarket US's No, is the No. Quarter-goal handicaps and totals (±0.25, ±0.75) are left out.</li>
+<li><b>NHL is new too: no record yet.</b> NHL +EV prices have not been backtested either, and the lead tags never apply to NHL. Every NHL line here includes overtime, with a shootout counted as one goal for the winner, as US sportsbooks, Kalshi and Polymarket US settle; 60-minute (regulation) markets are left out. Power-play-point props are shown but cannot be settled automatically: mark those by hand in the Tracker.</li>
 <li><b>NBA is new: no record yet.</b> Everything above is football. NBA +EV prices have not been backtested, so treat them as untested; the Kalshi and Book-prop lead tags never apply to NBA. NBA arbs need no record: an arb is locked in when both sides are placed at the shown prices.</li>
 <li><b>Fills are not the problem on Kalshi.</b> 97–98% of prices were still there five minutes later, often with thousands of contracts resting.</li>
 </ul>
@@ -626,7 +638,18 @@ const NBA = { "Atlanta Hawks": ["ATL", "#C8102E", "#fff"], "Boston Celtics": ["B
   "Orlando Magic": ["ORL", "#0077C0", "#fff"], "Philadelphia 76ers": ["PHI", "#006BB6", "#fff"], "Phoenix Suns": ["PHX", "#1D1160", "#E56020"],
   "Portland Trail Blazers": ["POR", "#E03A3E", "#fff"], "Sacramento Kings": ["SAC", "#5A2D81", "#fff"], "San Antonio Spurs": ["SAS", "#000000", "#C4CED4"],
   "Toronto Raptors": ["TOR", "#CE1141", "#fff"], "Utah Jazz": ["UTA", "#002B5C", "#F9A01B"], "Washington Wizards": ["WAS", "#002B5C", "#E31837"] };
-const TEAMS = { americanfootball_nfl: NFL, basketball_nba: NBA };
+const NHL = { "Anaheim Ducks": ["ANA", "#F47A38", "#000"], "Boston Bruins": ["BOS", "#FFB81C", "#000"], "Buffalo Sabres": ["BUF", "#002654", "#FCB514"],
+  "Calgary Flames": ["CGY", "#C8102E", "#F1BE48"], "Carolina Hurricanes": ["CAR", "#CC0000", "#fff"], "Chicago Blackhawks": ["CHI", "#CF0A2C", "#fff"],
+  "Colorado Avalanche": ["COL", "#6F263D", "#fff"], "Columbus Blue Jackets": ["CBJ", "#002654", "#fff"], "Dallas Stars": ["DAL", "#006847", "#fff"],
+  "Detroit Red Wings": ["DET", "#CE1126", "#fff"], "Edmonton Oilers": ["EDM", "#041E42", "#FF4C00"], "Florida Panthers": ["FLA", "#C8102E", "#fff"],
+  "Los Angeles Kings": ["LA", "#111111", "#A2AAAD"], "Minnesota Wild": ["MIN", "#154734", "#DDCBA4"], "Montreal Canadiens": ["MTL", "#AF1E2D", "#fff"],
+  "Nashville Predators": ["NSH", "#FFB81C", "#041E42"], "New Jersey Devils": ["NJ", "#CE1126", "#fff"], "New York Islanders": ["NYI", "#00539B", "#F47D30"],
+  "New York Rangers": ["NYR", "#0038A8", "#fff"], "Ottawa Senators": ["OTT", "#C52032", "#fff"], "Philadelphia Flyers": ["PHI", "#F74902", "#000"],
+  "Pittsburgh Penguins": ["PIT", "#000000", "#FCB514"], "San Jose Sharks": ["SJ", "#006D75", "#fff"], "Seattle Kraken": ["SEA", "#001628", "#99D9D9"],
+  "St. Louis Blues": ["STL", "#002F87", "#FCB514"], "Tampa Bay Lightning": ["TB", "#002868", "#fff"], "Toronto Maple Leafs": ["TOR", "#00205B", "#fff"],
+  "Utah Mammoth": ["UTA", "#090909", "#71AFE5"], "Vancouver Canucks": ["VAN", "#00205B", "#fff"], "Vegas Golden Knights": ["VGK", "#B4975A", "#333F42"],
+  "Washington Capitals": ["WSH", "#C8102E", "#fff"], "Winnipeg Jets": ["WPG", "#041E42", "#fff"] };
+const TEAMS = { americanfootball_nfl: NFL, basketball_nba: NBA, icehockey_nhl: NHL };
 const teamsIn = x => { const T = TEAMS[x.sport]; return T && T[x.away] && T[x.home] ? T : null; };
 // Same rules as ev/calc.mjs: power-only informs, it does not hide.
 const HIDING = new Set(["longshot", "thin", "dispersed", "stale", "small"]);
@@ -635,7 +658,8 @@ const leadOf = x => x.lead !== undefined ? x.lead || null
   : x.venue in BOOKS && x.venue !== "bet365" && x.family === "prop" && x.evNet >= 0.02 && x.evNet < 0.08 ? "book-prop" : null;
 const isLead = x => !!leadOf(x);
 const LEADNAME = { kalshi: "Kalshi lead", "book-prop": "Book-prop lead" };
-const SPORT = { americanfootball_nfl: "NFL", americanfootball_ncaaf: "College", baseball_mlb: "MLB", basketball_nba: "NBA" };
+const SPORT = { americanfootball_nfl: "NFL", americanfootball_ncaaf: "College", baseball_mlb: "MLB", basketball_nba: "NBA", icehockey_nhl: "NHL",
+  soccer_epl: "EPL", soccer_uefa_champs_league: "UCL", soccer_usa_mls: "MLS" };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pct = (x, d = 1) => `${x >= 0 ? "+" : "−"}${Math.abs(100 * x).toFixed(d)}%`;
@@ -703,21 +727,26 @@ try {
   for (const k of SETTINGS) if (s[k] != null) $(k).value = s[k];
 } catch {}
 const save = () => { try { localStorage.setItem("evboard2", JSON.stringify({ off: [...st.off], toff: [...st.toff], pair: st.pair, state: $("state").value, view: st.view, round: st.round, sport: st.sport, evv: st.evv,
-  ...Object.fromEntries(SETTINGS.map(k => [k, $(k).value])) })); } catch {} };
+  ...Object.fromEntries(SETTINGS.map(k => [k, k in applied ? applied[k] : $(k).value])) })); } catch {} };
+const SETK = ["amode", "emode", "bank", "frac", "flat", "tmax"];
+const dr = { round: st.round, off: new Set(st.off) };
+let applied = Object.fromEntries(SETK.map(k => [k, $(k).value]));
 const onBook = v => !st.off.has(v);
 // Bet types, one setting for both views (st.toff: the types turned OFF). A
 // market is one type (moneyline, spread, total, team total, or a prop group)
 // and one period (full game, or a half or quarter). Alternate lines are
 // already the main line at their point (lines.mjs canon), so they need no type.
-const TYPES = [["Game lines", [["ml", "Moneyline"], ["spread", "Spread"], ["total", "Total"], ["tt", "Team total"]]],
+const TYPES = [["Game lines", [["ml", "Moneyline / result"], ["spread", "Spread"], ["total", "Total"], ["tt", "Team total"], ["btts", "Both teams to score"]]],
   ["Player props", [["pass", "Passing"], ["rush", "Rushing"], ["rec", "Receiving"], ["td", "Touchdowns"],
-    ["pts", "Points"], ["reb", "Rebounds"], ["ast", "Assists"], ["three", "Threes"], ["combo", "Combos (PRA/PR/PA/RA)"], ["dd", "Double/triple-double"], ["stk", "Blocks & steals"], ["oprop", "Other props"]]],
-  ["Period", [["full", "Full game"], ["part", "Halves & quarters"]]]];
+    ["pts", "Points"], ["reb", "Rebounds"], ["ast", "Assists"], ["three", "Threes"], ["combo", "Combos (PRA/PR/PA/RA)"], ["dd", "Double/triple-double"], ["stk", "Blocks & steals"],
+    ["goal", "Goals"], ["sog", "Shots on goal / target"], ["save", "Saves"], ["oprop", "Other props"]]],
+  ["Period", [["full", "Full game"], ["part", "Halves, quarters & periods"]]]];
 const GAMEK = TYPES[0][1].map(t => t[0]), PROPK = TYPES[1][1].map(t => t[0]), ALLT = TYPES.flatMap(g => g[1].map(t => t[0]));
-const PARTRE = /_(h1|h2|q\d)$/;
+const PARTRE = /_(h1|h2|q\d|p\d)$/;
 function btype(m) {
   const b = String(m).replace(PARTRE, "");
-  if (b === "h2h") return "ml"; if (b === "spreads") return "spread"; if (b === "totals") return "total"; if (b === "team_totals") return "tt";
+  // soccer (2026-12-07): the 3-way result and both teams to score
+  if (b === "h2h" || b === "h2h_3way") return "ml"; if (b === "btts") return "btts"; if (b === "spreads") return "spread"; if (b === "totals") return "total"; if (b === "team_totals") return "tt";
   if (/^player_(tds|anytime_td|1st_td|last_td)/.test(b)) return "td";
   if (/^player_pass/.test(b)) return "pass";
   if (/^player_(reception|rush_reception)/.test(b)) return "rec";
@@ -727,6 +756,7 @@ function btype(m) {
   if (/^player_(blocks|steals)/.test(b)) return "stk";
   if (/^player_points/.test(b)) return "pts"; if (/^player_rebounds/.test(b)) return "reb"; if (/^player_assists/.test(b)) return "ast";
   if (/^player_threes/.test(b)) return "three";
+  if (/^player_goals(?!_assists)/.test(b)) return "goal"; if (/^player_shots_on_(goal|target)/.test(b)) return "sog"; if (/^player_total_saves/.test(b)) return "save";   // NHL (2026-12-07)
   return "oprop";
 }
 const typeOn = m => !st.toff.has(btype(m)) && !st.toff.has(PARTRE.test(m) ? "part" : "full");
@@ -745,6 +775,7 @@ const inWin = c => { const w = $("awin").value, h = (Date.parse(c) - Date.now())
   return !w || (w[0] === ">" ? h > Number(w.slice(1)) : h > 0 && h <= Number(w)); };
 
 function show(v) {
+  if (st.view === "set" && v !== "set" && setDirty()) discardSettings();
   st.view = v;
   for (const b of document.querySelectorAll(".tabbar button")) b.setAttribute("aria-selected", String(b.dataset.view === v));
   for (const k of ["arbs", "ev", "track", "learn", "set"]) $(`v-${k}`).hidden = v !== k;
@@ -755,12 +786,33 @@ const stateHint = () => { const none = !$("state").value; $("nostate").hidden = 
 
 // Rounding: the two switches act like a pair (turning one on turns the other
 // off; both off = exact cents).
-const syncRound = () => { $("r1").checked = st.round === 1; $("r5").checked = st.round === 5; };
+const syncRound = () => { $("r1").checked = dr.round === 1; $("r5").checked = dr.round === 5; };
 function onRound(b) {
   const u = b.id === "r5" ? 5 : 1;
-  st.round = b.checked ? u : st.round === u ? 0 : st.round;
-  syncRound(); save(); renderArbs(); render();
+  dr.round = b.checked ? u : dr.round === u ? 0 : dr.round;
+  syncRound();
 }
+
+// Settings take effect only on "Apply changes". While something there differs
+// from what is applied, the board keeps using the applied values (`applied`,
+// st.round, st.off); dr holds the draft rounding and books. Leaving Settings
+// without applying puts the applied values back.
+const sameSet = (a, b) => a.size === b.size && [...a].every(x => b.has(x));
+const setDirty = () => SETK.some(k => $(k).value !== applied[k]) || dr.round !== st.round || !sameSet(dr.off, st.off);
+const syncApply = () => { $("applybar").hidden = !setDirty(); };
+function applySettings() {
+  st.round = dr.round; st.off = new Set(dr.off); applied = Object.fromEntries(SETK.map(k => [k, $(k).value]));
+  syncRound(); syncBooks(); syncSlider(); labels(); syncApply(); save();
+  st.shownA = st.shownE = 40; renderArbs(); render();
+  $("setmsg").textContent = "Changes applied."; setTimeout(() => { $("setmsg").textContent = ""; }, 2500);
+}
+function discardSettings() {
+  for (const k of SETK) $(k).value = applied[k];
+  dr.round = st.round; dr.off = new Set(st.off);
+  syncRound(); syncBooks(); syncSlider(); labels(); syncApply(); renderArbs(); render();
+}
+$("setapply").addEventListener("click", applySettings);
+$("setdiscard").addEventListener("click", discardSettings);
 
 function trkBtn(id) {
   if (!st.db) return "";
@@ -788,16 +840,19 @@ const LOW_LIMIT = 250;
 const exSize = (a, i) => a.family === "prop" && !(a.legs[i].venue in BOOKS) && a.legs[i].limit != null ? a.legs[i].limit : null;
 const lowLimit = x => x.lowLimit === true || (x.propLimit != null && x.propLimit <= LOW_LIMIT);
 // The market in words: "Keon Coleman 2.5 receptions", "1st Half Spread 3.5", "Baltimore Ravens Team Total 20.5".
-const PERIOD = { h1: "1st Half ", h2: "2nd Half ", q1: "1st Quarter " };
+const PERIOD = { h1: "1st Half ", h2: "2nd Half ", q1: "1st Quarter ", p1: "1st Period " };
 const MKT = { h2h: "Moneyline", spreads: "Spread", totals: "Total", team_totals: "Team Total" };
 function mktTitle(a) {
-  const m = /^(h2h|spreads|totals|team_totals)(?:_(h1|h2|q1))?$/.exec(String(a.market).replace(/^alternate_/, "").replace(/_alternate$/, ""));
+  // Soccer (2026-12-07): the result is three Yes/No markets, on 90 minutes.
+  const sm = /^(h2h_3way|btts)(?:_(h1))?$/.exec(String(a.market));
+  if (sm) return `${PERIOD[sm[2]] || ""}${sm[1] === "btts" ? "Both teams to score" : a.subject === "draw" ? "Draw" : `${a.who || (a.subject === "home" ? a.home : a.away)} to win`}${sm[1] === "h2h_3way" && !sm[2] ? " (90 min)" : ""}`;
+  const m = /^(h2h|spreads|totals|team_totals)(?:_(h1|h2|q1|p1))?$/.exec(String(a.market).replace(/^alternate_/, "").replace(/_alternate$/, ""));
   if (!m) return a.legs[0].label.replace(/\s*\b(Over|Under|Yes|No)\b\s*/, " ").replace(/\s+/g, " ").trim();
   const per = PERIOD[m[2]] || "", pt = a.point == null || m[1] === "h2h" ? "" : ` ${Math.abs(a.point)}`;
-  return m[1] === "team_totals" ? `${a.who ? a.who + " " : ""}${per}Team Total${pt}` : `${per}${MKT[m[1]]}${pt}`;
+  return m[1] === "team_totals" ? `${a.who ? a.who + " " : ""}${per}Team Total${pt}` : `${per}${m[1] === "spreads" && a.sport === "icehockey_nhl" ? "Puck Line" : MKT[m[1]]}${pt}`;
 }
 // One side in words: "Over 2.5", "Yes", or the team line as quoted ("Carolina Panthers +9.5").
-// NFL and NBA by nickname ("Ravens @ Bills", "Magic @ Cavaliers"), so a row's game fits a phone; college as listed.
+// NFL, NBA and NHL by nickname ("Ravens @ Bills", "Magic @ Cavaliers", "Jets @ Ducks"), so a row's game fits a phone; college as listed.
 const shortGame = a => teamsIn(a) ? `${a.away.split(" ").at(-1)} @ ${a.home.split(" ").at(-1)}` : a.game;
 const pickOf = l => (/\b(Over|Under)\s+-?[\d.]+/.exec(l.label) || /\b(Yes|No)\b/.exec(l.label) || [l.label])[0];
 const shortAge = s => !(s >= 0) ? "" : s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`;
@@ -875,11 +930,20 @@ function updateSheet() {
   const a = SH.a, fi = firstLeg(a);
   $("shpay").textContent = `Pays ${[fi, 1 - fi].map(i => money(pay[i])).join(" | ")}`; $("shtot").textContent = `Staked ${money(tot)}`;
   for (const e of $("sheet").querySelectorAll("[data-sst]")) if (e !== document.activeElement) e.value = SH.st[Number(e.dataset.sst)];
+  for (const e of $("sheet").querySelectorAll("[data-sam]")) if (e !== document.activeElement) e.value = am(SH.am[Number(e.dataset.sam)]);
   for (const e of $("sheet").querySelectorAll("[data-sam]")) e.classList.toggle("moved", SH.am[Number(e.dataset.sam)] !== a.legs[Number(e.dataset.sam)].am);
   for (const e of $("sheet").querySelectorAll("[data-lock]")) e.setAttribute("aria-pressed", String(SH.lock[Number(e.dataset.lock)]));
   for (const e of $("sheet").querySelectorAll("[data-avail]")) { const i = Number(e.dataset.avail), z = exSize(a, i), over = SH.st[i] > z + 0.005;
     e.textContent = over ? `Only ${money(z)} available at this price: lower the stake` : `${money(z)} available at this price`; e.classList.toggle("over", over); }
   $("shtrk").innerHTML = trkBtn(SH.id); $("shgone").hidden = !SH.gone;
+}
+// New data with the sheet open: the arb's new prices come in, except a price the viewer typed;
+// stakes follow the side last edited. Redrawn (links, ages, sizes, flags) unless a field is being
+// typed in, when only the numbers update and the rest waits for the next refresh.
+function refreshSheet() {
+  const a = ARB_BY.get(SH.id); SH.gone = !a;
+  if (a) { const old = SH.a; SH.am = SH.am.map((x, i) => x === old.legs[i].am ? a.legs[i].am : x); SH.a = a; rebalance(); }
+  if (a && !$("sheet").contains(document.activeElement?.closest?.("input") ?? null)) drawSheet(); else updateSheet();
 }
 document.addEventListener("click", e => { const r = e.target.closest?.("[data-arb]"); if (r) openArb(r.dataset.arb); });
 $("sheet").addEventListener("click", e => {
@@ -968,19 +1032,29 @@ function renderStrip() {
   }).join("");
 }
 // "Your books": one list in Settings; the chips on Arbs and +EV show how many are on.
+// The Books drop-downs on Arbs and +EV change st.off at once (a filter); the list
+// in Settings is a draft (dr.off) until "Apply changes".
+const bookList = (off, a) => `<div class="acts"><button type="button" class="btn" data-${a}="all">All on</button><button type="button" class="btn quiet" data-${a}="none">All off</button></div>`
+  + ALLV.map(k => `<label class="bkit">${vlogo(k)}<span>${esc(VNAME[k] || k)}</span><input type="checkbox" data-${a}v="${esc(k)}" ${off.has(k) ? "" : "checked"} aria-label="${esc(VNAME[k] || k)}"></label>`).join("");
 function syncBooks() {
-  $("bkl").innerHTML = `<div class="acts"><button type="button" class="btn" data-bk="all">All on</button><button type="button" class="btn quiet" data-bk="none">All off</button></div>`
-    + ALLV.map(k => `<label class="bkit">${vlogo(k)}<span>${esc(VNAME[k] || k)}</span><input type="checkbox" data-bkv="${esc(k)}" ${onBook(k) ? "checked" : ""} aria-label="${esc(VNAME[k] || k)}"></label>`).join("");
+  const drop = `<div class="bkl">${bookList(st.off, "bk")}</div><p class="hint">An arb shows only when both sides are at books you have; a +EV price only when its book is on.</p>`;
+  for (const id of ["abooks", "ebooks"]) $(id).innerHTML = drop;
+  $("bkl").innerHTML = bookList(dr.off, "bkd");
   bkSum();
 }
-const bkSum = () => { const n = ALLV.filter(onBook).length; document.querySelectorAll(".bksum").forEach(e => { e.textContent = n === ALLV.length ? `All ${n}` : n === 0 ? "None" : `${n} of ${ALLV.length}`; }); };
+const bkCount = off => { const n = ALLV.filter(v => !off.has(v)).length; return n === ALLV.length ? `All ${n}` : n === 0 ? "None" : `${n} of ${ALLV.length}`; };
+const bkSum = () => { document.querySelectorAll(".bksum").forEach(e => { e.textContent = bkCount(st.off); }); $("bkdsum").textContent = bkCount(dr.off); };
 document.addEventListener("click", e => {
   const b = e.target.closest?.("[data-evv]"); if (!b) return;
   st.evv = st.evv === b.dataset.evv ? "" : b.dataset.evv; st.shownE = 40; save(); renderStrip(); render();
 });
 document.addEventListener("click", e => {
   const b = e.target.closest?.("[data-bk]"); if (!b) return;
-  st.off = new Set(b.dataset.bk === "all" ? [] : ALLV); syncBooks(); save(); st.shownA = st.shownE = 40; renderArbs(); render();
+  st.off = new Set(b.dataset.bk === "all" ? [] : ALLV); dr.off = new Set(st.off); syncBooks(); save(); st.shownA = st.shownE = 40; renderArbs(); render();
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest?.("[data-bkd]"); if (!b) return;
+  dr.off = new Set(b.dataset.bkd === "all" ? [] : ALLV); syncBooks(); syncApply();
 });
 // Bet types: the chip opens its view's panel; the quick buttons set the whole list.
 document.addEventListener("click", e => {
@@ -1033,8 +1107,16 @@ $("more").addEventListener("click", () => { st.shownE += 40; render(); });
 document.addEventListener("input", e => {
   const t = e.target;
   if (t.classList.contains("tst")) return;
-  if (t.id === "r1" || t.id === "r5") return onRound(t);
-  if (t.dataset.bkv) { t.checked ? st.off.delete(t.dataset.bkv) : st.off.add(t.dataset.bkv); bkSum(); }
+  // Settings: a draft until "Apply changes" (the +EV stake rows still show or hide as Kelly/flat is picked).
+  if (t.closest("#v-set")) {
+    if (t.id === "r1" || t.id === "r5") onRound(t);
+    if (t.dataset.bkdv) { t.checked ? dr.off.delete(t.dataset.bkdv) : dr.off.add(t.dataset.bkdv); bkSum(); }
+    if (t.id === "emode") { const flat = t.value === "flat"; document.querySelectorAll(".kk").forEach(e => { e.hidden = flat; }); document.querySelector(".ff").hidden = !flat; }
+    if (t.id === "amode") $("amodenote").hidden = t.value !== "book";
+    return syncApply();
+  }
+  // (the drop-downs live outside Settings, where a draft never survives, so the draft follows them)
+  if (t.dataset.bkv) { t.checked ? st.off.delete(t.dataset.bkv) : st.off.add(t.dataset.bkv); dr.off = new Set(st.off); syncBooks(); }
   if (t.id === "totalr") $("total").value = t.value;
   if (t.id === "total" || t.id === "tmax") syncSlider();
   if (t.id === "state") stateHint();
@@ -1147,7 +1229,7 @@ function useData(d) {
     .sort((a, b) => ((a in BOOKS) - (b in BOOKS)) || String(VNAME[a] || a).localeCompare(VNAME[b] || b));
   ARB_BY = new Map(ARBS.map(a => [aid(a), a])); EV_BY = new Map(ROWS.map(x => [eid(x), x]));
   syncBooks(); syncTypes(); renderStrip(); renderArbs(); render(); fresh();
-  if (SH) { SH.gone = !ARB_BY.has(SH.id); updateSheet(); }
+  if (SH) refreshSheet();
 }
 // "Updated N min ago"; amber once the prices are over 15 minutes old.
 function fresh() {
@@ -1159,18 +1241,22 @@ function fresh() {
 }
 setInterval(fresh, 30e3);
 setInterval(() => { renderArbs(); render(); if (SH) for (const e of $("sheet").querySelectorAll("[data-age]")) if (e.dataset.age !== "") e.textContent = age(seenS(Number(e.dataset.age))); }, 60e3);
-// A hosted copy sits beside data.json, rewritten every few minutes; read it
-// each minute while the page is open. Where there is none (the artifact),
-// the first read fails and the page keeps its built-in snapshot.
+// A hosted copy sits beside data.json, rewritten every 5 minutes; read it every
+// 30 s while the page is open, and at once when its tab comes back into view.
+// Where there is none (the artifact), the first read fails and the page keeps
+// its built-in snapshot; once a read has worked, a failed one is tried again.
+let pollOk = false, pollDead = false, pollT = null;
 async function poll() {
-  if (document.visibilityState === "hidden") return void setTimeout(poll, 60e3);
+  clearTimeout(pollT); pollT = null;
+  if (document.visibilityState === "hidden") return;
   try {
     const r = await fetch(boardUrl(), { cache: "no-store" });
     const d = await r.json().catch(() => null);
     if (!r.ok || !d) siteError(d?.error || `HTTP ${r.status}`); else { siteError(null); siteData(d); }
   } catch (e) { siteError(e.message); }
-  setTimeout(poll, 60e3);
+  pollT = setTimeout(poll, 30e3);
 }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !pollDead) poll(); });
 
 syncRound(); syncSlider(); labels(); stateHint();
 useData({ rows: ROWS, arbs: ARBS, scannedAt: SCANNED });
@@ -1184,7 +1270,7 @@ function siteError(msg) {
   const el = $("loaderr");
   if (!msg) { el.hidden = true; return; }
   el.hidden = false;
-  el.textContent = /not configured/.test(msg) ? "The sports board is not connected yet." : `The board could not be read (${msg}). It tries again every minute.`;
+  el.textContent = /not configured/.test(msg) ? "The sports board is not connected yet." : `The board could not be read (${msg}). It tries again every 30 seconds.`;
 }
 function lockCard(el, title, detail) {
   const cta = ME && ME.user ? '<a href="/pricing">See plans</a>' : '<a href="/signup">Sign up free</a>';

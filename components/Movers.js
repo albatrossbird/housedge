@@ -20,6 +20,32 @@ export const VENUE_LABEL = { kalshi: "Kalshi", polymarket_us: "Poly US", polymar
 const VENUE_VAR = { kalshi: "var(--kalshi)", polymarket_us: "var(--polymarket)", polymarket: "var(--polyglobal)" };
 const CATS = [["all", "All"], ["sports", "Sports"], ["politics", "Politics"], ["economics", "Economics"], ["crypto", "Crypto"], ["culture", "Culture & more"]];
 
+// The section's three tabs, shared with the matched-markets view so the
+// tabs read as one control wherever they are (2026-12-07): Biggest moves
+// and Most traded live here, Matches is the category view, which already
+// has the category chips, the US/Global switch and the sort. The dropdown
+// menu was the only other way in, and few readers open a menu.
+const SEG_CSS = `
+.mv-seg { display: inline-flex; background: var(--raised); border-radius: 12px; padding: 3px; gap: 2px; justify-self: start; }
+.mv-seg button { border: 0; background: transparent; border-radius: 9px; padding: 7px 14px; font: 650 14px/1.2 var(--ui); color: var(--muted); cursor: pointer; white-space: nowrap; }
+.mv-seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+.mv-seg .ct { font-weight: 600; opacity: .7; margin-left: 4px; font-variant-numeric: tabular-nums; }
+@media (max-width: 400px) { .mv-seg button { padding: 7px 10px; font-size: 13.5px; } }
+`;
+
+export function SectionTabs({ active, onSelect, matched = null }) {
+  return (
+    <div className="mv-seg" role="group" aria-label="Show">
+      <style dangerouslySetInnerHTML={{ __html: SEG_CSS }} />
+      <button type="button" aria-pressed={active === "moves"} onClick={() => onSelect("moves")}>Biggest moves</button>
+      <button type="button" aria-pressed={active === "traded"} onClick={() => onSelect("traded")}>Most traded</button>
+      <button type="button" aria-pressed={active === "matches"} onClick={() => onSelect("matches")} title="Every market we matched across Kalshi and Polymarket, by category">
+        Matches{matched ? <span className="ct">{matched.toLocaleString("en-US")}</span> : null}
+      </button>
+    </div>
+  );
+}
+
 const CSS = `
 .mv { display: grid; gap: 12px; margin-bottom: 30px; }
 .mv-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -27,12 +53,10 @@ const CSS = `
 .mv-upd { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
 .mv-upd::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
 .mv-upd.old { color: var(--warn); } .mv-upd.old::before { background: var(--warn); }
-.mv-seg { display: inline-flex; background: var(--raised); border-radius: 12px; padding: 3px; gap: 2px; justify-self: start; }
-.mv-seg button { border: 0; background: transparent; border-radius: 9px; padding: 7px 14px; font: 650 14px/1.2 var(--ui); color: var(--muted); cursor: pointer; }
-.mv-seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
 .mv-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 1px 16px; }
 .mv-chips::-webkit-scrollbar { display: none; }
 .mv-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--raised); border: 1.5px solid transparent; font: 650 14px/1 var(--ui); color: var(--fg); white-space: nowrap; cursor: pointer; }
+${SEG_CSS}
 .mv-chip[aria-pressed="true"] { background: var(--surface); border-color: var(--fg); }
 .mv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 10px; }
 .mv-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -126,10 +150,10 @@ function Row({ r, list }) {
   );
 }
 
-export default function Movers() {
+export default function Movers({ onMatches = null, matched = null, initialList = "moves" }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  const [list, setList] = useState("moves");
+  const [list, setList] = useState(initialList === "traded" ? "traded" : "moves");
   const [cat, setCat] = useState("all");
   const [scope, setScope] = useState("us");
 
@@ -168,10 +192,14 @@ export default function Movers() {
         {age != null && <span className={`mv-upd${age > 45 * 60 ? " old" : ""}`}>Updated {ago(age)}</span>}
       </div>
       <div className="mv-tools">
-        <div className="mv-seg" role="group" aria-label="List">
-          <button type="button" aria-pressed={list === "moves"} onClick={() => setList("moves")}>Biggest moves</button>
-          <button type="button" aria-pressed={list === "traded"} onClick={() => setList("traded")}>Most traded</button>
-        </div>
+        {onMatches
+          ? <SectionTabs active={list} matched={matched} onSelect={k => (k === "matches" ? onMatches() : setList(k))} />
+          : (
+            <div className="mv-seg" role="group" aria-label="List">
+              <button type="button" aria-pressed={list === "moves"} onClick={() => setList("moves")}>Biggest moves</button>
+              <button type="button" aria-pressed={list === "traded"} onClick={() => setList("traded")}>Most traded</button>
+            </div>
+          )}
         <div className="mv-seg" role="group" aria-label="Venues">
           <button type="button" aria-pressed={scope === "us"} onClick={() => setScope("us")} title="Kalshi and Polymarket US, which a US account can trade">US venues</button>
           <button type="button" aria-pressed={scope === "all"} onClick={() => setScope("all")} title="Adds Polymarket's global site, which a US account cannot trade">All venues</button>
