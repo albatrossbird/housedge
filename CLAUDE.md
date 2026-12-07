@@ -387,7 +387,10 @@ minutes as `{ scannedAt, rows, arbs }`.
   like it; free and Pro must be one product.
   - **The build only changes what a public site needs**: no inlined scan
     (it reads `/api/sports-board`, or `?tier=member` when `/api/me` says
-    someone is signed in, every minute), `locked` counts as sign-up/pricing
+    someone is signed in, every 30 seconds, in the app's own loop shape:
+    one `pollT` timer, stopped while the tab is hidden and restarted by the
+    app's visibilitychange listener, so a timer the build does not clear
+    would stack a loop per tab switch), `locked` counts as sign-up/pricing
     cards, the Pro badge only for a reader with arbs, site nav and a legal
     footer, and the Tracker behind the slice of the artifact db API the app
     uses (see the Tracker bullet below). Every edit
@@ -420,14 +423,19 @@ minutes as `{ scannedAt, rows, arbs }`.
     BetMGM, Caesars, bet365, Fanatics (no links), Hard Rock, BetRivers, Bally
     Bet, plus Kalshi, Polymarket US, Novig and ProphetX; Pinnacle, Circa,
     Station, South Point, Wynn, Betr and the offshore books feed the fair
-    price only and are never offered. NFL and college football, pregame
-    only. **NBA is built and waiting (2026-12-06)**: the board app (artifact
-    v35) has its chip, team badges, nicknames and basketball prop types, and
-    its Learn tab says NBA +EV has no record yet; `basketball_nba` and the
-    new market keys pass the whitelist unchanged. The scanner turns it on
-    only after we say ready (and its odds-plan upgrade). The FAQ names the
-    sports from `/api/board-summary`, so it needs no edit that day. data.json rescans every 5 minutes while a PERSON has fetched it in
-    the last 10 minutes, else every 30 (plus scans as kickoffs approach).
+    price only and are never offered. Pregame only.
+  - **Sports, 2026-12-07:** NFL, college football, NBA, NHL, Premier League
+    (`soccer_epl`) and Champions League (`soccer_uefa_champs_league`); MLS
+    (`soccer_usa_mls`) is built and returns late February. Soccer results are
+    `h2h_3way` (subject home/draw/away, each its own Yes/No line) and `btts`,
+    settled on 90 minutes plus stoppage. NHL's spread is the puck line,
+    `_p1` is the 1st period, no regulation-only markets. All pass the
+    whitelist unchanged (it names fields, not values); `SPORT_NAMES` gives
+    each a display name, and the FAQ lists the sports from
+    `/api/board-summary`, so a new sport needs a name there and nothing else.
+  - **The scanner runs on a 4 GB server since 2026-12-07** (same IP,
+    hostname, token and URLs) and scans every 5 minutes round the clock, so
+    data.json is never more than ~5-6 minutes old.
     `/api/arb-record` sends `X-Board-Background: 1` (`fetchBoard(env,
     { background: true })`) so the cron never counts as a person; page
     reads must never send it.
@@ -744,6 +752,10 @@ Rules live in `lib/movers.js`, pinned by `scripts/movers.test.mjs`.
   comparable figure, stated on the page and never summed across venues.
 - A claim moving on two venues is ONE row (the bigger move leads), the
   other venues' price and move riding in `also`, linked through `pairs`.
+- **Matches is the section's third tab (2026-12-07)**, beside Biggest moves
+  and Most traded (`SectionTabs` in `components/Movers.js`). It opens the
+  category view (`/markets?category=`), which wears the same three tabs, so
+  the matched markets are not reachable only from the menu.
 - **US venues by default (2026-12-06).** The all-venue lists were mostly
   polymarket.com (Poly US had 3 rows), which a US account cannot trade.
   `shapeMovers` also returns `us` (Kalshi and Polymarket US, .com dropped

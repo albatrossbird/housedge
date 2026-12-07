@@ -8,7 +8,7 @@
 //
 //   - no inlined scan: ROWS/ARBS start empty and the page reads the board
 //     through the site's own API, /api/sports-board (the public, cached free
-//     view) or ?tier=member (the signed-in reader's plan), every minute. That
+//     view) or ?tier=member (the signed-in reader's plan), every 30 seconds. That
 //     API is the whitelist (lib/sportsBoard.js) and the plan cut
 //     (lib/entitlements.js); nothing here widens either.
 //   - what a plan does not unlock arrives as `locked` counts, shown as cards
@@ -69,16 +69,24 @@ once("footer", "  </section>\n</main>",
   `  </section>\n  <footer class="sitefoot"><p>Information only, not betting advice. Prices move between scans, so check the venue before you bet, and only bet where it is legal for you.</p><p><a href="/about">About</a> · <a href="/faq">FAQ</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p></footer>\n</main>`);
 
 // ---- Reading the board: replace the app's data.json poll
+// The app's own loop (2026-12-07): one timer (pollT), every 30 seconds,
+// stopped while the tab is hidden, and its visibilitychange listener calls
+// poll() when the tab comes back. So this keeps that shape exactly: clear
+// the one timer first, or every return to the tab would start a second
+// loop. Unlike the app, a failure never stops it (pollDead stays false):
+// the site says the read failed and keeps trying.
 once("poll", /async function poll\(\) \{[\s\S]*?\n\}\n/, `async function poll() {
-  if (document.visibilityState === "hidden") return void setTimeout(poll, 60e3);
+  clearTimeout(pollT); pollT = null;
+  if (document.visibilityState === "hidden") return;
   try {
     const r = await fetch(boardUrl(), { cache: "no-store" });
     const d = await r.json().catch(() => null);
     if (!r.ok || !d) siteError(d?.error || \`HTTP \${r.status}\`); else { siteError(null); siteData(d); }
   } catch (e) { siteError(e.message); }
-  setTimeout(poll, 60e3);
+  pollT = setTimeout(poll, 30e3);
 }
 `);
+once("poll timer", "let pollOk = false, pollDead = false, pollT = null;", "let pollOk = false, pollDead = false, pollT = null;");
 once("start", /\npoll\(\);\n<\/script>/, "\nsiteBoot();\n</script>");
 
 // ---- Site styles and the two helper scripts
@@ -170,7 +178,7 @@ function siteError(msg) {
   const el = $("loaderr");
   if (!msg) { el.hidden = true; return; }
   el.hidden = false;
-  el.textContent = /not configured/.test(msg) ? "The sports board is not connected yet." : \`The board could not be read (\${msg}). It tries again every minute.\`;
+  el.textContent = /not configured/.test(msg) ? "The sports board is not connected yet." : \`The board could not be read (\${msg}). It tries again every 30 seconds.\`;
 }
 function lockCard(el, title, detail) {
   const cta = ME && ME.user ? '<a href="/pricing">See plans</a>' : '<a href="/signup">Sign up free</a>';

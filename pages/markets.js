@@ -11,7 +11,7 @@ import { legsForUsView } from "../lib/venueDisplay.js";
 import Head from "next/head";
 import { THEME_CSS } from "../components/AccountShell.js";
 import SiteHeader, { MenuHeading, MenuLink, SiteFooter } from "../components/SiteHeader.js";
-import Movers from "../components/Movers.js";
+import Movers, { SectionTabs } from "../components/Movers.js";
 
 // Brand palette, sampled from the MarketSlap logo artwork rather than
 // eyeballed: the wordmark's two inks and the app-icon tile.
@@ -974,7 +974,7 @@ function SearchBox({ query, setQuery, active, marginBottom }) {
   );
 }
 
-function HomeView({ data, onCategory, query, setQuery, searchMode }) {
+function HomeView({ data, onCategory, onMatches, query, setQuery, searchMode, initialList }) {
   const cards = data?.pairs || [];
   const counts = data?.byCategory || {};
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
@@ -1089,7 +1089,11 @@ function HomeView({ data, onCategory, query, setQuery, searchMode }) {
 
       {/* WHAT HAPPENED TODAY, across all three venues: something new on
           every visit, which the matched cards below cannot be. Free. */}
-      <Movers />
+      {/* Matches is the third tab (2026-12-07): it opens the category view,
+          which carries the same three tabs so the reader can come back. */}
+      <div id="ms-movers" style={{ scrollMarginTop: 80 }}>
+        <Movers onMatches={onMatches} matched={total || null} initialList={initialList} />
+      </div>
 
       {/* THE TILES ARE THE FALLBACK, NOT THE FRONT DOOR.
           Each card below now carries its category, its count and its
@@ -1350,16 +1354,22 @@ export default function HouseEdge() {
   const view = urlCategory && CATEGORIES[urlCategory] ? "category" : "home";
   const activeCategory = view === "category" ? urlCategory : "sports";
 
-  const goHome = useCallback(() => {
-    router.push("/markets", undefined, { shallow: true });
+  // `list` reopens the home view on Most traded when the reader leaves
+  // Matches by that tab.
+  const goHome = useCallback((list) => {
+    return router.push(typeof list === "string" && list !== "moves" ? { pathname: "/markets", query: { list } } : "/markets", undefined, { shallow: true });
   }, [router]);
 
   const goCategory = useCallback((key) => {
     setQuery("");
     setLeague("all");
     setPinnedId(null);
-    router.push({ pathname: "/markets", query: { category: key } }, undefined, { shallow: true });
+    return router.push({ pathname: "/markets", query: { category: key } }, undefined, { shallow: true });
   }, [router]);
+  // Switching between the section's tabs changes the view under the
+  // reader, so bring the tabs to the top of the screen rather than leave
+  // them halfway down a list they did not choose.
+  const toTabs = id => () => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
   // "Show me only the ones I can act on." The arb badge already exists;
   // this makes it a filter rather than something to scroll for.
   const [arbOnly, setArbOnly] = useState(false);
@@ -1568,8 +1578,10 @@ export default function HouseEdge() {
   // The home page asks for every category at once, which is only
   // affordable because ?top= trims server-side: politics alone is 930KB
   // of cards and the home page needs twelve of them.
+  // A category tab opened directly reads it once too, for the counts on
+  // the Matches tab and the category chips.
   useEffect(() => {
-    if (view !== "home") return;
+    if (view !== "home" && homeData) return;
     let cancelled = false;
     (async () => {
       try {
@@ -1599,6 +1611,7 @@ export default function HouseEdge() {
   }, [view]);
 
   const searchMode = query.trim().length >= 2;
+  const matchedTotal = Object.values(homeData?.byCategory || {}).reduce((a, b) => a + (Number(b) || 0), 0);
 
   return (
     <div style={{ minHeight: "100vh", background: T.bg, fontFamily: "var(--ui)", color: T.text }} className="ms-page">
@@ -1686,13 +1699,21 @@ export default function HouseEdge() {
           <HomeView
             data={homeData}
             onCategory={goCategory}
+            onMatches={() => goCategory("sports").then(toTabs("ms-tabs"))}
             query={query}
             setQuery={setQuery}
             searchMode={searchMode}
+            initialList={typeof router.query.list === "string" ? router.query.list : "moves"}
           />
         ) : (
         <>
         <SearchBox query={query} setQuery={setQuery} active={searchMode} marginBottom={18} />
+
+        {/* The same three tabs as the home view, with Matches selected:
+            this view IS the Matches tab (2026-12-07). */}
+        <div id="ms-tabs" style={{ marginBottom: 14, scrollMarginTop: 80 }}>
+          <SectionTabs active="matches" matched={matchedTotal || null} onSelect={k => (k === "matches" ? null : goHome(k).then(toTabs("ms-movers")))} />
+        </div>
 
         {/* Category tabs */}
         <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
@@ -1713,6 +1734,7 @@ export default function HouseEdge() {
               }}
             >
               {cat.label}
+              {homeData?.byCategory?.[key] != null && <span style={{ fontWeight: 400, opacity: 0.7 }}>{homeData.byCategory[key].toLocaleString("en-US")}</span>}
             </button>
           ))}
         </div>

@@ -12,7 +12,7 @@ const pct = x => `${Math.round(x * 1000) / 10}%`;
 
 // "NFL, college football and NBA" from the summary's display names.
 function sportsLine(names) {
-  const order = ["NFL", "College football", "NBA", "College basketball", "NHL", "MLB"], rank = x => (order.includes(x) ? order.indexOf(x) : 99);
+  const order = ["NFL", "College football", "NBA", "NHL", "Premier League", "Champions League", "MLS", "College basketball", "MLB"], rank = x => (order.includes(x) ? order.indexOf(x) : 99);
   const n = [...(names && names.length ? names : ["NFL", "College football"])].sort((a, b) => rank(a) - rank(b))
     .map(x => (x.startsWith("College") ? x.toLowerCase() : x));
   return n.length > 1 ? `${n.slice(0, -1).join(", ")} and ${n.at(-1)}` : n[0];
