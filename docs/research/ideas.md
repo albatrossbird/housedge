@@ -648,3 +648,12 @@ and EIA (fuel), Reclamation (Lake Mead), NOAA tides. Two ways in:
   new-business-filing lead lists (commoditised, $1.50-25 per thousand).
   Also: clean APIs of messy government data sold per use on marketplaces
   (Apify, AWS), and trading markets that settle on public data.
+- **Coin-flip rolling pot, real money (the user, 2026-12-08): set aside.**
+  $1 (+10c fee) a flip, losers feed the pot, a winner takes it. The maths
+  only works if the winner gets at most the pot (a "double the pot"
+  payout loses money every round); with the fee it is a raked game of
+  chance for cash, i.e. online gambling, unlicensed in most states,
+  refused by card processors (Stripe restricted list), and covered by
+  UIGEA for payments; California's 2026 sweepstakes ban closes the usual
+  workaround. A free-to-play, no-cash version is legal but has no clear
+  revenue.
