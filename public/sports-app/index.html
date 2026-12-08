@@ -595,9 +595,10 @@ const appLink = function appLink(u, st) {
     .replace(/^https:\/\/(?:www\.|sports\.)?(?:[a-z]{2}\.)?betmgm\.com\/([a-z]{2})\/(?!sportsapp\/)/, `https://www.${st}.betmgm.com/$1/sportsapp/`)
     .replace(/^https:\/\/sportsbook\.caesars\.com\/(?!us\/|ca\/)/, `https://sportsbook.caesars.com/us/${st}/bet/`)
     .replace(/^https:\/\/[a-z]{2}\.sportsbook\.fanduel\.com\//, "https://sportsbook.fanduel.com/")
-    .replace(/^https:\/\/www\.(?:[a-z]{2}\.)?bet365\.com\//, `https://www.${st}.bet365.com/`);
+    .replace(/^https:\/\/www\.(?:[a-z]{2}\.)?bet365\.com\//, `https://www.${st}.bet365.com/`)
+    .replace(/^https:\/\/(?:www|[a-z]{2})\.betrivers\.com\//, `https://${st}.betrivers.com/`);
 };
-const isSlip = u => /[?&]outcomes=|addToBetslip|sportsbookredirect\?(?:.*&)?bs=[^&]*~|addtobetslip|%2Fautofill%2F|\/autofill\/|betslip|betmgm\.com\/[a-z]{2}\/(sportsapp\/)?sports\?options=/i.test(u ?? "");
+const isSlip = u => /[?&]outcomes=|addToBetslip|sportsbookredirect\?(?:.*&)?bs=[^&]*~|addtobetslip|[?&]coupon=single(?:\||%7C)|%2Fautofill%2F|\/autofill\/|betslip|betmgm\.com\/[a-z]{2}\/(sportsapp\/)?sports\?options=/i.test(u ?? "");
 const trackProfit = function trackProfit(legs, outcomes) {
   const p = legs.reduce((s, l, i) => s + (outcomes[i] === "win" ? l.stake * (l.decNet - 1) : outcomes[i] === "loss" ? -l.stake : 0), 0);
   return Math.round(p * 100) / 100;

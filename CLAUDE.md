@@ -423,7 +423,7 @@ minutes as `{ scannedAt, rows, arbs }`.
     sends a yes/no `lowLimit` (cap of $250 or less) on rows, arbs and the
     sportsbook leg, which is passed, and the app's own `lowLimit()` reads it. Its lead tags are computed in the browser from public fields.
   - **Scanner facts, 2026-12-04:** bettable books are DraftKings, FanDuel,
-    BetMGM, Caesars, bet365, Fanatics (no links), Hard Rock, BetRivers, Bally
+    BetMGM, Caesars, bet365, Fanatics, Hard Rock, BetRivers, Bally
     Bet, plus Kalshi, Polymarket US, Novig and ProphetX; Pinnacle, Circa,
     Station, South Point, Wynn, Betr and the offshore books feed the fair
     price only and are never offered. Pregame only.
@@ -458,8 +458,15 @@ minutes as `{ scannedAt, rows, arbs }`.
     side; that changes the arb's legs and so starts a new episode, for
     every venue alike.
   - **State links are the app's own** (`appLink`, from the scanner's rules
-    of 2026-11-29): no state in what the scanner sends; with a state picked,
-    BetMGM, Caesars and bet365 get their state's app URL. The state and the
+    of 2026-11-29, BetRivers added 2026-12-08, board v42): no state in what
+    the scanner sends; with a state picked, BetMGM, Caesars, bet365 and
+    BetRivers (`www.betrivers.com` -> `<st>.betrivers.com`) get their
+    state's URL. Since 2026-12-08 every venue has a link: Caesars,
+    Fanatics (onelink), Bally Bet and BetRivers send bet-slip links, and an
+    alternate prop line with no id of its own links to the game page.
+    `safeLink` re-serialises a link through `new URL()`, which leaves these
+    byte-identical except that a RAW `"` becomes `%22` (same request). The
+    state and the
     app's settings live in localStorage (`evboard2`), said in the privacy
     page. `lib/stateLinks.js` went with the old page.
   - **The state follows a signed-in member (2026-12-07)**, in their own
