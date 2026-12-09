@@ -4,6 +4,7 @@
 // markup cannot quote a price Stripe does not charge.
 import { CATALOG } from "../lib/billing/plans.js";
 import { LEGAL } from "../lib/legal.js";
+import { COVERAGE } from "../lib/coverage.js";
 
 export const SITE = "https://marketslap.com";
 
@@ -38,7 +39,7 @@ export const application = () => ({
   url: `${SITE}/`,
   applicationCategory: "FinanceApplication",
   operatingSystem: "Any (web browser)",
-  description: "Sports arbitrage and +EV prices across US sportsbooks and the exchanges Kalshi, Polymarket US, Novig and ProphetX, after fees, rescanned every 3 minutes. Pregame only. For people 21 and over.",
+  description: `Sports arbitrage and +EV prices across ${COVERAGE}, including Kalshi, Polymarket US, Novig and ProphetX, after fees, rescanned every 3 minutes. Pregame only. For people 21 and over.`,
   offers: [
     { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
     { "@type": "Offer", name: `${CATALOG.pro.name} monthly`, price: usd(CATALOG.pro.amount), priceCurrency: "USD" },

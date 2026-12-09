@@ -2215,6 +2215,17 @@ read as second to the prediction markets. Now:
   same `qa()` the page renders).
 - No llms.txt: Google's May 2026 guide says AI search needs no special files.
 
+### Public wording: what the board covers (2026-12-09)
+
+**Never "every sports arb".** The board sees 9 US sportsbooks and 4
+exchanges, pregame, every 3 minutes, so arbs on other books, live, or
+between scans are not on it. Say "sports arbs and +EV prices across
+<COVERAGE>" or "every arb and +EV price the board finds". The venue lists
+and the count live once, in `lib/coverage.js`; landing, pricing, sign-up,
+FAQ, share card and structured data read them. Pricing said "17
+sportsbooks and exchanges" until then; the bettable count is 13 (the
+fair-price-only books are never offered).
+
 ### The account wall (`proxy.js`, 2026-12-02)
 
 **With `ACCOUNTS_MODE=on`, nothing is readable without an account**, free

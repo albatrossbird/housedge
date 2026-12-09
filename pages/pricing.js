@@ -14,6 +14,7 @@
 import { useEffect, useState } from "react";
 import AccountShell, { ACCENT, T, card } from "../components/AccountShell.js";
 import JsonLd, { application } from "../components/JsonLd.js";
+import { COVERAGE } from "../lib/coverage.js";
 import { CATALOG, dollars } from "../lib/billing/plans.js";
 import { FREE_EV_CAP, FREE_ARB_CAP } from "../lib/entitlements.js";
 
@@ -23,9 +24,9 @@ const arbCap = `+${Math.round(FREE_ARB_CAP * 1000) / 10}%`;
 const PLANS = [
   { id: "free", name: "Free", blurb: "See what MarketSlap finds.",
     features: ["Kalshi and Polymarket prices side by side, with search", `Sports +EV prices under ${cap}, with how picks like them have actually done`, `Sports arbs under ${arbCap}, and how many more are open`] },
-  { id: "pro", name: CATALOG.pro.name, blurb: "Every sports arb and +EV price.", month: "pro", year: "pro_year", trial: "trial", best: true, founding: true,
-    features: ["Every pregame arb we find across 17 sportsbooks and exchanges", "Returns after each venue's fees", "Stake calculator, with links that open the bet",
-      "Every +EV price, with quality flags and our published track record", "Filters for your books, start time and bet types",
+  { id: "pro", name: CATALOG.pro.name, blurb: "Every arb and +EV price the board finds.", month: "pro", year: "pro_year", trial: "trial", best: true, founding: true,
+    features: [`Every pregame arb the board finds across ${COVERAGE}`, "Returns after each venue's fees", "Stake calculator, with links that open the bet",
+      "Every +EV price the board finds, with quality flags and our published track record", "Filters for your books, start time and bet types",
       ["Email alerts on your own conditions", "Soon"], ["A free 1:1 onboarding call", "Yearly"]] },
 ];
 
@@ -138,12 +139,12 @@ export default function Pricing() {
   return (
     <AccountShell title="Pricing" wide active="pricing" index
       metaTitle={`Pricing: Free, or Pro at ${dollars(CATALOG.pro.amount)} a month · MarketSlap`}
-      description={`Free shows small arbs and +EV prices. Pro shows every sports arb and +EV price for ${dollars(CATALOG.pro.amount)} a month or ${dollars(CATALOG.pro_year.amount)} a year, with a ${dollars(CATALOG.trial.amount)} ${CATALOG.trial.trialDays}-day trial and a ${dollars(CATALOG.pass.amount)} day pass.`}
+      description={`Free shows small arbs and +EV prices. Pro shows every arb and +EV price the board finds, for ${dollars(CATALOG.pro.amount)} a month or ${dollars(CATALOG.pro_year.amount)} a year, with a ${dollars(CATALOG.trial.amount)} ${CATALOG.trial.trialDays}-day trial and a ${dollars(CATALOG.pass.amount)} day pass.`}
       head={<JsonLd data={application()} />}>
       <div style={{ textAlign: "center", maxWidth: 620, margin: "8px auto 22px", display: "grid", gap: 10, justifyItems: "center" }}>
         <h1 style={{ font: `800 clamp(28px, 6vw, 38px)/1.1 ${T.display}`, letterSpacing: "-0.02em", margin: 0 }}>Pricing</h1>
         <p style={{ color: T.muted, fontSize: 16, margin: 0, lineHeight: 1.5 }}>
-          Prediction-market comparison stays free. Pro unlocks every sports arb and +EV price. Cancel anytime.
+          Prediction-market comparison stays free. Pro unlocks every arb and +EV price the board finds. Cancel anytime.
         </p>
         {open && me?.billing?.test && <p style={{ ...tag(T.warnSoft, T.warn), fontSize: 13, fontWeight: 650, letterSpacing: 0, padding: "8px 14px", whiteSpace: "normal", margin: 0 }}>Test mode: pay with card 4242 4242 4242 4242, any future date and any CVC. No real money moves.</p>}
         <div role="group" aria-label="Billing period" style={{ display: "inline-flex", background: T.raised, borderRadius: 12, padding: 3, gap: 2, marginTop: 4 }}>

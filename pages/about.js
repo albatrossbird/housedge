@@ -103,7 +103,7 @@ export default function About() {
           points={[
             ["Biggest moves", "are markets whose price moved most over about a day, with at least $5,000 traded, leaving out markets about to settle."],
             ["Most traded", "ranks markets by money traded over about a day. Each venue reports volume its own way, so venues are never added together."],
-            ["Search", "covers every market on Kalshi and Polymarket, matched or not. \"Only on Kalshi\" is an answer too."],
+            ["Search", "covers the Kalshi and Polymarket markets we store, matched or not. \"Only on Kalshi\" is an answer too."],
           ]}
         >
           What happened across Kalshi, Polymarket US and Polymarket's global site over the last day, updated every 15

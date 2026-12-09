@@ -949,7 +949,7 @@ function SearchBox({ query, setQuery, active, marginBottom }) {
         value={query}
         onChange={e => setQuery(e.target.value)}
         onKeyDown={e => { if (e.key === "Escape") setQuery(""); }}
-        placeholder="Search every market on Kalshi and Polymarket…"
+        placeholder="Search Kalshi and Polymarket markets…"
         aria-label="Search markets"
         style={{
           width: "100%", boxSizing: "border-box",
