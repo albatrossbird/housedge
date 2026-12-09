@@ -23,6 +23,7 @@
 // app changes under it, the build fails naming the edit, rather than
 // shipping a page with a piece silently missing.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { HELP } from "../lib/legal.js";
 
 const src = process.argv[2];
 if (!src) { console.error("usage: node scripts/build-sports-app.mjs <board.html>"); process.exit(2); }
@@ -66,7 +67,7 @@ once("tracker sign-in banner", '<p class="banner" id="tnodb" hidden>', '<p class
 
 // ---- Footer on every view
 once("footer", "  </section>\n</main>",
-  `  </section>\n  <footer class="sitefoot"><p>Information only, not betting advice. Prices move between scans, so check the venue before you bet, and only bet where it is legal for you.</p><p><a href="/about">About</a> · <a href="/faq">FAQ</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p></footer>\n</main>`);
+  `  </section>\n  <footer class="sitefoot"><p>Information only, not betting advice. Prices move between scans, so check the venue before you bet, and only bet where it is legal for you.</p><p>${HELP.minAge}+ only. Gambling problem? Call or text <a href="${HELP.tel}" style="white-space:nowrap"><b>${HELP.phone}</b></a> <span style="white-space:nowrap">(${HELP.digits})</span>.</p><p><a href="/about">About</a> · <a href="/faq">FAQ</a> · <a href="/contact">Contact</a> · <a href="/responsible-gambling">Responsible gambling</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p></footer>\n</main>`);
 
 // ---- Reading the board: replace the app's data.json poll
 // The app's own loop (2026-12-07): one timer (pollT), every 30 seconds,

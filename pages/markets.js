@@ -11,6 +11,7 @@ import { legsForUsView } from "../lib/venueDisplay.js";
 import Head from "next/head";
 import { THEME_CSS } from "../components/AccountShell.js";
 import SiteHeader, { MenuHeading, MenuLink, SiteFooter } from "../components/SiteHeader.js";
+import { HELP } from "../lib/legal.js";
 import Movers, { SectionTabs } from "../components/Movers.js";
 
 // Brand palette, sampled from the MarketSlap logo artwork rather than
@@ -2047,8 +2048,13 @@ export default function HouseEdge() {
             Information only, not financial or betting advice. Prices come from a scheduled read
             and can be out of date — always check the venue before you trade.
           </p>
+          <p style={{ margin: "4px 0 0" }}>
+            {HELP.minAge}+ only. Gambling problem? Call or text{" "}
+            <a href={HELP.tel} style={{ color: "inherit", fontWeight: 650 }}>{HELP.phone}</a> <span style={{ whiteSpace: "nowrap" }}>({HELP.digits})</span>.
+          </p>
           <p style={{ margin: "8px 0 0" }}>
             © {new Date().getFullYear()} MarketSlap ·{" "}
+            <a href="/responsible-gambling" style={{ color: "inherit" }}>Responsible gambling</a> ·{" "}
             <a href="/terms" style={{ color: "inherit" }}>Terms</a> ·{" "}
             <a href="/privacy" style={{ color: "inherit" }}>Privacy</a>
           </p>

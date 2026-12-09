@@ -34,7 +34,7 @@ const qa = sports => [
   ["How does MarketSlap compare with other tools?",
     `Most arb and +EV tools are built for speed: they rescan in seconds, cover live betting, and often cost $80 to $200 or more a month for arbs. MarketSlap does less on purpose: pregame only, rescanned every 3 minutes, on one simple board with one plan, for ${dollars(CATALOG.pro.amount)} a month.`],
   ["Can I use this where sports betting is not legal?",
-    "No. Only bet where it is legal for you and you are of age. MarketSlap shows prices; it does not take bets or hold money."],
+    "No. MarketSlap is for people 21 and over, and you should only bet where it is legal for you. MarketSlap shows prices; it does not take bets or hold money."],
   ["Will a sportsbook limit me?",
     "It can. Sportsbooks limit accounts that win, especially on player props, and can void a bet they call an obvious error. No one can see your own account's limit but the book, so check the full stake is accepted before you bet the other side."],
   ["What is the Prediction markets tab?",

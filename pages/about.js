@@ -1,12 +1,13 @@
 // About MarketSlap. Built on the scanner session's description of the board
 // (2026-12-04), with what the site does not do taken out: no "lock in a
 // profit", propLimit is never passed (lowLimit, a yes/no, is),
-// and the legal age as the state's rather than a flat 21 (Terms say 18+).
+// and a flat 21+ age (2026-12-09: 21 is the age at most sportsbooks and the
+// age the ad platforms are targeted at).
 // Arbs and +EV sit side by side as equals, and Prediction markets has the
 // same shape (two cards), so the two parts of the site read as one.
 import LegalPage, { h2, p, li } from "../components/LegalPage.js";
 import { T, card } from "../components/AccountShell.js";
-import { LEGAL } from "../lib/legal.js";
+import { LEGAL, HELP } from "../lib/legal.js";
 
 const ul = { paddingLeft: 18, margin: "8px 0 0" };
 const small = { ...li, fontSize: 14, lineHeight: 1.55 };
@@ -114,8 +115,9 @@ export default function About() {
       <p style={p}>
         Prices change all the time, so check the price and the stake on the bet slip before you place a bet. MarketSlap is
         information, not advice, and no profit is guaranteed. MarketSlap is not affiliated with, endorsed by or operated by any
-        venue shown. Only bet where sports betting is legal for you and you are of legal age (21 in most states). If gambling
-        stops being fun, call <a href="tel:18004262537">1-800-GAMBLER</a>.
+        venue shown. MarketSlap is for people {HELP.minAge} and over; only bet where sports betting is legal for you. If gambling
+        stops being fun, call or text <a href={HELP.tel} style={{ whiteSpace: "nowrap" }}>{HELP.phone}</a> <span style={{ whiteSpace: "nowrap" }}>({HELP.digits})</span>, or see{" "}
+        <a href="/responsible-gambling">responsible gambling</a>.
       </p>
 
       <h2 style={h2}>Who we are</h2>
