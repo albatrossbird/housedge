@@ -4,7 +4,7 @@ import { LEGAL } from "../lib/legal.js";
 
 export default function Contact() {
   return (
-    <LegalPage title="Contact" active="contact" effective={false} description="How to reach MarketSlap.">
+    <LegalPage title="Contact" active="contact" effective={false} description="How to reach MarketSlap: email support for questions, corrections, billing and account help.">
       <p style={p}>
         Email <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>. A person reads every message.
       </p>

@@ -2196,6 +2196,25 @@ read as second to the prediction markets. Now:
   `lib/billing/plans.js` and the free caps from `lib/entitlements.js`, so it
   cannot quote a number the site does not charge or show.
 
+### Search engines and AI search (2026-12-09)
+
+- **What crawlers can read is the signed-out site**: `/` (the landing,
+  `/welcome` rewritten there), Pricing, FAQ, About, Responsible gambling,
+  Contact, Terms and Privacy. `public/sitemap.xml` lists exactly those; add a
+  page there when one becomes public. The board, markets and fees are walled.
+- **`public/robots.txt`** lets every crawler in (search and AI search alike)
+  except `/api/`, `/account` and `/auth/`, with `/api/board-summary` allowed
+  because the landing page renders its live counts from it.
+- **One address per page**: `_app.js` writes `<link rel="canonical">` and
+  `og:url` from the path, and `/welcome` names `/` as its own.
+- **Titles and descriptions per page**: `LegalPage` and `AccountShell` take
+  `metaTitle`, `description` and `head`; Pricing is indexed (`index`).
+- **Structured data** (`components/JsonLd.js`): Organization, WebSite and
+  WebApplication on the landing, WebApplication with offers on Pricing
+  (prices read from `lib/billing/plans.js`), FAQPage on the FAQ (from the
+  same `qa()` the page renders).
+- No llms.txt: Google's May 2026 guide says AI search needs no special files.
+
 ### The account wall (`proxy.js`, 2026-12-02)
 
 **With `ACCOUNTS_MODE=on`, nothing is readable without an account**, free

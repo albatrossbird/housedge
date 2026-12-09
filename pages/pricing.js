@@ -13,6 +13,7 @@
 // checkout would bill twice).
 import { useEffect, useState } from "react";
 import AccountShell, { ACCENT, T, card } from "../components/AccountShell.js";
+import JsonLd, { application } from "../components/JsonLd.js";
 import { CATALOG, dollars } from "../lib/billing/plans.js";
 import { FREE_EV_CAP, FREE_ARB_CAP } from "../lib/entitlements.js";
 
@@ -135,7 +136,10 @@ export default function Pricing() {
     background: on ? T.surface : "transparent", color: on ? T.text : T.muted, boxShadow: on ? T.shadow : "none" });
 
   return (
-    <AccountShell title="Pricing" wide active="pricing">
+    <AccountShell title="Pricing" wide active="pricing" index
+      metaTitle={`Pricing: Free, or Pro at ${dollars(CATALOG.pro.amount)} a month · MarketSlap`}
+      description={`Free shows small arbs and +EV prices. Pro shows every sports arb and +EV price for ${dollars(CATALOG.pro.amount)} a month or ${dollars(CATALOG.pro_year.amount)} a year, with a ${dollars(CATALOG.trial.amount)} ${CATALOG.trial.trialDays}-day trial and a ${dollars(CATALOG.pass.amount)} day pass.`}
+      head={<JsonLd data={application()} />}>
       <div style={{ textAlign: "center", maxWidth: 620, margin: "8px auto 22px", display: "grid", gap: 10, justifyItems: "center" }}>
         <h1 style={{ font: `800 clamp(28px, 6vw, 38px)/1.1 ${T.display}`, letterSpacing: "-0.02em", margin: 0 }}>Pricing</h1>
         <p style={{ color: T.muted, fontSize: 16, margin: 0, lineHeight: 1.5 }}>

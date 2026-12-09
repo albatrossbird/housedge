@@ -60,12 +60,14 @@ export function ShellHeader({ width = 1080, active = null }) {
   return <SiteHeader width={width} active={active} />;
 }
 
-export default function AccountShell({ title, children, wide = false, index = false, active = null }) {
+export default function AccountShell({ title, children, wide = false, index = false, active = null, metaTitle = null, description = null, head = null }) {
   return (
     <div className="ms-page" style={{ minHeight: "100vh", background: T.bg, fontFamily: T.ui, color: T.text, fontSize: 15, lineHeight: 1.4 }}>
       <Head>
-        <title>{`${title} · MarketSlap`}</title>
+        <title>{metaTitle || `${title} · MarketSlap`}</title>
+        {description && <meta name="description" content={description} />}
         {!index && <meta name="robots" content="noindex" />}
+        {head}
         <meta name="theme-color" content="#0a0c11" media="(prefers-color-scheme: dark)" />
         <meta name="theme-color" content="#f2f3f6" media="(prefers-color-scheme: light)" />
       </Head>

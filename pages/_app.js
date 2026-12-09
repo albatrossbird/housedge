@@ -17,8 +17,17 @@ function useReferral() {
   }, [router.isReady]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+// One address per page for search engines. "/" serves the signed-out
+// landing (/welcome) through a rewrite, so /welcome names "/" as its own.
+function canonicalPath(asPath) {
+  const path = (asPath || "/").split(/[?#]/)[0] || "/";
+  return path === "/welcome" ? "/" : path;
+}
+
 export default function App({ Component, pageProps }) {
   useReferral();
+  const router = useRouter();
+  const canonical = `https://marketslap.com${canonicalPath(router.asPath)}`;
   return (
     <>
       <Head>
@@ -63,7 +72,8 @@ export default function App({ Component, pageProps }) {
         <meta name="twitter:image" content="https://marketslap.com/og-sports.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:url" content="https://marketslap.com/" />
+        <meta property="og:url" content={canonical} key="og:url" />
+        <link rel="canonical" href={canonical} key="canonical" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="MarketSlap" />
         <meta name="twitter:card" content="summary_large_image" />
