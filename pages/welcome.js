@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { THEME_CSS, T, ACCENT, card } from "../components/AccountShell.js";
 import SiteHeader, { SiteFooter } from "../components/SiteHeader.js";
 import JsonLd, { organization, website, application } from "../components/JsonLd.js";
-import { COVERAGE } from "../lib/coverage.js";
+import { COVERAGE, TAGLINE } from "../lib/coverage.js";
 import { FREE_ARB_CAP, FREE_EV_CAP } from "../lib/entitlements.js";
 
 const pct = x => `${Math.round(x * 1000) / 10}%`;
@@ -83,8 +83,8 @@ export default function Welcome() {
   return (
     <div className="ms-page" style={{ minHeight: "100vh", background: T.bg, fontFamily: T.ui, color: T.text }}>
       <Head>
-        <title>MarketSlap: sports arbitrage and +EV betting tool, after fees</title>
-        <meta name="description" content={`Sports arbs and +EV prices across ${COVERAGE}, including DraftKings, FanDuel, BetMGM, Caesars, bet365, Kalshi, Polymarket US, Novig and ProphetX. After fees, pregame, rescanned every 3 minutes. 21+.`} />
+        <title>MarketSlap: odds that slap. Sports arbitrage and +EV across sportsbooks and prediction markets</title>
+        <meta name="description" content={`Odds that slap. Arbs and +EV prices across ${COVERAGE}, including DraftKings, FanDuel, BetMGM, Caesars, bet365, Kalshi, Polymarket US, Novig and ProphetX. After fees, pregame, rescanned every 3 minutes. 21+.`} />
       </Head>
       <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
       <JsonLd data={organization()} />
@@ -95,10 +95,10 @@ export default function Welcome() {
       <main style={{ maxWidth: 1000, margin: "0 auto", padding: "32px max(16px, env(safe-area-inset-left, 0px)) 24px" }}>
         <section style={{ maxWidth: 680, marginBottom: 26 }}>
           <h1 style={{ font: "800 clamp(28px, 7vw, 42px)/1.08 var(--display)", letterSpacing: "-0.025em", margin: "0 0 12px" }}>
-            Sports arbs and +EV prices, after fees.
+            {TAGLINE}
           </h1>
           <p style={{ margin: "0 0 14px", fontSize: 17, lineHeight: 1.5, color: T.muted }}>
-            DraftKings, FanDuel, BetMGM, Caesars, bet365 and more, against Kalshi, Polymarket US, Novig and ProphetX. Compared line by line, rescanned every 3 minutes.
+            Arbs and +EV prices across {COVERAGE}, after fees. DraftKings, FanDuel, BetMGM, Caesars, bet365 and more, against Kalshi, Polymarket US, Novig and ProphetX, rescanned every 3 minutes.
           </p>
           {counts && (
             <p style={{ margin: "0 0 18px", fontSize: 14, display: "flex", gap: 8, alignItems: "baseline" }}>

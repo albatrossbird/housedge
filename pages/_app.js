@@ -43,7 +43,7 @@ export default function App({ Component, pageProps }) {
 
         {/* There was no <title> in the app at all, so the browser tab
             rendered the bare URL and a bookmark saved as the hostname. */}
-        <title>MarketSlap: sports arbitrage, +EV and prediction markets</title>
+        <title>MarketSlap: odds that slap</title>
         <meta
           name="description"
           content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, plus prediction markets compared."
@@ -62,10 +62,10 @@ export default function App({ Component, pageProps }) {
             bare URL without these, which wastes the impression. og:image
             must be an ABSOLUTE url — crawlers do not resolve relative
             paths against the page. */}
-        <meta property="og:title" content="MarketSlap: sports arbitrage, +EV and prediction markets" />
+        <meta property="og:title" content="MarketSlap: odds that slap" />
         <meta
           property="og:description"
-          content={`Sports arbs and +EV prices across ${COVERAGE}, after fees, rescanned every 3 minutes. Plus prediction markets compared.`}
+          content={`Arbs and +EV prices across ${COVERAGE}, after fees, rescanned every 3 minutes.`}
         />
         {/* A NEW file name, not og.png overwritten: iMessage, X and Slack cache
             a preview by the image URL, so the old card would keep showing. */}
