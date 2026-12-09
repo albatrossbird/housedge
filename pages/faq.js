@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import LegalPage, { h2, p } from "../components/LegalPage.js";
 import JsonLd, { faqPage } from "../components/JsonLd.js";
+import { SPORTSBOOKS, EXCHANGES, list } from "../lib/coverage.js";
 import { CATALOG, dollars } from "../lib/billing/plans.js";
 import { FREE_ARB_CAP, FREE_EV_CAP } from "../lib/entitlements.js";
 import { LEGAL } from "../lib/legal.js";
@@ -25,11 +26,11 @@ const qa = sports => [
   ["What is +EV?",
     "A price better than the fair price, which we work out from the sportsbooks with their margin removed. It is a long-run idea, not a sure thing: any single bet can lose, and our own published record shows exchange picks losing after fees. The board's Learn tab has the full history."],
   ["Which venues do you cover?",
-    `The exchanges Kalshi, Polymarket US, Novig and ProphetX, and US sportsbooks: DraftKings, FanDuel, BetMGM, Caesars, bet365 and 4 others (Fanatics, Hard Rock, BetRivers and Bally Bet). Sports right now: ${sportsLine(sports)}. Turn on only the books you have accounts with.`],
+    `${EXCHANGES.length} exchanges (${list(EXCHANGES)}) and ${SPORTSBOOKS.length} US sportsbooks (${list(SPORTSBOOKS)}), pregame only. Sports right now: ${sportsLine(sports)}. Turn on only the books you have accounts with.`],
   ["Why pregame only, and why every 3 minutes?",
     "The board covers games before they start and is rescanned every 3 minutes; it shows when the last scan ran. Pregame arbs often stay open for minutes or hours, so there is time to place both sides with care. Live arbs close in seconds, one side can be repriced or rejected before you finish, and many come from one book's price lagging the game, which books tend to void as an obvious error and are quick to limit accounts for. Pregame is not limit-proof: any account that keeps winning can be limited. Prices can still move between scans, so check the price in the venue's app, and on an arb bet the exchange side first and confirm it filled."],
   ["What does Free include, and what is Pro?",
-    `Free shows arbs under ${pct(FREE_ARB_CAP)} and +EV prices under ${pct(FREE_EV_CAP)}, and counts the rest so you can see what is there. Pro shows every arb and every +EV price, for ${dollars(CATALOG.pro.amount)} a month or ${dollars(CATALOG.pro_year.amount)} a year. There is also a ${dollars(CATALOG.pass.amount)} day pass, and a ${dollars(CATALOG.trial.amount)} trial: ${CATALOG.trial.trialDays} days of Pro that becomes Pro monthly unless you cancel first.`],
+    `Free shows arbs under ${pct(FREE_ARB_CAP)} and +EV prices under ${pct(FREE_EV_CAP)}, and counts the rest so you can see what is there. Pro shows every arb and +EV price the board finds, for ${dollars(CATALOG.pro.amount)} a month or ${dollars(CATALOG.pro_year.amount)} a year. There is also a ${dollars(CATALOG.pass.amount)} day pass, and a ${dollars(CATALOG.trial.amount)} trial: ${CATALOG.trial.trialDays} days of Pro that becomes Pro monthly unless you cancel first.`],
   ["How do I cancel?",
     "From your account page: Manage billing, then cancel. No email or phone call needed. You keep Pro until the end of the period you paid for."],
   ["How does MarketSlap compare with other tools?",
