@@ -1,0 +1,10 @@
+# MarketSlap. Search engines and AI search crawlers are welcome on the public
+# pages. Accounts, sign-in and the APIs are not pages; the one API a public
+# page reads (the live counts on the home page) is allowed so it renders.
+User-agent: *
+Allow: /api/board-summary
+Disallow: /api/
+Disallow: /account
+Disallow: /auth/
+
+Sitemap: https://marketslap.com/sitemap.xml

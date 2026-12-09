@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The public pages only. The board, prediction markets and fees sit behind
+     the sign-up wall, so listing them would send crawlers to /signup. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://marketslap.com/</loc></url>
+  <url><loc>https://marketslap.com/pricing</loc></url>
+  <url><loc>https://marketslap.com/faq</loc></url>
+  <url><loc>https://marketslap.com/about</loc></url>
+  <url><loc>https://marketslap.com/responsible-gambling</loc></url>
+  <url><loc>https://marketslap.com/contact</loc></url>
+  <url><loc>https://marketslap.com/terms</loc></url>
+  <url><loc>https://marketslap.com/privacy</loc></url>
+</urlset>

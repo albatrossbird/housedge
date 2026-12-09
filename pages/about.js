@@ -26,7 +26,7 @@ function Kind({ title, children, points }) {
 
 export default function About() {
   return (
-    <LegalPage title="About MarketSlap" active="about" effective={false} description="What MarketSlap shows: sports arbitrage and +EV prices across the sportsbooks and exchanges, after fees.">
+    <LegalPage title="About MarketSlap" active="about" effective={false} metaTitle="About MarketSlap: sports arbitrage and +EV prices after fees" description="What MarketSlap shows: sports arbitrage and +EV prices across the sportsbooks and exchanges, after fees.">
       <p style={{ ...p, fontSize: 16.5, lineHeight: 1.6 }}>
         MarketSlap compares the same market across venues, with each venue's fees taken off. It has two parts: <b>Sports</b>, across the sportsbooks and sports exchanges, and <b>Prediction
         markets</b>, across Kalshi and Polymarket.

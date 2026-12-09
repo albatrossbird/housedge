@@ -10,6 +10,7 @@ import Head from "next/head";
 import { useEffect, useState } from "react";
 import { THEME_CSS, T, ACCENT, card } from "../components/AccountShell.js";
 import SiteHeader, { SiteFooter } from "../components/SiteHeader.js";
+import JsonLd, { organization, website, application } from "../components/JsonLd.js";
 import { FREE_ARB_CAP, FREE_EV_CAP } from "../lib/entitlements.js";
 
 const pct = x => `${Math.round(x * 1000) / 10}%`;
@@ -81,10 +82,13 @@ export default function Welcome() {
   return (
     <div className="ms-page" style={{ minHeight: "100vh", background: T.bg, fontFamily: T.ui, color: T.text }}>
       <Head>
-        <title>MarketSlap: sports arbitrage and +EV</title>
-        <meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, rescanned every 3 minutes." />
+        <title>MarketSlap: sports arbitrage and +EV betting tool, after fees</title>
+        <meta name="description" content="Every sports arb and +EV price across DraftKings, FanDuel, BetMGM, Caesars, bet365, Kalshi, Polymarket US, Novig and ProphetX, after fees, rescanned every 3 minutes. 21+." />
       </Head>
       <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
+      <JsonLd data={organization()} />
+      <JsonLd data={website()} />
+      <JsonLd data={application()} />
       <SiteHeader active="sports" width={1000} />
 
       <main style={{ maxWidth: 1000, margin: "0 auto", padding: "32px max(16px, env(safe-area-inset-left, 0px)) 24px" }}>

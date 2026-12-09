@@ -4,6 +4,7 @@
 // (/api/board-summary), so NBA appears here the day the scanner turns it on.
 import { useEffect, useState } from "react";
 import LegalPage, { h2, p } from "../components/LegalPage.js";
+import JsonLd, { faqPage } from "../components/JsonLd.js";
 import { CATALOG, dollars } from "../lib/billing/plans.js";
 import { FREE_ARB_CAP, FREE_EV_CAP } from "../lib/entitlements.js";
 import { LEGAL } from "../lib/legal.js";
@@ -47,7 +48,9 @@ export default function Faq() {
     fetch("/api/board-summary").then(r => (r.ok ? r.json() : null)).then(d => d && Array.isArray(d.sports) && d.sports.length && setSports(d.sports)).catch(() => {});
   }, []);
   return (
-    <LegalPage title="FAQ" active="faq" effective={false} description="Arbs, +EV, venues, plans and cancelling, answered.">
+    <LegalPage title="FAQ" active="faq" effective={false} metaTitle="Sports arbitrage and +EV betting FAQ · MarketSlap"
+      description="What an arb and +EV are, which sportsbooks and exchanges are covered, what Free and Pro include, how to cancel, and whether books limit you."
+      head={<JsonLd data={faqPage(qa(sports))} />}>
       {qa(sports).map(([q, a]) => (
         <section key={q}>
           <h2 style={h2}>{q}</h2>

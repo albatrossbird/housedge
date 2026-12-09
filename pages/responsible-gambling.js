@@ -16,7 +16,7 @@ const a = { color: "var(--accent)" };
 
 export default function ResponsibleGambling() {
   return (
-    <LegalPage title="Responsible gambling" active={null} effective={false}
+    <LegalPage title="Responsible gambling" active={null} effective={false} metaTitle={`Responsible gambling: help, limits and ${HELP.phone} · MarketSlap`}
       description={`Help with problem gambling: call or text ${HELP.phone}, free, 24/7. How to set limits and self-exclude. MarketSlap is ${HELP.minAge}+ only.`}>
       <p style={p}>
         MarketSlap shows prices. It does not take bets or hold money. But everything on it is about betting, so this page is about
