@@ -2220,8 +2220,10 @@ read as second to the prediction markets. Now:
 **Never "every sports arb".** The board sees 9 US sportsbooks and 4
 exchanges, pregame, every 3 minutes, so arbs on other books, live, or
 between scans are not on it. Say "sports arbs and +EV prices across
-<COVERAGE>" or "every arb and +EV price the board finds". The venue lists
-and the count live once, in `lib/coverage.js`; landing, pricing, sign-up,
+<COVERAGE>" or "every arb and +EV price the board finds". **No venue
+counts in public copy** (owner, 2026-12-09): `COVERAGE` is "sportsbooks and
+prediction markets", and the tagline is **"Odds that slap."** (`TAGLINE`).
+The venue lists live once, in `lib/coverage.js`; landing, pricing, sign-up,
 FAQ, share card and structured data read them. Pricing said "17
 sportsbooks and exchanges" until then; the bettable count is 13 (the
 fair-price-only books are never offered).
