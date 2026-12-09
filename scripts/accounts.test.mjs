@@ -189,7 +189,7 @@ ok(res.statusCode === 200 && res.body.rows.length === 1 && S.profiles.some(p => 
 // sign-in by email
 reset();
 res = await run(send, { method: "POST", body: { email: "new@x.com" } });
-ok(res.statusCode === 400 && /18/.test(res.body.error), "no link without the 18+ confirmation");
+ok(res.statusCode === 400 && /21/.test(res.body.error), "no link without the 21+ confirmation");
 res = await run(send, { method: "POST", body: { email: "new@x.com", agree: true }, origin: "https://evil.com" });
 ok(res.statusCode === 403, "a cross-site POST is refused");
 res = await run(send, { method: "POST", body: { email: "New@X.com", agree: true }, cookies: { ms_ref: "CREATOR" }, origin: "https://marketslap.com" });

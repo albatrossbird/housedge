@@ -2,7 +2,7 @@
 // around what the site actually does (lib/legal.js holds the facts). Have a
 // lawyer review it before paid plans launch.
 import LegalPage, { h2, p, li } from "../components/LegalPage.js";
-import { LEGAL, stateName } from "../lib/legal.js";
+import { LEGAL, stateName, HELP } from "../lib/legal.js";
 
 export default function Terms() {
   const E = LEGAL.entity;
@@ -16,7 +16,7 @@ export default function Terms() {
 
       <h2 style={h2}>1. Who can use MarketSlap</h2>
       <p style={p}>
-        You must be at least 18 years old. You are responsible for knowing and following the laws that apply to you,
+        You must be at least 21 years old. You are responsible for knowing and following the laws that apply to you,
         including any rules about where and whether you may trade or bet on the venues we show. The Service is not offered
         anywhere it would be unlawful to offer it.
       </p>
@@ -77,7 +77,7 @@ export default function Terms() {
       <p style={p}>
         If we invite you to refer others, the commission terms we agree with you apply alongside these terms. Referrers
         must clearly disclose that they are paid, must not promise or imply guaranteed profits, and must not target anyone
-        under 18. We may withhold or reverse commissions for refunded or charged-back payments, self-referrals, or misleading
+        under 21. We may withhold or reverse commissions for refunded or charged-back payments, self-referrals, or misleading
         promotion. Customers who arrive through a referral pay the same price as everyone else unless an offer says otherwise.
       </p>
 
@@ -139,8 +139,8 @@ export default function Terms() {
         {E} · <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>
       </p>
       <p style={p}>
-        If gambling is causing problems for you or someone you know, free and confidential help is available at
-        1-800-GAMBLER.
+        If gambling is causing problems for you or someone you know, free help is available 24/7: call or text{" "}
+        {HELP.phone} ({HELP.digits}), the {HELP.name}. See also <a href="/responsible-gambling">responsible gambling</a>.
       </p>
     </LegalPage>
   );

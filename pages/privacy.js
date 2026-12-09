@@ -19,7 +19,7 @@ export default function Privacy() {
       <h2 style={h2}>1. What we collect</h2>
       <ul style={ul}>
         <li style={li}><b>Account details:</b> your email address. If you sign in with Google, we receive your email address and basic profile details from Google; we do not receive your Google password.</li>
-        <li style={li}><b>Your agreement:</b> when you confirmed you are 18 or older and accepted our terms.</li>
+        <li style={li}><b>Your agreement:</b> when you confirmed you are 21 or older and accepted our terms.</li>
         <li style={li}><b>Plan and billing status:</b> which plan you hold, until when, an identifier for your customer record at Stripe, and a record of each payment (amount, date and any refund). Stripe handles your card details; we never see or store your full card number.</li>
         <li style={li}><b>Referral:</b> if you arrived through a referral link, the referral code that brought you.</li>
         <li style={li}><b>Technical information:</b> like most websites, our hosting and database providers log requests, including IP address, browser type and the pages requested, to run and secure the Service.</li>
@@ -100,7 +100,7 @@ export default function Privacy() {
 
       <h2 style={h2}>8. Age</h2>
       <p style={p}>
-        The Service is for people 18 and older. We do not knowingly collect information from anyone under 18; if we learn
+        The Service is for people 21 and older. We do not knowingly collect information from anyone under 21; if we learn
         that we have, we will delete it.
       </p>
 

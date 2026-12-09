@@ -538,8 +538,20 @@ are in [`docs/accounts-setup.md`](docs/accounts-setup.md); the migration is
 - **The page is `/signup`** (`/signin` redirects there), and the same
   buttons log a returning user in.
 - **Age and terms are agreed by pressing the button.** A line under the
-  buttons says "By continuing, you confirm you are 18 or older and agree to
-  the Terms and Privacy Policy".
+  buttons says "By continuing, you confirm you are 21 or older and agree to
+  the Terms and Privacy Policy". **21+ since 2026-12-09** (was 18+): the
+  sportsbooks' age in most states and what ads are targeted at. The stored
+  field keeps its old name, `agreed_18_at`: it is data, renaming it buys
+  nothing. Members who signed up before agreed to 18+.
+- **Responsible gambling (2026-12-09):** `/responsible-gambling`, and every
+  footer (`SiteFooter`, the board app's, the markets and fees pages) says
+  21+ and gives the helpline. The helpline facts live in `HELP` in
+  `lib/legal.js`. **It is 1-800-MY-RESET (1-800-697-3738), not
+  1-800-GAMBLER:** a New Jersey court ended the national council's use of
+  1-800-GAMBLER in 2025 (the NJ council keeps it), and NCPG launched
+  1-800-MY-RESET in 2026. NCPG's site refuses automated fetches, so check
+  its chat and help-by-state links by hand. Google's certification and
+  Meta's gambling authorization both look for this page.
   - A betting-age checkbox above the buttons made the page read like a
     gambling site, so it was dropped.
   - The server still refuses a request without `agree` and stores when it

@@ -13,7 +13,7 @@ import { useRouter } from "next/router";
 import AccountShell, { ACCENT, T, input, primary, secondary } from "../components/AccountShell.js";
 import { safeNext } from "../lib/auth/config.js";
 
-const ERRORS = { agree: "You must be 18 or older to use MarketSlap." };
+const ERRORS = { agree: "You must be 21 or older to use MarketSlap." };
 
 async function post(url, body) {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -94,7 +94,7 @@ export default function SignUp() {
             <button type="submit" disabled={busy} style={{ ...primary, marginTop: 10, opacity: busy ? 0.6 : 1 }}>{busy ? "Sending…" : "Continue with email"}</button>
           </form>
           <p style={{ margin: "18px 0 0", fontSize: 12, lineHeight: 1.5, color: T.muted, textAlign: "center" }}>
-            By continuing, you confirm you are 18 or older and agree to the <a href="/terms" style={link}>Terms</a> and <a href="/privacy" style={link}>Privacy Policy</a>.
+            By continuing, you confirm you are 21 or older and agree to the <a href="/terms" style={link}>Terms</a> and <a href="/privacy" style={link}>Privacy Policy</a>.
           </p>
         </>
       ) : (

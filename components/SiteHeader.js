@@ -13,6 +13,7 @@
 // (the markets page lists its categories); `children` render inside the
 // sticky bar, under it (the markets page's pinned card).
 import { useEffect, useState } from "react";
+import { HELP } from "../lib/legal.js";
 import { T, ACCENT } from "./AccountShell.js";
 
 const CSS = `
@@ -108,14 +109,18 @@ export default function SiteHeader({ active = null, width = 1080, menuExtra = nu
 // The footer every page of ours ends with.
 export function SiteFooter({ width = 1080 }) {
   const a = { color: "inherit" };
+  const help = { color: "inherit", fontWeight: 650 };
   return (
     <footer style={{ maxWidth: width, margin: "0 auto", padding: "8px max(16px, env(safe-area-inset-left, 0px)) 36px", fontSize: 12, lineHeight: 1.6, color: T.muted }}>
       <p style={{ margin: "0 0 4px" }}>
         Information only, not betting or investment advice. Prices move between scans, so check the venue before you trade, and only bet where it is legal for you.
         MarketSlap is not affiliated with Kalshi, Polymarket or any sportsbook.
       </p>
+      <p style={{ margin: "0 0 4px" }}>
+        {HELP.minAge}+ only. Gambling problem? Call or text <a href={HELP.tel} style={{ ...help, whiteSpace: "nowrap" }}>{HELP.phone}</a> <span style={{ whiteSpace: "nowrap" }}>({HELP.digits})</span>.
+      </p>
       <p style={{ margin: 0 }}>
-        <a href="/about" style={a}>About</a> · <a href="/faq" style={a}>FAQ</a> · <a href="/contact" style={a}>Contact</a> · <a href="/terms" style={a}>Terms</a> · <a href="/privacy" style={a}>Privacy</a>
+        <a href="/about" style={a}>About</a> · <a href="/faq" style={a}>FAQ</a> · <a href="/contact" style={a}>Contact</a> · <a href="/responsible-gambling" style={a}>Responsible gambling</a> · <a href="/terms" style={a}>Terms</a> · <a href="/privacy" style={a}>Privacy</a>
       </p>
     </footer>
   );
