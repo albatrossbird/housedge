@@ -87,6 +87,24 @@ const V = indexResults({ results: [{ ...feed.results[0], outcome: "void" }, { ..
 ok(/Novig/.test(gradeBet(arbDoc(), V, NOW).why) && !gradeBet(arbDoc(), V, NOW).status, "a voided Novig leg is left for the member to mark");
 ok(gradeBet(evDoc({ status: "settled" }), R, NOW) === null, "a settled bet is never regraded");
 
+console.log("promo bets (board v46)");
+const promoDoc = (promo = {}, over = {}) => ({ kind: "promo", status: "pending", sport: "americanfootball_nfl", event: "owls:a@b:2026-12-06", game: "A @ B",
+  commence: "2026-12-06T18:00:00Z", market: "player_receptions", subject: "Jo Smith", point: 3.5, promoType: "bonus", amount: 100,
+  legs: [{ venue: "fanduel", side: "Under", stake: 100, decNet: 1.9, promo: true, ...promo }, { venue: "novig", side: "Over", stake: 40, decNet: 2.1 }], ...over });
+await handleTracker({ method: "POST", profileId: P, body: { op: "set", id: "promo-1a2b3c", doc: promoDoc({ free: true }) } }, { db });
+ok(db.rows.some(r => r.id === "promo-1a2b3c"), "a promo bet saves, with its promo- id");
+ok(await throwsCode(() => handleTracker({ method: "POST", profileId: P, body: { op: "set", id: "promo-x9", doc: promoDoc({ refund: 1.5 }) } }, { db }), 400), "a refund outside 0-1 is refused");
+ok(await throwsCode(() => handleTracker({ method: "POST", profileId: P, body: { op: "set", id: "promo-x8", doc: promoDoc({ free: "yes" }) } }, { db }), 400), "free must be true or false");
+// R: Over wins, Under loses. The promo leg (Under) loses, the hedge (Over) wins: +40 x 1.1 = +44.
+ok(gradeBet(promoDoc({ free: true }), R, NOW).profit === 44, "a losing bonus bet costs nothing: +44 from the hedge");
+ok(gradeBet(promoDoc({ refund: 0.7 }), R, NOW).profit === 14, "a losing no-sweat costs stake x (1 - refund): 44 - 30 = +14");
+ok(gradeBet(promoDoc({}), R, NOW).profit === -56, "any other losing leg costs its stake: 44 - 100 = -56");
+ok(profitOf([{ stake: 100, decNet: 1.9, free: true }, { stake: 40, decNet: 2.1 }], ["win", "loss"]) === 50, "a winning bonus bet pays stake x (decNet - 1): 90 - 40 = +50");
+const same = gradeBet(promoDoc({ free: true }, { legs: [{ venue: "fanduel", side: "Over", stake: 100, decNet: 1.9, free: true }, { venue: "novig", side: "Over", stake: 40, decNet: 2.1 }] }), R, NOW);
+ok(!same.status && /Both sides graded won/.test(same.why), "a promo whose two sides came out the same way is held, never booked");
+const sameArb = gradeBet(arbDoc({ legs: [{ venue: "kalshi", side: "Under", stake: 48, decNet: 2.1 }, { venue: "bet365", side: "Under", stake: 52, decNet: 1.96 }] }), R, NOW);
+ok(!sameArb.status && /Both sides graded lost/.test(sameArb.why), "...and so is an arb");
+
 console.log("settle");
 const sdb = fakeDb();
 sdb.rows.push({ profile_id: P, id: "ev-a1", doc: evDoc(), status: "pending", commence: "2026-12-06T18:00:00.000Z" });

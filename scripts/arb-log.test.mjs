@@ -48,6 +48,8 @@ ok(s.medianOpenMin === 13 && s.openAtLeast30Min === 1, "one-scan arbs count as u
 ok(s.bestProfit.profit === 6 && s.bestProfit.stake === 1000, "best profit comes with its stake");
 ok(s.venues.fanduel === 2 && s.venues.kalshi === 2 && s.bySport.nfl === 2, "venue and sport counts");
 ok(summarize([], { from: at(0), to: at(60) }).medianRetPct === null, "no episodes: nulls, not zeros");
+const sx = summarize([...eps, { first_seen: at(5), last_seen: at(5), ret_max: 0.14, max_profit: 40, max_stake: 300, venues: ["bet365", "novig"], sport: "nba" }], { from: at(0), to: at(60) });
+ok(sx.episodes === 3 && sx.suspectExcluded === 1 && sx.bestProfit.profit === 6, "an episode that went over 10% is left out of every figure (board v46)");
 
 console.log("recordScan");
 const env = { SUPABASE_URL: "https://db.test", SUPABASE_SERVICE_ROLE_KEY: "sb_secret_x" };
@@ -85,6 +87,9 @@ ok(r.body.continued === 1 && store.episodes[0].scans === 2, "the retry continues
 ok(lastOpts && lastOpts.background === true, "the recorder reads the board as a background fetch");
 r = await recordScan({ env, fetchBoardImpl: boardAt(35, [arb()]) });
 ok(r.body.continued === 1 && store.episodes.length === 1 && r.body.gapMin === 31, "after a 30-minute overnight scan gap, a still-open arb continues its episode", JSON.stringify(r.body));
+const before = store.episodes.length;
+r = await recordScan({ env, fetchBoardImpl: boardAt(38, [arb(), { ...arb(), ret: 0.12, legs: [{ venue: "bet365", side: "Over" }, { venue: "novig", side: "Under" }], point: 9.5 }]) });
+ok(r.body.suspectSkipped === 1 && r.body.arbs === 1 && store.episodes.length === before, "an arb over 10% is not logged, and is counted as skipped", JSON.stringify(r.body));
 r = await recordScan({ env, fetchBoardImpl: async () => ({ status: 502, error: "scanner answered 401" }) });
 ok(r.status === 502 && /401/.test(r.body.error), "scanner unreadable: 502 with the reason");
 

@@ -469,6 +469,34 @@ minutes as `{ scannedAt, rows, arbs }`.
     state and the
     app's settings live in localStorage (`evboard2`), said in the privacy
     page. `lib/stateLinks.js` went with the old page.
+  - **Promo converter (board v46, 2026-12-10)**: a Promos tab turns a
+    sportsbook promo (bonus bet, no-sweat, profit boost, cash) into cash by
+    hedging the other side elsewhere. Its data is the scanner's `promo.json`
+    (`SPORTS_PROMO_URL`, same server and token as the board), read by
+    `/api/sports-promos` through `sanitizePromos` in `lib/sportsBoard.js`: a
+    whitelist like the board's, `propLimit` turned into the yes/no `lowLimit`,
+    and cut (`truncated`) past 4MB because Vercel refuses a function response
+    over 4.5MB (the file was ~2.4-3.9MB raw at launch). One public URL cached
+    60s and walled like the board; it is the same for every reader, so if
+    promos ever become paid it needs the board's two-URL shape. "Running
+    now" lists DraftKings' and Bally Bet's public promos (`offers`). The
+    build blanks the app's inlined `PROMOS`/`OFFERS`, points `loadPromos()` at
+    the route, keeps it retrying, and skips the read while the tab is hidden.
+    `scripts/sports-promos.test.mjs`.
+  - **Tracked promos** are `kind: "promo"`, ids `promo-<hash>` (migration
+    `0038` widens 0037's id check), legs carrying `promo: true` plus `free`
+    (bonus bet) or `refund` (0-1, no-sweat). A losing free leg costs 0, a
+    losing no-sweat leg stake x (1 - refund). An arb or promo whose two
+    sides grade the same way (both won or both lost) is HELD with a note,
+    never booked (scanner's rule, 2026-12-10).
+  - **Arbs over 10% are suspect** (v46): the page hides them by default
+    ("Hide 10%+"; every one on the scan that prompted it had a stale bet365
+    NBA prop leg). data.json still carries them and Pro still receives them,
+    but nothing the SITE counts does: the arb log skips them
+    (`suspectSkipped`), `summarize()` drops earlier episodes whose return
+    went over 10% (`suspectExcluded`), and the landing's counts and the free
+    view's locked counts leave them out. `isSuspectArb` in
+    `lib/sportsBoard.js` is the one test.
   - **The state follows a signed-in member (2026-12-07)**, in their own
     Supabase Auth metadata (`board_state`; no table, no migration): `/api/me`
     returns `prefs.state`, `/api/prefs` writes it as the user (same-site

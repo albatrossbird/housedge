@@ -44,6 +44,18 @@ once("claude meta", '<meta name="claude:viewport-fit-sides" content="cover">\n',
 once("rows", /^let ROWS = .*$/m, "let ROWS = [];");
 once("arbs", /^let ARBS = .*$/m, "let ARBS = [];");
 once("scanned", /^let SCANNED = .*$/m, 'let SCANNED = "";');
+// The promo converter's snapshot (v46): read from /api/sports-promos instead,
+// through the same whitelist as the board (lib/sportsBoard.js).
+once("promos", /^let PROMOS = .*$/m, "let PROMOS = [];");
+once("offers", /^let OFFERS = .*$/m, "let OFFERS = [];");
+// The app reads promo.json beside itself every minute and, if its first read
+// fails, keeps its snapshot and stops. Here there is no snapshot, so it keeps
+// trying, and a hidden tab skips the read (one timer, as the app has it).
+once("promo fetch", "const r = await fetch(`promo.json?_=${Date.now()}`, { cache: \"no-store\" });",
+  'const r = await fetch("/api/sports-promos", { cache: "no-store" });');
+once("promo hidden", "async function loadPromos() {\n  clearTimeout(promoT); promoT = null;\n",
+  'async function loadPromos() {\n  clearTimeout(promoT); promoT = null;\n  if (document.visibilityState === "hidden") { promoT = setTimeout(loadPromos, 60e3); return; }\n');
+once("promo retry", "  } catch { if (!promoOk) return; }\n  promoT = setTimeout(loadPromos, 60e3);", "  } catch {}\n  promoT = setTimeout(loadPromos, 60e3);");
 once("updated", /<p class="upd" id="upd"[^>]*><span id="updt">[^<]*<\/span><\/p>/, '<p class="upd" id="upd"><span id="updt">Loading…</span></p>');
 
 // ---- Top bar: brand goes home, Pro badge only for Pro, site links
