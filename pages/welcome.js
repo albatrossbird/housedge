@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { THEME_CSS, T, ACCENT, card } from "../components/AccountShell.js";
 import SiteHeader, { SiteFooter } from "../components/SiteHeader.js";
 import JsonLd, { organization, website, application } from "../components/JsonLd.js";
-import { COVERAGE, SUMMARY } from "../lib/coverage.js";
+import { COVERAGE, SUMMARY, TITLE } from "../lib/coverage.js";
 import { CATALOG, dollars } from "../lib/billing/plans.js";
 import { FREE_ARB_CAP, FREE_EV_CAP } from "../lib/entitlements.js";
 
@@ -94,8 +94,8 @@ export default function Welcome() {
   return (
     <div className="ms-page" style={{ minHeight: "100vh", background: T.bg, fontFamily: T.ui, color: T.text }}>
       <Head>
-        <title>MarketSlap: pregame arbs and +EV betting, at a fraction of the price</title>
-        <meta name="description" content={`Pregame arbs and +EV betting at a fraction of the price: arbs and +EV prices across ${COVERAGE}, after fees, from ${dollars(CATALOG.pro.amount)} a month. DraftKings, FanDuel, BetMGM, Caesars, bet365, Kalshi, Polymarket US, Novig, ProphetX and more. 21+.`} />
+        <title>{TITLE}</title>
+        <meta name="description" content={`Limit-friendly pregame arbs and +EV betting at a fraction of the price: arbs and +EV prices across ${COVERAGE}, after fees, for ${dollars(CATALOG.pro.amount)} a month. DraftKings, FanDuel, BetMGM, Caesars, bet365, Kalshi, Polymarket US, Novig, ProphetX and more. 21+.`} />
       </Head>
       <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
       <JsonLd data={organization()} />

@@ -2223,9 +2223,11 @@ between scans are not on it. Say "sports arbs and +EV prices across
 <COVERAGE>" or "every arb and +EV price the board finds". **No venue
 counts in public copy** (owner, 2026-12-09): `COVERAGE` is "sportsbooks and
 prediction markets", and the headline is the value proposition in one
-line: **"Pregame arbs and +EV betting, at a fraction of the price."**
-(`HEADLINE`, used in titles and the share card; "Odds that slap" was tried
-and dropped). The landing has NO slogan for now (owner, 2026-12-10): it
+line: **"Limit-friendly arbs and +EV betting, at a fraction of the price."**
+(`HEADLINE`, and `TITLE` for titles and the share card). "Odds that slap"
+was tried and dropped; "low risk arbs" was rejected, because readers hear
+money risk, which an arb still carries, and regulators police it like
+"risk-free". The landing has NO slogan for now (owner, 2026-12-10): it
 states the value plainly (`SUMMARY`) and lists five points in priority
 order: lower limit risk, a fraction of the price, prediction markets built
 in, simple to use, honest about results.
@@ -2233,7 +2235,7 @@ in, simple to use, honest about results.
 not cross, are written in `lib/coverage.js`: pregame arbs carry LOWER limit
 risk than live ones (never "no limits"); +EV comes "with receipts" (flags
 and a public record, never "high-quality", since the record shows exchange
-picks losing after fees); after fees, from the Pro price, "most arb tools
+picks losing after fees); after fees, at the Pro price (never "from"), "most arb tools
 charge $80 a month or more" (no competitor named; re-check before ads).
 The venue lists live once, in `lib/coverage.js`; landing, pricing, sign-up,
 FAQ, share card and structured data read them. Pricing said "17
