@@ -2,6 +2,7 @@ import Head from "next/head";
 import { useEffect } from "react";
 import { useRouter } from "next/router";
 import { COVERAGE } from "../lib/coverage.js";
+import { CATALOG, dollars } from "../lib/billing/plans.js";
 
 import "@/styles/globals.css";
 
@@ -65,7 +66,7 @@ export default function App({ Component, pageProps }) {
         <meta property="og:title" content="MarketSlap: odds that slap" />
         <meta
           property="og:description"
-          content={`Arbs and +EV prices across ${COVERAGE}, after fees, rescanned every 3 minutes.`}
+          content={`Odds that slap. Prices that don't. Pregame arbs and +EV prices across ${COVERAGE}, after fees, from ${dollars(CATALOG.pro.amount)} a month.`}
         />
         {/* A NEW file name, not og.png overwritten: iMessage, X and Slack cache
             a preview by the image URL, so the old card would keep showing. */}

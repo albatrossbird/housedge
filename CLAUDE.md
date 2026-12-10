@@ -2222,7 +2222,14 @@ exchanges, pregame, every 3 minutes, so arbs on other books, live, or
 between scans are not on it. Say "sports arbs and +EV prices across
 <COVERAGE>" or "every arb and +EV price the board finds". **No venue
 counts in public copy** (owner, 2026-12-09): `COVERAGE` is "sportsbooks and
-prediction markets", and the tagline is **"Odds that slap."** (`TAGLINE`).
+prediction markets", and the tagline is **"Odds that slap."** (`TAGLINE`;
+the landing uses `TAGLINE_LONG`, "Odds that slap. Prices that don't.").
+**The three value points** (owner, 2026-12-10), each with the line it must
+not cross, are written in `lib/coverage.js`: pregame arbs carry LOWER limit
+risk than live ones (never "no limits"); +EV comes "with receipts" (flags
+and a public record, never "high-quality", since the record shows exchange
+picks losing after fees); after fees, from the Pro price, "a fraction of
+what most arb tools charge" (no competitor named).
 The venue lists live once, in `lib/coverage.js`; landing, pricing, sign-up,
 FAQ, share card and structured data read them. Pricing said "17
 sportsbooks and exchanges" until then; the bettable count is 13 (the
