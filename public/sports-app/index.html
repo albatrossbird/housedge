@@ -184,6 +184,23 @@ a.odds:active { transform: scale(.96); }
 .empty { padding: 30px 20px; color: var(--muted); text-align: center; background: var(--surface); border: 1px dashed var(--line); border-radius: 18px; margin: 0; }
 
 /* Arb list: one row per arb (return, game, market, kickoff, the two books); a tap opens the detail sheet. */
+.offers { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; }
+.offers > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 650; }
+.offers > summary::-webkit-details-marker { display: none; }
+.offers > summary small { color: var(--muted); font-weight: 500; font-size: 13px; margin-left: auto; }
+.offers > summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; flex: none; }
+.offers[open] > summary::after { transform: rotate(-135deg); }
+.offers > .hint { margin: 10px 0 4px; }
+.olist { display: grid; gap: 0; }
+.offer { display: grid; grid-template-columns: 36px 1fr; gap: 6px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.offer:first-child { border-top: 0; }
+.offer .ot { font-weight: 650; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.offer .om { display: grid; gap: 4px; min-width: 0; }
+.offer .oact { grid-column: 2; display: flex; gap: 8px; flex-wrap: wrap; }
+.offer .btn { min-height: 32px; font-size: 13px; display: inline-flex; align-items: center; text-decoration: none; color: var(--fg); }
+.offer .btn.primary { color: var(--on-accent); }
+.offer .obst { color: var(--good); font-weight: 700; }
+.offer .otg { color: var(--warn); }
 .alist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 10px; }
 .arow { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 12px 14px 8px; cursor: pointer; box-shadow: var(--shadow); transition: transform .12s, border-color .12s; }
 .arow:hover { border-color: var(--accent); }
@@ -191,6 +208,10 @@ a.odds:active { transform: scale(.96); }
 .arow .ret { justify-self: center; font: 800 25px/1 var(--display); letter-spacing: -.02em; color: var(--good); font-variant-numeric: tabular-nums; }
 .arow .ret small { font-size: 15px; font-weight: 750; margin-left: 1px; }
 .arow .ret.lo { color: var(--fg); }
+.arow .ret.neg { color: var(--bad); }
+.hedges { display: grid; gap: 6px; }
+.hedges .chip .vlogo { width: 22px; height: 22px; }
+.boosted { font-size: 12.5px; color: var(--accent); font-weight: 700; }
 .amain { min-width: 0; display: grid; gap: 3px; }
 .ag { font-weight: 650; font-size: 15px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .amk { color: var(--warn); font-weight: 600; font-size: 14.5px; line-height: 1.25; overflow-wrap: anywhere; }
@@ -324,8 +345,8 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
 
 /* Bottom tab bar */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--surface); border-top: 1px solid var(--line); padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
-.tabbar .tabs-in { max-width: 600px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
-.tabbar button { position: relative; display: grid; justify-items: center; gap: 3px; border: 0; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 650; padding: 4px 0; cursor: pointer; }
+.tabbar .tabs-in { max-width: 600px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); }
+.tabbar button { position: relative; display: grid; justify-items: center; gap: 3px; border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 650; padding: 4px 0; cursor: pointer; }
 .tabbar button[aria-selected="true"] { color: var(--accent); }
 .tabbar svg { width: 25px; height: 25px; }
 .badge { position: absolute; top: -1px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 10.5px; font-weight: 750; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
@@ -357,6 +378,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
       <span class="chip sel"><select id="minret" aria-label="Minimum return"><option value="0">Any return</option><option value="0.25">0.25%+</option><option value="0.5">0.5%+</option><option value="1">1%+</option><option value="1.5">1.5%+</option><option value="2">2%+</option><option value="3">3%+</option><option value="5">5%+</option></select></span>
       <label class="chip tg"><input type="checkbox" id="exch">Exchange leg</label>
       <label class="chip tg"><input type="checkbox" id="fresh" checked>Hide stale</label>
+      <label class="chip tg"><input type="checkbox" id="nosus" checked>Hide 10%+</label>
       <button type="button" class="chip" data-types="apair" aria-expanded="false" aria-controls="apair">Pair <span class="ct" id="pairsum">Any</span></button>
       <button type="button" class="chip" data-types="atypes" aria-expanded="false" aria-controls="atypes">Bet types <span class="ct btsum">All</span></button>
       <button type="button" class="chip" data-types="abooks" aria-expanded="false" aria-controls="abooks">Books <span class="ct bksum">All</span></button>
@@ -372,7 +394,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
     <div class="lockc" id="lockA" hidden></div>
     <div class="alist" id="acards"></div>
     <button type="button" class="btn more" id="amore" hidden>Show more</button>
-    <p class="empty" id="aempty" hidden>No arb clears these filters right now. Try "Any return" or "Any start time", turn off "Hide stale", turn on more bet types, clear the Pair, or turn on more Books.</p>
+    <p class="empty" id="aempty" hidden>No arb clears these filters right now. Try "Any return" or "Any start time", turn off "Hide stale" or "Hide 10%+", turn on more bet types, clear the Pair, or turn on more Books.</p>
   </section>
 
   <section class="view" id="v-ev" aria-label="Plus EV" hidden>
@@ -399,16 +421,48 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
     <p class="empty" id="empty" hidden>No price clears these filters. Lower the EV filter, choose "Any start time", turn on more bet types or turn off "Hide risky".</p>
   </section>
 
+  <section class="view" id="v-promo" aria-label="Promos" hidden>
+    <h2 class="vh">Promo converter</h2>
+    <p class="hint">Turn a sportsbook promo into cash: place it at your book and hedge the other side at an exchange or another book, so you keep about the same whichever side wins.</p>
+    <details class="offers" id="poffers" hidden><summary><span>Running now <span class="ct num" id="poffn"></span></span><small id="poffsub">DraftKings and Bally Bet</small></summary>
+      <p class="hint">What these books show anyone. Your own bonus bets, no-sweats and boost tokens are in your account at each book; bring them to the converter below.</p>
+      <div class="olist" id="poffl"></div></details>
+    <div class="group"><div class="list">
+      <label class="li" for="ptype"><span>Promo</span><span class="selwrap"><select id="ptype"><option value="bonus">Bonus bet (stake not returned)</option><option value="nosweat">No-sweat / second chance</option><option value="boost">Profit boost</option><option value="cash">Cash bet (playthrough)</option></select></span></label>
+      <label class="li" for="pbook"><span>At</span><span class="selwrap"><select id="pbook"><option value="">Any of your books</option></select></span></label>
+      <label class="li" for="pamt"><span id="pamtlab">Bonus bet amount</span><span class="money">$<input type="number" id="pamt" min="1" step="1" value="100" inputmode="decimal"></span></label>
+      <label class="li pboost" for="pboost" hidden><span>Boost</span><span class="selwrap"><select id="pboost"><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="33">33%</option><option value="40">40%</option><option value="50" selected>50%</option><option value="75">75%</option><option value="100">100%</option></select></span></label>
+      <label class="li pns" for="pref" hidden><span>Refund worth</span><span class="selwrap"><select id="pref"><option value="50">50% (a bonus bet you convert badly)</option><option value="60">60%</option><option value="65">65%</option><option value="70" selected>70% (a bonus bet, converted here)</option><option value="75">75%</option><option value="80">80%</option><option value="100">100% (cash)</option></select></span></label>
+    </div></div>
+    <div class="chips" id="psports" role="group" aria-label="Sport"></div>
+    <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="pq" placeholder="Search a player or team" aria-label="Search a player or team"></div>
+    <div class="chips" role="group" aria-label="Filters">
+      <span class="chip sel"><select id="pmin" aria-label="Shortest odds the promo allows"><option value="">Any odds</option><option value="-200">−200 or longer</option><option value="-150">−150 or longer</option><option value="100">+100 or longer</option><option value="200">+200 or longer</option></select></span>
+      <span class="chip sel"><select id="pmax" aria-label="Longest odds"><option value="">No max odds</option><option value="300">Up to +300</option><option value="500">Up to +500</option><option value="1000">Up to +1000</option><option value="2000">Up to +2000</option></select></span>
+      <span class="chip sel"><select id="pwin" data-win aria-label="Promo lines by start time"><option value="">Any start time</option><option value="3">Within 3 h</option><option value="12">Within 12 h</option><option value="24">Within 24 h</option><option value="48">Within 48 h</option><option value="72">Within 72 h</option><option value=">72">After 72 h</option></select></span>
+      <label class="chip tg"><input type="checkbox" id="pexch">Hedge at an exchange</label>
+      <label class="chip tg"><input type="checkbox" id="pprops">Include props</label>
+      <button type="button" class="chip" data-types="ptypes" aria-expanded="false" aria-controls="ptypes">Bet types <span class="ct btsum">All</span></button>
+      <button type="button" class="chip" data-types="pbooks" aria-expanded="false" aria-controls="pbooks">Books <span class="ct bksum">All</span></button>
+    </div>
+    <div class="tpanel" id="ptypes" hidden></div>
+    <div class="tpanel" id="pbooks" hidden></div>
+    <p class="count num" id="pcount"></p>
+    <div class="alist" id="pcards"></div>
+    <button type="button" class="btn more" id="pmore" hidden>Show more</button>
+    <p class="empty" id="pempty" hidden>No line fits this promo right now. Try "Any odds", "Any start time", another book, or turn on more Books to hedge at.</p>
+  </section>
+
   <section class="view" id="v-track" aria-label="Tracker" hidden>
     <h2 class="vh">Tracker</h2>
     <p class="banner" id="tsign" hidden></p>
     <p class="banner" id="tnodb" hidden><span>Tracking could not save in this browser. Private browsing can block it.</span></p>
     <div class="tiles" id="tstrip"></div>
-    <div class="seg" role="group" aria-label="Show"><button type="button" data-tk="" aria-pressed="true">All</button><button type="button" data-tk="arb" aria-pressed="false">Arbs</button><button type="button" data-tk="ev" aria-pressed="false">+EV</button></div>
+    <div class="seg" role="group" aria-label="Show"><button type="button" data-tk="" aria-pressed="true">All</button><button type="button" data-tk="arb" aria-pressed="false">Arbs</button><button type="button" data-tk="ev" aria-pressed="false">+EV</button><button type="button" data-tk="promo" aria-pressed="false">Promos</button></div>
     <p class="count" id="tmsg" role="status"></p>
     <h3 class="sh">Pending</h3>
     <div class="cards" id="tpend"></div>
-    <p class="empty" id="tpempty">Nothing pending. Tap Track on an arb or a +EV card to follow it here.</p>
+    <p class="empty" id="tpempty">Nothing pending. Tap Track on an arb, a +EV card or a promo to follow it here.</p>
     <h3 class="sh">Settled</h3>
     <div class="cards" id="tdone"></div>
     <p class="empty" id="tdempty">Nothing settled yet.</p>
@@ -453,6 +507,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         <li><b>How much an exchange will take</b> isn't shown: its order book moves between our reads, so check the size in the app. bet365's prices are a sweep 2 to 3 minutes old; Novig props up to a minute.</li>
         <li><b>A prop over 3% is often an inactive player.</b> Sportsbooks refund a player who doesn't play; Novig settles a void at fair value, so the arb is no longer flat.</li>
         <li><b>A sportsbook leg</b> can be voided as an obvious error, and accounts that win get limited.</li>
+        <li><b>Over 10% is almost always a bad price</b>: a stale quote, a book's error, or a player who is out. "Hide 10%+" (on by default) hides them; turn it off to see them, flagged "suspect".</li>
       </ul></div></details>
       <details class="li acc"><summary>What the history says</summary><div class="accb"><p>The calculator's own rule (EV ≥ 2% after fees, power devig of the sportsbooks, one bet per line) replayed on stored snapshots and settled on real results. ROI is after fees, ± one standard error clustered by game. "Won vs fair" compares the hit rate with what the fair price said.</p>
 <div class="tablebox"><table>
@@ -479,6 +534,16 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
 <li><b>Fills are not the problem on Kalshi.</b> 97–98% of prices were still there five minutes later, often with thousands of contracts resting.</li>
 </ul>
 </div></details>
+      <details class="li acc"><summary>Promo converter</summary><div class="accb"><ul>
+        <li><b>How it works</b>: bet the promo at your book and the other side somewhere else, sized so you keep about the same whichever side wins. The list ranks lines by what you keep, with the hedge's fee priced in.</li>
+        <li><b>Bonus bet</b> (the stake isn't returned): you keep stake × (odds − 1) × (1 − 1 ÷ hedge odds). Longer odds convert better; 70% to 85% of a bonus bet is typical on game lines.</li>
+        <li><b>No-sweat</b>: a losing stake comes back as a bonus bet. Set what that refund is worth to you (70% if you convert it here); the hedge is sized to lock in the same profit either way.</li>
+        <li><b>Profit boost</b>: the boost raises the winnings, then it's an ordinary hedge. Check which bets the boost allows and its maximum stake.</li>
+        <li><b>Cash bet</b>: for a playthrough or a deposit match, the lines that cost least to turn over (the loss shown is the price of wagering the amount).</li>
+        <li><b>Running now</b>: what DraftKings and Bally Bet show anyone, for your state. "Use in converter" fills in a profit boost (at its maximum stake) or a bonus-bet offer. Parlay and same-game parlay boosts, and boosted combos, have no single line to hedge. Most promos worth converting are in your own account at each book, not on its public page.</li>
+        <li><b>Place the promo bet first</b> and check the book accepted it at this price, then hedge right away. At an exchange, check the hedge filled at its price for the full stake.</li>
+        <li><b>Read the promo's terms</b>: minimum odds, eligible sports and markets, expiry. Player props carry a risk: books refund a player who doesn't play, but Novig settles a void at fair value. Polymarket US isn't used as a hedge here (its prices off the board need checking against its own book).</li>
+      </ul></div></details>
       <details class="li acc"><summary>Fees used</summary><div class="accb"><dl class="fees">
         <dt style="--vc:var(--kalshi)">Kalshi</dt><dd>Taker 0.07 × P(1−P) a contract (×1; MLB series are 0.5 but postseason events bill 1), rounded up per order.</dd>
         <dt style="--vc:var(--polymarket)">Polymarket US</dt><dd>Taker 0.11 × P(1−P) in the app below $10K a month of trading (less at higher volume; 0.0695 by API).</dd>
@@ -518,6 +583,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
 <nav class="tabbar gut" aria-label="Views"><div class="tabs-in">
   <button type="button" data-view="arbs" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4"/><path d="M3 8h13"/><path d="M17 20l4-4-4-4"/><path d="M21 16H8"/></svg>Arbs<span class="badge num" id="narbs"></span></button>
   <button type="button" data-view="ev" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg>+EV<span class="badge num" id="nev"></span></button>
+  <button type="button" data-view="promo" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12.5h18"/><path d="M12 8C10 4 6.5 4 6.5 6.2S9.5 8 12 8zM12 8c2-4 5.5-4 5.5-1.8S14.5 8 12 8z"/></svg>Promos</button>
   <button type="button" data-view="track" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Tracker<span class="badge num" id="ntrack"></span></button>
   <button type="button" data-view="learn" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>Learn</button>
   <button type="button" data-view="set" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Settings</button>
@@ -588,6 +654,8 @@ function localDb() {
 // its snapshot.
 let ROWS = [];
 let ARBS = [];
+let PROMOS = [];
+let OFFERS = [];
 let SCANNED = "";
 const appLink = function appLink(u, st) {
   if (!u || !st) return u;
@@ -600,8 +668,14 @@ const appLink = function appLink(u, st) {
 };
 const isSlip = u => /[?&]outcomes=|addToBetslip|sportsbookredirect\?(?:.*&)?bs=[^&]*~|addtobetslip|[?&]coupon=single(?:\||%7C)|%2Fautofill%2F|\/autofill\/|betslip|betmgm\.com\/[a-z]{2}\/(sportsapp\/)?sports\?options=/i.test(u ?? "");
 const trackProfit = function trackProfit(legs, outcomes) {
-  const p = legs.reduce((s, l, i) => s + (outcomes[i] === "win" ? l.stake * (l.decNet - 1) : outcomes[i] === "loss" ? -l.stake : 0), 0);
+  const p = legs.reduce((s, l, i) => s + (outcomes[i] === "win" ? l.stake * (l.decNet - 1) : outcomes[i] === "loss" ? (l.free ? 0 : -l.stake * (1 - (l.refund || 0))) : 0), 0);
   return Math.round(p * 100) / 100;
+};
+const promoMath = function promoMath(type, d1, d2, { amount = 100, boost = 0, refund = 0.7 } = {}) {
+  const S = amount, D = type === "boost" ? 1 + (d1 - 1) * (1 + boost) : d1;
+  const hedge = type === "bonus" ? S * (D - 1) / d2 : type === "nosweat" ? S * (D - refund) / d2 : S * D / d2;
+  const profit = S * (D - 1) - hedge;
+  return { dec: D, hedge, profit, rate: S > 0 ? profit / S : 0 };
 };
 const VENUES = [["kalshi", "Kalshi"], ["polymarket", "Polymarket US"], ["novig", "Novig"], ["prophetx", "ProphetX"], ["book", "Sportsbooks"]];
 const BOOKS = { draftkings: "DraftKings", fanduel: "FanDuel", betmgm: "BetMGM", williamhill_us: "Caesars", fanatics: "Fanatics", hardrockbet: "Hard Rock",
@@ -653,6 +727,7 @@ const NHL = { "Anaheim Ducks": ["ANA", "#F47A38", "#000"], "Boston Bruins": ["BO
 const TEAMS = { americanfootball_nfl: NFL, basketball_nba: NBA, icehockey_nhl: NHL };
 const teamsIn = x => { const T = TEAMS[x.sport]; return T && T[x.away] && T[x.home] ? T : null; };
 // Same rules as ev/calc.mjs: power-only informs, it does not hide.
+const SUSPECT = 0.10;   // an arb returning more than this is hidden by default ("Hide 10%+")
 const HIDING = new Set(["longshot", "thin", "dispersed", "stale", "small"]);
 const leadOf = x => x.lead !== undefined ? x.lead || null
   : x.venue === "kalshi" && x.family !== "prop" && x.p > 0.75 && x.evNet >= 0.02 ? "kalshi"
@@ -712,8 +787,8 @@ function legRow(l, stakeHtml, subParts, linkable = true) {
 
 // Every venue the board knows (listed even when a scan has no price there), plus any other in the data.
 let ALLV = [];
-const st = { off: new Set(), toff: new Set(), pair: [], view: "arbs", sport: "", evv: "", tkind: "", shownA: 40, shownE: 40, round: 1, db: null, dbState: "wait", bets: new Map(), busy: new Set() };
-const SETTINGS = ["amode", "emode", "bank", "frac", "flat", "total", "tmax", "awin", "ewin"];
+const st = { off: new Set(), toff: new Set(), pair: [], view: "arbs", sport: "", evv: "", tkind: "", pbook: "", shownA: 40, shownE: 40, shownP: 40, round: 1, db: null, dbState: "wait", bets: new Map(), busy: new Set() };
+const SETTINGS = ["amode", "emode", "bank", "frac", "flat", "total", "tmax", "awin", "ewin", "pwin", "ptype", "pamt", "pboost", "pref", "pmin", "pmax"];
 try {
   const s = JSON.parse(localStorage.getItem("evboard2") || "{}");
   if (Array.isArray(s.off)) st.off = new Set(s.off);
@@ -721,13 +796,14 @@ try {
   if (Array.isArray(s.pair)) st.pair = s.pair.filter(v => typeof v === "string").slice(-2);
   else if (Array.isArray(s.books)) st.off = new Set((s.knownBooks || []).filter(b => !s.books.includes(b)));   // older saves listed the books that were on
   if (s.state) $("state").value = s.state;
-  if (["ev", "arbs", "track", "learn", "set"].includes(s.view)) st.view = s.view;
+  if (["ev", "arbs", "promo", "track", "learn", "set"].includes(s.view)) st.view = s.view;
+  if (typeof s.pbook === "string") st.pbook = s.pbook;
   if ([0, 1, 5].includes(s.round)) st.round = s.round;
   if (typeof s.sport === "string") st.sport = s.sport;
   if (typeof s.evv === "string") st.evv = s.evv;
   for (const k of SETTINGS) if (s[k] != null) $(k).value = s[k];
 } catch {}
-const save = () => { try { localStorage.setItem("evboard2", JSON.stringify({ off: [...st.off], toff: [...st.toff], pair: st.pair, state: $("state").value, view: st.view, round: st.round, sport: st.sport, evv: st.evv,
+const save = () => { try { localStorage.setItem("evboard2", JSON.stringify({ off: [...st.off], toff: [...st.toff], pair: st.pair, state: $("state").value, view: st.view, round: st.round, sport: st.sport, evv: st.evv, pbook: st.pbook,
   ...Object.fromEntries(SETTINGS.map(k => [k, k in applied ? applied[k] : $(k).value])) })); } catch {} };
 const SETK = ["amode", "emode", "bank", "frac", "flat", "tmax"];
 const dr = { round: st.round, off: new Set(st.off) };
@@ -765,7 +841,7 @@ function syncTypes() {
   const html = TYPES.map(([g, ts]) => `<div><h3>${g}</h3><div class="chips wrap">${ts.map(([k, n]) =>
     `<label class="chip tg"><input type="checkbox" data-bt="${k}" ${st.toff.has(k) ? "" : "checked"}>${n}</label>`).join("")}</div></div>`).join("")
     + `<div class="acts"><button type="button" class="btn" data-btq="all">All types</button><button type="button" class="btn quiet" data-btq="game">Game lines only</button><button type="button" class="btn quiet" data-btq="props">Props only</button></div>`;
-  for (const id of ["atypes", "etypes"]) $(id).innerHTML = html;
+  for (const id of ["atypes", "etypes", "ptypes"]) $(id).innerHTML = html;
   const n = ALLT.filter(k => !st.toff.has(k)).length;
   document.querySelectorAll(".btsum").forEach(e => { e.textContent = n === ALLT.length ? "All" : `${n} of ${ALLT.length}`; });
 }
@@ -779,11 +855,11 @@ function show(v) {
   if (st.view === "set" && v !== "set" && setDirty()) discardSettings();
   st.view = v;
   for (const b of document.querySelectorAll(".tabbar button")) b.setAttribute("aria-selected", String(b.dataset.view === v));
-  for (const k of ["arbs", "ev", "track", "learn", "set"]) $(`v-${k}`).hidden = v !== k;
+  for (const k of ["arbs", "ev", "promo", "track", "learn", "set"]) $(`v-${k}`).hidden = v !== k;
   stateHint(); save(); window.scrollTo(0, 0);
 }
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-view]"); if (b) show(b.dataset.view); });
-const stateHint = () => { const none = !$("state").value; $("nostate").hidden = !none || !(st.view === "arbs" || st.view === "ev"); $("statepick").classList.toggle("need", none); };
+const stateHint = () => { const none = !$("state").value; $("nostate").hidden = !none || !(st.view === "arbs" || st.view === "ev" || st.view === "promo"); $("statepick").classList.toggle("need", none); };
 
 // Rounding: the two switches act like a pair (turning one on turns the other
 // off; both off = exact cents).
@@ -882,7 +958,7 @@ function openArb(id) {
   $("sheet").hidden = false; document.body.style.overflow = "hidden"; drawSheet(); $("sheet").scrollTop = 0;
   $("sheet").querySelector(".back")?.focus();
 }
-function closeSheet() { if (!SH) return; const id = SH.id; SH = null; $("sheet").hidden = true; document.body.style.overflow = ""; renderArbs();
+function closeSheet() { if (PS) return closePromo(); if (!SH) return; const id = SH.id; SH = null; $("sheet").hidden = true; document.body.style.overflow = ""; renderArbs();
   document.querySelector(`[data-arb="${CSS.escape(id)}"]`)?.focus(); }
 const shNet = () => SH.a.legs.map((l, i) => netOf(l, SH.am[i]));
 // The other side follows the side last edited, so both pay the same, unless it is locked.
@@ -905,7 +981,7 @@ function drawSheet() {
   const flags = [];
   if (a.legs.some(l => l.ageS != null && l.ageS > STALE_S)) flags.push("stale leg");
   if (a.family === "prop" && a.ret > 0.03) flags.push("check player is active");
-  if (a.ret > 0.10) flags.push("suspect");
+  if (a.ret > SUSPECT) flags.push("suspect");
   if (lowLimit(a)) flags.push("low limit");
   const limTip = a.propLimit == null ? "" : `Pinnacle caps this prop at ${money(a.propLimit)}.${lowLimit(a) ? " Sportsbooks usually limit props this low or lower, and per account:" : " Sportsbooks set their own limits per account:"} type the full stake on the bet slip first and check it is accepted.`;
   $("sheetin").innerHTML = `
@@ -1005,10 +1081,10 @@ document.addEventListener("click", e => {
 });
 
 function renderArbs() {
-  const T = stakeT(), min = Number($("minret").value) / 100, exch = $("exch").checked, fresh = $("fresh").checked, q = $("aq").value.trim().toLowerCase(), k = $("asort").value;
+  const T = stakeT(), min = Number($("minret").value) / 100, exch = $("exch").checked, fresh = $("fresh").checked, nosus = $("nosus").checked, q = $("aq").value.trim().toLowerCase(), k = $("asort").value;
   st.pair = st.pair.filter(onBook);
   const pre = ARBS.filter(a => a.legs.every(l => onBook(l.venue)) && inWin(a.commence) && typeOn(a.market) && a.ret >= min - 1e-9 && (!exch || a.legs.some(l => !(l.venue in BOOKS)))
-    && (!fresh || a.legs.every(l => l.ageS == null || l.ageS <= STALE_S)) && (!q || `${a.game} ${a.legs[0].label} ${a.legs[1].label}`.toLowerCase().includes(q)));
+    && (!fresh || a.legs.every(l => l.ageS == null || l.ageS <= STALE_S)) && (!nosus || a.ret <= SUSPECT) && (!q || `${a.game} ${a.legs[0].label} ${a.legs[1].label}`.toLowerCase().includes(q)));
   syncPair(pre.filter(a => !st.sport || a.sport === st.sport));
   const base = pre.filter(a => pairOk(a));
   sportChips($("asports"), base);
@@ -1039,7 +1115,7 @@ const bookList = (off, a) => `<div class="acts"><button type="button" class="btn
   + ALLV.map(k => `<label class="bkit">${vlogo(k)}<span>${esc(VNAME[k] || k)}</span><input type="checkbox" data-${a}v="${esc(k)}" ${off.has(k) ? "" : "checked"} aria-label="${esc(VNAME[k] || k)}"></label>`).join("");
 function syncBooks() {
   const drop = `<div class="bkl">${bookList(st.off, "bk")}</div><p class="hint">An arb shows only when both sides are at books you have; a +EV price only when its book is on.</p>`;
-  for (const id of ["abooks", "ebooks"]) $(id).innerHTML = drop;
+  for (const id of ["abooks", "ebooks", "pbooks"]) $(id).innerHTML = drop;
   $("bkl").innerHTML = bookList(dr.off, "bkd");
   bkSum();
 }
@@ -1100,8 +1176,193 @@ function render() {
   $("empty").hidden = r.length > 0;
   $("cards").innerHTML = r.slice(0, st.shownE).map(evCard).join("");
   $("more").hidden = r.length <= st.shownE;
+  renderPromos();
 }
 $("more").addEventListener("click", () => { st.shownE += 40; render(); });
+
+// ---- Promos (ev/promo.mjs): a promo price at a sportsbook against the best hedge at
+// another of the viewer's books. promoMath is ev/promo.mjs's own, injected by ev/board.mjs.
+const PTYPE = { bonus: "Bonus bet", nosweat: "No-sweat bet", boost: "Profit boost", cash: "Cash bet" };
+const d2am = d => Math.round(d >= 2 ? (d - 1) * 100 : -100 / (d - 1));
+const pOpts = () => ({ amount: Math.max(1, Number($("pamt").value) || 100), boost: Math.max(0, Number($("pboost").value) || 0) / 100, refund: Math.min(100, Math.max(0, Number($("pref").value) || 0)) / 100 });
+const pid = (e, pv, hv, type) => "promo-" + hid(`${e.event}|${e.market}|${e.subject}|${e.point}|${e.side}|${pv}|${hv}|${type}`);
+const pctK = x => { const v = 100 * x, a = Math.abs(v); return `${v < -0.05 ? "−" : ""}${a < 10 ? a.toFixed(1) : a.toFixed(0)}`; };
+let PCAND = new Map(), PS = null;
+function renderPromos() {
+  const type = $("ptype").value, o = pOpts();
+  document.querySelectorAll(".pboost").forEach(e => { e.hidden = type !== "boost"; });
+  document.querySelectorAll(".pns").forEach(e => { e.hidden = type !== "nosweat"; });
+  $("pamtlab").textContent = type === "bonus" ? "Bonus bet amount" : type === "boost" ? "Stake (boosted)" : "Stake";
+  const have = new Set(PROMOS.flatMap(e => e.p.map(x => x.venue)));
+  const books = ALLV.filter(v => v in BOOKS && onBook(v) && have.has(v));
+  if (st.pbook && !books.includes(st.pbook)) books.push(st.pbook);
+  const opts = `<option value="">Any of your books</option>` + books.map(v => `<option value="${esc(v)}">${esc(VNAME[v] || v)}</option>`).join("");
+  if ($("pbook").dataset.o !== opts) { $("pbook").innerHTML = opts; $("pbook").dataset.o = opts; }
+  $("pbook").value = st.pbook;
+  const lo = $("pmin").value === "" ? 0 : am2d(Number($("pmin").value)) - 1e-9, hi = $("pmax").value === "" ? Infinity : am2d(Number($("pmax").value)) + 1e-9;
+  const props = $("pprops").checked, exo = $("pexch").checked, q = $("pq").value.trim().toLowerCase(), now = Date.now(), all = [];
+  for (const e of PROMOS) {
+    if ((!props && e.family === "prop") || !(Date.parse(e.commence) > now) || !inWin(e.commence) || !typeOn(e.market)) continue;
+    if (q && !`${e.game} ${e.label}`.toLowerCase().includes(q)) continue;
+    for (const x of e.p) {
+      if (!onBook(x.venue) || (st.pbook && x.venue !== st.pbook) || x.dec < lo || x.dec > hi) continue;
+      const h = e.h.find(y => y.venue !== x.venue && onBook(y.venue) && (!exo || !(y.venue in BOOKS))); if (!h) continue;
+      all.push({ id: pid(e, x.venue, h.venue, type), e, x, h, m: promoMath(type, x.dec, h.decNet, o) });
+    }
+  }
+  PCAND = new Map(all.map(c => [c.id, c]));
+  sportChips($("psports"), all.map(c => c.e));
+  const list = all.filter(c => !st.sport || c.e.sport === st.sport).sort((a, b) => b.m.profit - a.m.profit);
+  $("pcount").textContent = `${list.length} ${list.length === 1 ? "line" : "lines"} for a ${money(o.amount)} ${PTYPE[type].toLowerCase()}${type === "boost" ? ` (+${Math.round(o.boost * 100)}%)` : ""}`;
+  $("pempty").hidden = list.length > 0;
+  $("pcards").innerHTML = list.slice(0, st.shownP).map(promoRow).join("");
+  $("pmore").hidden = list.length <= st.shownP;
+  renderOffers();
+}
+// What DraftKings and Bally Bet are running (ev/promo.mjs promoOffers): the viewer's state
+// and books only; "Use" fills the converter in where one line can carry the promo.
+const OTYPE = { profit_boost: "Profit boost", odds_boost: "Odds boost", parlay_boost: "Parlay boost", sgp_boost: "Same-game parlay boost", bet_and_get: "Bet and get",
+  bonus_bets: "Bonus bets", deposit_bonus: "Deposit bonus", new_customer: "New customers", contest: "Contest", rewards: "Rewards", other: "Promo" };
+const OCAN = { parlay_boost: "Parlays can't be hedged here", sgp_boost: "Same-game parlays can't be hedged here", odds_boost: "A boosted combo: nothing to hedge it with" };
+function offersNow() {
+  const sv = $("state").value.toUpperCase(), now = Date.now();
+  return OFFERS.filter(o => onBook(o.book) && (!o.ends || Date.parse(o.ends) > now) && (!sv || !o.states?.length || o.states.includes(sv)));
+}
+function renderOffers() {
+  const list = offersNow();
+  $("poffers").hidden = !list.length;
+  $("poffn").textContent = list.length || "";
+  $("poffsub").textContent = [...new Set(list.map(o => VNAME[o.book] || o.book))].join(" and ");
+  const html = list.map(o => {
+    const meta = [OTYPE[o.type] || o.label || "Promo", o.sport === "soccer" ? "Soccer" : SPORT[o.sport], o.ends ? `ends ${when(o.ends)}` : null, o.detail ? o.detail.replace(/\s+/g, " ").toLowerCase().replace(/^./, c => c.toUpperCase()) : null].filter(Boolean);
+    const why = !o.convert && (o.type === "profit_boost" && /futur/i.test(o.title) ? "Futures aren't on this board" : OCAN[o.type]);
+    return `<div class="offer">${vlogo(o.book)}<div class="om"><span class="ot">${esc(o.title)}</span>
+      <span class="ameta">${meta.map(m => `<span>${esc(m)}</span>`).join("")}${o.boost?.price != null ? `<span class="obst">${o.boost.was != null ? `${esc(am(o.boost.was))} → ` : ""}${esc(am(o.boost.price))}</span>` : ""}${o.targeted ? `<span class="otg">May not be in your account</span>` : ""}${why ? `<span>${esc(why)}</span>` : ""}</span></div>
+      <div class="oact">${o.convert ? `<button type="button" class="btn primary" data-offer="${esc(o.id)}">Use in converter</button>` : ""}${o.link ? `<a class="btn" href="${esc(href(o.link))}" target="_blank" rel="noopener noreferrer">Open at ${esc(VNAME[o.book] || o.book)} ↗</a>` : ""}</div></div>`;
+  }).join("");
+  if ($("poffl").dataset.h !== html) { $("poffl").innerHTML = html; $("poffl").dataset.h = html; }
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest?.("[data-offer]"); if (!b) return;
+  const o = OFFERS.find(x => x.id === b.dataset.offer); if (!o?.convert) return;
+  const c = o.convert, set = (id, v) => { const el = $(id); if (el.tagName === "SELECT" && ![...el.options].some(x => x.value === String(v))) el.add(new Option(`${v}%`, String(v))); el.value = String(v); };
+  set("ptype", c.type); if (c.boost != null) set("pboost", c.boost); if (c.amount != null) set("pamt", c.amount);
+  st.pbook = o.book; if (o.sport && SPORT[o.sport]) st.sport = o.sport;
+  $("poffers").open = false;
+  $("ptype").dispatchEvent(new Event("input", { bubbles: true }));
+  $("pcount").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("pmore").addEventListener("click", () => { st.shownP += 40; renderPromos(); });
+function promoRow(c) {
+  const { e, x, h, m } = c, A = pOpts().amount, ageMax = seenS(Math.max(x.ageS ?? 0, h.ageS ?? 0)), tk = st.bets.get(c.id);
+  return `<button type="button" class="arow" data-promo="${esc(c.id)}" aria-label="${esc(`Keeps ${pctK(m.rate)}%: ${e.label} ${am(x.am)} at ${VNAME[x.venue] || x.venue}, hedge at ${VNAME[h.venue] || h.venue}: details`)}">
+    <span class="ret${m.rate < 0 ? " neg" : m.rate < 0.5 ? " lo" : ""}">${pctK(m.rate)}<small>%</small></span>
+    <span class="amain"><span class="ag">${esc(shortGame(e))}</span><span class="amk">${esc(e.label)} ${am(x.am)}</span>
+      <span class="ameta"><span>Hedge ${esc(pickOf({ label: e.hlabel }))} ${am(h.am)} at ${esc(VNAME[h.venue] || h.venue)}</span><span>${esc(when(e.commence))}</span>${SPORT[e.sport] ? `<span class="spt">${SPORT[e.sport]}</span>` : ""}<span><b class="${m.profit < 0 ? "neg" : ""}">${smoney(m.profit)}</b> on ${money(A)}</span>${tk ? `<span class="tkd">Tracked ✓</span>` : ""}${lowLimit(e) ? `<span class="lowlim">Low limit</span>` : ""}</span></span>
+    <span class="alogos">${vlogo(x.venue)}${vlogo(h.venue)}<span class="aage${ageMax > STALE_S ? " old" : ""}" title="${esc(`Older price ${age(ageMax)}`)}">${shortAge(ageMax)}</span></span>
+  </button>`;
+}
+// The promo sheet: the promo bet and its hedge, odds and stakes editable; the hedge
+// follows the promo stake (until its own stake is typed); other hedges one tap away.
+const psHedge = () => PS.c.e.h.find(y => y.venue === PS.hv);
+function psCalc() {
+  const h = psHedge(), d1 = am2d(PS.am[0]), d2 = netOf(h, PS.am[1]), m = promoMath(PS.type, d1, d2, { ...PS.o, amount: PS.S });
+  if (!PS.hManual) PS.H = rnd(m.hedge);
+  const loss = PS.type === "bonus" ? 0 : PS.type === "nosweat" ? PS.S * (1 - PS.o.refund) : PS.S;
+  return { h, d1, d2, D: m.dec, pw: PS.S * (m.dec - 1) - PS.H, ph: PS.H * (d2 - 1) - loss, cash: (PS.type === "bonus" ? 0 : PS.S) + PS.H };
+}
+function openPromo(id) {
+  const c = PCAND.get(id); if (!c) return;
+  const o = pOpts();
+  PS = { id, c, type: $("ptype").value, o, am: [c.x.am, c.h.am], S: o.amount, H: 0, hManual: false, hv: c.h.venue };
+  $("sheet").hidden = false; document.body.style.overflow = "hidden"; drawPromo(); $("sheet").scrollTop = 0;
+  $("sheet").querySelector(".back")?.focus();
+}
+function closePromo() { const id = PS.id; PS = null; $("sheet").hidden = true; document.body.style.overflow = ""; renderPromos();
+  document.querySelector(`[data-promo="${CSS.escape(id)}"]`)?.focus(); }
+function drawPromo() {
+  const { e, x } = PS.c, h = psHedge(), r = psCalc(), ex = !(h.venue in BOOKS), nm = v => esc(VNAME[v] || v);
+  PS.id = pid(e, x.venue, h.venue, PS.type);
+  const side = (i, v, label, link, tag) => { const name = VNAME[v] || v, slip = link && isSlip(link), logo = `${vlogo(v)}<span class="bkn">${esc(name)}</span>`;
+    return `<div class="side">
+      ${link ? `<a class="bk" href="${esc(href(link))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${slip ? "Bet slip" : "Game page"} at ${name}`)}">${logo}</a>` : `<span class="bk">${logo}</span>`}
+      <span class="first">${tag}</span>
+      <span class="pick">${esc(pickOf({ label }))}</span>
+      <label class="fld"><span class="lab">Odds</span><input class="bigin num" type="text" autocomplete="off" data-pam="${i}" value="${am(PS.am[i])}" aria-label="Odds at ${esc(name)}"></label>
+      ${i === 0 && PS.type === "boost" ? `<span class="boosted" id="psboost"></span>` : ""}
+      <div class="fld"><span class="lab">${i === 0 ? (PS.type === "bonus" ? "Bonus bet" : "Stake") : "Hedge stake"}</span><div class="srow"><span class="money">$<input class="bigin stk num" type="number" min="0" step="any" inputmode="decimal" data-pst="${i}" value="${i ? PS.H : PS.S}" aria-label="${i ? "Hedge stake" : "Promo stake"} at ${esc(name)}"></span></div></div>
+      ${link ? `<a class="open" href="${esc(href(link))}" target="_blank" rel="noopener noreferrer">${slip ? "Open bet slip" : "Open game"} ↗</a>` : `<span class="open dim">No link</span>`}
+      <span class="sub">${esc(age(seenS(i ? h.ageS : x.ageS)))}</span>
+    </div>`; };
+  const alts = e.h.filter(y => y.venue !== x.venue && onBook(y.venue));
+  const tips = [`Place the ${nm(x.venue)} promo bet first and check it was accepted at this price, then place the hedge at ${nm(h.venue)} right away.`];
+  if (ex) tips.push(`At ${nm(h.venue)}, check the hedge filled at its price for the full stake. If less filled, bet the rest at the next price or at another book below.`);
+  if (PS.type === "nosweat") tips.push(`If the promo bet loses, its refund comes back as a bonus bet: convert it here with "Bonus bet". The profit shown counts it at ${Math.round(PS.o.refund * 100)}%.`);
+  if (PS.type === "boost") tips.push("Check the boost applies to this bet and its maximum stake.");
+  if (e.family === "prop") tips.push("A player prop: if the player doesn't play, books refund the bet but Novig settles at fair value, so the two sides may not cancel out.");
+  $("sheetin").innerHTML = `
+    <div class="shead"><button type="button" class="back" data-close>‹ Promos</button><span id="pstrk" class="trk">${trkBtn(PS.id)}</span></div>
+    <div class="stitle"><span class="meta">${metaLine(e)}</span>${matchup(e)}<span class="amk" id="stitle">${esc(PTYPE[PS.type])}: ${esc(mktTitle({ ...e, legs: [{ label: e.label }] }))}</span></div>
+    <div class="ring" id="psring"><b id="psrate"></b><span id="psringl"></span></div>
+    <div class="duo">${side(0, x.venue, e.label, x.link, "Promo bet")}${side(1, h.venue, e.hlabel, h.link, "Hedge")}</div>
+    <div class="sumbox"><div class="row"><span class="lab">Profit</span><span class="pv" id="psp"></span></div>
+      <div class="row"><span class="sm" id="psw"></span><span class="sm" id="psh"></span></div>
+      <div class="row"><span class="sm" id="pscash"></span></div></div>
+    ${alts.length > 1 ? `<div class="hedges"><span class="lab">Hedge at</span><div class="chips wrap">${alts.map(y => `<button type="button" class="chip pv" data-phv="${esc(y.venue)}" aria-pressed="${y.venue === h.venue}">${vlogo(y.venue)}${esc(VNAME[y.venue] || y.venue)} <span class="ct num">${am(y.am)}</span></button>`).join("")}</div></div>` : ""}
+    ${tips.map(t => `<p class="tip">${t}</p>`).join("")}
+    ${lowLimit(e) ? `<div class="flags">${chips(["low limit"])}</div>` : ""}
+    <div class="acts"><button type="button" class="btn quiet" data-preset>Reset prices and stakes</button></div>`;
+  updatePromo(r);
+}
+function updatePromo(r = psCalc()) {
+  const lo = Math.min(r.pw, r.ph), hi = Math.max(r.pw, r.ph), rate = PS.S > 0 ? lo / PS.S : 0;
+  $("psrate").textContent = `${pctK(rate)}%`; $("psringl").textContent = PS.type === "cash" ? "cost" : "kept"; $("psring").classList.toggle("bad", lo < 0);
+  $("psp").textContent = hi - lo < 0.005 ? smoney(lo) : `${smoney(lo)} to ${smoney(hi)}`; $("psp").classList.toggle("neg", lo < 0);
+  $("psw").textContent = `If the promo bet wins ${smoney(r.pw)}`; $("psh").textContent = `If the hedge wins ${smoney(r.ph)}`;
+  $("pscash").textContent = `Cash staked ${money(r.cash)}${PS.type === "bonus" ? " (the hedge; the bonus bet is the book's)" : ""}`;
+  if ($("psboost")) $("psboost").textContent = `Boosted to ${am(d2am(r.D))}`;
+  for (const el of $("sheet").querySelectorAll("[data-pst]")) if (el !== document.activeElement) el.value = el.dataset.pst === "1" ? PS.H : PS.S;
+  for (const el of $("sheet").querySelectorAll("[data-pam]")) { const i = Number(el.dataset.pam); el.classList.toggle("moved", PS.am[i] !== (i ? psHedge().am : PS.c.x.am)); }
+  $("pstrk").innerHTML = trkBtn(PS.id);
+}
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-promo]"); if (b) openPromo(b.dataset.promo); });
+$("sheet").addEventListener("click", e => {
+  if (!PS) return;
+  const v = e.target.closest("[data-phv]"); if (v) { PS.hv = v.dataset.phv; PS.am[1] = psHedge().am; PS.hManual = false; return drawPromo(); }
+  if (e.target.closest("[data-preset]")) { const c = PS.c; PS = null; PCAND.set(c.id, c); openPromo(c.id); }
+});
+$("sheet").addEventListener("input", e => {
+  if (!PS) return;
+  const t = e.target;
+  if (t.dataset.pst != null) { const v = Math.max(0, Number(t.value) || 0); if (t.dataset.pst === "1") { PS.H = v; PS.hManual = true; } else { PS.S = v; PS.hManual = false; } updatePromo(); }
+  if (t.dataset.pam != null) { const i = Number(t.dataset.pam), x = Number(String(t.value).replace(/[−–]/g, "-").replace(/^\+/, "").trim());
+    if (Number.isFinite(x) && Math.abs(x) >= 100) { PS.am[i] = x; PS.hManual = false; updatePromo(); } }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && PS) closePromo(); });
+// What Track saves for a promo (ev/track.mjs): the promo leg (a bonus bet's is free; a
+// no-sweat's carries its refund value; a boost's is at the boosted odds) and the hedge.
+function promoDoc() {
+  const { e, x } = PS.c, r = psCalc();
+  const pl = { venue: x.venue, side: e.side, label: e.label, am: PS.type === "boost" ? d2am(r.D) : PS.am[0], dec: r.D, decNet: r.D, stake: PS.S, promo: true,
+    ...(PS.type === "bonus" ? { free: true } : {}), ...(PS.type === "nosweat" ? { refund: PS.o.refund } : {}) };
+  const hl = { venue: r.h.venue, side: e.hside, label: e.hlabel, am: PS.am[1], dec: am2d(PS.am[1]), decNet: r.d2, stake: PS.H };
+  return { kind: "promo", ...baseDoc(e), promoType: PS.type, amount: PS.S, ...(PS.type === "boost" ? { boost: PS.o.boost } : {}), legs: [pl, hl] };
+}
+// A hosted copy reads promo.json beside it (rewritten every scan) every minute; the artifact keeps its snapshot.
+let promoOk = false, promoT = null;
+async function loadPromos() {
+  clearTimeout(promoT); promoT = null;
+  if (document.visibilityState === "hidden") { promoT = setTimeout(loadPromos, 60e3); return; }
+  try {
+    const r = await fetch("/api/sports-promos", { cache: "no-store" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d = await r.json(); promoOk = true;
+    if (Array.isArray(d?.offers)) OFFERS = d.offers;
+    if (Array.isArray(d?.promos)) { PROMOS = d.promos; renderPromos(); }
+  } catch {}
+  promoT = setTimeout(loadPromos, 60e3);
+}
+loadPromos();   // async: its first read lands after the page has drawn
 
 // One listener for every setting and filter: rounding and books have their own
 // rules; tracker stake boxes save on change, not on every keystroke.
@@ -1124,7 +1385,8 @@ document.addEventListener("input", e => {
   if (t.dataset.bt) { t.checked ? st.toff.delete(t.dataset.bt) : st.toff.add(t.dataset.bt); syncTypes(); }
   if (t.hasAttribute("data-win")) document.querySelectorAll("[data-win]").forEach(x => { x.value = t.value; });
   labels();
-  st.shownA = st.shownE = 40; save(); renderArbs(); render();
+  if (t.id === "pbook") st.pbook = t.value;
+  st.shownA = st.shownE = st.shownP = 40; save(); renderArbs(); render();
 });
 
 // ---- Tracker (db collection "bets"; scripts/track-settle.mjs settles it on results) ----
@@ -1133,6 +1395,7 @@ const baseDoc = x => ({ trackedAt: new Date().toISOString(), scannedAt: SCANNED,
   commence: x.commence, market: x.market, subject: x.subject ?? null, who: x.who ?? null, point: x.point ?? null, family: x.family ?? null, status: "pending" });
 const legOf = (l, stake) => ({ venue: l.venue, side: l.side, label: l.label, am: l.am, dec: l.dec, decNet: l.decNet, stake });
 function trackDoc(id) {
+  if (PS && PS.id === id) return promoDoc();
   if (SH && SH.id === id) { const a = SH.a, dn = shNet(); return { kind: "arb", ...baseDoc(a), ret: 1 / (1 / dn[0] + 1 / dn[1]) - 1,
     legs: a.legs.map((l, i) => ({ ...legOf(l, SH.st[i]), am: SH.am[i], dec: am2d(SH.am[i]), decNet: dn[i] })) }; }
   if (ARB_BY.has(id)) { const a = ARB_BY.get(id), s = arbStakes(a, stakeT()); return { kind: "arb", ...baseDoc(a), ret: a.ret, legs: a.legs.map((l, i) => legOf(l, s[i])) }; }
@@ -1155,18 +1418,20 @@ document.addEventListener("click", e => {
   else { const doc = trackDoc(id); if (doc) write(id, r => r.set(doc)); }
 });
 
-const staked = d => d.legs.reduce((s, l) => s + (Number(l.stake) || 0), 0);
+// A bonus bet's stake was never cash: it is left out of what was staked.
+const staked = d => d.legs.reduce((s, l) => s + (l.free ? 0 : Number(l.stake) || 0), 0);
 const outsOf = d => d.results?.map(r => r.outcome) ?? [];
-const expected = d => d.kind === "arb" ? Math.min(...d.legs.map(l => l.stake * l.decNet)) - staked(d) : d.legs[0].stake * (d.evNet ?? 0);
+const expected = d => d.kind === "arb" ? Math.min(...d.legs.map(l => l.stake * l.decNet)) - staked(d)
+  : d.kind === "promo" ? Math.min(trackProfit(d.legs, ["win", "loss"]), trackProfit(d.legs, ["loss", "win"])) : d.legs[0].stake * (d.evNet ?? 0);
 const OC = { win: "Won", loss: "Lost", push: "Push", void: "Void" };
 function trackCard(id, d) {
   const done = d.status === "settled", outs = outsOf(d), profit = done ? trackProfit(d.legs, outs) : null, begun = Date.parse(d.commence) < Date.now();
-  const head = d.kind === "arb" ? `Arb ${(100 * (d.ret ?? 0)).toFixed(2)}%` : `+EV ${pct(d.evNet ?? 0)}`;
+  const head = d.kind === "arb" ? `Arb ${(100 * (d.ret ?? 0)).toFixed(2)}%` : d.kind === "promo" ? (PTYPE[d.promoType] || "Promo") : `+EV ${pct(d.evNet ?? 0)}`;
   const leg = (l, i) => legRow(l, done ? money(l.stake)
       : `<input class="tst" type="number" min="0" step="any" inputmode="decimal" value="${l.stake}" data-id="${esc(id)}" data-i="${i}" aria-label="Stake on ${esc(l.label)}">`,
     [done && outs[i] ? `<span class="oc ${outs[i]}">${OC[outs[i]] || outs[i]}</span>` : ""], false);
   const acts = done ? `<button type="button" class="btn quiet" data-res="${esc(id)}|undo">Undo result</button>`
-    : (d.kind === "arb" ? d.legs.map((l, i) => `<button type="button" class="btn" data-res="${esc(id)}|w${i}">${esc(VNAME[l.venue] || l.venue)} side won</button>`).join("")
+    : (d.legs.length > 1 ? d.legs.map((l, i) => `<button type="button" class="btn" data-res="${esc(id)}|w${i}">${esc(VNAME[l.venue] || l.venue)} side won</button>`).join("")
       : `<button type="button" class="btn" data-res="${esc(id)}|w0">Won</button><button type="button" class="btn" data-res="${esc(id)}|l0">Lost</button>`)
       + `<button type="button" class="btn" data-res="${esc(id)}|p">Push / void</button><button type="button" class="btn quiet" data-res="${esc(id)}|rm">Remove</button>`;
   return `<article class="card">
@@ -1174,7 +1439,7 @@ function trackCard(id, d) {
     ${matchup(d)}
     <div class="legs">${d.legs.map(leg).join("")}</div>
     <div class="facts"><span>Staked <b>${money(staked(d))}</b></span>${done ? `<span>${d.settledBy === "manual" ? "Marked by you" : "Settled from the box score"}</span>`
-      : `<span>${d.kind === "arb" ? "Locks in" : "Expected"} <b>${smoney(expected(d))}</b></span><span>${begun ? "Waiting for the result" : "Not started"}</span>`}</div>
+      : `<span>${d.kind === "arb" || d.kind === "promo" ? "Locks in" : "Expected"} <b>${smoney(expected(d))}</b></span><span>${begun ? "Waiting for the result" : "Not started"}</span>`}</div>
     ${!done && d.why ? `<p class="why">${esc(d.why)}</p>` : ""}
     <div class="acts">${acts}</div>
   </article>`;

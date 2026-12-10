@@ -69,6 +69,6 @@ export function proxy(request) {
 export const config = {
   matcher: [
     "/", "/welcome", "/markets", "/sports-app/:path*", "/fees",
-    "/api/markets", "/api/movers", "/api/search", "/api/sports-board",
+    "/api/markets", "/api/movers", "/api/search", "/api/sports-board", "/api/sports-promos",
   ],
 };
