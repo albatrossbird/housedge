@@ -1,0 +1,43 @@
+# Kalshi public-data ladders against a free-data forecast: the daily FORWARD
+# paper record (docs/research/public-data-ladders-plan.md, scripts/pdl.py).
+#
+# Paper only: places no order and spends nothing. It reads public Kalshi
+# books and free government data (data.wa.gov, USDA ESMIS), and keeps what
+# it records in the PRIVATE bucket (stream-archive/pdl/). Recorded Kalshi
+# data is never committed; never make the bucket public.
+#
+# About a minute a day of Actions time. Needs SUPABASE_URL and
+# SUPABASE_SERVICE_ROLE_KEY as repository secrets.
+name: Public-data ladders (paper)
+
+on:
+  schedule:
+    - cron: "41 16 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: pdl
+  cancel-in-progress: false
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .pdl-cache
+          key: pdl-usda-${{ github.run_id }}
+          restore-keys: pdl-usda-
+      - name: Pull the record
+        run: python3 scripts/pdl.py pull --state=pdl-state
+      - name: Snapshot, enter, settle
+        run: python3 scripts/pdl.py paper --state=pdl-state
+      - name: Push the record
+        run: python3 scripts/pdl.py push --state=pdl-state
+      - name: Score so far
+        run: python3 scripts/pdl.py score --state=pdl-state

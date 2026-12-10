@@ -449,3 +449,396 @@ this pipeline)**
   included.
 - Small: our odds provider pays a month of the cheaper plan per referred
   paying customer; another odds API pays up to 20% recurring.
+
+## 2026-12-05 (scout)
+
+**Venues and products**
+- **Kalshi "BTC hits $40,000 before $50,000"** (`KXBTC40VS50`, one market,
+  opened 2026-12-04, to 2027-12-31). *New*. With BTC near $43,970 a
+  driftless first-passage model gives ~0.58-0.60 for "40k first" against
+  a 0.51 ask (scout's reading, not tested). A single market: a trade
+  idea, not a backtest.
+- **Polymarket US Bank of Canada and Brazil rate decisions** (events from
+  2026-12-03, five legs each). *New*. Near-empty books; fair value from
+  CORRA and DI1 futures (free delayed settlements).
+- **Kalshi open-weight AI token share on OpenRouter**
+  (`KXOPENSOURCESHAREOR`, weekly, ~3 weeks old). *New*, low: the
+  settlement page shows the share during the week, so a nowcast should
+  beat the quotes; no history, so record snapshots first.
+- **Kalshi USDA half-ham price** (`KXMASHAM`): same template as the known
+  USDA turkey/grapefruit markets. Low.
+- Coming, not listed: Kalshi CPI futures (reported for December), CME
+  CORSIA carbon offsets (2027-01-25).
+
+**Research**
+- **Combinatorial arbitrage across related contracts** (arXiv 2610.23517):
+  1.9M logical relations over 255k Polymarket contracts ("X by June"
+  above "X by December", a team's title above its conference); an
+  idealised arbitrageur made 3.5% a week after spreads and fees (upper
+  bound). *Folded into the queued bracket-sums test* as its second half:
+  deadline and implication violations inside Kalshi and Polymarket US.
+- **Kalshi earnings-call mention markets priced against a text model**
+  (arXiv 2611.41813): +5.4c a contract after fees on held-out calls, t
+  3.7; the price-only rule +0.3c. *New*. Needs past call transcripts
+  (paid or scraped). Ask the user whether contracts on company earnings
+  calls fall under the no-stocks rule before going further.
+- **FX option volume predicts spot FX** (Canadian Derivatives Institute WP
+  26-01): Sharpe 1.33 on confidential trade-repository data. *New*, low:
+  the free public swap feed is not the same measure.
+- **Slow calendar seasonality in bond futures** (arXiv 2611.15657):
+  day-of-year patterns positive after costs. *New*, low: easy to mine,
+  and may repeat the known Treasury auction and month-end effects.
+- **Bitcoin options risk reversal predicts BTC** (an SMU dissertation,
+  abstract only, a reported structural break). *New*, low; a trader post
+  found the same signal insignificant (33 of 56).
+
+**What other traders publish (checked, never trusted)**
+- **Fade crypto liquidation cascades** (a blog and an open-source repo,
+  Hyperliquid): +85 bps at 15 minutes on 2,722 cascades, ~+30 bps without
+  crash days, and the entries a live bot could take lost. *New*, low:
+  and Hyperliquid is not a US venue.
+- **Residual spot-ETF flow** (an open-source repo): +0.17% next day per
+  $100M of unexpected flow, t 3.43, no trading test. *Known in part*
+  (ETF flows, 12-03): the residual is the new piece; half the move lands
+  before the flow figures are out.
+- **Cross-sectional perp funding contrarian** (an open-source repo,
+  Binance): Sharpe 1.10 out of sample, but most of it is funding carry
+  (already failed here) and ~60 variants were tried. *Known in effect*.
+- **Polymarket complete-set buys under $1** (two repos): 5 of 38 events
+  ever complete, best 2.7% gross locked for months. *Known* (bracket
+  sums).
+- **Rebuilding the settlement average for Kalshi hourly BTC** (an
+  open-source bot): +$20 over 210 live windows, t ~1.0. *Known in effect*
+  (late favourites, the KXBTCD vs options test).
+
+**Ways to earn (not trading)**
+- **Creators paid through our own referral program (best today).** Betting
+  YouTubers charge $500-2,500 a video at 10-100k subscribers; instead,
+  offer recurring commission through the referral codes the site already
+  supports (`affiliates.commission_pct`), with FTC disclosure and approved
+  no-profit copy. Needs a partner page and outreach.
+- **Search traffic**: there is no robots.txt or sitemap, and the account
+  wall hides every page from search engines. Public pages per matched pair
+  and free fee/odds calculators would bring searchers in, but that
+  reverses part of the owner's decision to wall the site; the owner's call.
+- **License the matching engine as an API** (matches, ids and gate
+  verdicts, no prices): comparable APIs charge $49-249 a month, and
+  Polymarket bought one such startup in 2026. Check the venues' terms on
+  republishing ids and titles first.
+- **An education product** (e-book or course on how prediction-market
+  pricing really works, $97 comparable): education only, never signals
+  or personal advice (CFTC Rule 4.14(a)(9)), and no earnings claims (FTC).
+- **Grants and credits**: Kalshi's ecosystem grants (terms unpublished;
+  ask), AWS Activate $1,000 credits.
+
+## 2026-12-06 (scout)
+
+**Venues and products**
+- **Kalshi annual biggest earthquake** (`KXBIGGESTQUAKEY`, 2027, M8.0-9.0
+  ladder, from 2026-12-02), plus Polymarket US one-offs (California M6.5+
+  in December, VEI 4+ eruption in 2027). *New*. Gutenberg-Richter and
+  volcano base rates price them; the scout read M9.0 at 0.06/0.14 against
+  a ~4-5% base rate. One settlement a year: a trade idea, not a backtest.
+- **Kalshi dollar index touch** (`KXDXYHIT`, above 110 any second in
+  December, Pyth feed). *New*, low: ~6 contracts traded.
+- **Kalshi holiday online spending and BNPL ladders** (`KXHOLIDAYONLINE`,
+  `KXHOLIDAYBNPL`, from 2026-11-30). *New*: Adobe's mid-season releases
+  are close to settlement-grade signals; thin books.
+- **Polymarket US hydrology and window weather** (Lake Mead lowest level
+  to mid-2027, Austin freeze, Miami coastal flood advisory, ski openings;
+  from 2026-12-03). *New*, all books empty so far. Lake Mead is priceable
+  from Reclamation's 24-Month Study.
+- **Kalshi BTC $25k before $100k** (`KXBTC25VS100`, ~70k contracts):
+  sibling of the logged race market; two barriers plus a deadline.
+
+**Research**
+- **Managing short options early does not obviously help** (arXiv
+  2610.13126, out of sample 2024-26): on 20-day SPX straddles priced at
+  bid/ask plus fees, holding to expiry made +11.6% (Sharpe 0.44) against
+  +1.9% for a 25% profit target with a 50% stop and +1.2% for the combined
+  rule (smaller drawdown). Independent weekly-strangle work (SSRN
+  5104300) found +0.52% a week net in 2010-19 and a negative 2020-21
+  holdout. No independent study of IV-rank entry filters was found; a
+  newsletter's VIX filter was fitted on the same 30 years with modelled
+  prices, and a replication of the 45-day rules on Nifty lost before
+  costs. Bears on the user's Sosnoff question.
+- **Scoring-rule bet sizing on Kalshi** (arXiv 2607.06166, with Kalshi
+  Research): stake 2(p - q) when a forecast beats the ask or bid; replay
+  +38.9% on 1,113 events at zero impact, a 26-day live pilot +24% trimmed.
+  *New*, but only useful with a forecaster that beats the market, which
+  we do not have.
+- **Long-only commodity basis momentum** (SSRN 7688304, secondary summary
+  only): the signal works on the long side, weaker after 2010. *New*, low;
+  paid daily data.
+- **Bitcoin timing from an option-implied SDF slope** (SSRN 7745858):
+  out-of-sample R-squared 2-3%. *New*, low; likely overlaps the risk
+  reversal.
+- **Delta-hedged WTI option selling** (a 2026 commodity-volatility
+  working paper): an equity curve with no stated costs. *Known in effect*:
+  option selling closed here.
+- Seen again: combinatorial arbitrage (in bracket sums), Kalshi parlays,
+  commodity seasonality null.
+
+**What other traders publish (checked, never trusted)**
+- **45-day SPY strangles, closed at 50% or 21 days, VIX >= 18** (a paid
+  newsletter): Sharpe 0.63 claimed, but from model prices at mid with the
+  filter fitted in sample. See the research note above.
+- **Kalshi daily S&P range buckets against same-day SPX options** (an
+  open-source project): no results yet, delayed option feed. Stock-index
+  product; outside the rules.
+
+**Ways to earn (not trading)**
+- **Before the off-season, convert and keep what we have (best today).**
+  The board is NFL and college football only, so after the Super Bowl a
+  monthly member has nothing to look at. Push the $329 annual plan in
+  December-January (shown as $27.42 a month), turn on pause and
+  cancellation offers in Stripe's customer portal for February-August,
+  confirm Smart Retries and failed-payment emails, and add three
+  onboarding emails (first arb, set your books, trial ends tomorrow).
+  Benchmarks: card-required trials convert ~49-51% (First Page Sage
+  2025); high-priced monthly plans keep ~7% after a year (RevenueCat
+  2025). Stripe settings and a few emails, 1-2 weeks.
+- **Creator partner program, with terms.** Competing betting tools pay
+  25-50% recurring, often for life, with 30-day cookies (sharp.app/affiliates,
+  rebelbetting.com/blog/affiliate-program, partners.dub.co pages).
+  Proposed: 30% for 12 months, a viewer offer on partner links, our 60-day
+  cookie. Needs a public /partners page, a partner dashboard from
+  `payments.referred_by`, W-9s, FTC disclosure inside the video, no
+  earnings claims, and the AGA code's 21+ audience rule.
+- **Age check:** sign-up says 18+, while the AGA marketing code expects
+  21+ and most US states set sports betting at 21. Worth the owner's look.
+- **Tax-season export from the bet tracker**: the 2026 tax year's 90%
+  gambling-loss cap makes a year-end wins/losses record useful from
+  January to April, the off-season. Small build; "not tax advice".
+- **Paid expert calls** (expert networks, ~$100-1,500 an hour) on
+  prediction-market structure: no build; disclose our trading, never
+  share recorded or licensed data.
+
+## 2026-12-07 (the user's question: can free public data feeds be turned into money?)
+
+Most new Kalshi and Polymarket US markets settle on free government data:
+NWS climate reports (temperature, rain, snow), USGS (earthquakes, rivers),
+TSA checkpoint numbers, the Daily Treasury Statement (cash balance), AAA
+and EIA (fuel), Reclamation (Lake Mead), NOAA tides. Two ways in:
+- **Trade by forecasting, not by racing.** Racing an outcome the data has
+  already decided is lost: our test found 4 tradeable of 9,076 confirmed
+  weather markets (`wx-confirmed-plan.md`). Forecasting from mechanical
+  data may not be: Kalshi's weekly TSA average (`KXTSAW`, listed since
+  2022, so years of settled weeks) against a seasonal model built from
+  TSA's own daily history is testable free. The Treasury cash balance,
+  seasonal snow and rain counts, earthquake ladders and Lake Mead are the
+  same shape with less history. Books are thin, so size is small.
+- **Build on it.** US government works are public domain (17 U.S.C. 105;
+  resources.data.gov/open-licenses), unlike the odds feed and the venues'
+  own data. A "settlement tracker" on MarketSlap (each market beside the
+  live official reading it settles on: temperature so far against the
+  bracket, latest TSA count, quakes this month, cash balance) is content
+  we may publish and index freely. A paid weather-only tool already sells
+  this (polymart.app/wethr). Showing Kalshi's prices beside it still runs
+  into the Kalshi developer-agreement question logged 12-03.
+- **Standalone public-data businesses (the user, 2026-12-07; not tied to
+  MarketSlap).** The data is free to everyone; what sells is turning it
+  into a timely answer for someone whose decision is worth money. Proven
+  shapes, with vendor prices: storm/hail alerts for roofers from NOAA
+  reports (published plans $59.95-89.95 a month at one vendor; others
+  reportedly $94-260); building-permit leads for contractors ($299 a
+  month for one city tool, raw permit rows already pennies per thousand);
+  government-contract bid alerts (SAM.gov free, tools $49-99 a month up to
+  $30k+ a year; city and county bids are scattered and less served);
+  new-business-filing lead lists (commoditised, $1.50-25 per thousand).
+  Also: clean APIs of messy government data sold per use on marketplaces
+  (Apify, AWS), and trading markets that settle on public data.
+- **Coin-flip rolling pot, real money (the user, 2026-12-08): set aside.**
+  $1 (+10c fee) a flip, losers feed the pot, a winner takes it. The maths
+  only works if the winner gets at most the pot (a "double the pot"
+  payout loses money every round); with the fee it is a raked game of
+  chance for cash, i.e. online gambling, unlicensed in most states,
+  refused by card processors (Stripe restricted list), and covered by
+  UIGEA for payments; California's 2026 sweepstakes ban closes the usual
+  workaround. A free-to-play, no-cash version is legal but has no clear
+  revenue.
+- **Yen carry trade (the user, 2026-12-10).** Broad carry on the majors
+  already failed (Sharpe 0.09 since 2010, `fx-plan.md`). Long USD/JPY for
+  the rate gap is mostly a bet on the exchange rate (-12% in weeks in
+  August 2024), and retail swaps pay less than the rate gap. **Queued** as
+  carry held only while USD/JPY trends up, flagged as chosen after seeing
+  the data.
+
+## 2026-12-10 (scout)
+
+**Venues and products** (new Kalshi series from the full `/series` list,
+first markets after 2026-11-10; new Polymarket US families from the open
+events). A new family of Kalshi monthly data-release ladders settles on
+free government data with years of history, which is exactly the
+"forecast, don't race" shape logged 12-07:
+- **Kalshi Washington used-car title transfers by make** (`KXWAUSEDTM`
+  Toyota, `KXWAUSEDF` Ford, `KXWAUSEDHMC` Honda; first markets
+  2026-12-02, November ladders settle 2027-02-28). Settles on Washington
+  DOL open data (data.wa.gov `cdk6-5kdf`, monthly by make since 2018).
+  The scout's own count: November has run 78-82% of October for two
+  years, putting Toyota near 8,000-8,300 against "above 8,500" quoted
+  0.33/0.43, and Ford near 7,200-7,300 against "above 7,250" at 0.78/0.88.
+  Unchecked: whether Kalshi counts the same rows, and whether late
+  filings revise a month upward. 0 settled, thin books. **In test** as a
+  forward paper record (see the scoreboard).
+- **Update, same day:** with business days added, the forecast's own
+  error on years of the source data is 5.6-7.0% a month for the
+  Washington makes (4.7% for turkeys), which on its own makes the
+  scout's Toyota and Ford "looks rich" calls unremarkable. In test as a
+  forward paper record (`public-data-ladders-plan.md`); the November
+  ladders the scout saw are never scored.
+- **Same launch, same shape:** California new zero-emission vehicle sales
+  (`KXCAZEV`, `KXCAZEVTSLAY`), monthly unit sales for four automakers
+  (`KXTMM`, `KXHMCM`, `KXBYDM`, `KXNIOM`; company-reported, so check the
+  no-stocks rule before touching these).
+- **Kalshi monthly US turkey slaughter** (`KXTURKEYS`, since 2026-11-12):
+  USDA Poultry Slaughter report, decades of history. November 2024 16.37M,
+  2025 15.44M, USDA expects +3% for 2026 (~15.9M); "above 16M" at
+  0.45/0.50 looks roughly fair. *New*, part of the forward record.
+- **Kalshi Florida grapefruit forecast** (`KXFLGRAPEFRUIT`, since
+  2026-11-17): settles on USDA's 2027-01-12 crop forecast in 100k-box
+  buckets; month-to-month revisions are usually small and the prior
+  forecasts are public. Zero volume so far. *New*, part of the record.
+- **Kalshi monthly wholesale boneless chicken breast** (`KXCHICKENBREASTM`,
+  since 2026-12-08): USDA weighted average, free daily and weekly, so most
+  of the month is visible before close. *New*, part of the record.
+- **Wind speed, both venues** (Kalshi weekly max `KXWINDSPEED{NYC,BOS,
+  CHI,SFO}` since 2026-11-20/30, early-settling touch strikes; Polymarket
+  US `wind-daily-{klga,kmdw,ksea}` since 2026-11-24, max of sustained and
+  gust in 5-mph buckets). NWS station data, decades free. ~30 settled
+  Kalshi strikes. *New*; a cousin of queued item 5 (weather forecast vs
+  price).
+- Left out: CME tungsten and CORSIA futures and Kalshi's LA cardboard
+  export price (all settle on paid assessments); .us WTI/natgas up/down
+  (known); .us index and Nikkei up/down (equity).
+
+**Research**
+- **Monetary policy predicts currencies** (NBER w33423, revised
+  2026-06): each month, the residual of M1 on GDP and trade over a
+  rolling 60 months, scaled by M1, ranks 16 OECD central banks by
+  tightness; long the tightest fifth, short the loosest. +42bp a month,
+  said to absorb carry; no costs on the pages read. *New*. Free (OECD
+  real-time vintages, FRED spot). Moderate data-mining risk (window,
+  scaling, ~3 currencies a leg), and it lives in the cross-section where
+  our carry and trend tests failed.
+- **Relative basis in commodity futures** (LSE FMG DP942, 2026-01): the
+  (F1-F2) basis minus the (F2-F3) basis, i.e. front-curve curvature;
+  long high, short low. 63bp a month, t 3.35, and plain basis drops to
+  nothing once it is controlled for. *New*, distinct from the logged
+  basis-reversal and basis-momentum ideas. Needs three contracts' daily
+  settlements for ~25 commodities (cheap paid history). High turnover.
+- **Bitcoin expiry gamma reversals** (Finance Research Letters 107,
+  2026-09; secondary summaries only): on 08:00 UTC Deribit expiries with
+  ATM open interest above its 90th percentile and negative gamma, fade
+  the move into expiry. No net-of-cost test, a reported failure to
+  reproduce on 2026 expiries. *New*, low.
+- **Mention markets, more evidence, still no edge.** SSRN 7746178
+  (2026-11-23): YES runs 6.6c above the hit rate, but selling at executed
+  bids nets +0.11c (CI -1.90 to +2.13), mostly two series. A newspaper
+  analysis of 35,000 mention markets: YES at 50c paid ~40%. An open-source
+  rule (buy NO a day out at 30-80c) made +4.1c in-sample and -3.6c on
+  its forward 102 markets. The CFTC paused Kalshi's Trump mention markets
+  on 2026-11-13. *Known*; the overpricing is real and the take-able edge
+  is not.
+- **Global currency volatility** (J. Empirical Finance, ~2026-08, not
+  read): average FX volatility across 17 currencies predicts returns
+  past 3 months. *New*, low; check for overlapping-horizon bias.
+
+**What other traders publish** (checked, not trusted)
+- **Crypto trend with volatility targeting**: three independent
+  replications with real holdouts (a 13-coin perp version, a BTC-only
+  version with a pre-registered test, a weekly self-refitting BTC/ETH
+  version). The consistent result is much smaller drawdowns (-34% against
+  -77% for holding BTC) and no proven risk-adjusted edge; the BTC-only
+  author's own pre-registered test failed. *New*; free Coinbase daily
+  data would settle it, but the prior is weak.
+- **Polymarket longshots by weighting** (a working paper, 766M fills,
+  2022-04/2026): counted per market, 5-10c longshots win 3.4pp more than
+  priced; weighted by dollars, both "back longshots" and "fade
+  favourites" lose 25-51%. A model did not beat the price out of sample.
+  *Known family* (favourite-longshot, closed on Kalshi); the edge lives
+  only where no size trades.
+- **Polymarket 5-minute crypto, follow spot in the last 30 seconds** (a
+  vendor blog): 94.6% wins at 80.6c on 595 trades in one month, no fees,
+  ~$114 of depth, and the venue tripled its taker delay mid-test. An
+  independent repo found model-vs-price gaps on the 15-minute contracts
+  lost 3.4c once real inputs were used. *Known* (.us short-window
+  crypto); capacity too small to matter.
+- **Cross-sectional dual momentum on top-20 perps** (a newsletter,
+  2026-05): +117% 2022-26, Sharpe 1.11, but overlapping in- and
+  out-of-sample, a hindsight universe and no stated costs; shorts made
+  most of it, which a US account cannot do. *Known* (cross-sectional
+  crypto trend).
+- Also seen, all negative: a walk-forward of weather forecasts against
+  Kalshi highs (7 cities, 96 days) lost 2.5c a contract, t -2.66, and the
+  edge shrank after Kalshi's 2026-08-14 settlement-source change (worth
+  reading before queued item 5); 11 strategy families on Hyperliquid
+  with measured fees, none positive.
+
+**Ways to earn (not trading)**
+
+The scout's main finding: public-government-data lead lists are now a
+race to the bottom. A marketplace lists 10+ sellers each for liquor
+licences, NPI doctors, WARN notices, recalls, new trucking authorities
+and OSHA citations at $2-20 per 1,000 records, and several high-priced
+"competitors" are generated storefronts naming no customers. What still
+sells is monitoring the buyer's own list, and reaching people who already
+buy.
+- **Promo and boost converter on the board (best today, for the site
+  session).** A member enters a sportsbook promo (profit boost, bonus bet,
+  no-sweat); the board finds the best hedge across the prices it already
+  has and shows the locked-in profit. Promo conversion is the one bettor
+  activity that is reliably positive, so it sells honestly where +EV
+  cannot. Comparable converters charge ~$30-80 a month (one app's App
+  Store listing; a UK odds site's paid tier at GBP 34.99). Days of work
+  on derived prices; check the odds feed's licence, no "guaranteed
+  profit" claims, and say books limit promo users. Test: a free top-hedge
+  view with full sizing in Pro, conversions per visit over 4 weeks.
+- **Pro alerts as a Discord product on a creator marketplace.** Comparable
+  betting Discords list at $30-75 a month (review-site figures; check the
+  live listings). A bot posting the board's whitelisted results plus a
+  role-gated listing, 1-2 weeks. Needs written confirmation the odds feed
+  allows derived results off our own site. Overlaps the 12-04 marketplace
+  idea; a different channel with its own buyers.
+- **Carrier insurance and authority monitor for small freight brokers
+  (best standalone).** A broker uploads its carriers' USDOT/MC numbers; we
+  alert on insurance cancellations (BMC-35), pending or revoked authority
+  and status changes, against double-brokering fraud. Comparables: $50 a
+  user a month (one vendor's G2 pricing), $79-149 tiers at another. Data:
+  FMCSA's public datasets on data.transportation.gov (active/pending
+  insurance, rejected filings, daily register). FMCSA moved filings to a
+  new system in 2026-05 and older scrapers went quiet, which is a timing
+  window. Second buyer on the same pipeline: truck-insurance agents
+  (a cancelled carrier has 30 days to replace cover). Public domain;
+  CAN-SPAM for outreach; never sold for credit or hiring decisions (FCRA,
+  since some carriers are individuals). Test: a free carrier-list audit
+  for 20 small brokerages, then $49 a month. 2-4 weeks to build.
+- **WARN layoff digests for one buyer type.** An established tracker
+  charges $250 upfront and $250 a month for 46 states; marketplace
+  scrapers cover 7-10 states. A cleaned weekly digest for commercial
+  real-estate brokers (space about to empty), liquidators or staffing
+  firms; 10 largest states first. Public records naming employers, not
+  workers. Test: 20 CRE brokers and 20 staffing firms in 3 states, two
+  free digests, then $99 a month. Each state is its own parser to
+  maintain.
+- Checked and dropped: OSHA citation leads, SEC Form D alerts (served at
+  $49-79), an NWS weather tool for Kalshi traders, fleet recall
+  monitoring (free incumbent), liquor-licence and NPI leads (saturated),
+  a renewal-law compliance app (no demand found), a competitor's
+  affiliate program.
+- **Freight monitor, feasibility (the user asked, 2026-12-10): weak for
+  brokers, better as an insurance-agent lead feed.** FMCSA's old
+  insurance and authority datasets froze on 2026-05-14 (anyone polling
+  them gets stale data with no error); the replacements are new
+  data.transportation.gov ids, updated daily, free, public domain. The
+  useful signal is FMCSA's involuntary suspension notice, served 30 days
+  before an insurance cancellation takes effect (77 of 80 matched
+  exactly) and in the data within a day; ~10,000 notices a month. Broker
+  monitoring is crowded and partly free (alerts at $0-149 a month, and
+  brokers now pay for fraud checks, not insurance status), so $49 for
+  brokers is weak. ~350 carriers a day must replace cover within 30 days,
+  which is a time-limited lead for truck-insurance agents. Census emails
+  exist for ~73% of brokers; CAN-SPAM applies. Minimum build 5-8 days;
+  running cost ~$0-25 a month. First test (~1 day, $0): email a daily
+  CSV of new notices by state to 10-20 agents for two weeks and ask
+  $49-99 a month.
