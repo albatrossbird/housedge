@@ -78,15 +78,21 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 5. Kalshi daily highs against a weather-model forecast (`ideas.md`,
    2026-12-02): free archived forecasts and settlements over years of
    markets in 24 cities, and our recorders already hold the books.
-6. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
+6. Kalshi's new public-data ladders against a free-data forecast, as a
+   forward paper record (`ideas.md`, 2026-12-10): Washington used-car
+   titles by make, turkey slaughter, chicken breast, Florida grapefruit.
+   No settled history yet, so write the forecast rule and the bar first,
+   then paper-trade every ladder until 30+ strikes settle. Check first
+   that our count of the source data matches Kalshi's rules.
+7. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
    sets), plus logical-implication violations: an earlier deadline priced
    above a later one, a narrower event above a wider one (arXiv
    2610.23517). Free: Kalshi candles and our recorded books.
-7. Trend across CME futures: metals, energy, rates (no index futures);
+8. Trend across CME futures: metals, energy, rates (no index futures);
    judge on large-tick contracts, where trend survived after 2009
    (arXiv 2607.01550).
-8. Kalshi's Fed markets against CME fed funds futures.
-9. Kalshi perp against spot gaps (needs a keyed recorder).
+9. Kalshi's Fed markets against CME fed funds futures.
+10. Kalshi perp against spot gaps (needs a keyed recorder).
 
 Sources for new ideas: academic papers, venue launches (new markets are
 least efficient early), our own recorders, and what other traders

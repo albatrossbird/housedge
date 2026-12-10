@@ -663,3 +663,160 @@ and EIA (fuel), Reclamation (Lake Mead), NOAA tides. Two ways in:
   August 2024), and retail swaps pay less than the rate gap. **Queued** as
   carry held only while USD/JPY trends up, flagged as chosen after seeing
   the data.
+
+## 2026-12-10 (scout)
+
+**Venues and products** (new Kalshi series from the full `/series` list,
+first markets after 2026-11-10; new Polymarket US families from the open
+events). A new family of Kalshi monthly data-release ladders settles on
+free government data with years of history, which is exactly the
+"forecast, don't race" shape logged 12-07:
+- **Kalshi Washington used-car title transfers by make** (`KXWAUSEDTM`
+  Toyota, `KXWAUSEDF` Ford, `KXWAUSEDHMC` Honda; first markets
+  2026-12-02, November ladders settle 2027-02-28). Settles on Washington
+  DOL open data (data.wa.gov `cdk6-5kdf`, monthly by make since 2018).
+  The scout's own count: November has run 78-82% of October for two
+  years, putting Toyota near 8,000-8,300 against "above 8,500" quoted
+  0.33/0.43, and Ford near 7,200-7,300 against "above 7,250" at 0.78/0.88.
+  Unchecked: whether Kalshi counts the same rows, and whether late
+  filings revise a month upward. 0 settled, thin books. **Queued** as a
+  forward paper record (see the scoreboard).
+- **Same launch, same shape:** California new zero-emission vehicle sales
+  (`KXCAZEV`, `KXCAZEVTSLAY`), monthly unit sales for four automakers
+  (`KXTMM`, `KXHMCM`, `KXBYDM`, `KXNIOM`; company-reported, so check the
+  no-stocks rule before touching these).
+- **Kalshi monthly US turkey slaughter** (`KXTURKEYS`, since 2026-11-12):
+  USDA Poultry Slaughter report, decades of history. November 2024 16.37M,
+  2025 15.44M, USDA expects +3% for 2026 (~15.9M); "above 16M" at
+  0.45/0.50 looks roughly fair. *New*, part of the forward record.
+- **Kalshi Florida grapefruit forecast** (`KXFLGRAPEFRUIT`, since
+  2026-11-17): settles on USDA's 2027-01-12 crop forecast in 100k-box
+  buckets; month-to-month revisions are usually small and the prior
+  forecasts are public. Zero volume so far. *New*, part of the record.
+- **Kalshi monthly wholesale boneless chicken breast** (`KXCHICKENBREASTM`,
+  since 2026-12-08): USDA weighted average, free daily and weekly, so most
+  of the month is visible before close. *New*, part of the record.
+- **Wind speed, both venues** (Kalshi weekly max `KXWINDSPEED{NYC,BOS,
+  CHI,SFO}` since 2026-11-20/30, early-settling touch strikes; Polymarket
+  US `wind-daily-{klga,kmdw,ksea}` since 2026-11-24, max of sustained and
+  gust in 5-mph buckets). NWS station data, decades free. ~30 settled
+  Kalshi strikes. *New*; a cousin of queued item 5 (weather forecast vs
+  price).
+- Left out: CME tungsten and CORSIA futures and Kalshi's LA cardboard
+  export price (all settle on paid assessments); .us WTI/natgas up/down
+  (known); .us index and Nikkei up/down (equity).
+
+**Research**
+- **Monetary policy predicts currencies** (NBER w33423, revised
+  2026-06): each month, the residual of M1 on GDP and trade over a
+  rolling 60 months, scaled by M1, ranks 16 OECD central banks by
+  tightness; long the tightest fifth, short the loosest. +42bp a month,
+  said to absorb carry; no costs on the pages read. *New*. Free (OECD
+  real-time vintages, FRED spot). Moderate data-mining risk (window,
+  scaling, ~3 currencies a leg), and it lives in the cross-section where
+  our carry and trend tests failed.
+- **Relative basis in commodity futures** (LSE FMG DP942, 2026-01): the
+  (F1-F2) basis minus the (F2-F3) basis, i.e. front-curve curvature;
+  long high, short low. 63bp a month, t 3.35, and plain basis drops to
+  nothing once it is controlled for. *New*, distinct from the logged
+  basis-reversal and basis-momentum ideas. Needs three contracts' daily
+  settlements for ~25 commodities (cheap paid history). High turnover.
+- **Bitcoin expiry gamma reversals** (Finance Research Letters 107,
+  2026-09; secondary summaries only): on 08:00 UTC Deribit expiries with
+  ATM open interest above its 90th percentile and negative gamma, fade
+  the move into expiry. No net-of-cost test, a reported failure to
+  reproduce on 2026 expiries. *New*, low.
+- **Mention markets, more evidence, still no edge.** SSRN 7746178
+  (2026-11-23): YES runs 6.6c above the hit rate, but selling at executed
+  bids nets +0.11c (CI -1.90 to +2.13), mostly two series. A newspaper
+  analysis of 35,000 mention markets: YES at 50c paid ~40%. An open-source
+  rule (buy NO a day out at 30-80c) made +4.1c in-sample and -3.6c on
+  its forward 102 markets. The CFTC paused Kalshi's Trump mention markets
+  on 2026-11-13. *Known*; the overpricing is real and the take-able edge
+  is not.
+- **Global currency volatility** (J. Empirical Finance, ~2026-08, not
+  read): average FX volatility across 17 currencies predicts returns
+  past 3 months. *New*, low; check for overlapping-horizon bias.
+
+**What other traders publish** (checked, not trusted)
+- **Crypto trend with volatility targeting**: three independent
+  replications with real holdouts (a 13-coin perp version, a BTC-only
+  version with a pre-registered test, a weekly self-refitting BTC/ETH
+  version). The consistent result is much smaller drawdowns (-34% against
+  -77% for holding BTC) and no proven risk-adjusted edge; the BTC-only
+  author's own pre-registered test failed. *New*; free Coinbase daily
+  data would settle it, but the prior is weak.
+- **Polymarket longshots by weighting** (a working paper, 766M fills,
+  2022-04/2026): counted per market, 5-10c longshots win 3.4pp more than
+  priced; weighted by dollars, both "back longshots" and "fade
+  favourites" lose 25-51%. A model did not beat the price out of sample.
+  *Known family* (favourite-longshot, closed on Kalshi); the edge lives
+  only where no size trades.
+- **Polymarket 5-minute crypto, follow spot in the last 30 seconds** (a
+  vendor blog): 94.6% wins at 80.6c on 595 trades in one month, no fees,
+  ~$114 of depth, and the venue tripled its taker delay mid-test. An
+  independent repo found model-vs-price gaps on the 15-minute contracts
+  lost 3.4c once real inputs were used. *Known* (.us short-window
+  crypto); capacity too small to matter.
+- **Cross-sectional dual momentum on top-20 perps** (a newsletter,
+  2026-05): +117% 2022-26, Sharpe 1.11, but overlapping in- and
+  out-of-sample, a hindsight universe and no stated costs; shorts made
+  most of it, which a US account cannot do. *Known* (cross-sectional
+  crypto trend).
+- Also seen, all negative: a walk-forward of weather forecasts against
+  Kalshi highs (7 cities, 96 days) lost 2.5c a contract, t -2.66, and the
+  edge shrank after Kalshi's 2026-08-14 settlement-source change (worth
+  reading before queued item 5); 11 strategy families on Hyperliquid
+  with measured fees, none positive.
+
+**Ways to earn (not trading)**
+
+The scout's main finding: public-government-data lead lists are now a
+race to the bottom. A marketplace lists 10+ sellers each for liquor
+licences, NPI doctors, WARN notices, recalls, new trucking authorities
+and OSHA citations at $2-20 per 1,000 records, and several high-priced
+"competitors" are generated storefronts naming no customers. What still
+sells is monitoring the buyer's own list, and reaching people who already
+buy.
+- **Promo and boost converter on the board (best today, for the site
+  session).** A member enters a sportsbook promo (profit boost, bonus bet,
+  no-sweat); the board finds the best hedge across the prices it already
+  has and shows the locked-in profit. Promo conversion is the one bettor
+  activity that is reliably positive, so it sells honestly where +EV
+  cannot. Comparable converters charge ~$30-80 a month (one app's App
+  Store listing; a UK odds site's paid tier at GBP 34.99). Days of work
+  on derived prices; check the odds feed's licence, no "guaranteed
+  profit" claims, and say books limit promo users. Test: a free top-hedge
+  view with full sizing in Pro, conversions per visit over 4 weeks.
+- **Pro alerts as a Discord product on a creator marketplace.** Comparable
+  betting Discords list at $30-75 a month (review-site figures; check the
+  live listings). A bot posting the board's whitelisted results plus a
+  role-gated listing, 1-2 weeks. Needs written confirmation the odds feed
+  allows derived results off our own site. Overlaps the 12-04 marketplace
+  idea; a different channel with its own buyers.
+- **Carrier insurance and authority monitor for small freight brokers
+  (best standalone).** A broker uploads its carriers' USDOT/MC numbers; we
+  alert on insurance cancellations (BMC-35), pending or revoked authority
+  and status changes, against double-brokering fraud. Comparables: $50 a
+  user a month (one vendor's G2 pricing), $79-149 tiers at another. Data:
+  FMCSA's public datasets on data.transportation.gov (active/pending
+  insurance, rejected filings, daily register). FMCSA moved filings to a
+  new system in 2026-05 and older scrapers went quiet, which is a timing
+  window. Second buyer on the same pipeline: truck-insurance agents
+  (a cancelled carrier has 30 days to replace cover). Public domain;
+  CAN-SPAM for outreach; never sold for credit or hiring decisions (FCRA,
+  since some carriers are individuals). Test: a free carrier-list audit
+  for 20 small brokerages, then $49 a month. 2-4 weeks to build.
+- **WARN layoff digests for one buyer type.** An established tracker
+  charges $250 upfront and $250 a month for 46 states; marketplace
+  scrapers cover 7-10 states. A cleaned weekly digest for commercial
+  real-estate brokers (space about to empty), liquidators or staffing
+  firms; 10 largest states first. Public records naming employers, not
+  workers. Test: 20 CRE brokers and 20 staffing firms in 3 states, two
+  free digests, then $99 a month. Each state is its own parser to
+  maintain.
+- Checked and dropped: OSHA citation leads, SEC Form D alerts (served at
+  $49-79), an NWS weather tool for Kalshi traders, fleet recall
+  monitoring (free incumbent), liquor-licence and NPI leads (saturated),
+  a renewal-law compliance app (no demand found), a competitor's
+  affiliate program.
