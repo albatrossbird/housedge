@@ -11,7 +11,8 @@ import { useEffect, useState } from "react";
 import { THEME_CSS, T, ACCENT, card } from "../components/AccountShell.js";
 import SiteHeader, { SiteFooter } from "../components/SiteHeader.js";
 import JsonLd, { organization, website, application } from "../components/JsonLd.js";
-import { COVERAGE, TAGLINE } from "../lib/coverage.js";
+import { COVERAGE, TAGLINE_LONG } from "../lib/coverage.js";
+import { CATALOG, dollars } from "../lib/billing/plans.js";
 import { FREE_ARB_CAP, FREE_EV_CAP } from "../lib/entitlements.js";
 
 const pct = x => `${Math.round(x * 1000) / 10}%`;
@@ -22,6 +23,13 @@ function ago(s) {
   if (s < 3600) return `${Math.round(s / 60)} min ago`;
   return `${Math.round(s / 3600)} h ago`;
 }
+
+// The three value points (wording rules in lib/coverage.js).
+const VALUE = [
+  ["Pregame arbs, lower limit risk.", "They stay open for minutes, not seconds, so you're not racing the stale live lines sportsbooks are quickest to limit for."],
+  ["+EV with receipts.", "Quality flags on every price and a public track record, losses included."],
+  [`After fees, from ${dollars(CATALOG.pro.amount)} a month.`, "One clean board, at a fraction of what most arb tools charge."],
+];
 
 // Shapes only: generic names, so nothing here reads as a real quote.
 const SAMPLE = [
@@ -83,8 +91,8 @@ export default function Welcome() {
   return (
     <div className="ms-page" style={{ minHeight: "100vh", background: T.bg, fontFamily: T.ui, color: T.text }}>
       <Head>
-        <title>MarketSlap: odds that slap. Sports arbitrage and +EV across sportsbooks and prediction markets</title>
-        <meta name="description" content={`Odds that slap. Arbs and +EV prices across ${COVERAGE}, including DraftKings, FanDuel, BetMGM, Caesars, bet365, Kalshi, Polymarket US, Novig and ProphetX. After fees, pregame, rescanned every 3 minutes. 21+.`} />
+        <title>MarketSlap: odds that slap. Pregame sports arbitrage and +EV, after fees</title>
+        <meta name="description" content={`Odds that slap. Prices that don't. Pregame arbs and +EV prices across ${COVERAGE}, after fees, from ${dollars(CATALOG.pro.amount)} a month. DraftKings, FanDuel, BetMGM, Caesars, bet365, Kalshi, Polymarket US, Novig, ProphetX and more. 21+.`} />
       </Head>
       <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
       <JsonLd data={organization()} />
@@ -95,10 +103,18 @@ export default function Welcome() {
       <main style={{ maxWidth: 1000, margin: "0 auto", padding: "32px max(16px, env(safe-area-inset-left, 0px)) 24px" }}>
         <section style={{ maxWidth: 680, marginBottom: 26 }}>
           <h1 style={{ font: "800 clamp(28px, 7vw, 42px)/1.08 var(--display)", letterSpacing: "-0.025em", margin: "0 0 12px" }}>
-            {TAGLINE}
+            {TAGLINE_LONG.split(/(?<=\.) /).map(line => <span key={line} style={{ display: "block" }}>{line}</span>)}
           </h1>
-          <p style={{ margin: "0 0 14px", fontSize: 17, lineHeight: 1.5, color: T.muted }}>
-            Arbs and +EV prices across {COVERAGE}, after fees. DraftKings, FanDuel, BetMGM, Caesars, bet365 and more, against Kalshi, Polymarket US, Novig and ProphetX, rescanned every 3 minutes.
+          <ul style={{ listStyle: "none", padding: 0, margin: "0 0 14px", display: "grid", gap: 10 }}>
+            {VALUE.map(([h, t]) => (
+              <li key={h} style={{ display: "grid", gridTemplateColumns: "18px minmax(0, 1fr)", gap: 10, fontSize: 16, lineHeight: 1.45 }}>
+                <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 99, background: ACCENT, marginTop: 8, marginLeft: 4 }} />
+                <span><b>{h}</b> <span style={{ color: T.muted }}>{t}</span></span>
+              </li>
+            ))}
+          </ul>
+          <p style={{ margin: "0 0 14px", fontSize: 14, lineHeight: 1.5, color: T.muted }}>
+            Across {COVERAGE}: DraftKings, FanDuel, BetMGM, Caesars, bet365 and more, plus Kalshi, Polymarket US, Novig and ProphetX. Rescanned every 3 minutes.
           </p>
           {counts && (
             <p style={{ margin: "0 0 18px", fontSize: 14, display: "flex", gap: 8, alignItems: "baseline" }}>
