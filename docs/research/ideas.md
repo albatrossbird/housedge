@@ -826,3 +826,19 @@ buy.
   monitoring (free incumbent), liquor-licence and NPI leads (saturated),
   a renewal-law compliance app (no demand found), a competitor's
   affiliate program.
+- **Freight monitor, feasibility (the user asked, 2026-12-10): weak for
+  brokers, better as an insurance-agent lead feed.** FMCSA's old
+  insurance and authority datasets froze on 2026-05-14 (anyone polling
+  them gets stale data with no error); the replacements are new
+  data.transportation.gov ids, updated daily, free, public domain. The
+  useful signal is FMCSA's involuntary suspension notice, served 30 days
+  before an insurance cancellation takes effect (77 of 80 matched
+  exactly) and in the data within a day; ~10,000 notices a month. Broker
+  monitoring is crowded and partly free (alerts at $0-149 a month, and
+  brokers now pay for fraud checks, not insurance status), so $49 for
+  brokers is weak. ~350 carriers a day must replace cover within 30 days,
+  which is a time-limited lead for truck-insurance agents. Census emails
+  exist for ~73% of brokers; CAN-SPAM applies. Minimum build 5-8 days;
+  running cost ~$0-25 a month. First test (~1 day, $0): email a daily
+  CSV of new notices by state to 10-20 agents for two weeks and ask
+  $49-99 a month.
