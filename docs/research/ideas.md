@@ -679,8 +679,14 @@ free government data with years of history, which is exactly the
   years, putting Toyota near 8,000-8,300 against "above 8,500" quoted
   0.33/0.43, and Ford near 7,200-7,300 against "above 7,250" at 0.78/0.88.
   Unchecked: whether Kalshi counts the same rows, and whether late
-  filings revise a month upward. 0 settled, thin books. **Queued** as a
+  filings revise a month upward. 0 settled, thin books. **In test** as a
   forward paper record (see the scoreboard).
+- **Update, same day:** with business days added, the forecast's own
+  error on years of the source data is 5.6-7.0% a month for the
+  Washington makes (4.7% for turkeys), which on its own makes the
+  scout's Toyota and Ford "looks rich" calls unremarkable. In test as a
+  forward paper record (`public-data-ladders-plan.md`); the November
+  ladders the scout saw are never scored.
 - **Same launch, same shape:** California new zero-emission vehicle sales
   (`KXCAZEV`, `KXCAZEVTSLAY`), monthly unit sales for four automakers
   (`KXTMM`, `KXHMCM`, `KXBYDM`, `KXNIOM`; company-reported, so check the
