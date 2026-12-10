@@ -2233,7 +2233,7 @@ in, simple to use, honest about results.
 not cross, are written in `lib/coverage.js`: pregame arbs carry LOWER limit
 risk than live ones (never "no limits"); +EV comes "with receipts" (flags
 and a public record, never "high-quality", since the record shows exchange
-picks losing after fees); after fees, from the Pro price, "most arb tools
+picks losing after fees); after fees, at the Pro price (never "from"), "most arb tools
 charge $80 a month or more" (no competitor named; re-check before ads).
 The venue lists live once, in `lib/coverage.js`; landing, pricing, sign-up,
 FAQ, share card and structured data read them. Pricing said "17
