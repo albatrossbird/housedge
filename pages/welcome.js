@@ -30,7 +30,7 @@ const VALUE = [
   ["Lower limit risk.", "Pregame arbs stay open for minutes, not seconds, so you're not racing the stale live lines sportsbooks are quickest to limit for."],
   ["A fraction of the price.", `Pro is ${dollars(CATALOG.pro.amount)} a month, where most arb tools charge $80 or more. Start free, or try Pro for ${dollars(CATALOG.trial.amount)}.`],
   ["Prediction markets built in.", "Kalshi, Polymarket US, Novig and ProphetX priced beside the sportsbooks, with every venue's fees taken off."],
-  ["Simple to use.", "Each arb shows what to stake on both sides and links straight to the bet, and a tracker keeps your record."],
+  ["Simple to use.", "Every arb and +EV price shows what to stake and links straight to the bet, and a tracker keeps your record."],
   ["Honest about results.", "+EV prices carry quality flags and a public track record, losses included. No promises of profit."],
 ];
 
