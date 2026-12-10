@@ -6,7 +6,9 @@ nav.site a:hover { color: var(--fg); }
 nav.site a { padding: 4px 0; border-bottom: 2px solid transparent; }
 nav.site a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
 nav.site .short { display: none; }
-@media (max-width: 640px) { nav.site { order: 4; flex-basis: 100%; justify-content: flex-start; gap: 18px; margin: -2px 0 2px; } nav.site .long { display: none; } nav.site .short { display: inline; } }
+/* The app wraps its bar only under 420px; the nav takes its own row under 640px, so the bar must wrap there too,
+   or a 430px phone scrolls sideways (2026-12-06). */
+@media (max-width: 640px) { .bar-in { flex-wrap: wrap; row-gap: 0; } nav.site { order: 4; flex-basis: 100%; justify-content: flex-start; gap: 18px; margin: -2px 0 2px; } nav.site .long { display: none; } nav.site .short { display: inline; } }
 .lockc { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 14px 16px; border-radius: 18px; background: var(--accent-soft); border: 1px dashed var(--accent); }
 .lockc .lt { flex: 1; min-width: 200px; display: grid; gap: 3px; }
 .lockc b { font-size: 15px; }
@@ -21,7 +23,7 @@ nav.site .short { display: none; }
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, rescanned every 5 minutes.">
+<meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, rescanned every 3 minutes.">
 <meta name="theme-color" content="#0a0c11" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f2f3f6" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22 role=%22img%22 aria-label=%22MarketSlap%22%3E %3Cdefs%3E%3ClinearGradient id=%22fG%22 gradientUnits=%22userSpaceOnUse%22 x1=%222480%22 y1=%222620%22 x2=%22280%22 y2=%22260%22%3E%3Cstop offset=%220%22 stop-color=%22#9B80FF%22/%3E%3Cstop offset=%220.45%22 stop-color=%22#6B63E8%22/%3E%3Cstop offset=%221%22 stop-color=%22#2AA5C0%22/%3E%3C/linearGradient%3E%3C/defs%3E %3Crect width=%22512%22 height=%22512%22 rx=%22116%22 fill=%22#0B1836%22/%3E %3Cg transform=%22translate(76,72) scale(1.314)%22%3E %3Cg transform=%22translate(0,280) scale(0.1,-0.1)%22%3E %3Cpath d=%22M1160 2734 c-321 -39 -573 -225 -660 -487 -30 -87 -36 -222 -16 -317 46 -216 207 -377 438 -439 103 -28 376 -71 453 -71 11 0 -18 21 -64 47 -46 26 -113 72 -149 103 -235 198 -243 493 -17 645 120 80 107 79 675 85 361 4 516 10 542 18 65 22 118 73 219 212 100 138 118 180 82 195 -19 7 -1445 16 -1503 9z%22 fill=%22url(#fG)%22/%3E %3Cpath d=%22M1560 1362 c0 -5 25 -26 55 -46 130 -90 233 -234 256 -359 34 -189 -103 -367 -336 -434 -52 -14 -131 -17 -595 -22 l-535 -6 -47 -24 c-61 -31 -95 -69 -207 -224 -91 -127 -102 -152 -79 -175 19 -19 1620 -17 1720 2 283 54 507 249 573 496 9 32 15 99 15 160 0 164 -48 277 -163 393 -106 106 -223 160 -457 210 -146 32 -200 39 -200 29z%22 fill=%22url(#fG)%22/%3E %3C/g%3E %3C/g%3E %3C/svg%3E">
@@ -287,10 +289,16 @@ input.sw:checked { background: var(--good); }
 input.sw:checked::before { transform: translateX(19px); }
 .bkl { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 12px 14px; }
 .bkl .acts { grid-column: 1 / -1; }
-.bkit { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--raised); cursor: pointer; font-weight: 600; font-size: 14px; min-width: 0; }
-.bkit .vlogo { width: 28px; height: 28px; font-size: 10px; flex: none; }
+.tpanel .bkl { padding: 0; }
+/* Settings take effect on Apply: the bar shows while something differs from what is applied. */
+.applybar { position: sticky; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--accent); box-shadow: 0 6px 24px rgba(0, 0, 0, .25); }
+.applybar span { flex: 1; font-weight: 650; }
+.setmsg { color: var(--good); font-weight: 650; font-size: 14px; margin: 0 4px; }
+.setmsg:empty { display: none; }
+.bkit { display: flex; align-items: center; gap: 7px; padding: 8px; border-radius: 12px; background: var(--raised); cursor: pointer; font-weight: 600; font-size: 13.5px; min-width: 0; }
+.bkit .vlogo { width: 26px; height: 26px; font-size: 10px; flex: none; }
 .bkit .vlogo.sm { font-size: 8px; }
-.bkit span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bkit span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: break-word; }
 .bkit input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; flex: none; }
 .bkit:has(input:not(:checked)) { opacity: .55; }
 .hint { color: var(--muted); font-size: 13px; margin: 0 4px; }
@@ -338,23 +346,24 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
 
 <main class="page gut">
   <p class="banner" id="loaderr" role="status" hidden></p>
-  <p class="banner" id="nostate"><span>Pick your <b>state</b> at the top right. bet365, BetMGM and Caesars links need it to open your state's app.</span></p>
+  <p class="banner" id="nostate"><span>Pick your <b>state</b> at the top right. bet365, BetMGM, Caesars and BetRivers links need it to open your state's app or site.</span></p>
 
   <section class="view" id="v-arbs" aria-label="Arbs">
     <div class="chips" id="asports" role="group" aria-label="Sport"></div>
     <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="aq" placeholder="Search a player or team" aria-label="Search a player or team"></div>
     <div class="chips" role="group" aria-label="Filters">
-      <span class="chip sel"><select id="asort" aria-label="Sort arbs"><option value="ret">Best return</option><option value="profit">Most profit</option><option value="commence">Kickoff</option></select></span>
-      <span class="chip sel"><select id="awin" data-win aria-label="Arbs by kickoff"><option value="">Any kickoff</option><option value="3">Within 3 h</option><option value="12">Within 12 h</option><option value="24">Within 24 h</option><option value="48">Within 48 h</option><option value="72">Within 72 h</option><option value=">72">After 72 h</option></select></span>
+      <span class="chip sel"><select id="asort" aria-label="Sort arbs"><option value="ret">Best return</option><option value="profit">Most profit</option><option value="commence">Start time</option></select></span>
+      <span class="chip sel"><select id="awin" data-win aria-label="Arbs by start time"><option value="">Any start time</option><option value="3">Within 3 h</option><option value="12">Within 12 h</option><option value="24">Within 24 h</option><option value="48">Within 48 h</option><option value="72">Within 72 h</option><option value=">72">After 72 h</option></select></span>
       <span class="chip sel"><select id="minret" aria-label="Minimum return"><option value="0">Any return</option><option value="0.25">0.25%+</option><option value="0.5">0.5%+</option><option value="1">1%+</option><option value="1.5">1.5%+</option><option value="2">2%+</option><option value="3">3%+</option><option value="5">5%+</option></select></span>
       <label class="chip tg"><input type="checkbox" id="exch">Exchange leg</label>
       <label class="chip tg"><input type="checkbox" id="fresh" checked>Hide stale</label>
       <button type="button" class="chip" data-types="apair" aria-expanded="false" aria-controls="apair">Pair <span class="ct" id="pairsum">Any</span></button>
       <button type="button" class="chip" data-types="atypes" aria-expanded="false" aria-controls="atypes">Bet types <span class="ct btsum">All</span></button>
-      <button type="button" class="chip" data-view="set">Books <span class="ct bksum">All</span></button>
+      <button type="button" class="chip" data-types="abooks" aria-expanded="false" aria-controls="abooks">Books <span class="ct bksum">All</span></button>
     </div>
     <div class="tpanel" id="apair" hidden></div>
     <div class="tpanel" id="atypes" hidden></div>
+    <div class="tpanel" id="abooks" hidden></div>
     <div class="stakebar">
       <div class="row"><label class="lab" for="total" id="totallab">Total stake</label><span class="money">$<input type="number" id="total" min="1" step="1" value="100" inputmode="decimal"></span></div>
       <input type="range" id="totalr" min="10" max="2000" step="10" value="100" aria-label="Stake slider">
@@ -363,7 +372,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
     <div class="lockc" id="lockA" hidden></div>
     <div class="alist" id="acards"></div>
     <button type="button" class="btn more" id="amore" hidden>Show more</button>
-    <p class="empty" id="aempty" hidden>No arb clears these filters right now. Try "Any return" or "Any kickoff", turn off "Hide stale", turn on more bet types, clear the Pair, or add books in Settings.</p>
+    <p class="empty" id="aempty" hidden>No arb clears these filters right now. Try "Any return" or "Any start time", turn off "Hide stale", turn on more bet types, clear the Pair, or turn on more Books.</p>
   </section>
 
   <section class="view" id="v-ev" aria-label="Plus EV" hidden>
@@ -371,22 +380,23 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
     <div class="chips" id="esports" role="group" aria-label="Sport"></div>
     <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q" placeholder="Search a player or team" aria-label="Search a player or team"></div>
     <div class="chips" role="group" aria-label="Filters">
-      <span class="chip sel"><select id="sort" aria-label="Sort prices"><option value="evNet">Best EV</option><option value="commence">Kickoff</option><option value="stake">Biggest stake</option></select></span>
-      <span class="chip sel"><select id="ewin" data-win aria-label="Prices by kickoff"><option value="">Any kickoff</option><option value="3">Within 3 h</option><option value="12">Within 12 h</option><option value="24">Within 24 h</option><option value="48">Within 48 h</option><option value="72">Within 72 h</option><option value=">72">After 72 h</option></select></span>
+      <span class="chip sel"><select id="sort" aria-label="Sort prices"><option value="evNet">Best EV</option><option value="commence">Start time</option><option value="stake">Biggest stake</option></select></span>
+      <span class="chip sel"><select id="ewin" data-win aria-label="Prices by start time"><option value="">Any start time</option><option value="3">Within 3 h</option><option value="12">Within 12 h</option><option value="24">Within 24 h</option><option value="48">Within 48 h</option><option value="72">Within 72 h</option><option value=">72">After 72 h</option></select></span>
       <span class="chip sel"><select id="minev" aria-label="Minimum EV"><option value="-2">EV −2%+</option><option value="0">EV 0%+</option><option value="1" selected>EV 1%+</option><option value="2">EV 2%+</option><option value="3">EV 3%+</option><option value="5">EV 5%+</option></select></span>
       <label class="chip tg"><input type="checkbox" id="lead">Leads only</label>
       <label class="chip tg"><input type="checkbox" id="clean" checked>Hide risky</label>
       <label class="chip tg"><input type="checkbox" id="longs">Longshots</label>
       <label class="chip tg"><input type="checkbox" id="slip">Bet-slip links</label>
       <button type="button" class="chip" data-types="etypes" aria-expanded="false" aria-controls="etypes">Bet types <span class="ct btsum">All</span></button>
-      <button type="button" class="chip" data-view="set">Books <span class="ct bksum">All</span></button>
+      <button type="button" class="chip" data-types="ebooks" aria-expanded="false" aria-controls="ebooks">Books <span class="ct bksum">All</span></button>
     </div>
     <div class="tpanel" id="etypes" hidden></div>
+    <div class="tpanel" id="ebooks" hidden></div>
     <p class="count num" id="count"></p>
     <div class="lockc" id="lockE" hidden></div>
     <div class="cards" id="cards"></div>
     <button type="button" class="btn more" id="more" hidden>Show more</button>
-    <p class="empty" id="empty" hidden>No price clears these filters. Lower the EV filter, choose "Any kickoff", turn on more bet types or turn off "Hide risky".</p>
+    <p class="empty" id="empty" hidden>No price clears these filters. Lower the EV filter, choose "Any start time", turn on more bet types or turn off "Hide risky".</p>
   </section>
 
   <section class="view" id="v-track" aria-label="Tracker" hidden>
@@ -426,8 +436,10 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
       <label class="li"><span>Round stakes to $1</span><input type="checkbox" class="r1 sw" id="r1" checked></label>
       <label class="li"><span>Round stakes to $5</span><input type="checkbox" class="r5 sw" id="r5"></label>
     </div><p class="hint">Rounded arb stakes no longer pay exactly the same either way, so the card shows profit as a range.</p></div>
-    <div class="group"><h3 class="lab">Your books <span class="bksum">All</span></h3><div class="list"><div class="bkl" id="bkl"></div></div>
-      <p class="hint">An arb shows only when both sides are at books you have; a +EV price only when its book is on.</p></div>
+    <div class="group"><h3 class="lab">Your books <span id="bkdsum">All</span></h3><div class="list"><div class="bkl" id="bkl"></div></div>
+      <p class="hint">An arb shows only when both sides are at books you have; a +EV price only when its book is on. The Books button on Arbs and +EV changes the same list.</p></div>
+    <p class="setmsg" id="setmsg" role="status"></p>
+    <div class="applybar" id="applybar" hidden><span>Unsaved changes</span><button type="button" class="btn quiet" id="setdiscard">Discard</button><button type="button" class="btn primary" id="setapply">Apply changes</button></div>
     <p class="hint">MarketSlap is not affiliated with, endorsed by or operated by any venue shown here.</p>
   </section>
 
@@ -461,6 +473,9 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
 <li><b>Kalshi is the one open lead:</b> heavy favourites on game lines, mostly alt spreads. NFL +4.7% ±2.6 on 270 bets; then a pre-registered test on fresh college data came in at +1.1% ±2.8 on 300. Pooled, about +3% ±1.9. Promising but not proven: the next test is forward, on prices recorded from now on.</li>
 <li><b>The lead lives in "power-only" rows.</b> Kalshi bets the calculator flagged power-only made +4.8% (NFL, 275) and +3.0% (college, 308); Kalshi bets with no flag at all lost (−13.6% on 46, −22.9% on 23). Use the "Kalshi lead only" toggle to see the pattern.</li>
 <li><b>Sportsbook props are the second lead.</b> A soft book's prop priced against every other book returned +6.6% ±2.2, on overs (+5.4%) and unders (+8.1%) alike. It mirrors the exchange result: on props the exchanges are right, so a sportsbook's outlier prop price is the one to take. Game lines lose (−5.4%). Limits are the catch: books cut back accounts that win.</li>
+<li><b>Soccer is new: no record yet</b> (Premier League, Champions League; MLS when its season starts). Every soccer line here settles on 90 minutes plus stoppage time, never extra time or penalties. A match result is shown as three Yes/No bets, one per outcome (home win, draw, away win): a book's result price is the Yes, and its opposite double chance, or Kalshi's and Polymarket US's No, is the No. Quarter-goal handicaps and totals (±0.25, ±0.75) are left out.</li>
+<li><b>NHL is new too: no record yet.</b> NHL +EV prices have not been backtested either, and the lead tags never apply to NHL. Every NHL line here includes overtime, with a shootout counted as one goal for the winner, as US sportsbooks, Kalshi and Polymarket US settle; 60-minute (regulation) markets are left out. Power-play-point props are shown but cannot be settled automatically: mark those by hand in the Tracker.</li>
+<li><b>NBA is new: no record yet.</b> Everything above is football. NBA +EV prices have not been backtested, so treat them as untested; the Kalshi and Book-prop lead tags never apply to NBA. NBA arbs need no record: an arb is locked in when both sides are placed at the shown prices.</li>
 <li><b>Fills are not the problem on Kalshi.</b> 97–98% of prices were still there five minutes later, often with thousands of contracts resting.</li>
 </ul>
 </div></details>
@@ -486,7 +501,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         <p>Flat amount bets the same stake on every pick, whatever its edge.</p>
       </div></details>
       <details class="li acc"><summary>Bet links</summary><div class="accb">
-        <p>Tiles that open a bet slip land with the pick already on it (Novig, ProphetX, DraftKings, FanDuel, bet365, Hard Rock game lines, BetMGM props). The rest open the game (Caesars, BetMGM game lines, Bovada, Kalshi). Links hand over to an app only from a browser that allows it, such as Safari; an app's built-in browser may keep them.</p>
+        <p>Tiles that open a bet slip land with the pick already on it (Novig, ProphetX, DraftKings, FanDuel, bet365, Caesars, Fanatics, Hard Rock, BetRivers, Bally Bet, BetMGM props). The rest open the game or market page (BetMGM game lines, Kalshi, Polymarket US, and alternate lines a book gives no id for). BetRivers opens its website, not its app. Links hand over to an app only from a browser that allows it, such as Safari; an app's built-in browser may keep them.</p>
       </div></details>
       <details class="li acc"><summary>How tracking works</summary><div class="accb"><ul>
         <li><b>Track</b> saves the bet with the stakes on the card when you tapped it. If you bet a different amount, change the stake on the pending card.</li>
@@ -497,7 +512,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         </div>
     <p class="hint">MarketSlap is not affiliated with, endorsed by or operated by any venue shown here.</p>
   </section>
-  <footer class="sitefoot"><p>Information only, not betting advice. Prices move between scans, so check the venue before you bet, and only bet where it is legal for you.</p><p><a href="/about">About</a> · <a href="/faq">FAQ</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p></footer>
+  <footer class="sitefoot"><p>Information only, not betting advice. Prices move between scans, so check the venue before you bet, and only bet where it is legal for you.</p><p>21+ only. Gambling problem? Call or text <a href="tel:+18006973738" style="white-space:nowrap"><b>1-800-MY-RESET</b></a> <span style="white-space:nowrap">(1-800-697-3738)</span>.</p><p><a href="/about">About</a> · <a href="/faq">FAQ</a> · <a href="/contact">Contact</a> · <a href="/responsible-gambling">Responsible gambling</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p></footer>
 </main>
 
 <nav class="tabbar gut" aria-label="Views"><div class="tabs-in">
@@ -580,9 +595,10 @@ const appLink = function appLink(u, st) {
     .replace(/^https:\/\/(?:www\.|sports\.)?(?:[a-z]{2}\.)?betmgm\.com\/([a-z]{2})\/(?!sportsapp\/)/, `https://www.${st}.betmgm.com/$1/sportsapp/`)
     .replace(/^https:\/\/sportsbook\.caesars\.com\/(?!us\/|ca\/)/, `https://sportsbook.caesars.com/us/${st}/bet/`)
     .replace(/^https:\/\/[a-z]{2}\.sportsbook\.fanduel\.com\//, "https://sportsbook.fanduel.com/")
-    .replace(/^https:\/\/www\.(?:[a-z]{2}\.)?bet365\.com\//, `https://www.${st}.bet365.com/`);
+    .replace(/^https:\/\/www\.(?:[a-z]{2}\.)?bet365\.com\//, `https://www.${st}.bet365.com/`)
+    .replace(/^https:\/\/(?:www|[a-z]{2})\.betrivers\.com\//, `https://${st}.betrivers.com/`);
 };
-const isSlip = u => /[?&]outcomes=|addToBetslip|sportsbookredirect\?(?:.*&)?bs=[^&]*~|addtobetslip|%2Fautofill%2F|\/autofill\/|betslip|betmgm\.com\/[a-z]{2}\/(sportsapp\/)?sports\?options=/i.test(u ?? "");
+const isSlip = u => /[?&]outcomes=|addToBetslip|sportsbookredirect\?(?:.*&)?bs=[^&]*~|addtobetslip|[?&]coupon=single(?:\||%7C)|%2Fautofill%2F|\/autofill\/|betslip|betmgm\.com\/[a-z]{2}\/(sportsapp\/)?sports\?options=/i.test(u ?? "");
 const trackProfit = function trackProfit(legs, outcomes) {
   const p = legs.reduce((s, l, i) => s + (outcomes[i] === "win" ? l.stake * (l.decNet - 1) : outcomes[i] === "loss" ? -l.stake : 0), 0);
   return Math.round(p * 100) / 100;
@@ -613,6 +629,29 @@ const NFL = { "Arizona Cardinals": ["ARI", "#97233F", "#fff"], "Atlanta Falcons"
   "New York Jets": ["NYJ", "#125740", "#fff"], "Philadelphia Eagles": ["PHI", "#004C54", "#fff"], "Pittsburgh Steelers": ["PIT", "#FFB612", "#101820"],
   "San Francisco 49ers": ["SF", "#AA0000", "#fff"], "Seattle Seahawks": ["SEA", "#002244", "#69BE28"], "Tampa Bay Buccaneers": ["TB", "#D50A0A", "#fff"],
   "Tennessee Titans": ["TEN", "#0C2340", "#4B92DB"], "Washington Commanders": ["WAS", "#5A1414", "#FFB612"] };
+const NBA = { "Atlanta Hawks": ["ATL", "#C8102E", "#fff"], "Boston Celtics": ["BOS", "#007A33", "#fff"], "Brooklyn Nets": ["BKN", "#000000", "#fff"],
+  "Charlotte Hornets": ["CHA", "#1D1160", "#00788C"], "Chicago Bulls": ["CHI", "#CE1141", "#fff"], "Cleveland Cavaliers": ["CLE", "#860038", "#FDBB30"],
+  "Dallas Mavericks": ["DAL", "#00538C", "#fff"], "Denver Nuggets": ["DEN", "#0E2240", "#FEC524"], "Detroit Pistons": ["DET", "#C8102E", "#fff"],
+  "Golden State Warriors": ["GSW", "#1D428A", "#FFC72C"], "Houston Rockets": ["HOU", "#CE1141", "#fff"], "Indiana Pacers": ["IND", "#002D62", "#FDBB30"],
+  "Los Angeles Clippers": ["LAC", "#C8102E", "#fff"], "Los Angeles Lakers": ["LAL", "#552583", "#FDB927"], "Memphis Grizzlies": ["MEM", "#5D76A9", "#fff"],
+  "Miami Heat": ["MIA", "#98002E", "#fff"], "Milwaukee Bucks": ["MIL", "#00471B", "#EEE1C6"], "Minnesota Timberwolves": ["MIN", "#0C2340", "#78BE20"],
+  "New Orleans Pelicans": ["NOP", "#0C2340", "#C8102E"], "New York Knicks": ["NYK", "#006BB6", "#F58426"], "Oklahoma City Thunder": ["OKC", "#007AC1", "#fff"],
+  "Orlando Magic": ["ORL", "#0077C0", "#fff"], "Philadelphia 76ers": ["PHI", "#006BB6", "#fff"], "Phoenix Suns": ["PHX", "#1D1160", "#E56020"],
+  "Portland Trail Blazers": ["POR", "#E03A3E", "#fff"], "Sacramento Kings": ["SAC", "#5A2D81", "#fff"], "San Antonio Spurs": ["SAS", "#000000", "#C4CED4"],
+  "Toronto Raptors": ["TOR", "#CE1141", "#fff"], "Utah Jazz": ["UTA", "#002B5C", "#F9A01B"], "Washington Wizards": ["WAS", "#002B5C", "#E31837"] };
+const NHL = { "Anaheim Ducks": ["ANA", "#F47A38", "#000"], "Boston Bruins": ["BOS", "#FFB81C", "#000"], "Buffalo Sabres": ["BUF", "#002654", "#FCB514"],
+  "Calgary Flames": ["CGY", "#C8102E", "#F1BE48"], "Carolina Hurricanes": ["CAR", "#CC0000", "#fff"], "Chicago Blackhawks": ["CHI", "#CF0A2C", "#fff"],
+  "Colorado Avalanche": ["COL", "#6F263D", "#fff"], "Columbus Blue Jackets": ["CBJ", "#002654", "#fff"], "Dallas Stars": ["DAL", "#006847", "#fff"],
+  "Detroit Red Wings": ["DET", "#CE1126", "#fff"], "Edmonton Oilers": ["EDM", "#041E42", "#FF4C00"], "Florida Panthers": ["FLA", "#C8102E", "#fff"],
+  "Los Angeles Kings": ["LA", "#111111", "#A2AAAD"], "Minnesota Wild": ["MIN", "#154734", "#DDCBA4"], "Montreal Canadiens": ["MTL", "#AF1E2D", "#fff"],
+  "Nashville Predators": ["NSH", "#FFB81C", "#041E42"], "New Jersey Devils": ["NJ", "#CE1126", "#fff"], "New York Islanders": ["NYI", "#00539B", "#F47D30"],
+  "New York Rangers": ["NYR", "#0038A8", "#fff"], "Ottawa Senators": ["OTT", "#C52032", "#fff"], "Philadelphia Flyers": ["PHI", "#F74902", "#000"],
+  "Pittsburgh Penguins": ["PIT", "#000000", "#FCB514"], "San Jose Sharks": ["SJ", "#006D75", "#fff"], "Seattle Kraken": ["SEA", "#001628", "#99D9D9"],
+  "St. Louis Blues": ["STL", "#002F87", "#FCB514"], "Tampa Bay Lightning": ["TB", "#002868", "#fff"], "Toronto Maple Leafs": ["TOR", "#00205B", "#fff"],
+  "Utah Mammoth": ["UTA", "#090909", "#71AFE5"], "Vancouver Canucks": ["VAN", "#00205B", "#fff"], "Vegas Golden Knights": ["VGK", "#B4975A", "#333F42"],
+  "Washington Capitals": ["WSH", "#C8102E", "#fff"], "Winnipeg Jets": ["WPG", "#041E42", "#fff"] };
+const TEAMS = { americanfootball_nfl: NFL, basketball_nba: NBA, icehockey_nhl: NHL };
+const teamsIn = x => { const T = TEAMS[x.sport]; return T && T[x.away] && T[x.home] ? T : null; };
 // Same rules as ev/calc.mjs: power-only informs, it does not hide.
 const HIDING = new Set(["longshot", "thin", "dispersed", "stale", "small"]);
 const leadOf = x => x.lead !== undefined ? x.lead || null
@@ -620,7 +659,8 @@ const leadOf = x => x.lead !== undefined ? x.lead || null
   : x.venue in BOOKS && x.venue !== "bet365" && x.family === "prop" && x.evNet >= 0.02 && x.evNet < 0.08 ? "book-prop" : null;
 const isLead = x => !!leadOf(x);
 const LEADNAME = { kalshi: "Kalshi lead", "book-prop": "Book-prop lead" };
-const SPORT = { americanfootball_nfl: "NFL", americanfootball_ncaaf: "College", baseball_mlb: "MLB" };
+const SPORT = { americanfootball_nfl: "NFL", americanfootball_ncaaf: "College", baseball_mlb: "MLB", basketball_nba: "NBA", icehockey_nhl: "NHL",
+  soccer_epl: "EPL", soccer_uefa_champs_league: "UCL", soccer_usa_mls: "MLS" };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pct = (x, d = 1) => `${x >= 0 ? "+" : "−"}${Math.abs(100 * x).toFixed(d)}%`;
@@ -649,10 +689,10 @@ const age = s => s == null ? "" : s < 90 ? `seen ${s}s ago` : s < 90 * 60 ? `see
 const vlogo = v => { if (LOGO[v]) return `<img class="vlogo" src="${LOGO[v]}" alt="" width="36" height="36" decoding="async">`;
   const [t, c, f] = VSTYLE[v] || [String(VNAME[v] || v).slice(0, 2).toUpperCase(), "#3a3f4b", "#fff"];
   return `<span class="vlogo${t.length > 2 ? " sm" : ""}" style="--c:${c};--t:${f}" aria-hidden="true">${esc(t)}</span>`; };
-const badge = name => { const t = NFL[name]; return t ? `<span class="tb" style="--c:${t[1]};--t:${t[2]}" aria-hidden="true">${t[0]}</span>` : ""; };
+const badge = (T, name) => { const t = T[name]; return t ? `<span class="tb" style="--c:${t[1]};--t:${t[2]}" aria-hidden="true">${t[0]}</span>` : ""; };
 function matchup(x) {
-  if (x.sport === "americanfootball_nfl" && NFL[x.away] && NFL[x.home])
-    return `<div class="mu">${badge(x.away)}<span>${esc(x.away.split(" ").at(-1))}</span><span class="at">@</span>${badge(x.home)}<span>${esc(x.home.split(" ").at(-1))}</span></div>`;
+  const T = teamsIn(x);
+  if (T) return `<div class="mu">${badge(T, x.away)}<span>${esc(x.away.split(" ").at(-1))}</span><span class="at">@</span>${badge(T, x.home)}<span>${esc(x.home.split(" ").at(-1))}</span></div>`;
   return `<div class="mu"><span>${esc(x.game)}</span></div>`;
 }
 const metaLine = x => `${esc(SPORT[x.sport] || "")}${SPORT[x.sport] ? " · " : ""}${esc(when(x.commence))}`;
@@ -688,24 +728,36 @@ try {
   for (const k of SETTINGS) if (s[k] != null) $(k).value = s[k];
 } catch {}
 const save = () => { try { localStorage.setItem("evboard2", JSON.stringify({ off: [...st.off], toff: [...st.toff], pair: st.pair, state: $("state").value, view: st.view, round: st.round, sport: st.sport, evv: st.evv,
-  ...Object.fromEntries(SETTINGS.map(k => [k, $(k).value])) })); } catch {} };
+  ...Object.fromEntries(SETTINGS.map(k => [k, k in applied ? applied[k] : $(k).value])) })); } catch {} };
+const SETK = ["amode", "emode", "bank", "frac", "flat", "tmax"];
+const dr = { round: st.round, off: new Set(st.off) };
+let applied = Object.fromEntries(SETK.map(k => [k, $(k).value]));
 const onBook = v => !st.off.has(v);
 // Bet types, one setting for both views (st.toff: the types turned OFF). A
 // market is one type (moneyline, spread, total, team total, or a prop group)
 // and one period (full game, or a half or quarter). Alternate lines are
 // already the main line at their point (lines.mjs canon), so they need no type.
-const TYPES = [["Game lines", [["ml", "Moneyline"], ["spread", "Spread"], ["total", "Total"], ["tt", "Team total"]]],
-  ["Player props", [["pass", "Passing"], ["rush", "Rushing"], ["rec", "Receiving"], ["td", "Touchdowns"], ["oprop", "Other props"]]],
-  ["Period", [["full", "Full game"], ["part", "Halves & quarters"]]]];
+const TYPES = [["Game lines", [["ml", "Moneyline / result"], ["spread", "Spread"], ["total", "Total"], ["tt", "Team total"], ["btts", "Both teams to score"]]],
+  ["Player props", [["pass", "Passing"], ["rush", "Rushing"], ["rec", "Receiving"], ["td", "Touchdowns"],
+    ["pts", "Points"], ["reb", "Rebounds"], ["ast", "Assists"], ["three", "Threes"], ["combo", "Combos (PRA/PR/PA/RA)"], ["dd", "Double/triple-double"], ["stk", "Blocks & steals"],
+    ["goal", "Goals"], ["sog", "Shots on goal / target"], ["save", "Saves"], ["oprop", "Other props"]]],
+  ["Period", [["full", "Full game"], ["part", "Halves, quarters & periods"]]]];
 const GAMEK = TYPES[0][1].map(t => t[0]), PROPK = TYPES[1][1].map(t => t[0]), ALLT = TYPES.flatMap(g => g[1].map(t => t[0]));
-const PARTRE = /_(h1|h2|q\d)$/;
+const PARTRE = /_(h1|h2|q\d|p\d)$/;
 function btype(m) {
   const b = String(m).replace(PARTRE, "");
-  if (b === "h2h") return "ml"; if (b === "spreads") return "spread"; if (b === "totals") return "total"; if (b === "team_totals") return "tt";
+  // soccer (2026-12-07): the 3-way result and both teams to score
+  if (b === "h2h" || b === "h2h_3way") return "ml"; if (b === "btts") return "btts"; if (b === "spreads") return "spread"; if (b === "totals") return "total"; if (b === "team_totals") return "tt";
   if (/^player_(tds|anytime_td|1st_td|last_td)/.test(b)) return "td";
   if (/^player_pass/.test(b)) return "pass";
   if (/^player_(reception|rush_reception)/.test(b)) return "rec";
   if (/^player_rush/.test(b)) return "rush";
+  if (/^player_(double|triple)_double/.test(b)) return "dd";      // NBA (2026-12-05)
+  if (/^player_(points|rebounds|assists)_/.test(b)) return "combo";
+  if (/^player_(blocks|steals)/.test(b)) return "stk";
+  if (/^player_points/.test(b)) return "pts"; if (/^player_rebounds/.test(b)) return "reb"; if (/^player_assists/.test(b)) return "ast";
+  if (/^player_threes/.test(b)) return "three";
+  if (/^player_goals(?!_assists)/.test(b)) return "goal"; if (/^player_shots_on_(goal|target)/.test(b)) return "sog"; if (/^player_total_saves/.test(b)) return "save";   // NHL (2026-12-07)
   return "oprop";
 }
 const typeOn = m => !st.toff.has(btype(m)) && !st.toff.has(PARTRE.test(m) ? "part" : "full");
@@ -724,6 +776,7 @@ const inWin = c => { const w = $("awin").value, h = (Date.parse(c) - Date.now())
   return !w || (w[0] === ">" ? h > Number(w.slice(1)) : h > 0 && h <= Number(w)); };
 
 function show(v) {
+  if (st.view === "set" && v !== "set" && setDirty()) discardSettings();
   st.view = v;
   for (const b of document.querySelectorAll(".tabbar button")) b.setAttribute("aria-selected", String(b.dataset.view === v));
   for (const k of ["arbs", "ev", "track", "learn", "set"]) $(`v-${k}`).hidden = v !== k;
@@ -734,12 +787,33 @@ const stateHint = () => { const none = !$("state").value; $("nostate").hidden = 
 
 // Rounding: the two switches act like a pair (turning one on turns the other
 // off; both off = exact cents).
-const syncRound = () => { $("r1").checked = st.round === 1; $("r5").checked = st.round === 5; };
+const syncRound = () => { $("r1").checked = dr.round === 1; $("r5").checked = dr.round === 5; };
 function onRound(b) {
   const u = b.id === "r5" ? 5 : 1;
-  st.round = b.checked ? u : st.round === u ? 0 : st.round;
-  syncRound(); save(); renderArbs(); render();
+  dr.round = b.checked ? u : dr.round === u ? 0 : dr.round;
+  syncRound();
 }
+
+// Settings take effect only on "Apply changes". While something there differs
+// from what is applied, the board keeps using the applied values (`applied`,
+// st.round, st.off); dr holds the draft rounding and books. Leaving Settings
+// without applying puts the applied values back.
+const sameSet = (a, b) => a.size === b.size && [...a].every(x => b.has(x));
+const setDirty = () => SETK.some(k => $(k).value !== applied[k]) || dr.round !== st.round || !sameSet(dr.off, st.off);
+const syncApply = () => { $("applybar").hidden = !setDirty(); };
+function applySettings() {
+  st.round = dr.round; st.off = new Set(dr.off); applied = Object.fromEntries(SETK.map(k => [k, $(k).value]));
+  syncRound(); syncBooks(); syncSlider(); labels(); syncApply(); save();
+  st.shownA = st.shownE = 40; renderArbs(); render();
+  $("setmsg").textContent = "Changes applied."; setTimeout(() => { $("setmsg").textContent = ""; }, 2500);
+}
+function discardSettings() {
+  for (const k of SETK) $(k).value = applied[k];
+  dr.round = st.round; dr.off = new Set(st.off);
+  syncRound(); syncBooks(); syncSlider(); labels(); syncApply(); renderArbs(); render();
+}
+$("setapply").addEventListener("click", applySettings);
+$("setdiscard").addEventListener("click", discardSettings);
 
 function trkBtn(id) {
   if (!st.db) return "";
@@ -767,17 +841,20 @@ const LOW_LIMIT = 250;
 const exSize = (a, i) => a.family === "prop" && !(a.legs[i].venue in BOOKS) && a.legs[i].limit != null ? a.legs[i].limit : null;
 const lowLimit = x => x.lowLimit === true || (x.propLimit != null && x.propLimit <= LOW_LIMIT);
 // The market in words: "Keon Coleman 2.5 receptions", "1st Half Spread 3.5", "Baltimore Ravens Team Total 20.5".
-const PERIOD = { h1: "1st Half ", h2: "2nd Half ", q1: "1st Quarter " };
+const PERIOD = { h1: "1st Half ", h2: "2nd Half ", q1: "1st Quarter ", p1: "1st Period " };
 const MKT = { h2h: "Moneyline", spreads: "Spread", totals: "Total", team_totals: "Team Total" };
 function mktTitle(a) {
-  const m = /^(h2h|spreads|totals|team_totals)(?:_(h1|h2|q1))?$/.exec(String(a.market).replace(/^alternate_/, "").replace(/_alternate$/, ""));
+  // Soccer (2026-12-07): the result is three Yes/No markets, on 90 minutes.
+  const sm = /^(h2h_3way|btts)(?:_(h1))?$/.exec(String(a.market));
+  if (sm) return `${PERIOD[sm[2]] || ""}${sm[1] === "btts" ? "Both teams to score" : a.subject === "draw" ? "Draw" : `${a.who || (a.subject === "home" ? a.home : a.away)} to win`}${sm[1] === "h2h_3way" && !sm[2] ? " (90 min)" : ""}`;
+  const m = /^(h2h|spreads|totals|team_totals)(?:_(h1|h2|q1|p1))?$/.exec(String(a.market).replace(/^alternate_/, "").replace(/_alternate$/, ""));
   if (!m) return a.legs[0].label.replace(/\s*\b(Over|Under|Yes|No)\b\s*/, " ").replace(/\s+/g, " ").trim();
   const per = PERIOD[m[2]] || "", pt = a.point == null || m[1] === "h2h" ? "" : ` ${Math.abs(a.point)}`;
-  return m[1] === "team_totals" ? `${a.who ? a.who + " " : ""}${per}Team Total${pt}` : `${per}${MKT[m[1]]}${pt}`;
+  return m[1] === "team_totals" ? `${a.who ? a.who + " " : ""}${per}Team Total${pt}` : `${per}${m[1] === "spreads" && a.sport === "icehockey_nhl" ? "Puck Line" : MKT[m[1]]}${pt}`;
 }
 // One side in words: "Over 2.5", "Yes", or the team line as quoted ("Carolina Panthers +9.5").
-// NFL by nickname ("Ravens @ Bills"), so a row's game fits a phone; college as listed.
-const shortGame = a => a.sport === "americanfootball_nfl" && NFL[a.away] && NFL[a.home] ? `${a.away.split(" ").at(-1)} @ ${a.home.split(" ").at(-1)}` : a.game;
+// NFL, NBA and NHL by nickname ("Ravens @ Bills", "Magic @ Cavaliers", "Jets @ Ducks"), so a row's game fits a phone; college as listed.
+const shortGame = a => teamsIn(a) ? `${a.away.split(" ").at(-1)} @ ${a.home.split(" ").at(-1)}` : a.game;
 const pickOf = l => (/\b(Over|Under)\s+-?[\d.]+/.exec(l.label) || /\b(Yes|No)\b/.exec(l.label) || [l.label])[0];
 const shortAge = s => !(s >= 0) ? "" : s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`;
 function arbRow(a, T) {
@@ -854,11 +931,20 @@ function updateSheet() {
   const a = SH.a, fi = firstLeg(a);
   $("shpay").textContent = `Pays ${[fi, 1 - fi].map(i => money(pay[i])).join(" | ")}`; $("shtot").textContent = `Staked ${money(tot)}`;
   for (const e of $("sheet").querySelectorAll("[data-sst]")) if (e !== document.activeElement) e.value = SH.st[Number(e.dataset.sst)];
+  for (const e of $("sheet").querySelectorAll("[data-sam]")) if (e !== document.activeElement) e.value = am(SH.am[Number(e.dataset.sam)]);
   for (const e of $("sheet").querySelectorAll("[data-sam]")) e.classList.toggle("moved", SH.am[Number(e.dataset.sam)] !== a.legs[Number(e.dataset.sam)].am);
   for (const e of $("sheet").querySelectorAll("[data-lock]")) e.setAttribute("aria-pressed", String(SH.lock[Number(e.dataset.lock)]));
   for (const e of $("sheet").querySelectorAll("[data-avail]")) { const i = Number(e.dataset.avail), z = exSize(a, i), over = SH.st[i] > z + 0.005;
     e.textContent = over ? `Only ${money(z)} available at this price: lower the stake` : `${money(z)} available at this price`; e.classList.toggle("over", over); }
   $("shtrk").innerHTML = trkBtn(SH.id); $("shgone").hidden = !SH.gone;
+}
+// New data with the sheet open: the arb's new prices come in, except a price the viewer typed;
+// stakes follow the side last edited. Redrawn (links, ages, sizes, flags) unless a field is being
+// typed in, when only the numbers update and the rest waits for the next refresh.
+function refreshSheet() {
+  const a = ARB_BY.get(SH.id); SH.gone = !a;
+  if (a) { const old = SH.a; SH.am = SH.am.map((x, i) => x === old.legs[i].am ? a.legs[i].am : x); SH.a = a; rebalance(); }
+  if (a && !$("sheet").contains(document.activeElement?.closest?.("input") ?? null)) drawSheet(); else updateSheet();
 }
 document.addEventListener("click", e => { const r = e.target.closest?.("[data-arb]"); if (r) openArb(r.dataset.arb); });
 $("sheet").addEventListener("click", e => {
@@ -947,19 +1033,29 @@ function renderStrip() {
   }).join("");
 }
 // "Your books": one list in Settings; the chips on Arbs and +EV show how many are on.
+// The Books drop-downs on Arbs and +EV change st.off at once (a filter); the list
+// in Settings is a draft (dr.off) until "Apply changes".
+const bookList = (off, a) => `<div class="acts"><button type="button" class="btn" data-${a}="all">All on</button><button type="button" class="btn quiet" data-${a}="none">All off</button></div>`
+  + ALLV.map(k => `<label class="bkit">${vlogo(k)}<span>${esc(VNAME[k] || k)}</span><input type="checkbox" data-${a}v="${esc(k)}" ${off.has(k) ? "" : "checked"} aria-label="${esc(VNAME[k] || k)}"></label>`).join("");
 function syncBooks() {
-  $("bkl").innerHTML = `<div class="acts"><button type="button" class="btn" data-bk="all">All on</button><button type="button" class="btn quiet" data-bk="none">All off</button></div>`
-    + ALLV.map(k => `<label class="bkit">${vlogo(k)}<span>${esc(VNAME[k] || k)}</span><input type="checkbox" data-bkv="${esc(k)}" ${onBook(k) ? "checked" : ""} aria-label="${esc(VNAME[k] || k)}"></label>`).join("");
+  const drop = `<div class="bkl">${bookList(st.off, "bk")}</div><p class="hint">An arb shows only when both sides are at books you have; a +EV price only when its book is on.</p>`;
+  for (const id of ["abooks", "ebooks"]) $(id).innerHTML = drop;
+  $("bkl").innerHTML = bookList(dr.off, "bkd");
   bkSum();
 }
-const bkSum = () => { const n = ALLV.filter(onBook).length; document.querySelectorAll(".bksum").forEach(e => { e.textContent = n === ALLV.length ? `All ${n}` : n === 0 ? "None" : `${n} of ${ALLV.length}`; }); };
+const bkCount = off => { const n = ALLV.filter(v => !off.has(v)).length; return n === ALLV.length ? `All ${n}` : n === 0 ? "None" : `${n} of ${ALLV.length}`; };
+const bkSum = () => { document.querySelectorAll(".bksum").forEach(e => { e.textContent = bkCount(st.off); }); $("bkdsum").textContent = bkCount(dr.off); };
 document.addEventListener("click", e => {
   const b = e.target.closest?.("[data-evv]"); if (!b) return;
   st.evv = st.evv === b.dataset.evv ? "" : b.dataset.evv; st.shownE = 40; save(); renderStrip(); render();
 });
 document.addEventListener("click", e => {
   const b = e.target.closest?.("[data-bk]"); if (!b) return;
-  st.off = new Set(b.dataset.bk === "all" ? [] : ALLV); syncBooks(); save(); st.shownA = st.shownE = 40; renderArbs(); render();
+  st.off = new Set(b.dataset.bk === "all" ? [] : ALLV); dr.off = new Set(st.off); syncBooks(); save(); st.shownA = st.shownE = 40; renderArbs(); render();
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest?.("[data-bkd]"); if (!b) return;
+  dr.off = new Set(b.dataset.bkd === "all" ? [] : ALLV); syncBooks(); syncApply();
 });
 // Bet types: the chip opens its view's panel; the quick buttons set the whole list.
 document.addEventListener("click", e => {
@@ -1012,8 +1108,16 @@ $("more").addEventListener("click", () => { st.shownE += 40; render(); });
 document.addEventListener("input", e => {
   const t = e.target;
   if (t.classList.contains("tst")) return;
-  if (t.id === "r1" || t.id === "r5") return onRound(t);
-  if (t.dataset.bkv) { t.checked ? st.off.delete(t.dataset.bkv) : st.off.add(t.dataset.bkv); bkSum(); }
+  // Settings: a draft until "Apply changes" (the +EV stake rows still show or hide as Kelly/flat is picked).
+  if (t.closest("#v-set")) {
+    if (t.id === "r1" || t.id === "r5") onRound(t);
+    if (t.dataset.bkdv) { t.checked ? dr.off.delete(t.dataset.bkdv) : dr.off.add(t.dataset.bkdv); bkSum(); }
+    if (t.id === "emode") { const flat = t.value === "flat"; document.querySelectorAll(".kk").forEach(e => { e.hidden = flat; }); document.querySelector(".ff").hidden = !flat; }
+    if (t.id === "amode") $("amodenote").hidden = t.value !== "book";
+    return syncApply();
+  }
+  // (the drop-downs live outside Settings, where a draft never survives, so the draft follows them)
+  if (t.dataset.bkv) { t.checked ? st.off.delete(t.dataset.bkv) : st.off.add(t.dataset.bkv); dr.off = new Set(st.off); syncBooks(); }
   if (t.id === "totalr") $("total").value = t.value;
   if (t.id === "total" || t.id === "tmax") syncSlider();
   if (t.id === "state") stateHint();
@@ -1126,30 +1230,34 @@ function useData(d) {
     .sort((a, b) => ((a in BOOKS) - (b in BOOKS)) || String(VNAME[a] || a).localeCompare(VNAME[b] || b));
   ARB_BY = new Map(ARBS.map(a => [aid(a), a])); EV_BY = new Map(ROWS.map(x => [eid(x), x]));
   syncBooks(); syncTypes(); renderStrip(); renderArbs(); render(); fresh();
-  if (SH) { SH.gone = !ARB_BY.has(SH.id); updateSheet(); }
+  if (SH) refreshSheet();
 }
-// "Updated N min ago"; amber once the prices are over 15 minutes old.
+// "Updated N min ago"; amber once the prices are over 10 minutes old (scans run every 3).
 function fresh() {
   const t = Date.parse(SCANNED), m = Math.max(0, Math.round((Date.now() - t) / 60000));
   if (!Number.isFinite(t)) return;
   $("updt").textContent = m < 1 ? "Just now" : m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
   $("upd").title = `Prices taken ${new Date(t).toLocaleString()}`;
-  $("upd").classList.toggle("old", m > 15);
+  $("upd").classList.toggle("old", m > 10);
 }
 setInterval(fresh, 30e3);
 setInterval(() => { renderArbs(); render(); if (SH) for (const e of $("sheet").querySelectorAll("[data-age]")) if (e.dataset.age !== "") e.textContent = age(seenS(Number(e.dataset.age))); }, 60e3);
-// A hosted copy sits beside data.json, rewritten every few minutes; read it
-// each minute while the page is open. Where there is none (the artifact),
-// the first read fails and the page keeps its built-in snapshot.
+// A hosted copy sits beside data.json, rewritten every 5 minutes; read it every
+// 30 s while the page is open, and at once when its tab comes back into view.
+// Where there is none (the artifact), the first read fails and the page keeps
+// its built-in snapshot; once a read has worked, a failed one is tried again.
+let pollOk = false, pollDead = false, pollT = null;
 async function poll() {
-  if (document.visibilityState === "hidden") return void setTimeout(poll, 60e3);
+  clearTimeout(pollT); pollT = null;
+  if (document.visibilityState === "hidden") return;
   try {
     const r = await fetch(boardUrl(), { cache: "no-store" });
     const d = await r.json().catch(() => null);
     if (!r.ok || !d) siteError(d?.error || `HTTP ${r.status}`); else { siteError(null); siteData(d); }
   } catch (e) { siteError(e.message); }
-  setTimeout(poll, 60e3);
+  pollT = setTimeout(poll, 30e3);
 }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !pollDead) poll(); });
 
 syncRound(); syncSlider(); labels(); stateHint();
 useData({ rows: ROWS, arbs: ARBS, scannedAt: SCANNED });
@@ -1163,7 +1271,7 @@ function siteError(msg) {
   const el = $("loaderr");
   if (!msg) { el.hidden = true; return; }
   el.hidden = false;
-  el.textContent = /not configured/.test(msg) ? "The sports board is not connected yet." : `The board could not be read (${msg}). It tries again every minute.`;
+  el.textContent = /not configured/.test(msg) ? "The sports board is not connected yet." : `The board could not be read (${msg}). It tries again every 30 seconds.`;
 }
 function lockCard(el, title, detail) {
   const cta = ME && ME.user ? '<a href="/pricing">See plans</a>' : '<a href="/signup">Sign up free</a>';
@@ -1199,8 +1307,21 @@ async function siteBoot() {
   const acct = $("acct");
   if (ME && ME.enabled) { acct.hidden = false; acct.textContent = ME.user ? "Account" : "Sign up"; acct.href = ME.user ? "/account" : "/signup"; }
   $("propill").hidden = !(ME && ME.entitlements && ME.entitlements.arb);
+  siteState();
   await siteTracker();
   poll();
+}
+// The state follows a signed-in member (2026-12-07): the account's choice
+// wins, since it is the one made last on any device; a state picked in this
+// browser before the account had one is sent up once; every change after is
+// saved to the account. Signed out, the app's own localStorage keeps it.
+function siteState() {
+  if (!(ME && ME.user)) return;
+  const send = v => fetch("/api/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: v }) }).catch(() => {});
+  const mine = ME.prefs && ME.prefs.state, here = $("state").value;
+  if (mine && mine !== here && [...$("state").options].some(o => o.value === mine)) { $("state").value = mine; save(); stateHint(); }
+  else if (!mine && here) send(here);
+  $("state").addEventListener("change", () => send($("state").value));
 }
 async function siteTracker() {
   let impl = null;

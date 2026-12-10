@@ -371,7 +371,10 @@ minutes as `{ scannedAt, rows, arbs }`.
 - **A body that is not a board is a 502,** never an empty board.
 - **The app's Learn tab states the measured record**: exchange picks lose
   after fees, and the leads are labelled promising, not proven. It explains
-  every flag, and goes amber when the scan is over 15 minutes old.
+  every flag, and goes amber when the scan is over 10 minutes old (two
+  failed scans in a row at the 3-minute pace; artifact v40, 2026-12-07).
+  A leg is marked stale at 5 minutes (`STALE_S`), not tighter, because
+  bet365's prices are already 2-3 minutes old when the feed delivers them.
 - **Live since 2026-11-29**: the scanner runs on its own Lightsail server
   (2 GB, holds only the Owls key) and serves
   `https://board.marketslap.com/data.json` behind a bearer token, gzipped,
@@ -387,7 +390,10 @@ minutes as `{ scannedAt, rows, arbs }`.
   like it; free and Pro must be one product.
   - **The build only changes what a public site needs**: no inlined scan
     (it reads `/api/sports-board`, or `?tier=member` when `/api/me` says
-    someone is signed in, every minute), `locked` counts as sign-up/pricing
+    someone is signed in, every 30 seconds, in the app's own loop shape:
+    one `pollT` timer, stopped while the tab is hidden and restarted by the
+    app's visibilitychange listener, so a timer the build does not clear
+    would stack a loop per tab switch), `locked` counts as sign-up/pricing
     cards, the Pro badge only for a reader with arbs, site nav and a legal
     footer, and the Tracker behind the slice of the artifact db API the app
     uses (see the Tracker bullet below). Every edit
@@ -407,6 +413,9 @@ minutes as `{ scannedAt, rows, arbs }`.
     promises automatic results once they exist. A voided Novig leg is left
     for the member (Novig settles a void at fair value), and a line still
     ungraded 7 days on says so. `scripts/tracker.test.mjs`.
+  - **The bar must wrap wherever the site nav takes its own row** (under
+    640px). The app wraps only under 420px, so a 430px phone scrolled
+    sideways to 632px until the build's CSS wrapped it too (2026-12-06).
   - **To re-sync** after the scanner changes the app: read the artifact,
     save its HTML, `node scripts/build-sports-app.mjs <file>`, look at it.
   - **The whitelist still decides what reaches the page.** `propLimit`
@@ -414,20 +423,60 @@ minutes as `{ scannedAt, rows, arbs }`.
     sends a yes/no `lowLimit` (cap of $250 or less) on rows, arbs and the
     sportsbook leg, which is passed, and the app's own `lowLimit()` reads it. Its lead tags are computed in the browser from public fields.
   - **Scanner facts, 2026-12-04:** bettable books are DraftKings, FanDuel,
-    BetMGM, Caesars, bet365, Fanatics (no links), Hard Rock, BetRivers, Bally
+    BetMGM, Caesars, bet365, Fanatics, Hard Rock, BetRivers, Bally
     Bet, plus Kalshi, Polymarket US, Novig and ProphetX; Pinnacle, Circa,
     Station, South Point, Wynn, Betr and the offshore books feed the fair
-    price only and are never offered. NFL and college football, pregame
-    only. data.json rescans every 5 minutes while a PERSON has fetched it in
-    the last 10 minutes, else every 30 (plus scans as kickoffs approach).
+    price only and are never offered. Pregame only.
+  - **Sports, 2026-12-07:** NFL, college football, NBA, NHL, Premier League
+    (`soccer_epl`) and Champions League (`soccer_uefa_champs_league`); MLS
+    (`soccer_usa_mls`) is built and returns late February. Soccer results are
+    `h2h_3way` (subject home/draw/away, each its own Yes/No line) and `btts`,
+    settled on 90 minutes plus stoppage. NHL's spread is the puck line,
+    `_p1` is the 1st period, no regulation-only markets. All pass the
+    whitelist unchanged (it names fields, not values); `SPORT_NAMES` gives
+    each a display name, and the FAQ lists the sports from
+    `/api/board-summary`, so a new sport needs a name there and nothing else.
+  - **The scanner runs on a 4 GB server since 2026-12-07** (same IP,
+    hostname, token and URLs) and scans every 3 minutes round the clock,
+    plus a scan when a game reaches a fixed time before kickoff, so
+    data.json normally reads 0-3 minutes old. The site's copy says "every
+    3 minutes", and the arb log's `summarize()` counts a one-scan arb as
+    open up to 3 minutes. Every Polymarket US price is re-read from that
+    venue's own book and shown at the first level holding a whole contract
+    (`limit` is the dollars there); unchecked or dust prices are left out,
+    so .us rows come and go more than other venues' by design.
     `/api/arb-record` sends `X-Board-Background: 1` (`fetchBoard(env,
     { background: true })`) so the cron never counts as a person; page
-    reads must never send it.
+    reads must never send it. **The scanner no longer reads it** (it no
+    longer slows down when nobody is looking) but asked us to keep sending
+    it: a capped odds plan would bring the slowdown back.
+  - **The arb log's 12-minute gap is safe for Polymarket US arbs** (scanner,
+    2026-12-07): a real .us arb drops out of data.json for at most about
+    one scan while its book is re-checked, and comes back with the same
+    game, market, line, side and venue. What can change is the price and
+    the OTHER leg's book, when another book takes the best price on that
+    side; that changes the arb's legs and so starts a new episode, for
+    every venue alike.
   - **State links are the app's own** (`appLink`, from the scanner's rules
-    of 2026-11-29): no state in what the scanner sends; with a state picked,
-    BetMGM, Caesars and bet365 get their state's app URL. The state and the
+    of 2026-11-29, BetRivers added 2026-12-08, board v42): no state in what
+    the scanner sends; with a state picked, BetMGM, Caesars, bet365 and
+    BetRivers (`www.betrivers.com` -> `<st>.betrivers.com`) get their
+    state's URL. Since 2026-12-08 every venue has a link: Caesars,
+    Fanatics (onelink), Bally Bet and BetRivers send bet-slip links, and an
+    alternate prop line with no id of its own links to the game page.
+    `safeLink` re-serialises a link through `new URL()`, which leaves these
+    byte-identical except that a RAW `"` becomes `%22` (same request). The
+    state and the
     app's settings live in localStorage (`evboard2`), said in the privacy
     page. `lib/stateLinks.js` went with the old page.
+  - **The state follows a signed-in member (2026-12-07)**, in their own
+    Supabase Auth metadata (`board_state`; no table, no migration): `/api/me`
+    returns `prefs.state`, `/api/prefs` writes it as the user (same-site
+    POST, two letters or "" only, the rest of the metadata kept, since the
+    referral and age agreement live there too). The build's `siteState()`:
+    the account's state wins over this browser's, a browser's state goes up
+    once when the account has none, and every change after is saved.
+    Signed out nothing is sent. `scripts/accounts.test.mjs` covers the route.
 
 ### The arb log and the daily post drafts (`docs/marketing-setup.md`)
 
@@ -489,8 +538,20 @@ are in [`docs/accounts-setup.md`](docs/accounts-setup.md); the migration is
 - **The page is `/signup`** (`/signin` redirects there), and the same
   buttons log a returning user in.
 - **Age and terms are agreed by pressing the button.** A line under the
-  buttons says "By continuing, you confirm you are 18 or older and agree to
-  the Terms and Privacy Policy".
+  buttons says "By continuing, you confirm you are 21 or older and agree to
+  the Terms and Privacy Policy". **21+ since 2026-12-09** (was 18+): the
+  sportsbooks' age in most states and what ads are targeted at. The stored
+  field keeps its old name, `agreed_18_at`: it is data, renaming it buys
+  nothing. Members who signed up before agreed to 18+.
+- **Responsible gambling (2026-12-09):** `/responsible-gambling`, and every
+  footer (`SiteFooter`, the board app's, the markets and fees pages) says
+  21+ and gives the helpline. The helpline facts live in `HELP` in
+  `lib/legal.js`. **It is 1-800-MY-RESET (1-800-697-3738), not
+  1-800-GAMBLER:** a New Jersey court ended the national council's use of
+  1-800-GAMBLER in 2025 (the NJ council keeps it), and NCPG launched
+  1-800-MY-RESET in 2026. NCPG's site refuses automated fetches, so check
+  its chat and help-by-state links by hand. Google's certification and
+  Meta's gambling authorization both look for this page.
   - A betting-age checkbox above the buttons made the page read like a
     gambling site, so it was dropped.
   - The server still refuses a request without `agree` and stores when it
@@ -736,6 +797,15 @@ Rules live in `lib/movers.js`, pinned by `scripts/movers.test.mjs`.
   comparable figure, stated on the page and never summed across venues.
 - A claim moving on two venues is ONE row (the bigger move leads), the
   other venues' price and move riding in `also`, linked through `pairs`.
+- **Matches is the section's third tab (2026-12-07)**, beside Biggest moves
+  and Most traded (`SectionTabs` in `components/Movers.js`). It opens the
+  category view (`/markets?category=`), which wears the same three tabs, so
+  the matched markets are not reachable only from the menu.
+- **US venues by default (2026-12-06).** The all-venue lists were mostly
+  polymarket.com (Poly US had 3 rows), which a US account cannot trade.
+  `shapeMovers` also returns `us` (Kalshi and Polymarket US, .com dropped
+  from `also` too) and the page opens on it, with an "All venues" switch,
+  like the category tabs. A move reads "4% -> 94%", not "+90 PTS".
 - A venue whose read did not complete keeps its previous rows and fails
   the unit.
 - **Memory: the venues are read ONE AFTER ANOTHER, under a 160MB heap
@@ -2125,6 +2195,50 @@ read as second to the prediction markets. Now:
 - **`/about`, `/faq`, `/contact`** are drafts. The FAQ reads its prices from
   `lib/billing/plans.js` and the free caps from `lib/entitlements.js`, so it
   cannot quote a number the site does not charge or show.
+
+### Search engines and AI search (2026-12-09)
+
+- **What crawlers can read is the signed-out site**: `/` (the landing,
+  `/welcome` rewritten there), Pricing, FAQ, About, Responsible gambling,
+  Contact, Terms and Privacy. `public/sitemap.xml` lists exactly those; add a
+  page there when one becomes public. The board, markets and fees are walled.
+- **`public/robots.txt`** lets every crawler in (search and AI search alike)
+  except `/api/`, `/account` and `/auth/`, with `/api/board-summary` allowed
+  because the landing page renders its live counts from it.
+- **One address per page**: `_app.js` writes `<link rel="canonical">` and
+  `og:url` from the path, and `/welcome` names `/` as its own.
+- **Titles and descriptions per page**: `LegalPage` and `AccountShell` take
+  `metaTitle`, `description` and `head`; Pricing is indexed (`index`).
+- **Structured data** (`components/JsonLd.js`): Organization, WebSite and
+  WebApplication on the landing, WebApplication with offers on Pricing
+  (prices read from `lib/billing/plans.js`), FAQPage on the FAQ (from the
+  same `qa()` the page renders).
+- No llms.txt: Google's May 2026 guide says AI search needs no special files.
+
+### Public wording: what the board covers (2026-12-09)
+
+**Never "every sports arb".** The board sees 9 US sportsbooks and 4
+exchanges, pregame, every 3 minutes, so arbs on other books, live, or
+between scans are not on it. Say "sports arbs and +EV prices across
+<COVERAGE>" or "every arb and +EV price the board finds". **No venue
+counts in public copy** (owner, 2026-12-09): `COVERAGE` is "sportsbooks and
+prediction markets", and the headline is the value proposition in one
+line: **"Pregame arbs and +EV betting, at a fraction of the price."**
+(`HEADLINE`, used in titles and the share card; "Odds that slap" was tried
+and dropped). The landing has NO slogan for now (owner, 2026-12-10): it
+states the value plainly (`SUMMARY`) and lists five points in priority
+order: lower limit risk, a fraction of the price, prediction markets built
+in, simple to use, honest about results.
+**The three value points** (owner, 2026-12-10), each with the line it must
+not cross, are written in `lib/coverage.js`: pregame arbs carry LOWER limit
+risk than live ones (never "no limits"); +EV comes "with receipts" (flags
+and a public record, never "high-quality", since the record shows exchange
+picks losing after fees); after fees, from the Pro price, "most arb tools
+charge $80 a month or more" (no competitor named; re-check before ads).
+The venue lists live once, in `lib/coverage.js`; landing, pricing, sign-up,
+FAQ, share card and structured data read them. Pricing said "17
+sportsbooks and exchanges" until then; the bettable count is 13 (the
+fair-price-only books are never offered).
 
 ### The account wall (`proxy.js`, 2026-12-02)
 

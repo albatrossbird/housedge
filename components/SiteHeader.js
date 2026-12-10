@@ -7,10 +7,13 @@
 // tabs say what they are.
 //
 // On a phone the tabs keep Sports and Markets beside the menu button, and
-// the menu holds the rest. `menuExtra` lets a page add its own section
+// the menu holds the rest. Sports and Prediction markets are NOT repeated
+// in the menu: the tabs are always on screen, and repeating them put two
+// highlighted rows in one menu (2026-12-06). `menuExtra` lets a page add its own section
 // (the markets page lists its categories); `children` render inside the
 // sticky bar, under it (the markets page's pinned card).
 import { useEffect, useState } from "react";
+import { HELP } from "../lib/legal.js";
 import { T, ACCENT } from "./AccountShell.js";
 
 const CSS = `
@@ -19,7 +22,7 @@ const CSS = `
 .ms-page .sh-tab[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
 .sh-short { display: none; }
 .sh-mi, .ms-page .sh-mi { display: flex; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box; padding: 11px 16px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--fg); font: inherit; font-size: 14.5px; text-align: left; text-decoration: none; cursor: pointer; }
-.sh-mi:first-child { border-top: 0; }
+.sh-mi:first-child, .sh-mh:first-child { border-top: 0; }
 .ms-page .sh-mi[aria-current="page"] { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
 .sh-mh { padding: 10px 16px 6px; border-top: 1px solid var(--line); font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
 @media (max-width: 640px) {
@@ -88,10 +91,8 @@ export default function SiteHeader({ active = null, width = 1080, menuExtra = nu
       {open && (
         <div style={{ maxWidth: width, margin: "0 auto", paddingBottom: 14 }}>
           <div style={{ border: `1px solid ${T.border}`, borderRadius: 14, background: T.surface, overflow: "hidden" }}>
-            <MenuLink href="/" current={active === "sports"}>Sports: arbs and +EV</MenuLink>
-            <MenuLink href="/markets" current={active === "markets"}>Prediction markets</MenuLink>
             {menuExtra}
-            <MenuHeading>MarketSlap</MenuHeading>
+            {menuExtra && <MenuHeading>MarketSlap</MenuHeading>}
             <MenuLink href="/pricing" current={active === "pricing"}>Pricing</MenuLink>
             {acct && <MenuLink href={acct.href} current={active === "account"}>{me.user ? "Account" : "Sign up or sign in"}</MenuLink>}
             <MenuLink href="/about" current={active === "about"}>About</MenuLink>
@@ -108,14 +109,18 @@ export default function SiteHeader({ active = null, width = 1080, menuExtra = nu
 // The footer every page of ours ends with.
 export function SiteFooter({ width = 1080 }) {
   const a = { color: "inherit" };
+  const help = { color: "inherit", fontWeight: 650 };
   return (
     <footer style={{ maxWidth: width, margin: "0 auto", padding: "8px max(16px, env(safe-area-inset-left, 0px)) 36px", fontSize: 12, lineHeight: 1.6, color: T.muted }}>
       <p style={{ margin: "0 0 4px" }}>
         Information only, not betting or investment advice. Prices move between scans, so check the venue before you trade, and only bet where it is legal for you.
         MarketSlap is not affiliated with Kalshi, Polymarket or any sportsbook.
       </p>
+      <p style={{ margin: "0 0 4px" }}>
+        {HELP.minAge}+ only. Gambling problem? Call or text <a href={HELP.tel} style={{ ...help, whiteSpace: "nowrap" }}>{HELP.phone}</a> <span style={{ whiteSpace: "nowrap" }}>({HELP.digits})</span>.
+      </p>
       <p style={{ margin: 0 }}>
-        <a href="/about" style={a}>About</a> · <a href="/faq" style={a}>FAQ</a> · <a href="/contact" style={a}>Contact</a> · <a href="/terms" style={a}>Terms</a> · <a href="/privacy" style={a}>Privacy</a>
+        <a href="/about" style={a}>About</a> · <a href="/faq" style={a}>FAQ</a> · <a href="/contact" style={a}>Contact</a> · <a href="/responsible-gambling" style={a}>Responsible gambling</a> · <a href="/terms" style={a}>Terms</a> · <a href="/privacy" style={a}>Privacy</a>
       </p>
     </footer>
   );

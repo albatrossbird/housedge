@@ -1,12 +1,13 @@
 // About MarketSlap. Built on the scanner session's description of the board
 // (2026-12-04), with what the site does not do taken out: no "lock in a
-// profit", no low-limit flag (lib/sportsBoard.js does not pass propLimit),
-// and the legal age as the state's rather than a flat 21 (Terms say 18+).
+// profit", propLimit is never passed (lowLimit, a yes/no, is),
+// and a flat 21+ age (2026-12-09: 21 is the age at most sportsbooks and the
+// age the ad platforms are targeted at).
 // Arbs and +EV sit side by side as equals, and Prediction markets has the
 // same shape (two cards), so the two parts of the site read as one.
 import LegalPage, { h2, p, li } from "../components/LegalPage.js";
 import { T, card } from "../components/AccountShell.js";
-import { LEGAL } from "../lib/legal.js";
+import { LEGAL, HELP } from "../lib/legal.js";
 
 const ul = { paddingLeft: 18, margin: "8px 0 0" };
 const small = { ...li, fontSize: 14, lineHeight: 1.55 };
@@ -25,7 +26,7 @@ function Kind({ title, children, points }) {
 
 export default function About() {
   return (
-    <LegalPage title="About MarketSlap" active="about" effective={false} description="What MarketSlap shows: sports arbitrage and +EV prices across the sportsbooks and exchanges, after fees.">
+    <LegalPage title="About MarketSlap" active="about" effective={false} metaTitle="About MarketSlap: sports arbitrage and +EV prices after fees" description="What MarketSlap shows: sports arbitrage and +EV prices across the sportsbooks and exchanges, after fees.">
       <p style={{ ...p, fontSize: 16.5, lineHeight: 1.6 }}>
         MarketSlap compares the same market across venues, with each venue's fees taken off. It has two parts: <b>Sports</b>, across the sportsbooks and sports exchanges, and <b>Prediction
         markets</b>, across Kalshi and Polymarket.
@@ -34,7 +35,7 @@ export default function About() {
       <h2 style={h2}>Sports</h2>
       <p style={p}>
         Prices from the big US sportsbooks and the sports exchanges (Kalshi, Polymarket US, Novig and ProphetX), rescanned
-        every 5 minutes. It shows two kinds of bets, each with its stake worked out for you and a link that opens it at the
+        every 3 minutes. It shows two kinds of bets, each with its stake worked out for you and a link that opens it at the
         venue.
       </p>
 
@@ -71,7 +72,7 @@ export default function About() {
       <h3 style={{ font: "750 16px/1.3 var(--display)", margin: "18px 0 8px" }}>Using Sports</h3>
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
         <li style={li}><b>Your books.</b> Turn on only the books you have accounts with. Pair shows arbs between one or two particular books.</li>
-        <li style={li}><b>Filters.</b> Sport, kickoff time, and bet type: game lines, player props, halves and quarters.</li>
+        <li style={li}><b>Filters.</b> Sport, start time, and bet type: game lines, player props, halves, quarters and periods.</li>
         <li style={li}><b>Bet links.</b> On most venues a tap opens the bet slip with the pick on it; on the rest it opens the game. Pick your state so links go to your state's site.</li>
         <li style={li}><b>Tracker.</b> Tracking a bet saves it with your stakes. Signed in, results come in from the final box scores, and you can mark any result yourself.</li>
         <li style={li}><b>Fees are built in.</b> Every price already has the venue's fee taken off: Kalshi's and Polymarket US's trading fees and ProphetX's commission on winnings. Novig charges nothing on pregame bets, and sportsbooks charge no fee.</li>
@@ -102,7 +103,7 @@ export default function About() {
           points={[
             ["Biggest moves", "are markets whose price moved most over about a day, with at least $5,000 traded, leaving out markets about to settle."],
             ["Most traded", "ranks markets by money traded over about a day. Each venue reports volume its own way, so venues are never added together."],
-            ["Search", "covers every market on Kalshi and Polymarket, matched or not. \"Only on Kalshi\" is an answer too."],
+            ["Search", "covers the Kalshi and Polymarket markets we store, matched or not. \"Only on Kalshi\" is an answer too."],
           ]}
         >
           What happened across Kalshi, Polymarket US and Polymarket's global site over the last day, updated every 15
@@ -114,8 +115,9 @@ export default function About() {
       <p style={p}>
         Prices change all the time, so check the price and the stake on the bet slip before you place a bet. MarketSlap is
         information, not advice, and no profit is guaranteed. MarketSlap is not affiliated with, endorsed by or operated by any
-        venue shown. Only bet where sports betting is legal for you and you are of legal age (21 in most states). If gambling
-        stops being fun, call <a href="tel:18004262537">1-800-GAMBLER</a>.
+        venue shown. MarketSlap is for people {HELP.minAge} and over; only bet where sports betting is legal for you. If gambling
+        stops being fun, call or text <a href={HELP.tel} style={{ whiteSpace: "nowrap" }}>{HELP.phone}</a> <span style={{ whiteSpace: "nowrap" }}>({HELP.digits})</span>, or see{" "}
+        <a href="/responsible-gambling">responsible gambling</a>.
       </p>
 
       <h2 style={h2}>Who we are</h2>

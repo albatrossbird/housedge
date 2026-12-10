@@ -17,6 +17,7 @@ const verify = (await import("../pages/api/auth/verify.js")).default;
 const refRoute = (await import("../pages/api/auth/ref.js")).default;
 const callback = (await import("../pages/api/auth/callback.js")).default;
 const me = (await import("../pages/api/me.js")).default;
+const prefs = (await import("../pages/api/prefs.js")).default;
 
 let failed = 0;
 const ok = (c, w, extra = "") => { if (c) console.log(`  ok  ${w}`); else { failed++; console.error(`FAIL ${w} ${extra}`); } };
@@ -45,6 +46,7 @@ globalThis.fetch = async (url, opts = {}) => {
   if (u.pathname.startsWith("/auth/v1/")) {
     if (S.authDown) return J(503, { msg: "down" });
     const p = u.pathname.slice(9);
+    if (p === "user" && opts.method === "PUT") { const uid = S.access[bearer]; if (!uid) return J(401, { msg: "invalid JWT" }); S.users[uid].user_metadata = body.data; S.putUser = (S.putUser || 0) + 1; return J(200, S.users[uid]); }
     if (p === "user") return S.access[bearer] ? J(200, S.users[S.access[bearer]]) : J(401, { msg: "invalid JWT" });
     if (p === "token" && u.searchParams.get("grant_type") === "refresh_token") {
       const uid = S.refresh[body.refresh_token]; if (!uid) return J(400, { error_description: "Invalid Refresh Token" });
@@ -187,7 +189,7 @@ ok(res.statusCode === 200 && res.body.rows.length === 1 && S.profiles.some(p => 
 // sign-in by email
 reset();
 res = await run(send, { method: "POST", body: { email: "new@x.com" } });
-ok(res.statusCode === 400 && /18/.test(res.body.error), "no link without the 18+ confirmation");
+ok(res.statusCode === 400 && /21/.test(res.body.error), "no link without the 21+ confirmation");
 res = await run(send, { method: "POST", body: { email: "new@x.com", agree: true }, origin: "https://evil.com" });
 ok(res.statusCode === 403, "a cross-site POST is refused");
 res = await run(send, { method: "POST", body: { email: "New@X.com", agree: true }, cookies: { ms_ref: "CREATOR" }, origin: "https://marketslap.com" });
@@ -232,6 +234,21 @@ S.affiliates.push({ code: "ACODE", name: "A", profile_id: "u1", active: true });
 res = await run(me, { query: { full: "1" }, cookies: { ms_at: "AT1" } });
 ok(res.body.user.email === "a@x.com" && res.body.plan.id === "ev" && res.body.entitlements.ev && !res.body.entitlements.arb && res.body.affiliateCode === "ACODE" && /no-store/.test(res.headers["cache-control"]), "/api/me: the plan, what it unlocks, and the reader's own code");
 ok(!JSON.stringify(res.body).includes("AT1") && !JSON.stringify(res.body).includes("service-key"), "/api/me never echoes a token or key");
+
+// /api/prefs: the board's state follows the account (2026-12-07)
+S.users.u1.user_metadata = { ref: "CREATOR", agreed_18_at: "2026-11-03T00:00:00Z" };
+res = await run(prefs, { method: "POST", body: { state: "VA" }, cookies: { ms_at: "AT1" }, origin: "https://marketslap.com" });
+ok(res.statusCode === 200 && S.users.u1.user_metadata.board_state === "va" && S.users.u1.user_metadata.ref === "CREATOR" && S.users.u1.user_metadata.agreed_18_at, "prefs: the state is saved, lower-cased, and the referral and age agreement are kept");
+res = await run(me, { cookies: { ms_at: "AT1" } });
+ok(res.body.prefs?.state === "va", "/api/me returns the saved state");
+const puts = S.putUser;
+ok((await run(prefs, { method: "POST", body: { state: "<x>" }, cookies: { ms_at: "AT1" }, origin: "https://marketslap.com" })).statusCode === 400 && S.putUser === puts, "prefs: anything but two letters is refused and nothing is written");
+ok((await run(prefs, { method: "POST", body: { state: "nj" } , origin: "https://marketslap.com" })).statusCode === 401, "prefs: signed out is 401 (the board keeps it in the browser)");
+ok((await run(prefs, { method: "POST", body: { state: "nj" }, cookies: { ms_at: "AT1" }, origin: "https://evil.example" })).statusCode === 403 && S.putUser === puts, "prefs: a cross-site POST is refused");
+res = await run(prefs, { method: "POST", body: { state: "" }, cookies: { ms_at: "AT1" }, origin: "https://marketslap.com" });
+ok(res.statusCode === 200 && !("board_state" in S.users.u1.user_metadata) && S.users.u1.user_metadata.ref === "CREATOR", "prefs: an empty state clears it and keeps the rest");
+res = await run(prefs, { method: "POST", body: { state: "ny" }, cookies: { ms_at: "DEAD", ms_rt: "RT1" }, origin: "https://marketslap.com" });
+ok(res.statusCode === 200 && S.users.u1.user_metadata.board_state === "ny", "prefs: works on a refreshed session too, as the user");
 
 console.log(failed ? `\n${failed} FAILED` : "\nall passed");
 process.exit(failed ? 1 : 0);

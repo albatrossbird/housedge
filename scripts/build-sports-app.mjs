@@ -8,7 +8,7 @@
 //
 //   - no inlined scan: ROWS/ARBS start empty and the page reads the board
 //     through the site's own API, /api/sports-board (the public, cached free
-//     view) or ?tier=member (the signed-in reader's plan), every minute. That
+//     view) or ?tier=member (the signed-in reader's plan), every 30 seconds. That
 //     API is the whitelist (lib/sportsBoard.js) and the plan cut
 //     (lib/entitlements.js); nothing here widens either.
 //   - what a plan does not unlock arrives as `locked` counts, shown as cards
@@ -23,6 +23,7 @@
 // app changes under it, the build fails naming the edit, rather than
 // shipping a page with a piece silently missing.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { HELP } from "../lib/legal.js";
 
 const src = process.argv[2];
 if (!src) { console.error("usage: node scripts/build-sports-app.mjs <board.html>"); process.exit(2); }
@@ -36,7 +37,7 @@ function once(name, from, to) {
 
 // ---- Head
 once("title", "<title>MarketSlap Pro</title>",
-  `<title>MarketSlap: sports arbitrage and +EV</title>\n<link rel="icon" href="/favicon.ico" sizes="any">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">\n<meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, rescanned every 5 minutes.">`);
+  `<title>MarketSlap: sports arbitrage and +EV</title>\n<link rel="icon" href="/favicon.ico" sizes="any">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">\n<meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, rescanned every 3 minutes.">`);
 once("claude meta", '<meta name="claude:viewport-fit-sides" content="cover">\n', "");
 
 // ---- The scan is read from the site, never inlined
@@ -66,19 +67,27 @@ once("tracker sign-in banner", '<p class="banner" id="tnodb" hidden>', '<p class
 
 // ---- Footer on every view
 once("footer", "  </section>\n</main>",
-  `  </section>\n  <footer class="sitefoot"><p>Information only, not betting advice. Prices move between scans, so check the venue before you bet, and only bet where it is legal for you.</p><p><a href="/about">About</a> · <a href="/faq">FAQ</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p></footer>\n</main>`);
+  `  </section>\n  <footer class="sitefoot"><p>Information only, not betting advice. Prices move between scans, so check the venue before you bet, and only bet where it is legal for you.</p><p>${HELP.minAge}+ only. Gambling problem? Call or text <a href="${HELP.tel}" style="white-space:nowrap"><b>${HELP.phone}</b></a> <span style="white-space:nowrap">(${HELP.digits})</span>.</p><p><a href="/about">About</a> · <a href="/faq">FAQ</a> · <a href="/contact">Contact</a> · <a href="/responsible-gambling">Responsible gambling</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p></footer>\n</main>`);
 
 // ---- Reading the board: replace the app's data.json poll
+// The app's own loop (2026-12-07): one timer (pollT), every 30 seconds,
+// stopped while the tab is hidden, and its visibilitychange listener calls
+// poll() when the tab comes back. So this keeps that shape exactly: clear
+// the one timer first, or every return to the tab would start a second
+// loop. Unlike the app, a failure never stops it (pollDead stays false):
+// the site says the read failed and keeps trying.
 once("poll", /async function poll\(\) \{[\s\S]*?\n\}\n/, `async function poll() {
-  if (document.visibilityState === "hidden") return void setTimeout(poll, 60e3);
+  clearTimeout(pollT); pollT = null;
+  if (document.visibilityState === "hidden") return;
   try {
     const r = await fetch(boardUrl(), { cache: "no-store" });
     const d = await r.json().catch(() => null);
     if (!r.ok || !d) siteError(d?.error || \`HTTP \${r.status}\`); else { siteError(null); siteData(d); }
   } catch (e) { siteError(e.message); }
-  setTimeout(poll, 60e3);
+  pollT = setTimeout(poll, 30e3);
 }
 `);
+once("poll timer", "let pollOk = false, pollDead = false, pollT = null;", "let pollOk = false, pollDead = false, pollT = null;");
 once("start", /\npoll\(\);\n<\/script>/, "\nsiteBoot();\n</script>");
 
 // ---- Site styles and the two helper scripts
@@ -90,7 +99,9 @@ nav.site a:hover { color: var(--fg); }
 nav.site a { padding: 4px 0; border-bottom: 2px solid transparent; }
 nav.site a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
 nav.site .short { display: none; }
-@media (max-width: 640px) { nav.site { order: 4; flex-basis: 100%; justify-content: flex-start; gap: 18px; margin: -2px 0 2px; } nav.site .long { display: none; } nav.site .short { display: inline; } }
+/* The app wraps its bar only under 420px; the nav takes its own row under 640px, so the bar must wrap there too,
+   or a 430px phone scrolls sideways (2026-12-06). */
+@media (max-width: 640px) { .bar-in { flex-wrap: wrap; row-gap: 0; } nav.site { order: 4; flex-basis: 100%; justify-content: flex-start; gap: 18px; margin: -2px 0 2px; } nav.site .long { display: none; } nav.site .short { display: inline; } }
 .lockc { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 14px 16px; border-radius: 18px; background: var(--accent-soft); border: 1px dashed var(--accent); }
 .lockc .lt { flex: 1; min-width: 200px; display: grid; gap: 3px; }
 .lockc b { font-size: 15px; }
@@ -168,7 +179,7 @@ function siteError(msg) {
   const el = $("loaderr");
   if (!msg) { el.hidden = true; return; }
   el.hidden = false;
-  el.textContent = /not configured/.test(msg) ? "The sports board is not connected yet." : \`The board could not be read (\${msg}). It tries again every minute.\`;
+  el.textContent = /not configured/.test(msg) ? "The sports board is not connected yet." : \`The board could not be read (\${msg}). It tries again every 30 seconds.\`;
 }
 function lockCard(el, title, detail) {
   const cta = ME && ME.user ? '<a href="/pricing">See plans</a>' : '<a href="/signup">Sign up free</a>';
@@ -204,8 +215,21 @@ async function siteBoot() {
   const acct = $("acct");
   if (ME && ME.enabled) { acct.hidden = false; acct.textContent = ME.user ? "Account" : "Sign up"; acct.href = ME.user ? "/account" : "/signup"; }
   $("propill").hidden = !(ME && ME.entitlements && ME.entitlements.arb);
+  siteState();
   await siteTracker();
   poll();
+}
+// The state follows a signed-in member (2026-12-07): the account's choice
+// wins, since it is the one made last on any device; a state picked in this
+// browser before the account had one is sent up once; every change after is
+// saved to the account. Signed out, the app's own localStorage keeps it.
+function siteState() {
+  if (!(ME && ME.user)) return;
+  const send = v => fetch("/api/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: v }) }).catch(() => {});
+  const mine = ME.prefs && ME.prefs.state, here = $("state").value;
+  if (mine && mine !== here && [...$("state").options].some(o => o.value === mine)) { $("state").value = mine; save(); stateHint(); }
+  else if (!mine && here) send(here);
+  $("state").addEventListener("change", () => send($("state").value));
 }
 async function siteTracker() {
   let impl = null;

@@ -1,6 +1,8 @@
 import Head from "next/head";
 import { useEffect } from "react";
 import { useRouter } from "next/router";
+import { COVERAGE } from "../lib/coverage.js";
+import { CATALOG, dollars } from "../lib/billing/plans.js";
 
 import "@/styles/globals.css";
 
@@ -17,8 +19,17 @@ function useReferral() {
   }, [router.isReady]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+// One address per page for search engines. "/" serves the signed-out
+// landing (/welcome) through a rewrite, so /welcome names "/" as its own.
+function canonicalPath(asPath) {
+  const path = (asPath || "/").split(/[?#]/)[0] || "/";
+  return path === "/welcome" ? "/" : path;
+}
+
 export default function App({ Component, pageProps }) {
   useReferral();
+  const router = useRouter();
+  const canonical = `https://marketslap.com${canonicalPath(router.asPath)}`;
   return (
     <>
       <Head>
@@ -33,7 +44,7 @@ export default function App({ Component, pageProps }) {
 
         {/* There was no <title> in the app at all, so the browser tab
             rendered the bare URL and a bookmark saved as the hostname. */}
-        <title>MarketSlap: sports arbitrage, +EV and prediction markets</title>
+        <title>MarketSlap: pregame arbs and +EV betting, at a fraction of the price</title>
         <meta
           name="description"
           content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, plus prediction markets compared."
@@ -52,10 +63,10 @@ export default function App({ Component, pageProps }) {
             bare URL without these, which wastes the impression. og:image
             must be an ABSOLUTE url — crawlers do not resolve relative
             paths against the page. */}
-        <meta property="og:title" content="MarketSlap: sports arbitrage, +EV and prediction markets" />
+        <meta property="og:title" content="MarketSlap: pregame arbs and +EV betting, at a fraction of the price" />
         <meta
           property="og:description"
-          content="Every sports arb and +EV price across the sportsbooks and exchanges, after fees, rescanned every 5 minutes. Plus prediction markets compared."
+          content={`Arbs and +EV prices across ${COVERAGE}, after fees, from ${dollars(CATALOG.pro.amount)} a month.`}
         />
         {/* A NEW file name, not og.png overwritten: iMessage, X and Slack cache
             a preview by the image URL, so the old card would keep showing. */}
@@ -63,7 +74,8 @@ export default function App({ Component, pageProps }) {
         <meta name="twitter:image" content="https://marketslap.com/og-sports.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:url" content="https://marketslap.com/" />
+        <meta property="og:url" content={canonical} key="og:url" />
+        <link rel="canonical" href={canonical} key="canonical" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="MarketSlap" />
         <meta name="twitter:card" content="summary_large_image" />

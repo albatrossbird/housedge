@@ -16,6 +16,7 @@
 // presented as fact.
 import { useState, useMemo } from "react";
 import Head from "next/head";
+import { HELP } from "../lib/legal.js";
 import { kalshiTakerFee, polymarketTakerFee, KALSHI_FCM_FEE_PRECISION } from "../lib/fees";
 import { walkBook } from "../lib/bookWalk";
 
@@ -220,6 +221,11 @@ export default function Fees() {
           quoted price only holds for the contracts resting at it, and both venues publish the
           full order book — check the size at the price before assuming you can fill there.
           Not financial advice.
+        </p>
+        <p style={{ fontSize: 12, color: T.muted, lineHeight: 1.6, marginTop: 12, maxWidth: 620 }}>
+          {HELP.minAge}+ only. Gambling problem? Call or text <a href={HELP.tel} style={{ color: "inherit", fontWeight: 650 }}>{HELP.phone}</a>{" "}
+          ({HELP.digits}). <a href="/responsible-gambling" style={{ color: "inherit" }}>Responsible gambling</a> ·{" "}
+          <a href="/terms" style={{ color: "inherit" }}>Terms</a> · <a href="/privacy" style={{ color: "inherit" }}>Privacy</a>
         </p>
       </div>
     </div>

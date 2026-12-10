@@ -19,7 +19,7 @@ export default function Privacy() {
       <h2 style={h2}>1. What we collect</h2>
       <ul style={ul}>
         <li style={li}><b>Account details:</b> your email address. If you sign in with Google, we receive your email address and basic profile details from Google; we do not receive your Google password.</li>
-        <li style={li}><b>Your agreement:</b> when you confirmed you are 18 or older and accepted our terms.</li>
+        <li style={li}><b>Your agreement:</b> when you confirmed you are 21 or older and accepted our terms.</li>
         <li style={li}><b>Plan and billing status:</b> which plan you hold, until when, an identifier for your customer record at Stripe, and a record of each payment (amount, date and any refund). Stripe handles your card details; we never see or store your full card number.</li>
         <li style={li}><b>Referral:</b> if you arrived through a referral link, the referral code that brought you.</li>
         <li style={li}><b>Technical information:</b> like most websites, our hosting and database providers log requests, including IP address, browser type and the pages requested, to run and secure the Service.</li>
@@ -37,7 +37,9 @@ export default function Privacy() {
       </ul>
       <p style={p}>
         On the sports page, your settings (such as your state, so that sportsbook links open your state's site) and any
-        bets you track are saved in your browser's storage on your device. They are not sent to us.
+        bets you track are saved in your browser's storage on your device. When you are signed in, your state and your
+        tracked bets are also saved with your account, so they follow you to any device; your other settings stay in
+        the browser.
       </p>
       <p style={p}>
         When you pay, you do so on Stripe's checkout page, which sets its own cookies to process the payment and prevent
@@ -98,7 +100,7 @@ export default function Privacy() {
 
       <h2 style={h2}>8. Age</h2>
       <p style={p}>
-        The Service is for people 18 and older. We do not knowingly collect information from anyone under 18; if we learn
+        The Service is for people 21 and older. We do not knowingly collect information from anyone under 21; if we learn
         that we have, we will delete it.
       </p>
 
