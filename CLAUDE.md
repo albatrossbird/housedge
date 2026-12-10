@@ -2224,7 +2224,11 @@ between scans are not on it. Say "sports arbs and +EV prices across
 counts in public copy** (owner, 2026-12-09): `COVERAGE` is "sportsbooks and
 prediction markets", and the headline is the value proposition in one
 line: **"Pregame arbs and +EV betting, at a fraction of the price."**
-(`HEADLINE`, owner 2026-12-10; "Odds that slap" was tried and dropped).
+(`HEADLINE`, used in titles and the share card; "Odds that slap" was tried
+and dropped). The landing has NO slogan for now (owner, 2026-12-10): it
+states the value plainly (`SUMMARY`) and lists five points in priority
+order: lower limit risk, a fraction of the price, prediction markets built
+in, simple to use, honest about results.
 **The three value points** (owner, 2026-12-10), each with the line it must
 not cross, are written in `lib/coverage.js`: pregame arbs carry LOWER limit
 risk than live ones (never "no limits"); +EV comes "with receipts" (flags

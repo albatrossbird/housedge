@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { THEME_CSS, T, ACCENT, card } from "../components/AccountShell.js";
 import SiteHeader, { SiteFooter } from "../components/SiteHeader.js";
 import JsonLd, { organization, website, application } from "../components/JsonLd.js";
-import { COVERAGE, HEADLINE } from "../lib/coverage.js";
+import { COVERAGE, SUMMARY } from "../lib/coverage.js";
 import { CATALOG, dollars } from "../lib/billing/plans.js";
 import { FREE_ARB_CAP, FREE_EV_CAP } from "../lib/entitlements.js";
 
@@ -25,10 +25,13 @@ function ago(s) {
 }
 
 // The three value points (wording rules in lib/coverage.js).
+// In priority order (owner, 2026-12-10).
 const VALUE = [
-  ["Pregame arbs, lower limit risk.", "They stay open for minutes, not seconds, so you're not racing the stale live lines sportsbooks are quickest to limit for."],
-  ["+EV with receipts.", "Quality flags on every price and a public track record, losses included."],
-  [`After fees, from ${dollars(CATALOG.pro.amount)} a month.`, "Every price has each venue's fees taken off, on one clean board. Most arb tools charge $80 a month or more."],
+  ["Lower limit risk.", "Pregame arbs stay open for minutes, not seconds, so you're not racing the stale live lines sportsbooks are quickest to limit for."],
+  ["A fraction of the price.", `Pro is ${dollars(CATALOG.pro.amount)} a month, where most arb tools charge $80 or more. Start free, or try Pro for ${dollars(CATALOG.trial.amount)}.`],
+  ["Prediction markets built in.", "Kalshi, Polymarket US, Novig and ProphetX priced beside the sportsbooks, with every venue's fees taken off."],
+  ["Simple to use.", "Each arb shows what to stake on both sides and links straight to the bet, and a tracker keeps your record."],
+  ["Honest about results.", "+EV prices carry quality flags and a public track record, losses included. No promises of profit."],
 ];
 
 // Shapes only: generic names, so nothing here reads as a real quote.
@@ -102,8 +105,8 @@ export default function Welcome() {
 
       <main style={{ maxWidth: 1000, margin: "0 auto", padding: "32px max(16px, env(safe-area-inset-left, 0px)) 24px" }}>
         <section style={{ maxWidth: 680, marginBottom: 26 }}>
-          <h1 style={{ font: "800 clamp(28px, 7vw, 42px)/1.08 var(--display)", letterSpacing: "-0.025em", margin: "0 0 12px" }}>
-            {HEADLINE}
+          <h1 style={{ font: "750 clamp(22px, 5vw, 30px)/1.25 var(--display)", letterSpacing: "-0.015em", margin: "0 0 16px" }}>
+            {SUMMARY}
           </h1>
           <ul style={{ listStyle: "none", padding: 0, margin: "0 0 14px", display: "grid", gap: 10 }}>
             {VALUE.map(([h, t]) => (
@@ -114,7 +117,7 @@ export default function Welcome() {
             ))}
           </ul>
           <p style={{ margin: "0 0 14px", fontSize: 14, lineHeight: 1.5, color: T.muted }}>
-            Across {COVERAGE}: DraftKings, FanDuel, BetMGM, Caesars, bet365 and more, plus Kalshi, Polymarket US, Novig and ProphetX. Rescanned every 3 minutes.
+            Sportsbooks include DraftKings, FanDuel, BetMGM, Caesars and bet365. Rescanned every 3 minutes, pregame only.
           </p>
           {counts && (
             <p style={{ margin: "0 0 18px", fontSize: 14, display: "flex", gap: 8, alignItems: "baseline" }}>
