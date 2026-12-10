@@ -237,7 +237,10 @@ def event_month(ev):
 
 
 def book(ticker):
-    ob = jget(f"{KALSHI}/markets/{ticker}/orderbook").get("orderbook") or {}
+    d = jget(f"{KALSHI}/markets/{ticker}/orderbook")
+    ob = d.get("orderbook_fp", d.get("orderbook"))
+    if not isinstance(ob, dict):   # a format change must fail the run, not read as an empty book
+        raise RuntimeError(f"orderbook {ticker}: unexpected response {str(d)[:200]}")
     def best(side):
         lv = ob.get(f"{side}_dollars") or []
         lv = [(float(p), float(s)) for p, s in lv]
