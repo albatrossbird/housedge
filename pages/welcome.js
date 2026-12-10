@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { THEME_CSS, T, ACCENT, card } from "../components/AccountShell.js";
 import SiteHeader, { SiteFooter } from "../components/SiteHeader.js";
 import JsonLd, { organization, website, application } from "../components/JsonLd.js";
-import { COVERAGE, TAGLINE_LONG } from "../lib/coverage.js";
+import { COVERAGE, HEADLINE } from "../lib/coverage.js";
 import { CATALOG, dollars } from "../lib/billing/plans.js";
 import { FREE_ARB_CAP, FREE_EV_CAP } from "../lib/entitlements.js";
 
@@ -28,7 +28,7 @@ function ago(s) {
 const VALUE = [
   ["Pregame arbs, lower limit risk.", "They stay open for minutes, not seconds, so you're not racing the stale live lines sportsbooks are quickest to limit for."],
   ["+EV with receipts.", "Quality flags on every price and a public track record, losses included."],
-  [`After fees, from ${dollars(CATALOG.pro.amount)} a month.`, "One clean board, at a fraction of what most arb tools charge."],
+  [`After fees, from ${dollars(CATALOG.pro.amount)} a month.`, "Every price has each venue's fees taken off, on one clean board. Most arb tools charge $80 a month or more."],
 ];
 
 // Shapes only: generic names, so nothing here reads as a real quote.
@@ -91,8 +91,8 @@ export default function Welcome() {
   return (
     <div className="ms-page" style={{ minHeight: "100vh", background: T.bg, fontFamily: T.ui, color: T.text }}>
       <Head>
-        <title>MarketSlap: odds that slap. Pregame sports arbitrage and +EV, after fees</title>
-        <meta name="description" content={`Odds that slap. Prices that don't. Pregame arbs and +EV prices across ${COVERAGE}, after fees, from ${dollars(CATALOG.pro.amount)} a month. DraftKings, FanDuel, BetMGM, Caesars, bet365, Kalshi, Polymarket US, Novig, ProphetX and more. 21+.`} />
+        <title>MarketSlap: pregame arbs and +EV betting, at a fraction of the price</title>
+        <meta name="description" content={`Pregame arbs and +EV betting at a fraction of the price: arbs and +EV prices across ${COVERAGE}, after fees, from ${dollars(CATALOG.pro.amount)} a month. DraftKings, FanDuel, BetMGM, Caesars, bet365, Kalshi, Polymarket US, Novig, ProphetX and more. 21+.`} />
       </Head>
       <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
       <JsonLd data={organization()} />
@@ -103,7 +103,7 @@ export default function Welcome() {
       <main style={{ maxWidth: 1000, margin: "0 auto", padding: "32px max(16px, env(safe-area-inset-left, 0px)) 24px" }}>
         <section style={{ maxWidth: 680, marginBottom: 26 }}>
           <h1 style={{ font: "800 clamp(28px, 7vw, 42px)/1.08 var(--display)", letterSpacing: "-0.025em", margin: "0 0 12px" }}>
-            {TAGLINE_LONG.split(/(?<=\.) /).map(line => <span key={line} style={{ display: "block" }}>{line}</span>)}
+            {HEADLINE}
           </h1>
           <ul style={{ listStyle: "none", padding: 0, margin: "0 0 14px", display: "grid", gap: 10 }}>
             {VALUE.map(([h, t]) => (
