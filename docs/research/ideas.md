@@ -657,3 +657,9 @@ and EIA (fuel), Reclamation (Lake Mead), NOAA tides. Two ways in:
   UIGEA for payments; California's 2026 sweepstakes ban closes the usual
   workaround. A free-to-play, no-cash version is legal but has no clear
   revenue.
+- **Yen carry trade (the user, 2026-12-10).** Broad carry on the majors
+  already failed (Sharpe 0.09 since 2010, `fx-plan.md`). Long USD/JPY for
+  the rate gap is mostly a bet on the exchange rate (-12% in weeks in
+  August 2024), and retail swaps pay less than the rate gap. **Queued** as
+  carry held only while USD/JPY trends up, flagged as chosen after seeing
+  the data.
