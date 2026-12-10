@@ -1,7 +1,7 @@
 import Head from "next/head";
 import { useEffect } from "react";
 import { useRouter } from "next/router";
-import { COVERAGE } from "../lib/coverage.js";
+import { COVERAGE, TITLE } from "../lib/coverage.js";
 import { CATALOG, dollars } from "../lib/billing/plans.js";
 
 import "@/styles/globals.css";
@@ -44,7 +44,7 @@ export default function App({ Component, pageProps }) {
 
         {/* There was no <title> in the app at all, so the browser tab
             rendered the bare URL and a bookmark saved as the hostname. */}
-        <title>MarketSlap: pregame arbs and +EV betting, at a fraction of the price</title>
+        <title>{TITLE}</title>
         <meta
           name="description"
           content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, plus prediction markets compared."
@@ -63,7 +63,7 @@ export default function App({ Component, pageProps }) {
             bare URL without these, which wastes the impression. og:image
             must be an ABSOLUTE url — crawlers do not resolve relative
             paths against the page. */}
-        <meta property="og:title" content="MarketSlap: pregame arbs and +EV betting, at a fraction of the price" />
+        <meta property="og:title" content={TITLE} />
         <meta
           property="og:description"
           content={`Arbs and +EV prices across ${COVERAGE}, after fees, for ${dollars(CATALOG.pro.amount)} a month.`}
