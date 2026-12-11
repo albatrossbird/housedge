@@ -1,0 +1,33 @@
+# What a day of the board's arbs would have paid at a stated bet size:
+# the recorded daily totals behind any "one day covers the month" claim.
+# Read-only (service role; the arb log is closed to anon). Prints
+# aggregate figures only. No install step: the script needs no packages.
+name: Arb days
+
+on:
+  workflow_dispatch:
+    inputs:
+      stakes:
+        description: "Dollars per arb, both legs, comma-separated"
+        default: "100,250,500"
+        required: false
+      days:
+        description: "How far back"
+        default: "14"
+        required: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Report
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          STAKES: ${{ github.event.inputs.stakes || '100,250,500' }}
+          DAYS: ${{ github.event.inputs.days || '14' }}
+        run: node scripts/arb-days.mjs
