@@ -5,17 +5,41 @@
 // the same bearer token (SPORTS_BOARD_TOKEN). Neither is a NEXT_PUBLIC_
 // variable: the browser only ever sees this route.
 //
-// One URL, cached 60s at the edge. It is the same for every reader, so it can
-// be: proxy.js walls it like the board (an account is needed once
-// ACCOUNTS_MODE is on), and no plan changes what it holds. If promos ever
-// become a paid feature, this needs the board's two-URL shape
-// (?tier=member, no-store), or the cache would hand a paid list to whoever
-// asked next.
+// The converter is Pro only (owner, 2026-12-11), so this has the board's
+// two URLs, because the edge cache keys on the URL and not on cookies:
+//   /api/sports-promos              public, cached 60s. Every line while
+//                                   ACCOUNTS_MODE is off or preview; once it
+//                                   is on, NO line: the locked summary
+//                                   (lib/entitlements.js limitPromos) and the
+//                                   books' public offers.
+//   /api/sports-promos?tier=member  the signed-in reader's view by plan, never
+//                                   cached: every line for Pro or a day pass,
+//                                   the locked summary for anyone else.
+// proxy.js walls both: signed out, it is "sign in first".
 import { fetchPromos } from "../../lib/sportsBoard.js";
+import { accountsMode } from "../../lib/auth/config.js";
+import { getSession } from "../../lib/auth/session.js";
+import { getProfile, ensureProfile } from "../../lib/auth/profiles.js";
+import { entitlementsOf, limitPromos } from "../../lib/entitlements.js";
+
+const readPromos = () => fetchPromos();
 
 export default async function handler(req, res) {
-  const { promos, status, error } = await fetchPromos();
+  const mode = accountsMode();
+  if (req.query.tier === "member") {
+    res.setHeader("Cache-Control", "private, no-store");
+    if (mode === "off") return res.status(404).json({ error: "accounts are off" });
+    const s = await getSession(req, res);
+    if (!s.user) return res.status(401).json({ error: "sign in to use the promo converter" });
+    let ent;
+    try { ent = entitlementsOf((await getProfile(s.user.id)) || (await ensureProfile(s.user))); }
+    catch (e) { return res.status(502).json({ error: `plan unavailable: ${e.message}` }); }
+    const { promos, status, error } = await readPromos();
+    if (!promos) return res.status(status).json({ error });
+    return res.status(200).json(limitPromos(promos, ent));
+  }
+  const { promos, status, error } = await readPromos();
   if (!promos) { res.setHeader("Cache-Control", "no-store"); return res.status(status).json({ error }); }
   res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=240");
-  return res.status(200).json(promos);
+  return res.status(200).json(mode === "on" ? limitPromos(promos) : promos);
 }

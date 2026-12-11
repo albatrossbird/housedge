@@ -476,13 +476,25 @@ minutes as `{ scannedAt, rows, arbs }`.
     `/api/sports-promos` through `sanitizePromos` in `lib/sportsBoard.js`: a
     whitelist like the board's, `propLimit` turned into the yes/no `lowLimit`,
     and cut (`truncated`) past 4MB because Vercel refuses a function response
-    over 4.5MB (the file was ~2.4-3.9MB raw at launch). One public URL cached
-    60s and walled like the board; it is the same for every reader, so if
-    promos ever become paid it needs the board's two-URL shape. "Running
-    now" lists DraftKings' and Bally Bet's public promos (`offers`). The
-    build blanks the app's inlined `PROMOS`/`OFFERS`, points `loadPromos()` at
-    the route, keeps it retrying, and skips the read while the tab is hidden.
+    over 4.5MB (the file was ~2.4-3.9MB raw at launch). "Running now" lists
+    DraftKings' and Bally Bet's public promos (`offers`). The build blanks
+    the app's inlined `PROMOS`/`OFFERS`, points `loadPromos()` at the route,
+    keeps it retrying, and skips the read while the tab is hidden.
     `scripts/sports-promos.test.mjs`.
+  - **The converter is Pro only (owner, 2026-12-11)**: entitlement `promo`
+    (Pro or a day pass; the retired arbs-only and +EV-only plans do not carry
+    it). The route has the board's two URLs: public and cached (every line
+    in off/preview, the locked view once `on`) and `?tier=member` (by plan,
+    `no-store`). A locked read carries `promos: []` and `locked.promo`
+    (`promoSummary`: lines by sport counted exactly as Pro's default view
+    counts them, and the best bonus-bet conversion), never a line; the
+    public `offers` stay free. The build's `sitePromos()` hides the
+    converter behind a lock card, and "Use in converter" leads to it. The
+    first read waits for `/api/me` so Pro never draws the locked view first.
+    Tracking promos is Pro in effect (only Pro can open a promo sheet); the
+    tracker still accepts `kind: "promo"`. Pricing, the FAQ and sign-up list
+    it as a Pro feature. `scripts/accounts.test.mjs` drives the route as
+    signed out, free, Pro, the retired arbs-only plan and a day pass.
   - **Tracked promos** are `kind: "promo"`, ids `promo-<hash>` (migration
     `0038` widens 0037's id check), legs carrying `promo: true` plus `free`
     (bonus bet) or `refund` (0-1, no-sweat). A losing free leg costs 0, a

@@ -52,7 +52,18 @@ once("offers", /^let OFFERS = .*$/m, "let OFFERS = [];");
 // fails, keeps its snapshot and stops. Here there is no snapshot, so it keeps
 // trying, and a hidden tab skips the read (one timer, as the app has it).
 once("promo fetch", "const r = await fetch(`promo.json?_=${Date.now()}`, { cache: \"no-store\" });",
-  'const r = await fetch("/api/sports-promos", { cache: "no-store" });');
+  'const r = await fetch(promoUrl(), { cache: "no-store" });');
+// The converter is Pro only (2026-12-11): the route sends a free reader no
+// line, only a locked summary, which sitePromos() shows as a lock card.
+once("promo lock", "const d = await r.json(); promoOk = true;", "const d = await r.json(); promoOk = true; sitePromos(d);");
+// The first read waits for /api/me (siteBoot), so a Pro reader asks for the
+// member URL at once rather than drawing the locked view first.
+once("promo first read", "loadPromos();   // async: its first read lands after the page has drawn\n", "");
+once("promo lock card", '<details class="offers" id="poffers" hidden>', '<div class="lockc" id="lockP" hidden></div>\n    <details class="offers" id="poffers" hidden>');
+// "Use in converter" on a public offer leads a free reader to the upgrade
+// card instead of filling a converter that has no lines for them.
+once("promo offer gate", "const o = OFFERS.find(x => x.id === b.dataset.offer); if (!o?.convert) return;",
+  "const o = OFFERS.find(x => x.id === b.dataset.offer); if (!o?.convert) return; if (sitePromoGate()) return;");
 once("promo hidden", "async function loadPromos() {\n  clearTimeout(promoT); promoT = null;\n",
   'async function loadPromos() {\n  clearTimeout(promoT); promoT = null;\n  if (document.visibilityState === "hidden") { promoT = setTimeout(loadPromos, 60e3); return; }\n');
 once("promo retry", "  } catch { if (!promoOk) return; }\n  promoT = setTimeout(loadPromos, 60e3);", "  } catch {}\n  promoT = setTimeout(loadPromos, 60e3);");
@@ -119,6 +130,12 @@ nav.site .short { display: none; }
 .lockc b { font-size: 15px; }
 .lockc span { color: var(--muted); font-size: 13.5px; }
 .lockc a { flex: none; display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 14px; text-decoration: none; }
+/* Promos, locked (Pro only, 2026-12-11): the converter's controls go; the lock card and the books' public offers stay. */
+#v-promo.plocked > .group, #v-promo.plocked > .chips, #v-promo.plocked > .search, #v-promo.plocked > .tpanel,
+#v-promo.plocked > #pcount, #v-promo.plocked > #pcards, #v-promo.plocked > #pmore, #v-promo.plocked > #pempty { display: none !important; }
+.lockc.flash { animation: lockflash 1.2s ease-out; }
+@keyframes lockflash { 0%, 40% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .lockc.flash { animation: none; } }
 .sitefoot { color: var(--muted); font-size: 12px; line-height: 1.5; display: grid; gap: 4px; margin-top: 8px; }
 .sitefoot p { margin: 0; }
 .sitefoot a { color: inherit; }
@@ -187,6 +204,27 @@ const POST = `<script>
 // The site's side: who is reading, which board they may see, and what is locked.
 let ME = null, LOCKED = null;
 const boardUrl = () => (ME && ME.user ? "/api/sports-board?tier=member" : "/api/sports-board");
+const promoUrl = () => (ME && ME.user ? "/api/sports-promos?tier=member" : "/api/sports-promos");
+// The promo converter is Pro only. A locked read carries no line, only how
+// many there are by sport and the best share of a bonus bet kept; the
+// converter's controls hide and the books' public offers stay.
+let PROMO_LOCK = null;
+function sitePromos(d) {
+  PROMO_LOCK = (d && d.locked && d.locked.promo) || null;
+  $("v-promo").classList.toggle("plocked", !!PROMO_LOCK);
+  if (!PROMO_LOCK) { $("lockP").hidden = true; return; }
+  const L = PROMO_LOCK, n = L.count || 0, best = L.bestBonus != null ? Math.round(L.bestBonus * 100) : null;
+  lockCard($("lockP"), n ? \`\${n} promo \${n === 1 ? "line" : "lines"} to convert right now\` : "The promo converter is part of Pro",
+    [n ? bySport(L.bySport) + "." : null, best != null && best > 0 ? \`Up to \${best}% kept on a bonus bet.\` : null,
+     "Pro converts bonus bets, no-sweats and profit boosts, with both stakes and links to both bets."].filter(Boolean).join(" "));
+}
+function sitePromoGate() {
+  if (!PROMO_LOCK) return false;
+  $("poffers").open = false;
+  $("lockP").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("lockP").classList.remove("flash"); void $("lockP").offsetWidth; $("lockP").classList.add("flash");
+  return true;
+}
 function siteError(msg) {
   const el = $("loaderr");
   if (!msg) { el.hidden = true; return; }
@@ -230,6 +268,7 @@ async function siteBoot() {
   siteState();
   await siteTracker();
   poll();
+  loadPromos();
 }
 // The state follows a signed-in member (2026-12-07): the account's choice
 // wins, since it is the one made last on any device; a state picked in this

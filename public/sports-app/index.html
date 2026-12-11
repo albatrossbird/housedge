@@ -14,6 +14,11 @@ nav.site .short { display: none; }
 .lockc b { font-size: 15px; }
 .lockc span { color: var(--muted); font-size: 13.5px; }
 .lockc a { flex: none; display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 14px; text-decoration: none; }
+/* Promos, locked (Pro only, 2026-12-11): the converter's controls go; the lock card and the books' public offers stay. */
+#v-promo.plocked > .group, #v-promo.plocked > .chips, #v-promo.plocked > .search, #v-promo.plocked > .tpanel,
+#v-promo.plocked > #pcount, #v-promo.plocked > #pcards, #v-promo.plocked > #pmore, #v-promo.plocked > #pempty { display: none !important; }
+.lockc.flash { animation: lockflash 1.2s ease-out; }
+@keyframes lockflash { 0%, 40% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
 .sitefoot { color: var(--muted); font-size: 12px; line-height: 1.5; display: grid; gap: 4px; margin-top: 8px; }
 .sitefoot p { margin: 0; }
 .sitefoot a { color: inherit; }
@@ -424,6 +429,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
   <section class="view" id="v-promo" aria-label="Promos" hidden>
     <h2 class="vh">Promo converter</h2>
     <p class="hint">Turn a sportsbook promo into cash: place it at your book and hedge the other side at an exchange or another book, so you keep about the same whichever side wins.</p>
+    <div class="lockc" id="lockP" hidden></div>
     <details class="offers" id="poffers" hidden><summary><span>Running now <span class="ct num" id="poffn"></span></span><small id="poffsub">DraftKings and Bally Bet</small></summary>
       <p class="hint">What these books show anyone. Your own bonus bets, no-sweats and boost tokens are in your account at each book; bring them to the converter below.</p>
       <div class="olist" id="poffl"></div></details>
@@ -1244,7 +1250,7 @@ function renderOffers() {
 }
 document.addEventListener("click", ev => {
   const b = ev.target.closest?.("[data-offer]"); if (!b) return;
-  const o = OFFERS.find(x => x.id === b.dataset.offer); if (!o?.convert) return;
+  const o = OFFERS.find(x => x.id === b.dataset.offer); if (!o?.convert) return; if (sitePromoGate()) return;
   const c = o.convert, set = (id, v) => { const el = $(id); if (el.tagName === "SELECT" && ![...el.options].some(x => x.value === String(v))) el.add(new Option(`${v}%`, String(v))); el.value = String(v); };
   set("ptype", c.type); if (c.boost != null) set("pboost", c.boost); if (c.amount != null) set("pamt", c.amount);
   st.pbook = o.book; if (o.sport && SPORT[o.sport]) st.sport = o.sport;
@@ -1354,15 +1360,14 @@ async function loadPromos() {
   clearTimeout(promoT); promoT = null;
   if (document.visibilityState === "hidden") { promoT = setTimeout(loadPromos, 60e3); return; }
   try {
-    const r = await fetch("/api/sports-promos", { cache: "no-store" });
+    const r = await fetch(promoUrl(), { cache: "no-store" });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const d = await r.json(); promoOk = true;
+    const d = await r.json(); promoOk = true; sitePromos(d);
     if (Array.isArray(d?.offers)) OFFERS = d.offers;
     if (Array.isArray(d?.promos)) { PROMOS = d.promos; renderPromos(); }
   } catch {}
   promoT = setTimeout(loadPromos, 60e3);
 }
-loadPromos();   // async: its first read lands after the page has drawn
 
 // One listener for every setting and filter: rounding and books have their own
 // rules; tracker stake boxes save on change, not on every keystroke.
@@ -1532,6 +1537,27 @@ renderTrack(); show(st.view);
 // The site's side: who is reading, which board they may see, and what is locked.
 let ME = null, LOCKED = null;
 const boardUrl = () => (ME && ME.user ? "/api/sports-board?tier=member" : "/api/sports-board");
+const promoUrl = () => (ME && ME.user ? "/api/sports-promos?tier=member" : "/api/sports-promos");
+// The promo converter is Pro only. A locked read carries no line, only how
+// many there are by sport and the best share of a bonus bet kept; the
+// converter's controls hide and the books' public offers stay.
+let PROMO_LOCK = null;
+function sitePromos(d) {
+  PROMO_LOCK = (d && d.locked && d.locked.promo) || null;
+  $("v-promo").classList.toggle("plocked", !!PROMO_LOCK);
+  if (!PROMO_LOCK) { $("lockP").hidden = true; return; }
+  const L = PROMO_LOCK, n = L.count || 0, best = L.bestBonus != null ? Math.round(L.bestBonus * 100) : null;
+  lockCard($("lockP"), n ? `${n} promo ${n === 1 ? "line" : "lines"} to convert right now` : "The promo converter is part of Pro",
+    [n ? bySport(L.bySport) + "." : null, best != null && best > 0 ? `Up to ${best}% kept on a bonus bet.` : null,
+     "Pro converts bonus bets, no-sweats and profit boosts, with both stakes and links to both bets."].filter(Boolean).join(" "));
+}
+function sitePromoGate() {
+  if (!PROMO_LOCK) return false;
+  $("poffers").open = false;
+  $("lockP").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("lockP").classList.remove("flash"); void $("lockP").offsetWidth; $("lockP").classList.add("flash");
+  return true;
+}
 function siteError(msg) {
   const el = $("loaderr");
   if (!msg) { el.hidden = true; return; }
@@ -1575,6 +1601,7 @@ async function siteBoot() {
   siteState();
   await siteTracker();
   poll();
+  loadPromos();
 }
 // The state follows a signed-in member (2026-12-07): the account's choice
 // wins, since it is the one made last on any device; a state picked in this
