@@ -3,7 +3,7 @@
 // conservative). Read-only, service role (0036 is closed to anon). Prints
 // aggregate figures only: no game, line, price or link.
 //   STAKES="100,250,500" DAYS=14 PRICE=39 node scripts/arb-days.mjs
-import { arbDays } from "../lib/arbLog.js";
+import { arbDays, peakCapital } from "../lib/arbLog.js";
 import { pageAll } from "../lib/restPage.js";
 import { db } from "../lib/serviceDb.js";
 
@@ -26,6 +26,10 @@ for (const stake of stakes) {
   if (!full.length) { console.log("no full days yet"); continue; }
   for (const [k, cap, label] of [["profit", "peakCapital", "every arb"], ["firstNProfit", "firstNPeakCapital", "first 10 "]]) {
     const v = full.map(r => r[k]);
+    if (k === "firstNProfit") {
+      const done = rows.slice(1).filter(r => r.day !== today || r.firstN >= 10);
+      console.log(`first 10, every day whose first 10 are in (${done[0]?.day}..${done.at(-1)?.day}, ${done.length} days): total ${usd(done.reduce((n, r) => n + r.firstNProfit, 0))}, most in play at once across those days ${usd(peakCapital(done.flatMap(r => r.spans)))}`);
+    }
     console.log(`${label}: ${full.length} full days, median ${usd(med(v))}, worst ${usd(Math.min(...v))}, best ${usd(Math.max(...v))}, days >= $${price}: ${v.filter(x => x >= price).length}, peak bankroll needed ${usd(Math.max(...full.map(r => r[cap])))}`);
   }
 }
