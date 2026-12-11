@@ -842,3 +842,108 @@ buy.
   running cost ~$0-25 a month. First test (~1 day, $0): email a daily
   CSV of new notices by state to 10-20 agents for two weeks and ask
   $49-99 a month.
+
+## 2026-12-11 (scout)
+
+**Venues**
+- **Kalshi commodity monthly touch markets** (`KXGOLDHIGHM/LOWM` and the
+  same for silver, platinum, palladium, copper, WTI, Brent and natural
+  gas; 8 strikes each, any one-minute Pyth close before Jan 1, 2027),
+  listed 12-09. *New* in this form: earlier commodity entries were the
+  daily and weekly Pyth ladders. Testable free: barrier odds from daily
+  and intraday futures history, priced against the book like the
+  public-data ladders record. Thin (Brent low 1.9k contracts). Annual
+  versions exist as series with no markets yet.
+- **Kalshi drought ladders** (`KXDROUGHT*`, 10 series: IA, KS, ND, GA,
+  Plains, Midwest, corn, urban; summer-2027 windows on the US Drought
+  Monitor), listed 12-09. *New*. Free weekly Monitor history from 2000
+  gives base rates per season; volume about 0 and nothing settles until
+  late 2027, so a paper record only.
+- **Kalshi egg prices month on month** (`KXEGGSMOM`, BLS APU0000708111),
+  12-09. *New*, low: one market, free series from 1980.
+- **Polymarket US coastal flood alerts** (Miami-Dade advisory,
+  Los Angeles warning, from 12-04). *New*, low: NWS VTEC archive at Iowa
+  State is free from ~2005; two markets.
+- Also new, not open yet: 24 Kalshi heating and cooling degree-day series
+  (`KXHDD*`/`KXCDD*`), `KXBTC5M`, `KXETHTHRESHOLD`. `KXBTCTHRESHOLD`
+  (daily 3-bucket BTC, 12-07) is the daily ladder again.
+
+**Research**
+- **Excess volatility in prediction markets** (Adrian et al., SSRN
+  7705802): Kalshi and Polymarket prices move 23-39% more than the
+  uncertainty they resolve, more so as markets age. *New*, medium: no
+  rule tested; the implied one (fade big moves late, as a maker) is near
+  the logged reversion item, and a 766M-trade Polymarket study found
+  taker rules lose 14-53% after fees.
+- **WTI expiry and the Brent-WTI spread** (Quantpedia note, 12-02): long
+  Brent, short WTI from 3 days before to 3 after WTI's last trading day,
+  ~0.2% a window, weaker since 2024, no costs. *New*, low: 4 windows x 2
+  spreads, and part may be USO's own roll.
+- **First hour after SNB decisions** (practitioner study): follow the
+  first hour for 24 hours, +16.7bp net, t 3.1 on 64, under the study's
+  own 3.2 bar; one cell of 32. *New*, low. Same study: NFP and CPI
+  surprises are priced within 30 minutes.
+- Seen again: global futures seasonality (arXiv 2611.15657, logged
+  12-05 as bond calendar seasonality; commodity seasonality already
+  failed for us). Forward-liquidity FX premia (SSRN 7747438) needs paid
+  forward quotes.
+- Negative results worth keeping: copying skilled Polymarket wallets
+  turns negative by 2026 (SSRN 7745681); crowding does not predict carry
+  crashes (SSRN 7731319); funding erodes the perp low-vol premium (SSRN
+  7736138); Kalshi BTC hourly and 15-minute binaries, 138 hypotheses,
+  none survived (arXiv 2611.06607).
+
+**What other traders publish (checked, never trusted)**
+- **Sell the tails of Kalshi's 5pm bitcoin market 6 hours out**
+  (public repo, 2026-10): at 11am ET buy NO where YES < 20c and YES where
+  YES > 80c, strikes within 5% of spot; +2.48c a contract after taker fee
+  (CI 1.65-3.27) on 1,847 trades over 252 days, both halves positive,
+  re-computed independently; weak on ETH/SOL/XRP, fails on index
+  markets. *New*, and it fits our own failed options test, which found
+  Kalshi and Deribit disagree only in the tails. Testable free on
+  Kalshi's own history. Queued.
+- **Kalshi daily highs settle +1F above the hourly METAR max** in 52.5%
+  of 2,648 city-days (public repo issue, 12-09). *New* as a settlement
+  mechanic, low: no fees or depth, third-party sites publish the gap,
+  and the settlement source reportedly changed in Aug 2026, so the
+  sample may straddle a rule change. Overlaps Queue item 5.
+- Clean nulls, logged so nobody re-tests them: copying "skilled"
+  Polymarket wallets an hour late (-2.33% after fees); BTC 15-minute
+  trend side at minute 12 (-$0.31 per $10, z -3.85, the late-favourite
+  rule seen from the other side); 10-future commodity carry (Sharpe 0.06
+  out of sample since 2013); Treasury drift after FOMC (mid-placebo).
+  Side facts: Polymarket US matched Kalshi on 696 of 700 BTC 15-minute
+  windows (one sample, not two); 0.68% of Polymarket "by <date>"
+  markets had the deadline moved later.
+
+**Ways to earn (not trading)**
+Each watches a list the buyer already keeps, in a market where someone
+already pays. Prices from vendor pages; revenue figures are guesses.
+- **Organic supplier-status monitor (US).** Certified food businesses
+  must show they verify their suppliers' organic certificates (7 CFR
+  205.201). bioC sells this in the EU at EUR 36 per supplier a year;
+  the US has scrapers and enterprise tools from $250 a user a month,
+  nothing cheap found. Data: USDA Organic INTEGRITY Database (public;
+  check the API still runs). Name matching is our matcher's job. First
+  test (~1 day, $0): count one month's suspensions and revocations, then
+  offer 20 handlers a free status report of their supplier list.
+- **Medicare revalidation plus exclusion screening for billing firms.**
+  Exclusion checks are crowded ($19-92 a month); the gap is CMS's
+  revalidation due dates, which none advertise. FCRA risk if used to
+  screen employees, so sell on provider NPIs. First test: free roster
+  scan for 10 billing firms.
+- **Alcohol label-approval watch** (TTB COLA registry): an established
+  firm charges from $300 a month; raw scrapes sell for $4 per 1,000
+  rows, so the digest is the product. First test: one category report
+  to 15 craft distillers.
+- **Nonprofit-status monitor for grantmakers** (IRS master file,
+  automatic revocations, Pub 78, OFAC; all public): the incumbent's tier
+  is $219 a month, but a free tool launched recently. Cheapest build.
+- **Trademark watch for online brands** (USPTO daily XML): $99-175 per
+  mark a year retail, a few dollars wholesale to attorneys, so only
+  direct to brands. Same embed-then-gate shape as our matcher; no legal
+  opinions.
+- Dropped: prediction-market litigation tracker (free trackers exist),
+  FDA supplier monitoring (FDA's own dashboard is free), SAM.gov renewals
+  (look-alike firms, reputation risk), retail price-error alerts
+  (breaks retailers' terms).
