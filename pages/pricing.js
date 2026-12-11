@@ -27,8 +27,8 @@ const PLANS = [
   { id: "pro", name: CATALOG.pro.name, blurb: "Every arb and +EV price the board finds.", month: "pro", year: "pro_year", trial: "trial", best: true, founding: true,
     features: [`Every pregame arb the board finds across ${COVERAGE}`, "Returns after each venue's fees", "Stake calculator, with links that open the bet",
       "Every +EV price the board finds, with quality flags and our published track record",
-      "Promo converter for bonus bets, no-sweats and profit boosts: the hedge, both stakes and links to both bets",
-      "Filters for your books, start time and bet types",
+      "Promo converter for bonus bets, no-sweats, and profit boosts: the hedge, both stakes, and links to both bets",
+      "Filters for your books, start time, and bet types",
       ["Email alerts on your own conditions", "Soon"], ["A free 1:1 onboarding call", "Yearly"]] },
 ];
 
@@ -148,7 +148,7 @@ export default function Pricing() {
         <p style={{ color: T.muted, fontSize: 16, margin: 0, lineHeight: 1.5 }}>
           Prediction-market comparison stays free. Pro unlocks every arb and +EV price the board finds. Cancel anytime.
         </p>
-        {open && me?.billing?.test && <p style={{ ...tag(T.warnSoft, T.warn), fontSize: 13, fontWeight: 650, letterSpacing: 0, padding: "8px 14px", whiteSpace: "normal", margin: 0 }}>Test mode: pay with card 4242 4242 4242 4242, any future date and any CVC. No real money moves.</p>}
+        {open && me?.billing?.test && <p style={{ ...tag(T.warnSoft, T.warn), fontSize: 13, fontWeight: 650, letterSpacing: 0, padding: "8px 14px", whiteSpace: "normal", margin: 0 }}>Test mode: pay with card 4242 4242 4242 4242, any future date, and any CVC. No real money moves.</p>}
         <div role="group" aria-label="Billing period" style={{ display: "inline-flex", background: T.raised, borderRadius: 12, padding: 3, gap: 2, marginTop: 4 }}>
           <button type="button" aria-pressed={period === "month"} onClick={() => setPeriod("month")} style={segBtn(period === "month")}>Monthly</button>
           <button type="button" aria-pressed={period === "year"} onClick={() => setPeriod("year")} style={segBtn(period === "year")}>Yearly</button>

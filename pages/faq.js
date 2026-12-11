@@ -30,9 +30,9 @@ const qa = sports => [
   ["Why pregame only, and why every 3 minutes?",
     "The board covers games before they start and is rescanned every 3 minutes; it shows when the last scan ran. Pregame arbs often stay open for minutes or hours, so there is time to place both sides with care. Live arbs close in seconds, one side can be repriced or rejected before you finish, and many come from one book's price lagging the game, which books tend to void as an obvious error and are quick to limit accounts for. Pregame is not limit-proof: any account that keeps winning can be limited. Prices can still move between scans, so check the price in the venue's app, and on an arb bet the exchange side first and confirm it filled."],
   ["What does Free include, and what is Pro?",
-    `Free shows arbs under ${pct(FREE_ARB_CAP)} and +EV prices under ${pct(FREE_EV_CAP)}, and counts the rest so you can see what is there. Pro shows every arb and +EV price the board finds, and adds the promo converter for bonus bets, no-sweats and profit boosts, for ${dollars(CATALOG.pro.amount)} a month or ${dollars(CATALOG.pro_year.amount)} a year. There is also a ${dollars(CATALOG.pass.amount)} day pass, and a ${dollars(CATALOG.trial.amount)} trial: ${CATALOG.trial.trialDays} days of Pro that becomes Pro monthly unless you cancel first.`],
+    `Free shows arbs under ${pct(FREE_ARB_CAP)} and +EV prices under ${pct(FREE_EV_CAP)}, and counts the rest so you can see what is there. Pro shows every arb and +EV price the board finds, and adds the promo converter for bonus bets, no-sweats, and profit boosts, for ${dollars(CATALOG.pro.amount)} a month or ${dollars(CATALOG.pro_year.amount)} a year. There is also a ${dollars(CATALOG.pass.amount)} day pass, and a ${dollars(CATALOG.trial.amount)} trial: ${CATALOG.trial.trialDays} days of Pro that becomes Pro monthly unless you cancel first.`],
   ["What is the promo converter?",
-    "A Pro tool for sportsbook promos: bonus bets, no-sweat bets and profit boosts. For each line it shows where to place the promo and the best price for the other side at another sportsbook or exchange, with the stake for each, so you keep about the same amount whichever side wins, and how much of the promo that is. A bonus bet converts to less than its face value, and each line says how much it keeps. Free accounts see the count of lines and DraftKings' and Bally Bet's public promos."],
+    "A Pro tool for sportsbook promos: bonus bets, no-sweat bets, and profit boosts. For each line it shows where to place the promo and the best price for the other side at another sportsbook or exchange, with the stake for each, so you keep about the same amount whichever side wins, and how much of the promo that is. A bonus bet converts to less than its face value, and each line says how much it keeps. Free accounts see the count of lines and DraftKings' and Bally Bet's public promos."],
   ["How do I cancel?",
     "From your account page: Manage billing, then cancel. No email or phone call needed. You keep Pro until the end of the period you paid for."],
   ["How does MarketSlap compare with other tools?",
@@ -42,7 +42,7 @@ const qa = sports => [
   ["Will a sportsbook limit me?",
     "It can. Sportsbooks limit accounts that win, especially on player props, and can void a bet they call an obvious error. No one can see your own account's limit but the book, so check the full stake is accepted before you bet the other side."],
   ["What is the Prediction markets tab?",
-    "The same question on Kalshi and Polymarket priced side by side after fees, for politics, economics, crypto and sports games. It is free with an account."],
+    "The same question on Kalshi and Polymarket priced side by side after fees, for politics, economics, crypto, and sports games. It is free with an account."],
 ];
 
 export default function Faq() {

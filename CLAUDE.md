@@ -2277,6 +2277,7 @@ risk than live ones (never "no limits"); +EV comes "with receipts" (flags
 and a public record, never "high-quality", since the record shows exchange
 picks losing after fees); after fees, at the Pro price (never "from"), "most arb tools
 charge $80 a month or more" (no competitor named; re-check before ads).
+**Oxford comma** in every list of three or more (owner, 2026-12-11): "A, B, and C", on the site, in bios and posts; `list()` in `lib/coverage.js` does it for the venue lists. The board app's own copy is inplay-lab's.
 The venue lists live once, in `lib/coverage.js`; landing, pricing, sign-up,
 FAQ, share card and structured data read them. Pricing said "17
 sportsbooks and exchanges" until then; the bettable count is 13 (the

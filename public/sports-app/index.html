@@ -19,6 +19,7 @@ nav.site .short { display: none; }
 #v-promo.plocked > #pcount, #v-promo.plocked > #pcards, #v-promo.plocked > #pmore, #v-promo.plocked > #pempty { display: none !important; }
 .lockc.flash { animation: lockflash 1.2s ease-out; }
 @keyframes lockflash { 0%, 40% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .lockc.flash { animation: none; } }
 .sitefoot { color: var(--muted); font-size: 12px; line-height: 1.5; display: grid; gap: 4px; margin-top: 8px; }
 .sitefoot p { margin: 0; }
 .sitefoot a { color: inherit; }
@@ -28,7 +29,7 @@ nav.site .short { display: none; }
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, rescanned every 3 minutes.">
+<meta name="description" content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX, and the sportsbooks, after fees, rescanned every 3 minutes.">
 <meta name="theme-color" content="#0a0c11" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f2f3f6" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22 role=%22img%22 aria-label=%22MarketSlap%22%3E %3Cdefs%3E%3ClinearGradient id=%22fG%22 gradientUnits=%22userSpaceOnUse%22 x1=%222480%22 y1=%222620%22 x2=%22280%22 y2=%22260%22%3E%3Cstop offset=%220%22 stop-color=%22#9B80FF%22/%3E%3Cstop offset=%220.45%22 stop-color=%22#6B63E8%22/%3E%3Cstop offset=%221%22 stop-color=%22#2AA5C0%22/%3E%3C/linearGradient%3E%3C/defs%3E %3Crect width=%22512%22 height=%22512%22 rx=%22116%22 fill=%22#0B1836%22/%3E %3Cg transform=%22translate(76,72) scale(1.314)%22%3E %3Cg transform=%22translate(0,280) scale(0.1,-0.1)%22%3E %3Cpath d=%22M1160 2734 c-321 -39 -573 -225 -660 -487 -30 -87 -36 -222 -16 -317 46 -216 207 -377 438 -439 103 -28 376 -71 453 -71 11 0 -18 21 -64 47 -46 26 -113 72 -149 103 -235 198 -243 493 -17 645 120 80 107 79 675 85 361 4 516 10 542 18 65 22 118 73 219 212 100 138 118 180 82 195 -19 7 -1445 16 -1503 9z%22 fill=%22url(#fG)%22/%3E %3Cpath d=%22M1560 1362 c0 -5 25 -26 55 -46 130 -90 233 -234 256 -359 34 -189 -103 -367 -336 -434 -52 -14 -131 -17 -595 -22 l-535 -6 -47 -24 c-61 -31 -95 -69 -207 -224 -91 -127 -102 -152 -79 -175 19 -19 1620 -17 1720 2 283 54 507 249 573 496 9 32 15 99 15 160 0 164 -48 277 -163 393 -106 106 -223 160 -457 210 -146 32 -200 39 -200 29z%22 fill=%22url(#fG)%22/%3E %3C/g%3E %3C/g%3E %3C/svg%3E">
@@ -1549,7 +1550,7 @@ function sitePromos(d) {
   const L = PROMO_LOCK, n = L.count || 0, best = L.bestBonus != null ? Math.round(L.bestBonus * 100) : null;
   lockCard($("lockP"), n ? `${n} promo ${n === 1 ? "line" : "lines"} to convert right now` : "The promo converter is part of Pro",
     [n ? bySport(L.bySport) + "." : null, best != null && best > 0 ? `Up to ${best}% kept on a bonus bet.` : null,
-     "Pro converts bonus bets, no-sweats and profit boosts, with both stakes and links to both bets."].filter(Boolean).join(" "));
+     "Pro converts bonus bets, no-sweats, and profit boosts, with both stakes and links to both bets."].filter(Boolean).join(" "));
 }
 function sitePromoGate() {
   if (!PROMO_LOCK) return false;

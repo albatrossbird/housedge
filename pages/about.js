@@ -34,7 +34,7 @@ export default function About() {
 
       <h2 style={h2}>Sports</h2>
       <p style={p}>
-        Prices from the big US sportsbooks and the sports exchanges (Kalshi, Polymarket US, Novig and ProphetX), rescanned
+        Prices from the big US sportsbooks and the sports exchanges (Kalshi, Polymarket US, Novig, and ProphetX), rescanned
         every 3 minutes. It shows two kinds of bets, each with its stake worked out for you and a link that opens it at the
         venue.
       </p>
@@ -72,7 +72,7 @@ export default function About() {
       <h3 style={{ font: "750 16px/1.3 var(--display)", margin: "18px 0 8px" }}>Using Sports</h3>
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
         <li style={li}><b>Your books.</b> Turn on only the books you have accounts with. Pair shows arbs between one or two particular books.</li>
-        <li style={li}><b>Filters.</b> Sport, start time, and bet type: game lines, player props, halves, quarters and periods.</li>
+        <li style={li}><b>Filters.</b> Sport, start time, and bet type: game lines, player props, halves, quarters, and periods.</li>
         <li style={li}><b>Bet links.</b> On most venues a tap opens the bet slip with the pick on it; on the rest it opens the game. Pick your state so links go to your state's site.</li>
         <li style={li}><b>Tracker.</b> Tracking a bet saves it with your stakes. Signed in, results come in from the final box scores, and you can mark any result yourself.</li>
         <li style={li}><b>Fees are built in.</b> Every price already has the venue's fee taken off: Kalshi's and Polymarket US's trading fees and ProphetX's commission on winnings. Novig charges nothing on pregame bets, and sportsbooks charge no fee.</li>
@@ -80,7 +80,7 @@ export default function About() {
 
       <h2 style={h2}>Prediction markets</h2>
       <p style={p}>
-        Questions on politics, economics, crypto and sports games, on Kalshi, Polymarket US and Polymarket's global site,
+        Questions on politics, economics, crypto, and sports games, on Kalshi, Polymarket US, and Polymarket's global site,
         free with an account.
       </p>
 
@@ -94,7 +94,7 @@ export default function About() {
           ]}
         >
           The same question on each venue, matched and priced side by side after fees. Sports games are matched exactly by
-          game; politics, economics and crypto are matched by meaning, then checked line by line (the number, the date, the
+          game; politics, economics, and crypto are matched by meaning, then checked line by line (the number, the date, the
           region) and left out when anything disagrees. Each card shows the price gap and what it costs to own both sides,
           and flags when that comes to under $1.
         </Kind>
@@ -106,7 +106,7 @@ export default function About() {
             ["Search", "covers the Kalshi and Polymarket markets we store, matched or not. \"Only on Kalshi\" is an answer too."],
           ]}
         >
-          What happened across Kalshi, Polymarket US and Polymarket's global site over the last day, updated every 15
+          What happened across Kalshi, Polymarket US, and Polymarket's global site over the last day, updated every 15
           minutes. When a market moved on more than one venue, it shows once, with each venue's price beside it.
         </Kind>
       </div>
@@ -114,7 +114,7 @@ export default function About() {
       <h2 style={h2}>Good to know</h2>
       <p style={p}>
         Prices change all the time, so check the price and the stake on the bet slip before you place a bet. MarketSlap is
-        information, not advice, and no profit is guaranteed. MarketSlap is not affiliated with, endorsed by or operated by any
+        information, not advice, and no profit is guaranteed. MarketSlap is not affiliated with, endorsed by, or operated by any
         venue shown. MarketSlap is for people {HELP.minAge} and over; only bet where sports betting is legal for you. If gambling
         stops being fun, call or text <a href={HELP.tel} style={{ whiteSpace: "nowrap" }}>{HELP.phone}</a> <span style={{ whiteSpace: "nowrap" }}>({HELP.digits})</span>, or see{" "}
         <a href="/responsible-gambling">responsible gambling</a>.

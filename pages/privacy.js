@@ -20,15 +20,15 @@ export default function Privacy() {
       <ul style={ul}>
         <li style={li}><b>Account details:</b> your email address. If you sign in with Google, we receive your email address and basic profile details from Google; we do not receive your Google password.</li>
         <li style={li}><b>Your agreement:</b> when you confirmed you are 21 or older and accepted our terms.</li>
-        <li style={li}><b>Plan and billing status:</b> which plan you hold, until when, an identifier for your customer record at Stripe, and a record of each payment (amount, date and any refund). Stripe handles your card details; we never see or store your full card number.</li>
+        <li style={li}><b>Plan and billing status:</b> which plan you hold, until when, an identifier for your customer record at Stripe, and a record of each payment (amount, date, and any refund). Stripe handles your card details; we never see or store your full card number.</li>
         <li style={li}><b>Referral:</b> if you arrived through a referral link, the referral code that brought you.</li>
-        <li style={li}><b>Technical information:</b> like most websites, our hosting and database providers log requests, including IP address, browser type and the pages requested, to run and secure the Service.</li>
+        <li style={li}><b>Technical information:</b> like most websites, our hosting and database providers log requests, including IP address, browser type, and the pages requested, to run and secure the Service.</li>
       </ul>
       <p style={p}>
         We do not use advertising trackers, and we do not ask for your betting or trading accounts or their passwords.
       </p>
 
-      <h2 style={h2}>2. Cookies, tracking and Do Not Track</h2>
+      <h2 style={h2}>2. Cookies, tracking, and Do Not Track</h2>
       <p style={p}>We use a small number of cookies, all needed for the Service to work:</p>
       <ul style={ul}>
         <li style={li}><b>Sign-in cookies</b> keep you signed in. They cannot be read by scripts on the page.</li>
@@ -54,12 +54,12 @@ export default function Privacy() {
 
       <h2 style={h2}>3. How we use it</h2>
       <ul style={ul}>
-        <li style={li}>to create your account, sign you in and keep it secure;</li>
+        <li style={li}>to create your account, sign you in, and keep it secure;</li>
         <li style={li}>to provide the features your plan includes, and to process payments;</li>
         <li style={li}>to credit referrals and pay referrers;</li>
-        <li style={li}>to send you emails about your account, such as sign-in links, receipts and a confirmation of your subscription's renewal terms and how to cancel, and occasional product updates you can opt out of;</li>
-        <li style={li}>to prevent abuse, fix problems and improve the Service;</li>
-        <li style={li}>to meet legal, tax and accounting obligations.</li>
+        <li style={li}>to send you emails about your account, such as sign-in links, receipts, and a confirmation of your subscription's renewal terms and how to cancel, and occasional product updates you can opt out of;</li>
+        <li style={li}>to prevent abuse, fix problems, and improve the Service;</li>
+        <li style={li}>to meet legal, tax, and accounting obligations.</li>
       </ul>
 
       <h2 style={h2}>4. Who we share it with</h2>
@@ -80,7 +80,7 @@ export default function Privacy() {
       <h2 style={h2}>5. How long we keep it</h2>
       <p style={p}>
         We keep your account information while your account is open. When you ask us to delete your account, we delete
-        your personal information, except records we must keep for tax, accounting or legal reasons, such as payment
+        your personal information, except records we must keep for tax, accounting, or legal reasons, such as payment
         records.
       </p>
 
