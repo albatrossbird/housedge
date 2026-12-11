@@ -47,7 +47,7 @@ export default function App({ Component, pageProps }) {
         <title>{TITLE}</title>
         <meta
           name="description"
-          content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX and the sportsbooks, after fees, plus prediction markets compared."
+          content="Sports arbitrage and +EV prices across Kalshi, Polymarket US, Novig, ProphetX, and the sportsbooks, after fees, plus prediction markets compared."
         />
         {/* The tab icon, for every browser. favicon.ico was Next's stock
             file (the Vercel triangle) until 2026-12-05, and Safari, so every

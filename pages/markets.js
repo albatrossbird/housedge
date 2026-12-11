@@ -1687,7 +1687,7 @@ export default function HouseEdge() {
                 </div>
                 {searchData.counts.total > 0 && (
                   <p style={{ marginTop: 14, fontSize: 11, color: T.muted }}>
-                    Prices are the last quotes we read. Cost to own both sides, fees and any
+                    Prices are the last quotes we read. Cost to own both sides, fees, and any
                     arbitrage are worked out on the category tabs, where the books are priced
                     properly — a midpoint gap is not an edge.
                   </p>
@@ -2042,7 +2042,7 @@ export default function HouseEdge() {
             2026-12-03: on a phone it read as labelling the sports board.) */}
         <div style={{ marginTop: 14, paddingBottom: 28, fontSize: 11, lineHeight: 1.6, color: T.muted }}>
           <p style={{ margin: 0 }}>
-            MarketSlap is not affiliated with, endorsed by or operated by Kalshi or Polymarket.
+            MarketSlap is not affiliated with, endorsed by, or operated by Kalshi or Polymarket.
           </p>
           <p style={{ margin: "4px 0 0" }}>
             Information only, not financial or betting advice. Prices come from a scheduled read

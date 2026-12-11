@@ -24,22 +24,22 @@ export default function Terms() {
       <h2 style={h2}>2. What MarketSlap is, and is not</h2>
       <p style={p}>
         MarketSlap is an information service. We compare publicly available prices from prediction markets and sportsbooks
-        and show calculations based on them, such as price gaps, expected value estimates and arbitrage pairs.
+        and show calculations based on them, such as price gaps, expected value estimates, and arbitrage pairs.
       </p>
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
         <li style={li}>We do not accept bets or orders, hold your money, or place trades for you.</li>
-        <li style={li}>We are not a sportsbook, exchange, broker or adviser, and nothing on the Service is financial, investment, betting or legal advice.</li>
-        <li style={li}>We are not affiliated with, endorsed by or operated by any venue we show. Their names and marks belong to them.</li>
+        <li style={li}>We are not a sportsbook, exchange, broker, or adviser, and nothing on the Service is financial, investment, betting, or legal advice.</li>
+        <li style={li}>We are not affiliated with, endorsed by, or operated by any venue we show. Their names and marks belong to them.</li>
       </ul>
 
       <h2 style={h2}>3. Prices and calculations can be wrong</h2>
       <p style={p}>
-        Prices move constantly, and what we show may be delayed, incomplete or inaccurate. Two markets we display side by
-        side may have different rules, settlement sources or deadlines. Fees, limits and availability vary by venue and by
+        Prices move constantly, and what we show may be delayed, incomplete, or inaccurate. Two markets we display side by
+        side may have different rules, settlement sources, or deadlines. Fees, limits, and availability vary by venue and by
         account. Estimates such as "expected value" are models, not promises, and past results do not predict future ones.
       </p>
       <p style={p}>
-        Always check the price, rules and fees on the venue itself before you act. Any decision you make is yours, and you
+        Always check the price, rules, and fees on the venue itself before you act. Any decision you make is yours, and you
         are responsible for any losses. We do not guarantee any profit or outcome.
       </p>
 
@@ -50,7 +50,7 @@ export default function Terms() {
         activity on your account. We may suspend or close accounts that break these terms.
       </p>
 
-      <h2 style={h2}>5. Plans, payments and cancellation</h2>
+      <h2 style={h2}>5. Plans, payments, and cancellation</h2>
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
         <li style={li}>Some features need a paid plan. Prices and what each plan includes are shown before you buy.</li>
         <li style={li}>Payments are processed by Stripe. We do not see or store your full card number.</li>
@@ -66,9 +66,9 @@ export default function Terms() {
       <h2 style={h2}>6. Acceptable use</h2>
       <p style={p}>You agree not to:</p>
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
-        <li style={li}>copy, resell, republish or redistribute the Service's data or results, in whole or in large part;</li>
-        <li style={li}>scrape, crawl or access the Service by automated means, except as we expressly allow;</li>
-        <li style={li}>get around any limit, paywall or security measure, or access features your plan does not include;</li>
+        <li style={li}>copy, resell, republish, or redistribute the Service's data or results, in whole or in large part;</li>
+        <li style={li}>scrape, crawl, or access the Service by automated means, except as we expressly allow;</li>
+        <li style={li}>get around any limit, paywall, or security measure, or access features your plan does not include;</li>
         <li style={li}>share your login or subscription with others;</li>
         <li style={li}>use the Service for anything unlawful, or interfere with its operation.</li>
       </ul>
@@ -83,7 +83,7 @@ export default function Terms() {
 
       <h2 style={h2}>8. Our content</h2>
       <p style={p}>
-        The Service, including its software, design and analysis, belongs to {E}. We give you a personal, non-transferable
+        The Service, including its software, design, and analysis, belongs to {E}. We give you a personal, non-transferable
         right to use it under these terms while your account is in good standing. Market data shown on the Service comes
         from third parties and remains subject to their rights.
       </p>
@@ -118,7 +118,7 @@ export default function Terms() {
       <h2 style={h2}>13. Ending your use</h2>
       <p style={p}>
         You can stop using the Service and delete your account at any time by contacting us. We may suspend or end your
-        access if you break these terms or if we stop offering the Service. Sections 3, 8 and 10 to 15 continue to apply
+        access if you break these terms or if we stop offering the Service. Sections 3, 8, and 10 to 15 continue to apply
         after your access ends.
       </p>
 

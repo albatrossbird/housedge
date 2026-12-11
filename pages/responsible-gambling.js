@@ -16,7 +16,7 @@ const a = { color: "var(--accent)" };
 
 export default function ResponsibleGambling() {
   return (
-    <LegalPage title="Responsible gambling" active={null} effective={false} metaTitle={`Responsible gambling: help, limits and ${HELP.phone} · MarketSlap`}
+    <LegalPage title="Responsible gambling" active={null} effective={false} metaTitle={`Responsible gambling: help, limits, and ${HELP.phone} · MarketSlap`}
       description={`Help with problem gambling: call or text ${HELP.phone}, free, 24/7. How to set limits and self-exclude. MarketSlap is ${HELP.minAge}+ only.`}>
       <p style={p}>
         MarketSlap shows prices. It does not take bets or hold money. But everything on it is about betting, so this page is about
@@ -43,18 +43,18 @@ export default function ResponsibleGambling() {
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
         <li style={li}>Betting more, or for longer, than you planned.</li>
         <li style={li}>Chasing losses: betting again to win back what you lost.</li>
-        <li style={li}>Betting with money meant for rent, bills or food, or borrowing to bet.</li>
+        <li style={li}>Betting with money meant for rent, bills, or food, or borrowing to bet.</li>
         <li style={li}>Hiding how much you bet from the people close to you.</li>
         <li style={li}>Feeling restless or irritable when you try to cut back.</li>
-        <li style={li}>Betting getting in the way of work, school, sleep or relationships.</li>
+        <li style={li}>Betting getting in the way of work, school, sleep, or relationships.</li>
       </ul>
       <p style={p}>If any of these sound familiar, the helpline above is a good first call. You don't need to be sure it's a problem to ask.</p>
 
       <h2 style={h2}>Staying in control</h2>
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
         <li style={li}>Set a budget you can afford to lose before you start, and keep betting money apart from everything else.</li>
-        <li style={li}>Use the limits your sportsbook or exchange offers: deposit, wager and time limits, and cool-off periods.</li>
-        <li style={li}>No strategy removes risk. An arb can go wrong when one side doesn't fill, a bet is voided or a price moves, and our
+        <li style={li}>Use the limits your sportsbook or exchange offers: deposit, wager, and time limits, and cool-off periods.</li>
+        <li style={li}>No strategy removes risk. An arb can go wrong when one side doesn't fill, a bet is voided, or a price moves, and our
           own record shows +EV picks on the exchanges have lost after fees. Never bet expecting a sure thing.</li>
         <li style={li}>Take breaks. Nothing on the board is a reason to bet right now.</li>
       </ul>
@@ -80,7 +80,7 @@ export default function ResponsibleGambling() {
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
         <li style={li}>We never promise profits, and we publish what our picks have actually done, losses included.</li>
         <li style={li}>MarketSlap is for people {HELP.minAge} and over, and our ads are aimed only at adults {HELP.minAge} and over.</li>
-        <li style={li}>We don't take bets, hold money or get paid by any sportsbook.</li>
+        <li style={li}>We don't take bets, hold money, or get paid by any sportsbook.</li>
       </ul>
     </LegalPage>
   );

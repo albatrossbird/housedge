@@ -29,7 +29,7 @@ function ago(s) {
 const VALUE = [
   ["Lower limit risk.", "Pregame arbs stay open for minutes, not seconds, so you're not racing the stale live lines sportsbooks are quickest to limit for."],
   ["A fraction of the price.", `Pro is ${dollars(CATALOG.pro.amount)} a month, where most arb tools charge $80 or more. Start free, or try Pro for ${dollars(CATALOG.trial.amount)}.`],
-  ["Prediction markets built in.", "Kalshi, Polymarket US, Novig and ProphetX priced beside the sportsbooks, with every venue's fees taken off."],
+  ["Prediction markets built in.", "Kalshi, Polymarket US, Novig, and ProphetX priced beside the sportsbooks, with every venue's fees taken off."],
   ["Simple to use.", "Every arb and +EV price shows what to stake and links straight to the bet, and a tracker keeps your record."],
   ["Honest about results.", "+EV prices carry quality flags and a public track record, losses included. No promises of profit."],
 ];
@@ -95,7 +95,7 @@ export default function Welcome() {
     <div className="ms-page" style={{ minHeight: "100vh", background: T.bg, fontFamily: T.ui, color: T.text }}>
       <Head>
         <title>{TITLE}</title>
-        <meta name="description" content={`Limit-friendly pregame arbs and +EV betting at a fraction of the price: arbs and +EV prices across ${COVERAGE}, after fees, for ${dollars(CATALOG.pro.amount)} a month. DraftKings, FanDuel, BetMGM, Caesars, bet365, Kalshi, Polymarket US, Novig, ProphetX and more. 21+.`} />
+        <meta name="description" content={`Limit-friendly pregame arbs and +EV betting at a fraction of the price: arbs and +EV prices across ${COVERAGE}, after fees, for ${dollars(CATALOG.pro.amount)} a month. DraftKings, FanDuel, BetMGM, Caesars, bet365, Kalshi, Polymarket US, Novig, ProphetX, and more. 21+.`} />
       </Head>
       <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
       <JsonLd data={organization()} />
@@ -117,7 +117,7 @@ export default function Welcome() {
             ))}
           </ul>
           <p style={{ margin: "0 0 14px", fontSize: 14, lineHeight: 1.5, color: T.muted }}>
-            Sportsbooks include DraftKings, FanDuel, BetMGM, Caesars and bet365. Rescanned every 3 minutes, pregame only.
+            Sportsbooks include DraftKings, FanDuel, BetMGM, Caesars, and bet365. Rescanned every 3 minutes, pregame only.
           </p>
           {counts && (
             <p style={{ margin: "0 0 18px", fontSize: 14, display: "flex", gap: 8, alignItems: "baseline" }}>
