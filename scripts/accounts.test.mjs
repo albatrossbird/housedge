@@ -5,6 +5,7 @@ process.env.SUPABASE_URL = "https://fake.supabase.co";
 process.env.SUPABASE_ANON_KEY = "anon-key";
 process.env.SUPABASE_SERVICE_ROLE_KEY = "service-key";
 process.env.SPORTS_BOARD_URL = "https://scanner.example/data.json";
+process.env.SPORTS_PROMO_URL = "https://scanner.example/promo.json";
 
 const { accountsMode, emailAllowed, safeNext } = await import("../lib/auth/config.js");
 const { parseCookies, serializeCookie } = await import("../lib/auth/cookies.js");
@@ -12,6 +13,7 @@ const { entitlementsOf, limitBoard, FREE_EV_CAP, FREE_ARB_CAP } = await import("
 const { normalizeCode, ensureProfile } = await import("../lib/auth/profiles.js");
 const { getSession } = await import("../lib/auth/session.js");
 const board = (await import("../pages/api/sports-board.js")).default;
+const promoRoute = (await import("../pages/api/sports-promos.js")).default;
 const send = (await import("../pages/api/auth/send.js")).default;
 const verify = (await import("../pages/api/auth/verify.js")).default;
 const refRoute = (await import("../pages/api/auth/ref.js")).default;
@@ -31,7 +33,7 @@ function reset() {
     refresh: { RT1: "u1" },                    // live refresh tokens
     hashes: {}, codes: {}, pkce: {},
     profiles: [], affiliates: [{ code: "CREATOR", name: "C", profile_id: "u9", active: true }, { code: "OLDCODE", name: "O", profile_id: null, active: false }],
-    authDown: false, otpSent: [], insertRace: false, scanner: null,
+    authDown: false, otpSent: [], insertRace: false, scanner: null, promoFile: null,
   });
 }
 const session = uid => { const at = `AT-${uid}-${Math.random()}`; const rt = `RT-${uid}-${Math.random()}`; S.access[at] = uid; S.refresh[rt] = uid; return { access_token: at, refresh_token: rt, expires_in: 3600, user: S.users[uid] }; };
@@ -42,6 +44,7 @@ globalThis.fetch = async (url, opts = {}) => {
   const u = new URL(url);
   const body = opts.body ? JSON.parse(opts.body) : null;
   const bearer = String(opts.headers?.Authorization || "").replace(/^Bearer /, "");
+  if (u.host === "scanner.example" && u.pathname === "/promo.json") return S.promoFile ? J(200, S.promoFile) : J(500, {});
   if (u.host === "scanner.example") return S.scanner ? J(200, S.scanner) : J(500, {});
   if (u.pathname.startsWith("/auth/v1/")) {
     if (S.authDown) return J(503, { msg: "down" });
@@ -185,6 +188,43 @@ res = await run(board, { query: { tier: "member" }, cookies: { ms_at: "AT1" } })
 ok(res.statusCode === 200 && res.body.rows.length === 4 && res.body.arbs.length === 2 && /private/.test(res.headers["cache-control"]), "a Sports Pro member gets the whole board, privately");
 res = await run(board, { query: { tier: "member" }, cookies: { ms_at: "AT2" } });
 ok(res.statusCode === 200 && res.body.rows.length === 1 && S.profiles.some(p => p.id === "u2"), "a member with no profile yet gets one, on the free plan");
+
+// The promo converter is Pro only (2026-12-11): a free reader gets NO line,
+// only counts by sport and the best bonus-bet conversion; Pro gets every line.
+console.log("promo converter");
+const soon = new Date(Date.now() + 86400e3).toISOString(), past = new Date(Date.now() - 3600e3).toISOString();
+const pline = (sport, family, commence, pdec, hdec, game) => ({ sport, event: game, game, home: "H", away: "A", commence, market: "h2h", family, subject: null, who: null, point: null,
+  propLimit: null, side: "H", label: `${game} H`, hside: "A", hlabel: `${game} A`,
+  p: [{ venue: "draftkings", am: 400, dec: pdec, link: "https://sportsbook.draftkings.com/secret-line", ageS: 10 }],
+  h: [{ venue: "draftkings", am: -500, dec: 1.2, decNet: 1.2, limit: null, link: "https://x.test/a", ageS: 5 }, { venue: "novig", am: -400, dec: hdec, decNet: hdec, limit: 50, link: "https://novig.us/secret-hedge", ageS: 5 }] });
+S.promoFile = { scannedAt: new Date().toISOString(),
+  promos: [pline("basketball_nba", "main", soon, 5, 1.25, "Knicks at Celtics"), pline("americanfootball_nfl", "main", soon, 3, 1.5, "Jets at Bills"),
+           pline("basketball_nba", "prop", soon, 9, 1.1, "Prop game"), pline("basketball_nba", "main", past, 9, 1.1, "Started game")],
+  offers: [{ id: "dk-1", book: "draftkings", type: "profit_boost", label: "Boost", title: "50% NBA boost", detail: "max $25", sport: "basketball_nba", states: [], ends: soon,
+    link: "https://sportsbook.draftkings.com/promos", boost: null, targeted: false, convert: { type: "boost", boost: 50, amount: 25 } }] };
+process.env.ACCOUNTS_MODE = "off";
+res = await run(promoRoute, {});
+ok(res.statusCode === 200 && res.body.promos.length === 4 && !res.body.locked, "off: the converter is whole, like the board");
+process.env.ACCOUNTS_MODE = "on";
+res = await run(promoRoute, {});
+const noLines = b => b.promos.length === 0 && !/secret-line|secret-hedge|Knicks at Celtics|Jets at Bills/.test(JSON.stringify(b));
+ok(res.statusCode === 200 && noLines(res.body) && res.body.offers.length === 1 && /public/.test(res.headers["cache-control"]), "on: the public (cached) URL carries no promo line, only the books' public offers");
+ok(res.body.locked.promo.count === 2 && res.body.locked.promo.bySport.basketball_nba === 1 && res.body.locked.promo.bySport.americanfootball_nfl === 1,
+  "the locked count is what Pro sees by default: props and started games left out, the promo's own book never its hedge", JSON.stringify(res.body.locked));
+ok(res.body.locked.promo.bestBonus === 0.8, "the best bonus-bet conversion is computed on the server: (5 - 1) x (1 - 1/1.25) = 80%", JSON.stringify(res.body.locked));
+res = await run(promoRoute, { query: { tier: "member" } });
+ok(res.statusCode === 401 && /no-store/.test(res.headers["cache-control"]), "signed out, the member URL is 'sign in first' and never cached");
+res = await run(promoRoute, { query: { tier: "member" }, cookies: { ms_at: "AT2" } });
+ok(res.statusCode === 200 && noLines(res.body) && res.body.locked.promo.count === 2 && res.body.offers.length === 1 && /private/.test(res.headers["cache-control"]), "a signed-in FREE account gets no promo line: the locked summary and the public offers");
+res = await run(promoRoute, { query: { tier: "member" }, cookies: { ms_at: "AT1" } });
+ok(res.statusCode === 200 && res.body.promos.length === 4 && !res.body.locked && /secret-line/.test(JSON.stringify(res.body)), "a Pro account gets every line, links included, privately");
+S.profiles.find(p => p.id === "u2").plan = "arb";
+res = await run(promoRoute, { query: { tier: "member" }, cookies: { ms_at: "AT2" } });
+ok(noLines(res.body), "the retired arbs-only plan does not carry the converter");
+S.profiles.find(p => p.id === "u2").pass_until = new Date(Date.now() + 3600e3).toISOString();
+res = await run(promoRoute, { query: { tier: "member" }, cookies: { ms_at: "AT2" } });
+ok(res.body.promos.length === 4, "a day pass does");
+ok(entitlementsOf({ plan: "pro" }).promo === true && entitlementsOf({ plan: "free" }).promo === false && entitlementsOf({ plan: "ev" }).promo === false, "promo entitlement: Pro or a day pass only");
 
 // sign-in by email
 reset();

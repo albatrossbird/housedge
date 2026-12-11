@@ -26,7 +26,7 @@ export default async function handler(req, res) {
       prefs: { state: stateOf(s.user) },
       hasBilling: Boolean(profile.stripe_customer_id),
       plan: { id: ent.plan, name: PLAN_NAMES[ent.plan], until: ent.plan === "free" ? null : profile.plan_until, passUntil: ent.pass ? profile.pass_until : null },
-      entitlements: { ev: ent.ev, arb: ent.arb },
+      entitlements: { ev: ent.ev, arb: ent.arb, promo: ent.promo },
       affiliateCode: req.query.full === "1" ? await ownCode(s.user.id) : undefined,
     });
   } catch (e) {

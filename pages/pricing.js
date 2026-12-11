@@ -26,7 +26,9 @@ const PLANS = [
     features: ["Kalshi and Polymarket prices side by side, with search", `Sports +EV prices under ${cap}, with how picks like them have actually done`, `Sports arbs under ${arbCap}, and how many more are open`] },
   { id: "pro", name: CATALOG.pro.name, blurb: "Every arb and +EV price the board finds.", month: "pro", year: "pro_year", trial: "trial", best: true, founding: true,
     features: [`Every pregame arb the board finds across ${COVERAGE}`, "Returns after each venue's fees", "Stake calculator, with links that open the bet",
-      "Every +EV price the board finds, with quality flags and our published track record", "Filters for your books, start time and bet types",
+      "Every +EV price the board finds, with quality flags and our published track record",
+      "Promo converter for bonus bets, no-sweats and profit boosts: the hedge, both stakes and links to both bets",
+      "Filters for your books, start time and bet types",
       ["Email alerts on your own conditions", "Soon"], ["A free 1:1 onboarding call", "Yearly"]] },
 ];
 

@@ -80,7 +80,7 @@ export default function SignUp() {
           <h1 style={{ font: "800 26px/1.15 var(--display)", letterSpacing: "-0.02em", margin: "0 0 6px" }}>Create your free account</h1>
           <p style={{ margin: "0 0 10px", color: T.muted, fontSize: 14, lineHeight: 1.5 }}>
             Free: Kalshi and Polymarket prices side by side, today's biggest moves, sports arbs under {arbCap} and +EV prices under {evCap}.
-            Pro unlocks every arb and +EV price the board finds.
+            Pro unlocks every arb and +EV price the board finds, and the promo converter.
           </p>
           <p style={{ margin: "0 0 22px", color: T.muted, fontSize: 14 }}>Already have an account? The same buttons log you in.</p>
           <button type="button" onClick={google} style={{ ...secondary, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
