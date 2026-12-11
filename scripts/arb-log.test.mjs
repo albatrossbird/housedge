@@ -1,5 +1,5 @@
 // lib/arbLog.js and /api/arb-record — the arb log's episodes.
-import { arbKey, planScan, summarize, GAP_MS, MAX_GAP_MS, gapFor } from "../lib/arbLog.js";
+import { arbKey, planScan, summarize, arbDays, GAP_MS, MAX_GAP_MS, gapFor } from "../lib/arbLog.js";
 import { fetchBoard } from "../lib/sportsBoard.js";
 import { recordScan } from "../pages/api/arb-record.js";
 
@@ -103,6 +103,26 @@ globalThis.fetch = async (url, init) => { seen.push(init.headers); return new Re
 await fetchBoard({ SPORTS_BOARD_URL: "https://board.test/data.json" }, { background: true });
 await fetchBoard({ SPORTS_BOARD_URL: "https://board.test/data.json" });
 ok(seen[0]["x-board-background"] === "1" && !("x-board-background" in seen[1]), "only a background read carries X-Board-Background: 1");
+
+console.log("arbDays");
+{
+  // 2026-12-08 14:00Z is 9:00 ET; 12:00Z is 7:00 ET; 2026-12-09 03:00Z is 22:00 ET on the 8th.
+  const ep = (first, over = {}) => ({ first_seen: first, scans: 3, commence: "2026-12-08T23:00:00Z", ret_first: 0.01, ret_last: 0.006, ret_max: 0.012, max_stake: 1000, ...over });
+  const eps = [
+    ep("2026-12-08T12:00:00Z"),                                  // 7am ET: counts for the day, not for first-10
+    ep("2026-12-08T14:00:00Z", { max_stake: 200 }),              // capped at the depth seen
+    ep("2026-12-08T15:00:00Z", { scans: 1 }),                    // seen once: out
+    ep("2026-12-08T16:00:00Z", { ret_max: 0.15 }),               // suspect: out
+    ep("2026-12-09T03:00:00Z", { commence: null, ret_last: null }), // 10pm ET still the 8th; ret_first only
+    ep("2026-12-09T15:00:00Z"),                                  // the 9th
+  ];
+  const d = arbDays(eps, { stake: 500, firstN: 1 });
+  const d8 = d.find(r => r.day === "2026-12-08"), d9 = d.find(r => r.day === "2026-12-09");
+  ok(d.length === 2 && d8.arbs === 3 && d9.arbs === 1, "ET days; one-scan and suspect arbs left out", JSON.stringify(d));
+  ok(d8.profit === 0.006 * 500 + 0.006 * 200 + 0.01 * 500, "worse of first and last return, stake capped at max_stake", String(d8.profit));
+  ok(d8.firstN === 1 && d8.firstNProfit === 1.2, "first N counts from 9am ET in order seen", JSON.stringify(d8));
+  ok(d8.peakCapital === 700, "capital held until 4h after the game starts", String(d8.peakCapital));
+}
 
 if (failed) { console.error(`\n${failed} failed`); process.exit(1); }
 console.log("\nall passed");
