@@ -79,8 +79,9 @@ export default function About() {
           ]}
         >
           Turns a sportsbook promo into cash. You place the promo bet at your book and hedge the other side at an exchange or
-          another book, so you keep about the same amount whichever side wins. It works out both stakes for bonus bets,
-          no-sweats, profit boosts, and cash bets with a playthrough, after fees, with a link to each side.
+          another book. Placed at the prices shown, a bonus bet profits whichever side wins; no-sweats and profit boosts keep
+          most of their value, and a cash bet's playthrough usually costs a little. It works out both stakes, after fees,
+          with a link to each side.
         </Kind>
       </div>
 
