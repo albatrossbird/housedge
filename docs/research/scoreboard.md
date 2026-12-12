@@ -40,6 +40,7 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 |---|---|---|---|
 | selling weekly bitcoin options (iron condor) | CME micro bitcoin options | -$338.81 per bitcoin a week, t -2.80 on 125 weeks; loses at mid prices too; the bid-ask is ~99% of the credit. Options selling closed | `cme-condor-plan.md`, `vrp-plan.md` |
 | selling S&P 500 iron condors (defined risk) | Cboe CNDR index, 1986-2026 | +0.194% a month over cash, t 2.13, but -0.031% since 2006 and negative every decade since 2010, at Cboe's prices with no spread; worst month erases 54 average months. Closed | `spx-options-plan.md` |
+| selling weather favourites late (NO at 75-95c, 10:00 local) | Kalshi daily highs, 24 US cities, 2025-06..2026-11 | -6.14c a contract, t -4.14 on 463 trades on 263 dates; negative in both halves, at every hour, band and season. Favourites won more often than priced. Family closed | `wx-favourites-plan.md` |
 | buying political favourites at 60-90c | Kalshi Politics + Elections | -3.62c a contract, t -6.14 on 6,328 trades in 2,573 events; favourites won 75.2% at 77.6c paid. Family closed | `political-favourites-plan.md` |
 | a published 15-minute rule with a cooldown after losses | Kalshi BTC 15-minute | -1.33c a contract, t -1.28 on 1,284 trades (Sep-Oct); the skipped trades did better | `cooldown-plan.md` |
 | Kalshi 5pm bitcoin markets against the options market | Kalshi `KXBTCD` vs Deribit | +4.36c, t 1.51 on 161 trades (needs 200, t 2); the two markets agree except in the tails | `digital-vs-options-plan.md` |
@@ -57,37 +58,58 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 ## Queue (next first)
 
-1. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
-   first, on free data (FX minute bars, Coinbase daily); trade a 2-sigma
-   stretch back to the mean, judged only on years after the pair was
-   picked. CME gold/silver later if one holds (cheap paid data).
-2. Buy near 50c at a 15-minute window's open, sell at +x (the user,
+Ranked 2026-12-12 (the user asked for a ranking, then work in that
+order). The rank weighs evidence that the edge is real, whether we could
+trade it at our size on a US account, and how fast a verdict comes;
+something that takes a day to build but months to judge goes early, so
+its clock starts. New items join at their rank, not at the end.
+
+1. Kalshi state and US home-value ladders against a seasonal model
+   (`ideas.md`, 2026-12-12): ~50 settlements a month from 2027-02 on
+   Zillow's free files; a paper record built like the public-data
+   ladders, plan and model frozen before reading prices. Confirm the
+   index variant from the contract terms first. About a day to build,
+   then it runs itself, so it goes early.
+2. Sell the tails of Kalshi's 5pm bitcoin market 6 hours out
+   (`ideas.md`, 2026-12-11, a public repo with an independent
+   re-computation): at 11am ET take the side priced over 80c on strikes
+   within 5% of spot. Claimed +2.48c after fees on 1,847 trades; free on
+   Kalshi's own `KXBTCD` history, and our options test already found the
+   tails are where Kalshi disagrees. Two other studies found the bias
+   untradeable after fees (12-12), so expect less than claimed.
+3. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
+   sets), plus logical-implication violations: an earlier deadline priced
+   above a later one, a narrower event above a wider one (arXiv
+   2610.23517). Free: Kalshi candles and our recorded books. Structural,
+   but our ladder test found fast gaps close in ~5ms, so only slow
+   markets are worth it.
+4. Buy near 50c at a 15-minute window's open, sell at +x (the user,
    2026-12-03): on our own recorded KXBTC15M books, free. If the price is
    fair, any take-profit rule earns minus its costs (~4-5c a round trip
    near 50c); the earlier take-profit test on our bots lost 5-7c a
-   contract (`m15.md`). Cheap to settle for good.
-3. USD/JPY carry, held only while USD/JPY trends up (the user,
+   contract (`m15.md`). A day to settle for good; low odds.
+5. Trend across CME futures: metals, energy, rates (no index futures);
+   judge on large-tick contracts, where trend survived after 2009
+   (arXiv 2607.01550). The best-documented premium on the list, but
+   small and slow at our size.
+6. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
+   first, on free data (FX minute bars, Coinbase daily); trade a 2-sigma
+   stretch back to the mean, judged only on years after the pair was
+   picked. CME gold/silver later if one holds (cheap paid data).
+7. USD/JPY carry, held only while USD/JPY trends up (the user,
    2026-12-10): earn the rate gap, step aside on a downtrend to dodge
    unwinds (2008, August 2024). Free data (HistData minute bars, FRED
    rates). Chosen after the FX test showed JPY as the one currency where
    trend worked (Sharpe 0.35, `fx-plan.md`), so a backtest is weak
    evidence: a pass leads to a forward record, never straight to money.
-4. Sell weather favourites late (`ideas.md`, 2026-12-03, arXiv
-   2610.13593): NO on daily-high buckets at 75-95c, 1-12 hours before the
-   peak. Free Kalshi weather candles and NWS highs over years, and it
-   matches our own finding that Kalshi favourites are overpriced.
-5. Kalshi daily highs against a weather-model forecast (`ideas.md`,
-   2026-12-02): free archived forecasts and settlements over years of
-   markets in 24 cities, and our recorders already hold the books.
-6. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
-   sets), plus logical-implication violations: an earlier deadline priced
-   above a later one, a narrower event above a wider one (arXiv
-   2610.23517). Free: Kalshi candles and our recorded books.
-7. Trend across CME futures: metals, energy, rates (no index futures);
-   judge on large-tick contracts, where trend survived after 2009
-   (arXiv 2607.01550).
-8. Kalshi's Fed markets against CME fed funds futures.
-9. Kalshi perp against spot gaps (needs a keyed recorder).
+8. Kalshi's Fed markets against CME fed funds futures. Likely watched
+   closely by professionals, and may need cheap paid data (ask first).
+9. Kalshi perp against spot gaps (needs a keyed recorder and weeks of
+   recording; our perp funding carry already failed).
+
+Dropped 2026-12-12: Kalshi daily highs against a weather-model forecast.
+The market beats the National Blend of Models from its first hour in 6 of
+7 cities (arXiv 2609.23969), so the forecast has nothing to add.
 
 Sources for new ideas: academic papers, venue launches (new markets are
 least efficient early), our own recorders, and what other traders

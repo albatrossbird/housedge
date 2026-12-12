@@ -842,3 +842,233 @@ buy.
   running cost ~$0-25 a month. First test (~1 day, $0): email a daily
   CSV of new notices by state to 10-20 agents for two weeks and ask
   $49-99 a month.
+
+## 2026-12-11 (scout)
+
+**Venues**
+- **Kalshi commodity monthly touch markets** (`KXGOLDHIGHM/LOWM` and the
+  same for silver, platinum, palladium, copper, WTI, Brent and natural
+  gas; 8 strikes each, any one-minute Pyth close before Jan 1, 2027),
+  listed 12-09. *New* in this form: earlier commodity entries were the
+  daily and weekly Pyth ladders. Testable free: barrier odds from daily
+  and intraday futures history, priced against the book like the
+  public-data ladders record. Thin (Brent low 1.9k contracts). Annual
+  versions exist as series with no markets yet.
+- **Kalshi drought ladders** (`KXDROUGHT*`, 10 series: IA, KS, ND, GA,
+  Plains, Midwest, corn, urban; summer-2027 windows on the US Drought
+  Monitor), listed 12-09. *New*. Free weekly Monitor history from 2000
+  gives base rates per season; volume about 0 and nothing settles until
+  late 2027, so a paper record only.
+- **Kalshi egg prices month on month** (`KXEGGSMOM`, BLS APU0000708111),
+  12-09. *New*, low: one market, free series from 1980.
+- **Polymarket US coastal flood alerts** (Miami-Dade advisory,
+  Los Angeles warning, from 12-04). *New*, low: NWS VTEC archive at Iowa
+  State is free from ~2005; two markets.
+- Also new, not open yet: 24 Kalshi heating and cooling degree-day series
+  (`KXHDD*`/`KXCDD*`), `KXBTC5M`, `KXETHTHRESHOLD`. `KXBTCTHRESHOLD`
+  (daily 3-bucket BTC, 12-07) is the daily ladder again.
+
+**Research**
+- **Excess volatility in prediction markets** (Adrian et al., SSRN
+  7705802): Kalshi and Polymarket prices move 23-39% more than the
+  uncertainty they resolve, more so as markets age. *New*, medium: no
+  rule tested; the implied one (fade big moves late, as a maker) is near
+  the logged reversion item, and a 766M-trade Polymarket study found
+  taker rules lose 14-53% after fees.
+- **WTI expiry and the Brent-WTI spread** (Quantpedia note, 12-02): long
+  Brent, short WTI from 3 days before to 3 after WTI's last trading day,
+  ~0.2% a window, weaker since 2024, no costs. *New*, low: 4 windows x 2
+  spreads, and part may be USO's own roll.
+- **First hour after SNB decisions** (practitioner study): follow the
+  first hour for 24 hours, +16.7bp net, t 3.1 on 64, under the study's
+  own 3.2 bar; one cell of 32. *New*, low. Same study: NFP and CPI
+  surprises are priced within 30 minutes.
+- Seen again: global futures seasonality (arXiv 2611.15657, logged
+  12-05 as bond calendar seasonality; commodity seasonality already
+  failed for us). Forward-liquidity FX premia (SSRN 7747438) needs paid
+  forward quotes.
+- Negative results worth keeping: copying skilled Polymarket wallets
+  turns negative by 2026 (SSRN 7745681); crowding does not predict carry
+  crashes (SSRN 7731319); funding erodes the perp low-vol premium (SSRN
+  7736138); Kalshi BTC hourly and 15-minute binaries, 138 hypotheses,
+  none survived (arXiv 2611.06607).
+
+**What other traders publish (checked, never trusted)**
+- **Sell the tails of Kalshi's 5pm bitcoin market 6 hours out**
+  (public repo, 2026-10): at 11am ET buy NO where YES < 20c and YES where
+  YES > 80c, strikes within 5% of spot; +2.48c a contract after taker fee
+  (CI 1.65-3.27) on 1,847 trades over 252 days, both halves positive,
+  re-computed independently; weak on ETH/SOL/XRP, fails on index
+  markets. *New*, and it fits our own failed options test, which found
+  Kalshi and Deribit disagree only in the tails. Testable free on
+  Kalshi's own history. Queued.
+- **Kalshi daily highs settle +1F above the hourly METAR max** in 52.5%
+  of 2,648 city-days (public repo issue, 12-09). *New* as a settlement
+  mechanic, low: no fees or depth, third-party sites publish the gap,
+  and the settlement source reportedly changed in Aug 2026, so the
+  sample may straddle a rule change. Overlaps Queue item 5.
+- Clean nulls, logged so nobody re-tests them: copying "skilled"
+  Polymarket wallets an hour late (-2.33% after fees); BTC 15-minute
+  trend side at minute 12 (-$0.31 per $10, z -3.85, the late-favourite
+  rule seen from the other side); 10-future commodity carry (Sharpe 0.06
+  out of sample since 2013); Treasury drift after FOMC (mid-placebo).
+  Side facts: Polymarket US matched Kalshi on 696 of 700 BTC 15-minute
+  windows (one sample, not two); 0.68% of Polymarket "by <date>"
+  markets had the deadline moved later.
+
+**Ways to earn (not trading)**
+Each watches a list the buyer already keeps, in a market where someone
+already pays. Prices from vendor pages; revenue figures are guesses.
+- **Organic supplier-status monitor (US).** Certified food businesses
+  must show they verify their suppliers' organic certificates (7 CFR
+  205.201). bioC sells this in the EU at EUR 36 per supplier a year;
+  the US has scrapers and enterprise tools from $250 a user a month,
+  nothing cheap found. Data: USDA Organic INTEGRITY Database (public;
+  check the API still runs). Name matching is our matcher's job. First
+  test (~1 day, $0): count one month's suspensions and revocations, then
+  offer 20 handlers a free status report of their supplier list.
+- **Medicare revalidation plus exclusion screening for billing firms.**
+  Exclusion checks are crowded ($19-92 a month); the gap is CMS's
+  revalidation due dates, which none advertise. FCRA risk if used to
+  screen employees, so sell on provider NPIs. First test: free roster
+  scan for 10 billing firms.
+- **Alcohol label-approval watch** (TTB COLA registry): an established
+  firm charges from $300 a month; raw scrapes sell for $4 per 1,000
+  rows, so the digest is the product. First test: one category report
+  to 15 craft distillers.
+- **Nonprofit-status monitor for grantmakers** (IRS master file,
+  automatic revocations, Pub 78, OFAC; all public): the incumbent's tier
+  is $219 a month, but a free tool launched recently. Cheapest build.
+- **Trademark watch for online brands** (USPTO daily XML): $99-175 per
+  mark a year retail, a few dollars wholesale to attorneys, so only
+  direct to brands. Same embed-then-gate shape as our matcher; no legal
+  opinions.
+- Dropped: prediction-market litigation tracker (free trackers exist),
+  FDA supplier monitoring (FDA's own dashboard is free), SAM.gov renewals
+  (look-alike firms, reputation risk), retail price-error alerts
+  (breaks retailers' terms).
+
+## 2026-12-12 (scout)
+
+**Venues**
+- **Kalshi Zillow home values for all 50 states and the US**
+  (`KX<ST>STATEHOME`, `KXUSAHOME` monthly, `KXUSAHOMEA` year-end), first
+  markets 2026-12-10: 52 series, 338 markets, ~34k contracts (Texas 4.7k,
+  California 3.7k, US 2.8k). Each asks whether December's single-family
+  ZHVI is above a strike; closes 2027-02-01. *New* in scale: the city
+  version (logged 12-03, low) gave one settlement per city a month; this
+  gives ~50. Ladders sit nearest Zillow's mid-tier single-family series
+  without seasonal adjustment, which fell 0.7-1.2% from October to
+  December in each of the last four years; the rules do not name the
+  variant, so read the contract terms first. Caveats: November's figure
+  nearly pins December and lands within days; Zillow revises history and
+  keeps only the current vintage, so a backtest needs archived files.
+  Queued as a paper record like the public-data ladders.
+- **Kalshi first-snow-before-date ladders** (`KXFIRSTSNOW` CHI, CLE, MSP,
+  NYC, MKE, MCI, CVG; ~12 strikes each; any airport snowfall, trace
+  included), listed 12-08 to 12-11; Cleveland ~38k contracts. *New*
+  shape, close to the holiday-snow and seasonal-count items. NOAA daily
+  snowfall with trace flags gives base rates for free; the live question
+  is a forecast, so it needs recorded NWS forecasts.
+- **Polymarket US Sotheby's lot-price ladders** (two lots, Dec 16).
+  *New*, low: no book yet; log again only if the series recurs.
+- Not open yet: Kalshi 10-Q/10-K filing-date series (company-linked:
+  check the no-stocks rule first); degree-day series and `KXBTC5M` still
+  empty; `KXETHTHRESHOLD` opened (the daily ladder again).
+
+**Research**
+- **FX carry off when two or more G10 curves have freshly inverted**
+  (a 2026 job-market paper, Univ. of Washington): carry -3.67% a year in
+  93 signal months against +6.19% otherwise, 1988-2026, before costs.
+  *New*, medium-high: 5-14 independent episodes, and a filter on carry,
+  which failed here (Sharpe 0.09 since 2010). Cheap check on our own
+  carry series with FRED rates.
+- **FX prospect-theory sort** (JFQA 2026 version; sample ends 2018-02):
+  buy the least appealing fifth of currencies by 60-month
+  prospect-theory value, short the most appealing; +0.42% a month,
+  Sharpe 0.59, said to survive spreads. *New*, medium: March 2018 to now
+  is a genuine later period for a rule fixed in 2020, but our universe
+  is small and FX trend and carry both failed.
+- **Election night against a live count projection** (arXiv 2611.00338,
+  Brazil 2026): markets lagged a section-level projection badly
+  (projection 0.998 at 1.6% counted; markets 0.9 at 46%). *New*, high:
+  one night, and the edge depends on whose projection you trust. A
+  template for the next big election night, not a backtest.
+- Negative results:
+  - **Kalshi's next-day-high market beats the National Blend of Models**
+    by ~10% RMSE from its first hour in 6 of 7 cities, and the model
+    drifts toward the market (arXiv 2609.23969). Weakens Queue item 7
+    (highs against a weather model); the favourite-selling item is
+    untouched.
+  - Polymarket tennis models had no edge prospectively (arXiv
+    2612.08019); sniping decided MLB totals is a 3-second race
+    (Zenodo 25074001), as our weather-confirmed test found; the crypto
+    small-cap premium vanishes among coins that trade (arXiv
+    2610.23283); persistence beats every commodity ML forecast (arXiv
+    2612.14486); Kalshi-Polymarket arbs clear fees in 7% of aligned
+    minutes (SSRN 7175258); perp momentum and perp market making lose
+    net of costs (SSRN 7404139, 7744218); deadline ladders and House
+    seat ladders are nearly consistent (arXiv 2610.36639, 2611.13427:
+    fold into the bracket-sum item).
+
+**What other traders publish (checked, never trusted)**
+- **Follow-up on Kalshi BTC tail selling (Queue item 4):** the original
+  author's paper ledger is private, with nothing published since
+  2026-10-16, and they found the effect absent on Polymarket. Two other
+  2026 studies find the KXBTCD long-shot bias real but not profitable to
+  take after fees and spread, and a maker version lost once fills came
+  from the tape. Expect less than the claimed +2.48c.
+- **London-open breakout of the Asian range, with the daily trend**
+  (EURUSD, GBPUSD, USDJPY, gold; public repo, 12-01): +0.074R a trade, t
+  2.41 on 1,468 trades in 2022-26 after costs, every market positive.
+  *New*, medium: the fourth family tried on the same holdout, so judge
+  it only on data after December 2026. Free on HistData bars.
+- **Kalshi weekly diesel offered off the daily on its last day**
+  (`KXDIESELW` vs `KXDIESELD`, same AAA number; public repo, 12-08):
+  rest offers at the daily-implied price +3c; ~+10c a contract, 8 of 9
+  weeks. *New* rule on a logged venue, low: nine weeks, backtest code
+  unpublished, fills counted from prints. Free candles for both series.
+- **Polymarket 5-minute vs 15-minute BTC on one settlement price**
+  (public repo, 12-09): the pair pays at least $1; 365 of 365 wins at
+  $0.959, ~8% net claimed, no holdout. polymarket.com only; worth
+  checking whether .us and Kalshi (`KXBTC5M`, once open) nest the same
+  way, and how long gaps last on our recorders. Same family as our
+  ladder-consistency failure.
+- **Kalshi eBasketball late-game model** (public repo, 12-11): +2.2c on
+  282 walk-forward trades, range includes zero; a public live paper page
+  updates every minute, so watch it rather than rebuild it.
+- Side fact: Polymarket US rebates 70% of API taker fees from 2026-11-21
+  to 12-31, so .us tests over this window flatter the standard fee.
+- Nulls: crypto perp trend and funding carry out of sample; XRP short
+  straddles (option selling, closed); Chinese commodity families; a
+  Polymarket bracket basket lead on 5 attempts, latency-bound.
+
+**Ways to earn (not trading)**
+- **FHA condo approval expiry watch**, for approval services and HOA
+  managers. Approvals lapse after a few years (2 or 3: confirm with HUD);
+  services charge $765-1,000 per approval (Associa, Blackstone). HUD's
+  condo list is public with expiry dates; matching buildings to
+  managers is matcher work. First test (~2 days, $0): pull FL, CA and
+  IL, count approvals expiring within 180 days, send a free list to 10
+  services and 10 managers, ask $99 a month. Risk: services may already
+  prospect from the HUD site. Check RESPA before any per-referral fee.
+- **Robocall Mitigation Database watch for small voice carriers.**
+  Carriers must refuse calls from providers the FCC has removed (over
+  1,200 removed in August 2025, two days to start blocking). Free FCC CSV
+  of filings; no monitoring product found, which could mean no demand.
+  First test: diff it weekly for a month, offer 20 small carriers a free
+  upstream audit, ask $99-199.
+- **Seller's-permit watch for small wholesalers** (resale certificates;
+  Texas publishes permit holders in bulk, most states one at a time).
+  Incumbents start at $250 a month. Texas-only first test with 20
+  distributors.
+- **Prediction-venue affiliate links for CA, TX and FL readers**
+  (DraftKings Predictions, FanDuel Predicts; for the site session). Big
+  publishers run promo pages; terms unverified. First measure what share
+  of board visitors are in those states.
+- California subcontractor licence and workers'-comp monitor: Apify
+  scrapers and a verify site already exist; low.
+- Dropped: E-rate alerts, Prop 65 alerts, tariff-by-HTS alerts, IEEPA
+  refunds (needs a licensed broker), bankruptcy watch, FFL checks,
+  airworthiness directives, fire-dispatch leads, PACA (no bulk data),
+  nursing-home ownership changes (quarterly data).
