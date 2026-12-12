@@ -29,5 +29,20 @@ ok(threw === 4, "a body that is not a board throws, never reads as an empty one"
 ok(sanitizeBoard({ scannedAt: "2026-11-02T12:00:00Z", rows: [{ evNet: Infinity, label: { x: 1 } }], arbs: [] }).rows[0].evNet === null, "non-finite numbers and objects become null");
 ok(venueName("williamhill_us") === "Caesars" && venueName("unknown_book") === "unknown_book", "venue names, with an unknown key shown as itself");
 
+// ---- ended (2026-12-12): arbs from the last hour that are no longer arbs
+{
+  const endedArb = { ...arb, ret: -0.004, margin: -0.004, ended: true, extra: 1,
+    legs: [{ venue: "novig", side: "A", gone: true, key: "k" }, { ...arb.legs[1], gone: "yes" }] };
+  const e = sanitizeBoard({ scannedAt: "2026-11-02T12:00:00Z", rows: [], arbs: [arb], ended: [endedArb, null, { legs: "x" }] }, now);
+  ok(e.ended.length === 1 && e.arbs.length === 1, "ended passes through beside arbs; malformed entries are dropped");
+  ok(e.ended[0].ended === true && e.ended[0].ret === -0.004 && !("extra" in e.ended[0]) && !("source" in e.ended[0]), "an ended entry carries the arb fields plus ended: true, nothing unknown");
+  ok(e.ended[0].legs[0].gone === true && e.ended[0].legs[0].am === null && !("key" in e.ended[0].legs[0]), "a gone leg says gone, with no price");
+  ok(!("gone" in e.ended[0].legs[1]) && !("gone" in e.arbs[0].legs[0]), "gone only as true, and only on ended entries");
+  ok(sanitizeBoard({ scannedAt: "2026-11-02T12:00:00Z", rows: [], arbs: [] }).ended.length === 0, "no ended list reads as an empty one");
+  const many = Array.from({ length: 3005 }, () => endedArb);
+  const capped = sanitizeBoard({ scannedAt: "2026-11-02T12:00:00Z", rows: [], arbs: [], ended: many });
+  ok(capped.ended.length <= 3000 && capped.endedTruncated === true && JSON.stringify(capped.ended).length <= 1_500_000 + 5000, "ended is capped by count and bytes, and says so", String(capped.ended.length));
+}
+
 console.log(failed ? `\n${failed} FAILED` : "\nall passed");
 process.exit(failed ? 1 : 0);

@@ -143,13 +143,43 @@ nav.site .short { display: none; }
 </style>`;
 
 const PRE = `<script>
-// Tracker storage on the site, behind the small slice of the artifact
-// database API the app uses (collection("bets") with onSnapshot, and
-// doc(id).set/update/delete): the member's account when signed in
-// (remoteDb), this browser otherwise (localDb). siteBoot decides, once it
-// knows who is reading; the app waits on __siteDbReady.
+// The page's database on the site, behind the small slice of the artifact
+// database API the app uses (collection(name) with onSnapshot, and
+// doc(id).set/update/delete), for its two collections: "bets" (the Tracker)
+// and "prefs" (one doc, "board": books, stake and filters, board v49). The
+// member's account when signed in (remoteDb: /api/tracker and /api/prefs),
+// this browser otherwise (localDb: ms-tracker and ms-prefs). Any other name
+// is refused, never stored among the bets. siteBoot decides, once it knows
+// who is reading; the app waits on __siteDbReady.
 window.__siteDbReady = new Promise(r => { window.__siteDbResolve = r; });
+const noCollection = name => ({
+  onSnapshot(cb, err) { if (err) setTimeout(() => err(new Error("no collection " + name)), 0); return () => {}; },
+  doc: () => { const no = async () => { throw new Error("no collection " + name); }; return { set: no, update: no, delete: no }; },
+});
+function remotePrefs() {
+  let doc = null;
+  const subs = new Set();
+  const emit = () => { const snap = { docs: doc ? [{ id: "board", data: () => doc }] : [] }; subs.forEach(f => f(snap)); };
+  const call = async body => {
+    const r = await fetch("/api/prefs", body === undefined ? { cache: "no-store" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+    return j;
+  };
+  const put = async v => { const j = await call({ board: v }); doc = j.board || null; emit(); };
+  return {
+    onSnapshot(cb, err) { subs.add(cb); call().then(j => { doc = j.board || null; emit(); }).catch(e => err && err(e)); return () => subs.delete(cb); },
+    doc: id => {
+      if (id !== "board") return noCollection("prefs/" + id).doc();
+      return { set: v => put(v), update: p => put({ ...(doc || {}), ...p }), delete: () => put(null) };
+    },
+  };
+}
 function remoteDb() {
+  const bets = remoteBets(), prefs = remotePrefs();
+  return { collection: name => (name === "bets" ? bets : name === "prefs" ? prefs : noCollection(name)) };
+}
+function remoteBets() {
   let cache = {}, timer = null;
   const subs = new Set();
   const emit = () => { const snap = { docs: Object.entries(cache).map(([id, v]) => ({ id, data: () => v })) }; subs.forEach(f => f(snap)); };
@@ -164,7 +194,7 @@ function remoteDb() {
     if (!r.ok) { const e = new Error(j.error || "HTTP " + r.status); e.code = j.code; throw e; }
     return j;
   };
-  return { collection: () => ({
+  return {
     onSnapshot(cb, err) {
       subs.add(cb); load().catch(e => err && err(e));
       // Results land overnight; pick them up while the page stays open.
@@ -176,11 +206,15 @@ function remoteDb() {
       update: async p => { const j = await send({ op: "update", id, patch: p }); cache[id] = j.doc; emit(); },
       delete: async () => { await send({ op: "delete", id }); delete cache[id]; emit(); },
     }),
-  }) };
+  };
 }
 function localDb() {
-  const KEY = "ms-tracker";
-  localStorage.setItem(KEY + "-probe", "1"); localStorage.removeItem(KEY + "-probe");
+  const KEYS = { bets: "ms-tracker", prefs: "ms-prefs" };
+  localStorage.setItem("ms-tracker-probe", "1"); localStorage.removeItem("ms-tracker-probe");
+  const cols = {};
+  return { collection: name => (KEYS[name] ? (cols[name] ||= localCollection(KEYS[name])) : noCollection(name)) };
+}
+function localCollection(KEY) {
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
   const subs = new Set();
   const emit = () => { const all = read(); const snap = { docs: Object.entries(all).map(([id, v]) => ({ id, data: () => v })) }; subs.forEach(f => f(snap)); };
@@ -189,14 +223,14 @@ function localDb() {
     catch (e) { const err = new Error("storage full"); err.code = "quota_exceeded"; throw err; }
     emit();
   };
-  return { collection: () => ({
+  return {
     onSnapshot(cb) { subs.add(cb); setTimeout(emit, 0); return () => subs.delete(cb); },
     doc: id => ({
       set: async v => { const all = read(); all[id] = v; writeAll(all); },
       update: async p => { const all = read(); all[id] = { ...(all[id] || {}), ...p }; writeAll(all); },
       delete: async () => { const all = read(); delete all[id]; writeAll(all); },
     }),
-  }) };
+  };
 }
 </script>`;
 

@@ -612,13 +612,43 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle" hidden><div class="sheet-in" id="sheetin"></div></div>
 
 <script>
-// Tracker storage on the site, behind the small slice of the artifact
-// database API the app uses (collection("bets") with onSnapshot, and
-// doc(id).set/update/delete): the member's account when signed in
-// (remoteDb), this browser otherwise (localDb). siteBoot decides, once it
-// knows who is reading; the app waits on __siteDbReady.
+// The page's database on the site, behind the small slice of the artifact
+// database API the app uses (collection(name) with onSnapshot, and
+// doc(id).set/update/delete), for its two collections: "bets" (the Tracker)
+// and "prefs" (one doc, "board": books, stake and filters, board v49). The
+// member's account when signed in (remoteDb: /api/tracker and /api/prefs),
+// this browser otherwise (localDb: ms-tracker and ms-prefs). Any other name
+// is refused, never stored among the bets. siteBoot decides, once it knows
+// who is reading; the app waits on __siteDbReady.
 window.__siteDbReady = new Promise(r => { window.__siteDbResolve = r; });
+const noCollection = name => ({
+  onSnapshot(cb, err) { if (err) setTimeout(() => err(new Error("no collection " + name)), 0); return () => {}; },
+  doc: () => { const no = async () => { throw new Error("no collection " + name); }; return { set: no, update: no, delete: no }; },
+});
+function remotePrefs() {
+  let doc = null;
+  const subs = new Set();
+  const emit = () => { const snap = { docs: doc ? [{ id: "board", data: () => doc }] : [] }; subs.forEach(f => f(snap)); };
+  const call = async body => {
+    const r = await fetch("/api/prefs", body === undefined ? { cache: "no-store" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+    return j;
+  };
+  const put = async v => { const j = await call({ board: v }); doc = j.board || null; emit(); };
+  return {
+    onSnapshot(cb, err) { subs.add(cb); call().then(j => { doc = j.board || null; emit(); }).catch(e => err && err(e)); return () => subs.delete(cb); },
+    doc: id => {
+      if (id !== "board") return noCollection("prefs/" + id).doc();
+      return { set: v => put(v), update: p => put({ ...(doc || {}), ...p }), delete: () => put(null) };
+    },
+  };
+}
 function remoteDb() {
+  const bets = remoteBets(), prefs = remotePrefs();
+  return { collection: name => (name === "bets" ? bets : name === "prefs" ? prefs : noCollection(name)) };
+}
+function remoteBets() {
   let cache = {}, timer = null;
   const subs = new Set();
   const emit = () => { const snap = { docs: Object.entries(cache).map(([id, v]) => ({ id, data: () => v })) }; subs.forEach(f => f(snap)); };
@@ -633,7 +663,7 @@ function remoteDb() {
     if (!r.ok) { const e = new Error(j.error || "HTTP " + r.status); e.code = j.code; throw e; }
     return j;
   };
-  return { collection: () => ({
+  return {
     onSnapshot(cb, err) {
       subs.add(cb); load().catch(e => err && err(e));
       // Results land overnight; pick them up while the page stays open.
@@ -645,11 +675,15 @@ function remoteDb() {
       update: async p => { const j = await send({ op: "update", id, patch: p }); cache[id] = j.doc; emit(); },
       delete: async () => { await send({ op: "delete", id }); delete cache[id]; emit(); },
     }),
-  }) };
+  };
 }
 function localDb() {
-  const KEY = "ms-tracker";
-  localStorage.setItem(KEY + "-probe", "1"); localStorage.removeItem(KEY + "-probe");
+  const KEYS = { bets: "ms-tracker", prefs: "ms-prefs" };
+  localStorage.setItem("ms-tracker-probe", "1"); localStorage.removeItem("ms-tracker-probe");
+  const cols = {};
+  return { collection: name => (KEYS[name] ? (cols[name] ||= localCollection(KEYS[name])) : noCollection(name)) };
+}
+function localCollection(KEY) {
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
   const subs = new Set();
   const emit = () => { const all = read(); const snap = { docs: Object.entries(all).map(([id, v]) => ({ id, data: () => v })) }; subs.forEach(f => f(snap)); };
@@ -658,14 +692,14 @@ function localDb() {
     catch (e) { const err = new Error("storage full"); err.code = "quota_exceeded"; throw err; }
     emit();
   };
-  return { collection: () => ({
+  return {
     onSnapshot(cb) { subs.add(cb); setTimeout(emit, 0); return () => subs.delete(cb); },
     doc: id => ({
       set: async v => { const all = read(); all[id] = v; writeAll(all); },
       update: async p => { const all = read(); all[id] = { ...(all[id] || {}), ...p }; writeAll(all); },
       delete: async () => { const all = read(); delete all[id]; writeAll(all); },
     }),
-  }) };
+  };
 }
 </script>
 <script>
@@ -809,25 +843,47 @@ function legRow(l, stakeHtml, subParts, linkable = true) {
 let ALLV = [];
 const st = { off: new Set(), toff: new Set(), pair: [], view: "arbs", sport: "", evv: "", tkind: "", pbook: "", shownA: 40, shownE: 40, shownP: 40, round: 1, db: null, dbState: "wait", bets: new Map(), busy: new Set() };
 const SETTINGS = ["amode", "emode", "bank", "frac", "flat", "total", "tmax", "awin", "ewin", "pwin", "ptype", "pamt", "pboost", "pref", "pmin", "pmax"];
-try {
-  const s = JSON.parse(localStorage.getItem("evboard2") || "{}");
+// Remembered per viewer: in the browser (localStorage) and, where the page has
+// a database, in its "prefs" collection too (one doc, "board"), so a host whose
+// browser storage does not last, or a member on another device, gets the same
+// books, stake and filters. Each copy carries `at`; the newer one wins.
+const PREFK = "evboard2";
+let prefsAt = 0;
+function applyPrefs(s, first) {
   if (Array.isArray(s.off)) st.off = new Set(s.off);
   if (Array.isArray(s.toff)) st.toff = new Set(s.toff);
   if (Array.isArray(s.pair)) st.pair = s.pair.filter(v => typeof v === "string").slice(-2);
   else if (Array.isArray(s.books)) st.off = new Set((s.knownBooks || []).filter(b => !s.books.includes(b)));   // older saves listed the books that were on
-  if (s.state) $("state").value = s.state;
-  if (["ev", "arbs", "promo", "track", "learn", "set"].includes(s.view)) st.view = s.view;
+  if (typeof s.state === "string") $("state").value = s.state;
+  if (first && ["ev", "arbs", "promo", "track", "learn", "set"].includes(s.view)) st.view = s.view;
   if (typeof s.pbook === "string") st.pbook = s.pbook;
   if ([0, 1, 5].includes(s.round)) st.round = s.round;
   if (typeof s.sport === "string") st.sport = s.sport;
   if (typeof s.evv === "string") st.evv = s.evv;
   for (const k of SETTINGS) if (s[k] != null) $(k).value = s[k];
-} catch {}
-const save = () => { try { localStorage.setItem("evboard2", JSON.stringify({ off: [...st.off], toff: [...st.toff], pair: st.pair, state: $("state").value, view: st.view, round: st.round, sport: st.sport, evv: st.evv, pbook: st.pbook,
-  ...Object.fromEntries(SETTINGS.map(k => [k, k in applied ? applied[k] : $(k).value])) })); } catch {} };
+  prefsAt = Number(s.at) || 0;
+}
+try { applyPrefs(JSON.parse(localStorage.getItem(PREFK) || "{}"), true); } catch {}
+let prefsDbT = null, prefsBody = "", prefsDbBody = "";
+// The settings to remember, without `at`; the open tab (view) is kept in the browser only.
+const prefsNow = () => ({ off: [...st.off], toff: [...st.toff], pair: st.pair, state: $("state").value, round: st.round, sport: st.sport, evv: st.evv, pbook: st.pbook,
+  ...Object.fromEntries(SETTINGS.map(k => [k, k in applied ? applied[k] : $(k).value])) });
+function prefsToDb(o) {
+  if (!st.db) return;
+  clearTimeout(prefsDbT);   // the database gets them once typing stops
+  prefsDbT = setTimeout(() => { prefsDbBody = JSON.stringify({ ...o, at: 0 }); try { Promise.resolve(st.db.collection("prefs").doc("board").set(o)).catch(() => {}); } catch {} }, 1500);
+}
+const save = () => {
+  const o = prefsNow(), body = JSON.stringify(o);
+  if (body !== prefsBody) { prefsBody = body; prefsAt = Date.now(); }
+  o.at = prefsAt;
+  try { localStorage.setItem(PREFK, JSON.stringify({ ...o, view: st.view })); } catch {}
+  if (JSON.stringify({ ...o, at: 0 }) !== prefsDbBody) prefsToDb(o);
+};
 const SETK = ["amode", "emode", "bank", "frac", "flat", "tmax"];
 const dr = { round: st.round, off: new Set(st.off) };
 let applied = Object.fromEntries(SETK.map(k => [k, $(k).value]));
+prefsBody = JSON.stringify(prefsNow());   // what was loaded is not a change: it keeps its own `at`
 const onBook = v => !st.off.has(v);
 // Bet types, one setting for both views (st.toff: the types turned OFF). A
 // market is one type (moneyline, spread, total, team total, or a prop group)
@@ -1535,6 +1591,18 @@ $("v-track").addEventListener("change", e => {
   try { db = await window.__siteDbReady; } catch {}
   if (!db) { st.dbState = "off"; renderTrack(); return; }
   st.db = db;
+  try {
+    db.collection("prefs").onSnapshot(snap => {
+      const d = snap.docs.find(x => x.id === "board")?.data();
+      if (d) prefsDbBody = JSON.stringify({ ...d, at: 0 });
+      if (!d || !(Number(d.at) > prefsAt)) { if (prefsAt && (!d || Number(d.at) < prefsAt)) save(); return; }   // ours is newer: send it
+      if (st.view === "set" && setDirty()) return;   // never under a Settings draft
+      applyPrefs(d, false); prefsBody = JSON.stringify(prefsNow());
+      try { localStorage.setItem(PREFK, JSON.stringify({ ...d, view: st.view })); } catch {}
+      dr.round = st.round; dr.off = new Set(st.off); applied = Object.fromEntries(SETK.map(k => [k, $(k).value]));
+      syncRound(); syncBooks(); syncTypes(); syncSlider(); labels(); stateHint(); syncApply(); renderStrip(); renderArbs(); render();
+    }, () => {});
+  } catch {}
   db.collection("bets").onSnapshot(snap => {
     st.bets = new Map(snap.docs.map(x => [x.id, x.data()])); st.dbState = "on";
     render(); renderArbs(); renderTrack(); if (SH) updateSheet(); if (PS) updatePromo();
