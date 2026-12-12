@@ -799,9 +799,12 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const pct = (x, d = 1) => `${x >= 0 ? "+" : "−"}${Math.abs(100 * x).toFixed(d)}%`;
 const am = a => a > 0 ? `+${a}` : `${a}`.replace("-", "−");
 // Prediction markets (user, 2026-12-12): Kalshi and Polymarket US show a price as cents a contract, which reads as a
-// percentage; shown beside the American odds so a maker order can be placed at a price the app understands. From the
+// percentage; shown beside the American odds so a maker order can be placed at a price the app understands (Novig too;
+// ProphetX, whose app shows the percentage). From the
 // gross price (fee not in): whole cents when the price is within a quarter cent of one, else to a tenth.
-const PMV = new Set(["kalshi", "polymarket", "novig"]);   // venues whose apps show a price as a percentage
+const PMV = new Set(["kalshi", "polymarket", "novig", "prophetx"]);   // venues whose price is also shown as a percentage
+const CONTRACTS = new Set(["kalshi", "polymarket", "novig"]);   // venues that sell contracts at cents; ProphetX's app shows the percentage alone
+const pmLine = (v, c) => c == null ? "" : CONTRACTS.has(v) ? `${c}¢ a contract (${c}%) in the ${VNAME[v] || v} app` : `${c}% in the ${VNAME[v] || v} app`;
 const pmCents = dec => { if (!(dec > 1)) return null; const c = 100 / dec, r = Math.round(c); return Math.abs(c - r) < 0.25 ? r : Math.round(c * 10) / 10; };
 const pmText = (v, dec) => { const c = PMV.has(v) ? pmCents(dec) : null; return c == null ? "" : `${c}%`; };
 const money = x => { const r = Math.round(x * 100) / 100; return "$" + (r >= 1000 ? Math.round(r).toLocaleString() : Number.isInteger(r) ? String(r) : r.toFixed(2)); };
@@ -1103,7 +1106,7 @@ function updateSheet() {
   for (const e of $("sheet").querySelectorAll("[data-sam]")) e.classList.toggle("moved", SH.am[Number(e.dataset.sam)] !== a.legs[Number(e.dataset.sam)].am);
   for (const e of $("sheet").querySelectorAll("[data-lock]")) e.setAttribute("aria-pressed", String(SH.lock[Number(e.dataset.lock)]));
   for (const e of $("sheet").querySelectorAll("[data-pmp]")) { const i = Number(e.dataset.pmp), c = pmCents(am2d(SH.am[i]));
-    e.textContent = c == null ? "" : `${c}¢ a contract (${c}%) in the ${VNAME[a.legs[i].venue] || a.legs[i].venue} app`; }
+    e.textContent = pmLine(a.legs[i].venue, c); }
   for (const e of $("sheet").querySelectorAll("[data-avail]")) { const i = Number(e.dataset.avail), z = exSize(a, i), over = SH.st[i] > z + 0.005;
     e.textContent = over ? `Only ${money(z)} available at this price: lower the stake` : `${money(z)} available at this price`; e.classList.toggle("over", over); }
   $("shtrk").innerHTML = sheetTrk(SH.id, "arb"); $("shgone").hidden = !SH.gone; if (SH.gone) $("shgone").textContent = goneText();
@@ -1431,7 +1434,7 @@ function updatePromo(r = psCalc()) {
   for (const el of $("sheet").querySelectorAll("[data-pst]")) if (el !== document.activeElement) el.value = el.dataset.pst === "1" ? PS.H : PS.S;
   for (const el of $("sheet").querySelectorAll("[data-pam]")) { const i = Number(el.dataset.pam); el.classList.toggle("moved", PS.am[i] !== (i ? psHedge().am : PS.c.x.am)); }
   for (const el of $("sheet").querySelectorAll("[data-ppm]")) { const c = pmCents(am2d(PS.am[Number(el.dataset.ppm)]));
-    el.textContent = c == null ? "" : `${c}¢ a contract (${c}%) in the ${VNAME[el.dataset.v] || el.dataset.v} app`; }
+    el.textContent = pmLine(el.dataset.v, c); }
   $("pstrk").innerHTML = sheetTrk(PS.id, "promo");
 }
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-promo]"); if (b) openPromo(b.dataset.promo); });

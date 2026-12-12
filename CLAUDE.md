@@ -483,6 +483,10 @@ minutes as `{ scannedAt, rows, arbs }`.
     Novig leg with it (`NOVIG_FEE_BEFORE`, Arb days workflow), which can
     understate an old arb and never overstates one. Say so as "Novig legs
     re-priced with its current pregame fee".
+  - **ProphetX shows a percentage too (board v55, 2026-12-12)**: under the
+    American odds on +EV cards, Tracker tiles and the sheets, like Kalshi,
+    Polymarket US and Novig; its sheet line reads "71.4% in the ProphetX app"
+    (no "¢ a contract": it shows the percentage alone). Template only.
   - **Fanatics prices are checked against the market (scanner, 2026-12-12
     ~20:30 UTC)**: Owls' raw Fanatics feed sometimes stopped updating after
     a line move, so the board showed prices the app no longer offered. The
