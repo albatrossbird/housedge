@@ -5,6 +5,10 @@
 //   STAKES="100,250,500" DAYS=14 PRICE=39 node scripts/arb-days.mjs
 // EXCLUDE_VENUE=fanatics leaves out every episode with a leg at that venue
 // (the scanner found stale Fanatics prices before 2026-12-12 ~20:30 UTC).
+// NOVIG_FEE_BEFORE=<ISO time> re-prices episodes first seen before then with
+// Novig's pregame taker fee (0.03 x P x (1 - P) a contract, counted by the
+// scanner from board v53, 2026-12-12): the Novig leg's price is raised by the
+// fee and the return recomputed with the other leg held where it was.
 import { arbDays, peakCapital } from "../lib/arbLog.js";
 import { pageAll } from "../lib/restPage.js";
 import { db } from "../lib/serviceDb.js";
@@ -13,13 +17,25 @@ const stakes = (process.env.STAKES || "100,250,500").split(",").map(Number).filt
 const days = Number(process.env.DAYS || 14), price = Number(process.env.PRICE || 39);
 const since = new Date(Date.now() - days * 86400000).toISOString();
 const eps = await pageAll(q => db(`/${q}`), "arb_episodes",
-  "id,first_seen,last_seen,scans,commence,ret_first,ret_last,ret_max,max_stake,venues",
+  "id,first_seen,last_seen,scans,commence,ret_first,ret_last,ret_max,max_stake,venues,legs",
   `first_seen=gte.${encodeURIComponent(since)}`);
 const excl = (process.env.EXCLUDE_VENUE || "").trim();
 if (excl) {
   const n = eps.length;
   for (let i = eps.length - 1; i >= 0; i--) if ((eps[i].venues || []).includes(excl)) eps.splice(i, 1);
   console.log(`Left out ${n - eps.length} episodes with a ${excl} leg.`);
+}
+const feeBefore = Date.parse(process.env.NOVIG_FEE_BEFORE || "");
+if (Number.isFinite(feeBefore)) {
+  let n = 0;
+  for (const e of eps) {
+    const leg = (e.legs || []).find(l => l.venue === "novig");
+    if (!leg || !(Date.parse(e.first_seen) < feeBefore) || !Number.isFinite(Number(leg.am)) || !Number(leg.am)) continue;
+    const am = Number(leg.am), a = am > 0 ? 1 + am / 100 : 1 + 100 / -am, P = 1 / a, a2 = 1 / (P + 0.03 * P * (1 - P));
+    const adj = r => { if (r == null) return r; const ib = 1 / (1 + Number(r)) - 1 / a; return ib > 0 ? 1 / (1 / a2 + ib) - 1 : r; };
+    e.ret_first = adj(e.ret_first); e.ret_last = adj(e.ret_last); e.ret_max = adj(e.ret_max); n++;
+  }
+  console.log(`Re-priced ${n} episodes with a Novig leg for Novig's pregame fee.`);
 }
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(Date.now());
 console.log(`${eps.length} episodes since ${since}. Today (${today} ET) is partial; the summary leaves it and the first, partial day out.`);
