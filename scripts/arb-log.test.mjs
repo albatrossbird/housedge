@@ -90,6 +90,12 @@ ok(r.body.continued === 1 && store.episodes.length === 1 && r.body.gapMin === 31
 const before = store.episodes.length;
 r = await recordScan({ env, fetchBoardImpl: boardAt(38, [arb(), { ...arb(), ret: 0.12, legs: [{ venue: "bet365", side: "Over" }, { venue: "novig", side: "Under" }], point: 9.5 }]) });
 ok(r.body.suspectSkipped === 1 && r.body.arbs === 1 && store.episodes.length === before, "an arb over 10% is not logged, and is counted as skipped", JSON.stringify(r.body));
+{
+  const n = store.episodes.length;
+  const withEnded = async () => ({ board: { scannedAt: at(40), rows: [], arbs: [arb()], ended: [{ ...arb(), event: "gone-game", ret: -0.01, ended: true }], truncated: false } });
+  r = await recordScan({ env, fetchBoardImpl: withEnded });
+  ok(r.body.arbs === 1 && store.episodes.length === n && !store.episodes.some(e => /gone-game/.test(JSON.stringify(e))), "ended entries are never logged or counted", JSON.stringify(r.body));
+}
 r = await recordScan({ env, fetchBoardImpl: async () => ({ status: 502, error: "scanner answered 401" }) });
 ok(r.status === 502 && /401/.test(r.body.error), "scanner unreadable: 502 with the reason");
 

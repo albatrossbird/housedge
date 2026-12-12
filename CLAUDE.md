@@ -416,6 +416,22 @@ minutes as `{ scannedAt, rows, arbs }`.
     (2026-12-12) the arb and promo sheets track with a full-width button and
     then show what the SAVED stakes lock in (`sheetTrk`, reading `st.bets`,
     which the site fills from either store); Untrack deletes through it.
+  - **Board settings follow the member (board v49, 2026-12-12)**: the app
+    writes `collection("prefs").doc("board")` (books off, stake, filters,
+    ~600 bytes, `at` = newer wins) beside its own localStorage (`evboard2`).
+    The build's db stand-in ROUTES BY COLLECTION NAME (`bets`, `prefs`; any
+    other name is refused): signed in, `/api/prefs` (GET, POST `{ board }`)
+    into `profiles.board_prefs` (migration `0039`) through the
+    `lib/boardPrefs.js` whitelist, an older `at` never overwriting a newer
+    one; signed out, `ms-prefs` in the browser. Not in the Auth metadata:
+    that rides in the sign-in cookie. Before v49 the stand-in ignored the
+    name, so a "prefs" write would have landed among the tracked bets.
+  - **`ended` (scanner, 2026-12-12)**: arbs from the last hour that are no
+    longer arbs, re-priced at the same two venues; legs may be `gone`. The
+    whitelist passes them as `ended` (capped at 3,000 and 1.5MB,
+    `endedTruncated`), only to readers with arbs; the page uses them to
+    update an open arb sheet. NEVER counted: not in arb counts, the arb log,
+    the landing or the locked counts.
   - **The bar must wrap wherever the site nav takes its own row** (under
     640px). The app wraps only under 420px, so a 430px phone scrolled
     sideways to 632px until the build's CSS wrapped it too (2026-12-06).

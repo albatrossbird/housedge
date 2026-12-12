@@ -37,9 +37,9 @@ export default function Privacy() {
       </ul>
       <p style={p}>
         On the sports page, your settings (such as your state, so that sportsbook links open your state's site) and any
-        bets you track are saved in your browser's storage on your device. When you are signed in, your state and your
-        tracked bets are also saved with your account, so they follow you to any device; your other settings stay in
-        the browser.
+        bets you track are saved in your browser's storage on your device. When you are signed in, your settings
+        (your state, the books you turn off, your stake and your filters) and your tracked bets are also saved with
+        your account, so they follow you to any device.
       </p>
       <p style={p}>
         When you pay, you do so on Stripe's checkout page, which sets its own cookies to process the payment and prevent

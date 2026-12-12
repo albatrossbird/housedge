@@ -74,8 +74,13 @@ globalThis.fetch = async (url, opts = {}) => {
     if (opts.headers?.apikey !== "service-key") return J(401, { message: "no key" });
     const table = u.pathname.slice(9), q = qp(u);
     const rows = table === "profiles" ? S.profiles : S.affiliates;
+    if (S.no0039 && table === "profiles" && /board_prefs/.test(u.search + (opts.body || ""))) return J(400, { code: "42703", message: "column profiles.board_prefs does not exist" });
     if ((opts.method || "GET") === "GET") {
       return J(200, rows.filter(r => Object.entries(q).every(([k, v]) => k === "select" || (v.startsWith("eq.") ? String(r[k]) === v.slice(3) : v === "is.true" ? r[k] === true : true))));
+    }
+    if (opts.method === "PATCH" && table === "profiles") {
+      const hit = rows.filter(r => Object.entries(q).every(([k, v]) => String(r[k]) === v.slice(3)));
+      for (const r of hit) Object.assign(r, body); S.patches = (S.patches || 0) + 1; return new Response(null, { status: 204 });
     }
     if (opts.method === "POST" && table === "profiles") {
       if (S.insertRace) { S.profiles.push({ ...body[0], plan: "free", referred_by: "RACER" }); return J(201, []); }
@@ -131,6 +136,11 @@ const small = limitBoard({ ...B, arbs: [...B.arbs, { sport: "nfl", ret: 0.003, l
 ok(small.arbs.length === 1 && small.arbs[0].ret === 0.003 && small.locked.arb.count === 4 && small.locked.arb.cap === FREE_ARB_CAP, "free: arbs under the arb cap in full; at the cap, above it, or with no return, counted only");
 const pro = limitBoard(B, { ev: true, arb: true });
 ok(pro.rows.length === 4 && pro.arbs.length === 2 && pro.locked === null, "Sports Pro: the whole board");
+{
+  const E = { ...B, ended: [{ sport: "nfl", ret: -0.01, ended: true, legs: [{ link: "https://ended" }] }] };
+  ok(limitBoard(E).ended.length === 0 && !/https:\/\/ended/.test(JSON.stringify(limitBoard(E))) && limitBoard(E, { ev: true, arb: false }).ended.length === 0, "ended arbs: none for a reader without arbs");
+  ok(limitBoard(E, { ev: true, arb: true }).ended.length === 1 && limitBoard(E).locked.arb.count === 2, "ended arbs: all for Pro, and never in a locked count");
+}
 
 // ---- profiles and referrals ----------------------------------------------
 ok(normalizeCode(" creator ") === "CREATOR" && normalizeCode("a b") === null && normalizeCode("ab") === null && normalizeCode(null) === null, "codes are trimmed, capitalised and checked");
@@ -289,6 +299,35 @@ res = await run(prefs, { method: "POST", body: { state: "" }, cookies: { ms_at: 
 ok(res.statusCode === 200 && !("board_state" in S.users.u1.user_metadata) && S.users.u1.user_metadata.ref === "CREATOR", "prefs: an empty state clears it and keeps the rest");
 res = await run(prefs, { method: "POST", body: { state: "ny" }, cookies: { ms_at: "DEAD", ms_rt: "RT1" }, origin: "https://marketslap.com" });
 ok(res.statusCode === 200 && S.users.u1.user_metadata.board_state === "ny", "prefs: works on a refreshed session too, as the user");
+
+// /api/prefs board settings (board v49, 2026-12-12): profiles.board_prefs, 0039
+{
+  const at1 = { ms_at: "AT1" }, o = "https://marketslap.com";
+  const board = { off: ["kalshi", 7, "bet365"], toff: ["prop"], pair: ["a", "b", "c"], round: 5, state: "va", total: "250", awin: "24", at: 1000, view: "arbs", evil: "x".repeat(10) };
+  res = await run(prefs, { method: "GET", cookies: at1 });
+  ok(res.statusCode === 200 && res.body.board === null, "board prefs: none saved reads as null");
+  res = await run(prefs, { method: "POST", body: { board }, cookies: at1, origin: o });
+  const saved = S.profiles.find(p => p.id === "u1")?.board_prefs;
+  ok(res.statusCode === 200 && saved && saved.off.join() === "kalshi,bet365" && saved.pair.join() === "b,c" && saved.round === 5 && saved.total === "250" && saved.at === 1000, "board prefs: saved through the whitelist (strings only, last two pair, round)", JSON.stringify(saved));
+  ok(!("view" in saved) && !("evil" in saved), "board prefs: fields the board does not name are dropped");
+  res = await run(prefs, { method: "GET", cookies: at1 });
+  ok(res.body.board?.total === "250" && res.headers["cache-control"] === "private, no-store", "board prefs: read back as the member, never cached");
+  const n = S.patches;
+  res = await run(prefs, { method: "POST", body: { board: { ...board, total: "5", at: 500 } }, cookies: at1, origin: o });
+  ok(res.body.kept === true && res.body.board.total === "250" && S.patches === n, "board prefs: an older copy never overwrites a newer one");
+  ok((await run(prefs, { method: "POST", body: { board: { total: "x".repeat(70), off: Array(300).fill("y".repeat(64)) } }, cookies: at1, origin: o })).statusCode === 400, "board prefs: over 4KB is refused");
+  ok((await run(prefs, { method: "POST", body: { board: "nope" }, cookies: at1, origin: o })).statusCode === 400 && S.patches === n, "board prefs: a non-object is refused and nothing is written");
+  ok((await run(prefs, { method: "GET" })).statusCode === 401 && (await run(prefs, { method: "POST", body: { board }, origin: o })).statusCode === 401, "board prefs: signed out is 401 (the board keeps them in the browser)");
+  ok((await run(prefs, { method: "POST", body: { board }, cookies: at1, origin: "https://evil.example" })).statusCode === 403 && S.patches === n, "board prefs: a cross-site POST is refused");
+  S.no0039 = true;
+  res = await run(prefs, { method: "GET", cookies: at1 });
+  ok(res.statusCode === 503 && res.body.needsMigration === "0039", "board prefs: before migration 0039, a clear 503", JSON.stringify(res.body));
+  S.no0039 = false;
+  res = await run(prefs, { method: "POST", body: { board: null }, cookies: at1, origin: o });
+  ok(res.statusCode === 200 && S.profiles.find(p => p.id === "u1").board_prefs === null, "board prefs: null clears them");
+  res = await run(prefs, { method: "POST", body: { state: "nj" }, cookies: at1, origin: o });
+  ok(res.statusCode === 200 && S.users.u1.user_metadata.board_state === "nj", "the state path is unchanged");
+}
 
 console.log(failed ? `\n${failed} FAILED` : "\nall passed");
 process.exit(failed ? 1 : 0);
