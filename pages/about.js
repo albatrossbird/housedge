@@ -3,8 +3,9 @@
 // profit", propLimit is never passed (lowLimit, a yes/no, is),
 // and a flat 21+ age (2026-12-09: 21 is the age at most sportsbooks and the
 // age the ad platforms are targeted at).
-// Arbs and +EV sit side by side as equals, and Prediction markets has the
-// same shape (two cards), so the two parts of the site read as one.
+// Arbs, +EV, and the promo converter (Pro, board v46, 2026-12-10) sit side by
+// side as equals, and Prediction markets has the same shape (cards), so the
+// two parts of the site read as one.
 import LegalPage, { h2, p, li } from "../components/LegalPage.js";
 import { T, card } from "../components/AccountShell.js";
 import { LEGAL, HELP } from "../lib/legal.js";
@@ -26,7 +27,7 @@ function Kind({ title, children, points }) {
 
 export default function About() {
   return (
-    <LegalPage title="About MarketSlap" active="about" effective={false} metaTitle="About MarketSlap: sports arbitrage and +EV prices after fees" description="What MarketSlap shows: sports arbitrage and +EV prices across the sportsbooks and exchanges, after fees.">
+    <LegalPage title="About MarketSlap" active="about" effective={false} metaTitle="About MarketSlap: sports arbitrage, +EV prices, and a promo converter, after fees" description="What MarketSlap shows: sports arbitrage, +EV prices, and a promo converter across the sportsbooks and exchanges, after fees.">
       <p style={{ ...p, fontSize: 16.5, lineHeight: 1.6 }}>
         MarketSlap compares the same market across venues, with each venue's fees taken off. It has two parts: <b>Sports</b>, across the sportsbooks and sports exchanges, and <b>Prediction
         markets</b>, across Kalshi and Polymarket.
@@ -36,7 +37,7 @@ export default function About() {
       <p style={p}>
         Prices from the big US sportsbooks and the sports exchanges (Kalshi, Polymarket US, Novig, and ProphetX), rescanned
         every 3 minutes. It shows two kinds of bets, each with its stake worked out for you and a link that opens it at the
-        venue.
+        venue, and a promo converter that turns sportsbook promos into cash.
       </p>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 12, margin: "14px 0 8px", alignItems: "start" }}>
@@ -66,6 +67,20 @@ export default function About() {
           outcome from the sportsbooks' prices with their built-in margin (the vig) removed. A bet is +EV when it pays more
           than that fair chance says it should. EV% is what you would expect to make per dollar staked over many bets like it,
           after fees.
+        </Kind>
+        <Kind
+          title="Promo converter"
+          points={[
+            ["Part of Pro.", "Free accounts see how many promo lines there are right now and the best conversion on offer."],
+            ["Bonus bets keep more at longer odds.", "A bonus bet's stake is not paid back, so what you keep rises with the odds. The converter shows the share you keep on each line."],
+            ["Check the promo's terms.", "Minimum odds, eligible markets, and expiry differ by book. Set the odds filter to match before you pick a line."],
+            ["Running now", "lists the public promos at DraftKings and Bally Bet. Your own bonus bets, no-sweats, and boost tokens are in your account at each book."],
+            ["Track it.", "A tracked promo is graded like an arb: a losing bonus bet costs nothing, and a losing no-sweat costs the stake less what the refund is worth."],
+          ]}
+        >
+          Turns a sportsbook promo into cash. You place the promo bet at your book and hedge the other side at an exchange or
+          another book, so you keep about the same amount whichever side wins. It works out both stakes for bonus bets,
+          no-sweats, profit boosts, and cash bets with a playthrough, after fees, with a link to each side.
         </Kind>
       </div>
 
