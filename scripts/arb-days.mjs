@@ -35,7 +35,11 @@ if (Number.isFinite(feeBefore)) {
     const adj = r => { if (r == null) return r; const ib = 1 / (1 + Number(r)) - 1 / a; return ib > 0 ? 1 / (1 / a2 + ib) - 1 : r; };
     e.ret_first = adj(e.ret_first); e.ret_last = adj(e.ret_last); e.ret_max = adj(e.ret_max); n++;
   }
-  console.log(`Re-priced ${n} episodes with a Novig leg for Novig's pregame fee.`);
+  // An arb the fee turns into a loss would never have been listed: drop it,
+  // so the first 10 of a morning are the first 10 the board would have shown.
+  const before = eps.length;
+  for (let i = eps.length - 1; i >= 0; i--) if (!(Number(eps[i].ret_first) > 0)) eps.splice(i, 1);
+  console.log(`Re-priced ${n} episodes with a Novig leg for Novig's pregame fee; ${before - eps.length} no longer arbs, left out.`);
 }
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(Date.now());
 console.log(`${eps.length} episodes since ${since}. Today (${today} ET) is partial; the summary leaves it and the first, partial day out.`);
