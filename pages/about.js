@@ -1,6 +1,7 @@
 // About MarketSlap. Built on the scanner session's description of the board
 // (2026-12-04), with what the site does not do taken out: no "lock in a
-// profit", propLimit is never passed (lowLimit, a yes/no, is),
+// profit" for arbs (the promo converter's "converted correctly, you profit
+// whichever side wins" is the owner's line, 2026-12-12), propLimit is never passed (lowLimit, a yes/no, is),
 // and a flat 21+ age (2026-12-09: 21 is the age at most sportsbooks and the
 // age the ad platforms are targeted at).
 // Arbs, +EV, and the promo converter (Pro, board v46, 2026-12-10) sit side by
@@ -78,10 +79,9 @@ export default function About() {
             ["Track it.", "A tracked promo is graded like an arb: a losing bonus bet costs nothing, and a losing no-sweat costs the stake less what the refund is worth."],
           ]}
         >
-          Turns a sportsbook promo into cash. You place the promo bet at your book and hedge the other side at an exchange or
-          another book. Placed at the prices shown, a bonus bet profits whichever side wins; no-sweats and profit boosts keep
-          most of their value, and a cash bet's playthrough usually costs a little. It works out both stakes, after fees,
-          with a link to each side.
+          Turns a sportsbook promo into profit. You place the promo bet at your book and hedge the other side at an exchange
+          or another book, so that, converted correctly, you profit whichever side wins. It works out both stakes for bonus
+          bets, no-sweats, profit boosts, and cash bets with a playthrough, after fees, with a link to each side.
         </Kind>
       </div>
 
