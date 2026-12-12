@@ -469,6 +469,18 @@ minutes as `{ scannedAt, rows, arbs }`.
     reads must never send it. **The scanner no longer reads it** (it no
     longer slows down when nobody is looking) but asked us to keep sending
     it: a capped odds plan would bring the slowdown back.
+  - **Fanatics prices are checked against the market (scanner, 2026-12-12
+    ~20:30 UTC)**: Owls' raw Fanatics feed sometimes stopped updating after
+    a line move, so the board showed prices the app no longer offered. The
+    scanner now keeps a Fanatics price only if 2+ other US books (Pinnacle
+    counted, exchanges not) quote the same side and line and it is no more
+    than 2 points of implied probability better than their median. Fanatics
+    arbs went 45 -> 8 on the scan measured. **Arb-log episodes with a
+    Fanatics leg from before then are suspect**: past-results figures are
+    run with `exclude_venue=fanatics` (Arb days workflow), which took the
+    ad's median morning at $500 per arb from $42 to $28.58, so the ad
+    quotes $1,000 per arb ($49, Dec 5-11). Fanatics `ageS` will later read
+    the price's real age, so it may look older; the field is unchanged.
   - **The arb log's 12-minute gap is safe for Polymarket US arbs** (scanner,
     2026-12-07): a real .us arb drops out of data.json for at most about
     one scan while its book is re-checked, and comes back with the same
