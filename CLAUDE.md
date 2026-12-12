@@ -412,7 +412,10 @@ minutes as `{ scannedAt, rows, arbs }`.
     `/api/me` reports `features.trackerResults` so the Learn text only
     promises automatic results once they exist. A voided Novig leg is left
     for the member (Novig settles a void at fair value), and a line still
-    ungraded 7 days on says so. `scripts/tracker.test.mjs`.
+    ungraded 7 days on says so. `scripts/tracker.test.mjs`. Since board v48
+    (2026-12-12) the arb and promo sheets track with a full-width button and
+    then show what the SAVED stakes lock in (`sheetTrk`, reading `st.bets`,
+    which the site fills from either store); Untrack deletes through it.
   - **The bar must wrap wherever the site nav takes its own row** (under
     640px). The app wraps only under 420px, so a 430px phone scrolled
     sideways to 632px until the build's CSS wrapped it too (2026-12-06).
