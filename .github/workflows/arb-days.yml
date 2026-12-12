@@ -15,6 +15,10 @@ on:
         description: "How far back"
         default: "14"
         required: false
+      exclude_venue:
+        description: "Leave out episodes with a leg at this venue (e.g. fanatics)"
+        default: ""
+        required: false
 
 jobs:
   report:
@@ -30,4 +34,5 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           STAKES: ${{ github.event.inputs.stakes || '100,250,500' }}
           DAYS: ${{ github.event.inputs.days || '14' }}
+          EXCLUDE_VENUE: ${{ github.event.inputs.exclude_venue || '' }}
         run: node scripts/arb-days.mjs

@@ -3,6 +3,8 @@
 // conservative). Read-only, service role (0036 is closed to anon). Prints
 // aggregate figures only: no game, line, price or link.
 //   STAKES="100,250,500" DAYS=14 PRICE=39 node scripts/arb-days.mjs
+// EXCLUDE_VENUE=fanatics leaves out every episode with a leg at that venue
+// (the scanner found stale Fanatics prices before 2026-12-12 ~20:30 UTC).
 import { arbDays, peakCapital } from "../lib/arbLog.js";
 import { pageAll } from "../lib/restPage.js";
 import { db } from "../lib/serviceDb.js";
@@ -11,8 +13,14 @@ const stakes = (process.env.STAKES || "100,250,500").split(",").map(Number).filt
 const days = Number(process.env.DAYS || 14), price = Number(process.env.PRICE || 39);
 const since = new Date(Date.now() - days * 86400000).toISOString();
 const eps = await pageAll(q => db(`/${q}`), "arb_episodes",
-  "id,first_seen,last_seen,scans,commence,ret_first,ret_last,ret_max,max_stake",
+  "id,first_seen,last_seen,scans,commence,ret_first,ret_last,ret_max,max_stake,venues",
   `first_seen=gte.${encodeURIComponent(since)}`);
+const excl = (process.env.EXCLUDE_VENUE || "").trim();
+if (excl) {
+  const n = eps.length;
+  for (let i = eps.length - 1; i >= 0; i--) if ((eps[i].venues || []).includes(excl)) eps.splice(i, 1);
+  console.log(`Left out ${n - eps.length} episodes with a ${excl} leg.`);
+}
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(Date.now());
 console.log(`${eps.length} episodes since ${since}. Today (${today} ET) is partial; the summary leaves it and the first, partial day out.`);
 const med = xs => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
