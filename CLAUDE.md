@@ -469,6 +469,14 @@ minutes as `{ scannedAt, rows, arbs }`.
     reads must never send it. **The scanner no longer reads it** (it no
     longer slows down when nobody is looking) but asked us to keep sending
     it: a capped odds plan would bring the slowdown back.
+  - **Novig charges takers pregame (scanner, board v53, 2026-12-12)**:
+    0.03 x P x (1 - P) a contract (Novig's catalog `fee.preGame.coefficient`;
+    its app shows 45.0% as "45.7% after fees"), netted into every Novig
+    `decNet`, arb return, +EV and promo hedge. Novig arbs read ~1.5% lower at
+    even money. Each scan also re-reads Novig's own book for games with a
+    Novig arb leg, so its price, `limit` and `ageS` are Novig's at that
+    moment, and a side with under a contract is removed (an arb can go to
+    `ended`). No data.json field changed. Site copy must not call Novig free.
   - **Fanatics prices are checked against the market (scanner, 2026-12-12
     ~20:30 UTC)**: Owls' raw Fanatics feed sometimes stopped updating after
     a line move, so the board showed prices the app no longer offered. The
