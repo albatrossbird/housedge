@@ -91,7 +91,7 @@ export default function About() {
         <li style={li}><b>Filters.</b> Sport, start time, and bet type: game lines, player props, halves, quarters, and periods.</li>
         <li style={li}><b>Bet links.</b> On most venues a tap opens the bet slip with the pick on it; on the rest it opens the game. Pick your state so links go to your state's site.</li>
         <li style={li}><b>Tracker.</b> Tracking a bet saves it with your stakes. Signed in, results come in from the final box scores, and you can mark any result yourself.</li>
-        <li style={li}><b>Fees are built in.</b> Every price already has the venue's fee taken off: Kalshi's and Polymarket US's trading fees and ProphetX's commission on winnings. Novig charges nothing on pregame bets, and sportsbooks charge no fee.</li>
+        <li style={li}><b>Fees are built in.</b> Every price already has the venue's fee taken off: Kalshi's, Polymarket US's, and Novig's trading fees, and ProphetX's commission on winnings. Sportsbooks charge no fee.</li>
       </ul>
 
       <h2 style={h2}>Prediction markets</h2>
