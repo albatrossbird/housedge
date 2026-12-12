@@ -78,22 +78,31 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
    within 5% of spot. Claimed +2.48c after fees on 1,847 trades; free on
    Kalshi's own `KXBTCD` history, and our options test already found the
    tails are where Kalshi disagrees.
-5. Sell weather favourites late (`ideas.md`, 2026-12-03, arXiv
+   Two other studies found the bias untradeable after fees (12-12), so
+   expect less than claimed.
+5. Kalshi state and US home-value ladders against a seasonal model
+   (`ideas.md`, 2026-12-12): ~50 settlements a month from 2027-02 on
+   Zillow's free files; a paper record built like the public-data
+   ladders, plan and model frozen before reading prices. Confirm the
+   index variant from the contract terms first.
+6. Sell weather favourites late (`ideas.md`, 2026-12-03, arXiv
    2610.13593): NO on daily-high buckets at 75-95c, 1-12 hours before the
    peak. Free Kalshi weather candles and NWS highs over years, and it
    matches our own finding that Kalshi favourites are overpriced.
-6. Kalshi daily highs against a weather-model forecast (`ideas.md`,
+7. Kalshi daily highs against a weather-model forecast (weakened 12-12:
+   the market beats the National Blend of Models from its first hour,
+   arXiv 2609.23969) (`ideas.md`,
    2026-12-02): free archived forecasts and settlements over years of
    markets in 24 cities, and our recorders already hold the books.
-7. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
+8. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
    sets), plus logical-implication violations: an earlier deadline priced
    above a later one, a narrower event above a wider one (arXiv
    2610.23517). Free: Kalshi candles and our recorded books.
-8. Trend across CME futures: metals, energy, rates (no index futures);
+9. Trend across CME futures: metals, energy, rates (no index futures);
    judge on large-tick contracts, where trend survived after 2009
    (arXiv 2607.01550).
-9. Kalshi's Fed markets against CME fed funds futures.
-10. Kalshi perp against spot gaps (needs a keyed recorder).
+10. Kalshi's Fed markets against CME fed funds futures.
+11. Kalshi perp against spot gaps (needs a keyed recorder).
 
 Sources for new ideas: academic papers, venue launches (new markets are
 least efficient early), our own recorders, and what other traders
