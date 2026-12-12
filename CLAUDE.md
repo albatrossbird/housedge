@@ -477,6 +477,12 @@ minutes as `{ scannedAt, rows, arbs }`.
     Novig arb leg, so its price, `limit` and `ageS` are Novig's at that
     moment, and a side with under a contract is removed (an arb can go to
     `ended`). No data.json field changed. Site copy must not call Novig free.
+    **When the fee began is unknown**: first seen 2026-12-12; Novig's fee
+    page (2026-10-06) and a market's fee field (2026-10-10, in-play only)
+    showed none pregame. So past-results figures re-price EVERY earlier
+    Novig leg with it (`NOVIG_FEE_BEFORE`, Arb days workflow), which can
+    understate an old arb and never overstates one. Say so as "Novig legs
+    re-priced with its current pregame fee".
   - **Fanatics prices are checked against the market (scanner, 2026-12-12
     ~20:30 UTC)**: Owls' raw Fanatics feed sometimes stopped updating after
     a line move, so the board showed prices the app no longer offered. The
