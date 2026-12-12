@@ -66,3 +66,36 @@ decision time, then the trader.
 - **Size:** a candle's closing quote is not depth.
 - **A fill:** the closing bid is the last quote of the hour, not a trade.
 - That the weather of these 18 months repeats.
+
+## Result (2026-12-12): FAIL, the wrong sign
+
+Plumbing cleared: 8,083 of 8,198 events (98.6%) had a usable 10:00 quote,
+463 primary entries on 263 dates, from 49,186 settled markets across 24
+US series (21,443 candle requests).
+
+| cell | trades | dates | NO won | NO paid | per contract |
+|---|---|---|---|---|---|
+| PRIMARY (10:00 LST, 75-95c, spread <=5c) | 463 | 263 | 11.9% | 17.1c | -6.14c, t -4.14 |
+| half 1 (before 2026-03-01) | 70 | 57 | 8.6% | 15.1c | -7.40c, t -2.37 |
+| half 2 (from 2026-03-01) | 393 | 206 | 12.5% | 17.4c | -5.92c, t -3.57 |
+
+Every reference row is negative too: 07:00 -8.43c (t -5.23), 13:00
+-3.28c (t -3.76), 65-75c -6.43c, 95-98c -3.28c, no spread limit -6.72c,
+before and after the 2026-08-01 settlement-source change -5.60c and
+-6.81c, every season. Of 22 series, four are positive and none
+significantly (best KXHIGHTPHX +12.68c, t 1.00 on 14).
+
+Calibration at 10:00 (YES mid bucket: markets, YES won): 75-80c 199,
+78.9%; 80-85c 130, 91.5%; 85-90c 111, 88.3%; 90-95c 121, 95.9%; 95-100c
+101, 98.0%. Long shots run the other way: 0-5c 8,527, 1.9%; 5-10c 4,336,
+6.0%. So on these 18 months Kalshi's weather favourites were, if
+anything, cheap and its long shots rich: the classic favourite-longshot
+bias, not the overpriced favourites the idea assumed.
+
+Per the stop rule, selling weather favourites stops and the
+favourite-longshot family on Kalshi is closed for now: buying favourites
+lost in politics (-3.62c) and in sports (-1.32c, -1.18c), and selling them
+loses here. The mirror trade (buy the weather favourite at the ask) is a
+candidate read off the calibration table after the fact, not a finding;
+it would need its own plan, fixed first, scored only on target dates
+after 2026-11-30, and has to clear the full spread plus two fees.
