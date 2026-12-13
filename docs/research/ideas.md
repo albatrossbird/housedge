@@ -1072,3 +1072,113 @@ already pays. Prices from vendor pages; revenue figures are guesses.
   refunds (needs a licensed broker), bankruptcy watch, FFL checks,
   airworthiness directives, fire-dispatch leads, PACA (no bulk data),
   nursing-home ownership changes (quarterly data).
+
+## 2026-12-13 (scout)
+
+**Venues**
+- **Polymarket US JOLTS openings and ISM manufacturing PMI thresholds**
+  (CFTC self-certification 2026-12-11, lists no earlier than 12-15; e.g.
+  "Manufacturing PMI for March 2027 above 50.0"), plus US rate-change
+  counts. *New*. Settle on free scheduled releases; mostly a cross-venue
+  pair for the site's matcher where Kalshi lists the same print (for the
+  site session). Check the book once listed.
+- **Polymarket US ENSO alert status** (same batch; e.g. "Final El Nino
+  Advisory in a CPC discussion, Jan-Jun 2027"), with NCEI precipitation
+  and an Alaska sockeye forecast (2028, too far out). *New*, medium: CPC
+  publishes free monthly ENSO odds to price against; settlements are
+  monthly, so a paper record would take most of a year.
+- **Coinbase Derivatives 15-minute up/down on 9 coins** (BTC, ETH, SOL,
+  XRP, DOGE, BNB, HYPE, NEAR, ZEC; market-maker program from 12-10).
+  *New*. Settles on Coinbase's own 60-second average, not the CF index
+  Kalshi's 15-minute BTC uses, so the same window can settle differently
+  on the two. Retail/API access unconfirmed; any test needs our own
+  recordings of both books.
+- **Kalshi Carbon Arc ad-spend share by industry** (from 11-23,
+  sportsbooks first). *New*, low: settles on a private data vendor.
+- **Kalshi CPI futures** (monthly CPI and core, 12-month strip) delayed
+  from 12-08 to January. *New* product, not yet listed.
+- Polymarket US API: `importantUpdate` on markets and a
+  `hasImportantUpdate=true` filter (changelog 12-12): a cheap rule-change
+  alarm for the site and any paper record.
+- Excluded: single-stock and index perps and up/downs, CME tungsten
+  (paid settlement data), more OpenRouter share variants.
+
+**Research**
+- **AI-scored macro fundamentals sort G10 currencies** (arXiv
+  2608.00761, revised 2026-08): long the strongest, short the weakest,
+  Sharpe above 0.7 and significant after standard FX factors. *New*,
+  low-medium: costs not stated, and an LLM scoring past data risks
+  look-ahead through memorisation; a fair test needs scores made only on
+  data after the model's training cutoff.
+- **BTC implied vol-of-vol predicts BTC returns** (SSRN 6771170, 2026,
+  abstract only): no strategy return or costs. *New*, low.
+- **Kalshi makers buying at 50c+** (a 2026 university working paper,
+  data 2021-04/2025): +2.6% after commission; takers about -31%. Already
+  logged (12-03); the sample predates Kalshi's maker fees, and the
+  favourite-longshot family closed 12-12. More evidence, no action.
+- **BTC filtered covered calls** (a crypto custodian's backtest,
+  2021-10..2026-04): +5.2% a year only when two filters both pass; about
+  zero unfiltered. Options selling is closed (CME condor 12-03). No
+  action.
+- **BTC reverses after Polymarket 5-minute settlement** (arXiv
+  2606.31675): gone since settlement moved to a 60-second average.
+- Negatives worth keeping: every Polymarket taker strategy in a 766M-trade
+  study lost 14-53% after fees and spreads, and passive making stopped
+  paying above ~$15 of capital (arXiv 2612.15568); the commodity
+  correlation premium is mostly known factors (a 2026-09 paper).
+
+**Traders** (unverified; Reddit refused the crawler this time)
+- **Polymarket daily "Bitcoin above" against a Deribit smile** (a public
+  repo, 2026-11): 41% of live snapshots over 2 days out showed 1c+ after
+  fees, but 8 snapshots on one night and $60-190 at the touch; its
+  6-hour historical test failed out of sample (+1.9c, t 0.4). Our Kalshi
+  version failed too (t 1.51, 12-04). Low.
+- **Kalshi price blended with a realized-volatility lognormal** (a public
+  repo): beat Kalshi's own price on a sealed Apr-Sep 2026 holdout 3 hours
+  out (Brier -0.0017, interval -0.0027 to -0.0005); no P&L; a live test
+  is due 2027-02-01, and about half the quoted size was gone 18 seconds
+  after the snapshot. Watch for the live result.
+- **Sell Kalshi CPI long shots at 5c or less** (a public repo): 1,123
+  events over 53 releases, priced 2.0c on average, resolved 0.9%. Runs
+  against the 12-03 note that CPI tails are priced too thin, and sits in
+  the favourite-longshot family closed 12-12; a fresh look only on
+  releases after 2026-12. Its nowcast rule (+4.9c on 14 releases,
+  interval -10.8c to +27c) is noise.
+- Dead ends: Kalshi NBA in-game run reversal (-11.3% on 1,570 games);
+  "Polymarket leads Kalshi by 30 seconds" (later data says Kalshi leads,
+  negative after fees).
+
+**Ways to earn (not trading)**
+- **Hail-swath alerts for roofers** (NOAA MRMS hail size, updated every
+  2 minutes, free on AWS with new-file notices, plus SPC storm reports):
+  a morning email with a map and address list for each roofer's area.
+  Comparable tools list $65-119 a month or $999-1,999 a year. Data is
+  public domain; buyers who door-knock or call must follow local
+  solicitation rules and Do Not Call. First test: 20 roofers in TX, CO
+  and OK, a free month then $49; hail season starts in spring, so build
+  over the winter.
+- **Government bid alerts for one trade** (SAM.gov public Opportunities
+  API plus a few state portals, filtered by industry code, summarised
+  plainly). Incumbents $36-55 a month, up to ~$99-199. SAM.gov's terms
+  want republished data from the public API, and a plain key may be
+  capped near 10 requests a day, so check the daily bulk extract. First
+  test: 20 small contractors in one trade at $29.
+- **Building-permit leads for one trade in one metro** (city open-data
+  portals, scored for solar, pools or roofing). Incumbents from ~$199 a
+  month per market. City data licences vary; check each. First test: one
+  metro, 20 subcontractors, $99.
+- **New-OSHA-inspection alerts for safety consultants and PPE vendors**
+  (Labor Department enforcement data, public domain; citations post ~30
+  days after inspection). Per-record feeds sell at ~$3.50 per 1,000; no
+  monthly comparable found. First test: a $49 regional digest to 20
+  consultants.
+- **Per-use listings on a scraper marketplace** (developers keep 80%
+  less run costs). Raw public feeds there already sell at $1-20 per
+  1,000 records, so a raw feed is a commodity; use a listing only as a
+  cheap demand check for a finished trade workflow.
+- Dropped: open-recall checks for used-car dealers (no comparable
+  prices published).
+
+No trading idea joined the Queue today: the testable ones sit in closed
+families (favourite-longshot, options selling) or need recordings we do
+not have.
