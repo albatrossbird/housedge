@@ -13,7 +13,7 @@
 // 502 when the scanner or Supabase cannot be read, never a quiet 200 that
 // recorded nothing.
 import { cronAuthorized } from "../../lib/cronAuth.js";
-import { fetchBoard, isSuspectArb } from "../../lib/sportsBoard.js";
+import { fetchBoard, isSuspectArb, isSmallArb } from "../../lib/sportsBoard.js";
 import { planScan, gapFor } from "../../lib/arbLog.js";
 import { db } from "../../lib/serviceDb.js";
 
@@ -30,9 +30,12 @@ export async function recordScan({ env = process.env, fetchBoardImpl = fetchBoar
   const gapMs = gapFor(at, prev?.[0]?.scanned_at);
   const since = new Date(Date.parse(at) - gapMs).toISOString();
   const open = await db(`/arb_episodes?last_seen=gte.${encodeURIComponent(since)}&last_seen=lt.${encodeURIComponent(at)}&select=arb_key,first_seen,last_seen,scans,ret_first,ret_max,max_profit,max_stake&limit=5000`, { env });
-  // Arbs over 10% are left out, as the board hides them by default (v46):
-  // on the scan that prompted it, every one had a stale bet365 prop leg.
-  const arbs = board.arbs.filter(a => !isSuspectArb(a)), suspectSkipped = board.arbs.length - arbs.length;
+  // Left out, as the board hides them by default: arbs over 10% (v46; on the
+  // scan that prompted it, every one had a stale bet365 prop leg) and arbs
+  // with under $100 of stake room at the shown prices (v56, `room`).
+  const suspectSkipped = board.arbs.filter(isSuspectArb).length;
+  const smallSkipped = board.arbs.filter(a => !isSuspectArb(a) && isSmallArb(a)).length;
+  const arbs = board.arbs.filter(a => !isSuspectArb(a) && !isSmallArb(a));
   const plan = planScan({ scannedAt: at, arbs, open: open || [], gapMs });
   if (plan.rows.length) {
     await db(`/arb_episodes?on_conflict=arb_key,first_seen`, { method: "POST", body: plan.rows, prefer: "resolution=merge-duplicates,return=minimal", env });
@@ -40,7 +43,7 @@ export async function recordScan({ env = process.env, fetchBoardImpl = fetchBoar
   // Recorded LAST: a failed episode write leaves the scan unrecorded, so the
   // next run retries it instead of skipping it.
   await db(`/arb_scans?on_conflict=scanned_at`, { method: "POST", body: [{ scanned_at: at, arbs: arbs.length, rows: board.rows.length }], prefer: "resolution=ignore-duplicates,return=minimal", env });
-  return { status: 200, body: { scannedAt: at, gapMin: Math.round(gapMs / 60000), arbs: arbs.length, suspectSkipped, started: plan.started, continued: plan.continued, duplicatesInScan: plan.duplicatesInScan, truncated: board.truncated } };
+  return { status: 200, body: { scannedAt: at, gapMin: Math.round(gapMs / 60000), arbs: arbs.length, suspectSkipped, smallSkipped, started: plan.started, continued: plan.continued, duplicatesInScan: plan.duplicatesInScan, truncated: board.truncated } };
 }
 
 export default async function handler(req, res) {

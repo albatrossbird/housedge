@@ -303,12 +303,12 @@ ok(res.statusCode === 200 && S.users.u1.user_metadata.board_state === "ny", "pre
 // /api/prefs board settings (board v49, 2026-12-12): profiles.board_prefs, 0039
 {
   const at1 = { ms_at: "AT1" }, o = "https://marketslap.com";
-  const board = { off: ["kalshi", 7, "bet365"], toff: ["prop"], pair: ["a", "b", "c"], round: 5, state: "va", total: "250", awin: "24", at: 1000, view: "arbs", evil: "x".repeat(10) };
+  const board = { off: ["kalshi", 7, "bet365"], toff: ["prop"], pair: ["a", "b", "c"], round: 5, state: "va", total: "250", awin: "24", asize: "250", at: 1000, view: "arbs", evil: "x".repeat(10) };
   res = await run(prefs, { method: "GET", cookies: at1 });
   ok(res.statusCode === 200 && res.body.board === null, "board prefs: none saved reads as null");
   res = await run(prefs, { method: "POST", body: { board }, cookies: at1, origin: o });
   const saved = S.profiles.find(p => p.id === "u1")?.board_prefs;
-  ok(res.statusCode === 200 && saved && saved.off.join() === "kalshi,bet365" && saved.pair.join() === "b,c" && saved.round === 5 && saved.total === "250" && saved.at === 1000, "board prefs: saved through the whitelist (strings only, last two pair, round)", JSON.stringify(saved));
+  ok(res.statusCode === 200 && saved && saved.off.join() === "kalshi,bet365" && saved.pair.join() === "b,c" && saved.round === 5 && saved.total === "250" && saved.asize === "250" && saved.at === 1000, "board prefs: saved through the whitelist (strings only, last two pair, round)", JSON.stringify(saved));
   ok(!("view" in saved) && !("evil" in saved), "board prefs: fields the board does not name are dropped");
   res = await run(prefs, { method: "GET", cookies: at1 });
   ok(res.body.board?.total === "250" && res.headers["cache-control"] === "private, no-store", "board prefs: read back as the member, never cached");
