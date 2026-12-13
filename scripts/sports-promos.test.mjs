@@ -2,7 +2,7 @@
 // Pass the board artifact's HTML as an argument to also run its inlined snapshot through the whitelist.
 import { readFileSync } from "node:fs";
 import { limitBoard } from "../lib/entitlements.js";
-import { sanitizePromos, PROMO_FIELDS, PROMO_PRICE_FIELDS, PROMO_HEDGE_FIELDS, MAX_PROMO_BYTES, isSuspectArb } from "../lib/sportsBoard.js";
+import { sanitizePromos, PROMO_FIELDS, PROMO_PRICE_FIELDS, PROMO_HEDGE_FIELDS, MAX_PROMO_BYTES, isSuspectArb, isSmallArb } from "../lib/sportsBoard.js";
 
 let failed = 0;
 const ok = (c, w, extra = "") => { if (c) console.log(`  ok  ${w}`); else { failed++; console.error(`FAIL ${w} ${extra}`); } };
@@ -42,6 +42,9 @@ ok(big.truncated && JSON.stringify(big).length <= MAX_PROMO_BYTES && big.promos.
 const lb = limitBoard({ rows: [], arbs: [{ sport: "nba", ret: 0.002 }, { sport: "nba", ret: 0.03 }, { sport: "nba", ret: 0.2 }] });
 ok(lb.locked.arb.count === 1 && lb.arbs.length === 1, "the free view's locked count leaves out arbs over 10%");
 ok(isSuspectArb({ ret: 0.1001 }) && !isSuspectArb({ ret: 0.10 }) && !isSuspectArb({}), "suspect arbs: return above 10%, the board's own test");
+const lr = limitBoard({ rows: [], arbs: [{ sport: "nba", ret: 0.03, room: 99.5 }, { sport: "nba", ret: 0.03, room: 100 }, { sport: "nba", ret: 0.03, room: null }, { sport: "nba", ret: 0.03 }] });
+ok(lr.locked.arb.count === 3, "the free view's locked count leaves out arbs with under $100 of room; unknown room counts (v56)");
+ok(isSmallArb({ room: 99.99 }) && !isSmallArb({ room: 100 }) && !isSmallArb({ room: null }) && !isSmallArb({}) && !isSmallArb({ room: "x" }), "small arbs: room known and under $100");
 
 if (process.argv[2]) {
   const h = readFileSync(process.argv[2], "utf8");

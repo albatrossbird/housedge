@@ -398,6 +398,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
       <span class="chip sel"><select id="awin" data-win aria-label="Arbs by start time"><option value="">Any start time</option><option value="3">Within 3 h</option><option value="12">Within 12 h</option><option value="24">Within 24 h</option><option value="48">Within 48 h</option><option value="72">Within 72 h</option><option value=">72">After 72 h</option></select></span>
       <span class="chip sel"><select id="minret" aria-label="Minimum return"><option value="0">Any return</option><option value="0.25">0.25%+</option><option value="0.5">0.5%+</option><option value="1">1%+</option><option value="1.5">1.5%+</option><option value="2">2%+</option><option value="3">3%+</option><option value="5">5%+</option></select></span>
       <span class="chip sel"><select id="aodds" data-odds aria-label="Shortest odds on either side"><option value="">Any odds</option><option value="-1000">−1000 or longer</option><option value="-500">−500 or longer</option><option value="-300">−300 or longer</option><option value="-200">−200 or longer</option><option value="-150">−150 or longer</option></select></span>
+      <span class="chip sel"><select id="asize" aria-label="Smallest total stake the arb must take at these prices"><option value="">Any size</option><option value="25">Takes $25+</option><option value="50">Takes $50+</option><option value="100" selected>Takes $100+</option><option value="250">Takes $250+</option><option value="500">Takes $500+</option><option value="1000">Takes $1,000+</option></select></span>
       <label class="chip tg"><input type="checkbox" id="exch">Exchange leg</label>
       <label class="chip tg"><input type="checkbox" id="fresh" checked>Hide stale</label>
       <label class="chip tg"><input type="checkbox" id="nosus" checked>Hide 10%+</label>
@@ -416,7 +417,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
     <div class="lockc" id="lockA" hidden></div>
     <div class="alist" id="acards"></div>
     <button type="button" class="btn more" id="amore" hidden>Show more</button>
-    <p class="empty" id="aempty" hidden>No arb clears these filters right now. Try "Any return", "Any start time" or "Any odds", turn off "Hide stale" or "Hide 10%+", turn on more bet types, clear the Pair, or turn on more Books.</p>
+    <p class="empty" id="aempty" hidden>No arb clears these filters right now. Try "Any return", "Any start time", "Any odds" or "Any size", turn off "Hide stale" or "Hide 10%+", turn on more bet types, clear the Pair, or turn on more Books.</p>
   </section>
 
   <section class="view" id="v-ev" aria-label="Plus EV" hidden>
@@ -528,7 +529,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
       <details class="li acc" open><summary>Reading an arb</summary><div class="accb"><ul>
         <li><b>Return</b> is profit over the total stake when both legs pay the same: 1 ÷ (the two implied chances added, after fees) − 1. Each leg's stake is worked out for your amount.</li>
         <li><b>Bet the exchange side first</b> (Novig, ProphetX, Kalshi, Polymarket US). Its price is someone's resting order and can be taken or pulled before you get there, so check in the app that it filled at the price shown, and for how much, before you bet the sportsbook side. If it filled for less, cut the sportsbook stake to match. With two exchange sides, bet the thinner one first.</li>
-        <li><b>How much an exchange will take</b> isn't shown: its order book moves between our reads, so check the size in the app. bet365's prices are a sweep 2 to 3 minutes old; Novig props up to a minute.</li>
+        <li><b>How much an exchange will take:</b> "Takes $100+" (on by default) hides an arb whose exchange side has too little at the price shown for a $100 total stake. Raise the bar, or pick "Any size" to see them all. The order book still moves between our reads, so check the size in the app. bet365's prices are a sweep 2 to 3 minutes old; Novig props up to a minute.</li>
         <li><b>A prop over 3% is often an inactive player.</b> Sportsbooks refund a player who doesn't play; Novig settles a void at fair value, so the arb is no longer flat.</li>
         <li><b>A sportsbook leg</b> can be voided as an obvious error, and accounts that win get limited.</li>
         <li><b>Over 10% is almost always a bad price</b>: a stale quote, a book's error, or a player who is out. "Hide 10%+" (on by default) hides them; turn it off to see them, flagged "suspect".</li>
@@ -735,6 +736,11 @@ const promoMath = function promoMath(type, d1, d2, { amount = 100, boost = 0, re
   const profit = S * (D - 1) - hedge;
   return { dec: D, hedge, profit, rate: S > 0 ? profit / S : 0 };
 };
+const arbRoom = function arbRoom(legs) {
+  const sum = legs.reduce((t, l) => t + 1 / l.decNet, 0);
+  const caps = legs.filter(l => l.limit != null && l.decNet > 1).map(l => l.limit * l.decNet * sum);
+  return caps.length && Number.isFinite(sum) ? Math.round(Math.min(...caps) * 100) / 100 : null;
+};
 const VENUES = [["kalshi", "Kalshi"], ["polymarket", "Polymarket US"], ["novig", "Novig"], ["prophetx", "ProphetX"], ["book", "Sportsbooks"]];
 const BOOKS = { draftkings: "DraftKings", fanduel: "FanDuel", betmgm: "BetMGM", williamhill_us: "Caesars", fanatics: "Fanatics", hardrockbet: "Hard Rock",
   espnbet: "theScore Bet", betrivers: "BetRivers", ballybet: "Bally Bet", fliff: "Fliff", bet365: "bet365" };
@@ -856,7 +862,7 @@ function legRow(l, stakeHtml, subParts, linkable = true) {
 // Every venue the board knows (listed even when a scan has no price there), plus any other in the data.
 let ALLV = [];
 const st = { off: new Set(), toff: new Set(), pair: [], view: "arbs", sport: "", evv: "", tkind: "", pbook: "", shownA: 40, shownE: 40, shownP: 40, round: 1, db: null, dbState: "wait", bets: new Map(), busy: new Set() };
-const SETTINGS = ["amode", "emode", "bank", "frac", "flat", "total", "tmax", "awin", "ewin", "pwin", "ptype", "pamt", "pboost", "pref", "pmin", "pmax", "aodds", "eodds"];
+const SETTINGS = ["amode", "emode", "bank", "frac", "flat", "total", "tmax", "awin", "ewin", "pwin", "ptype", "pamt", "pboost", "pref", "pmin", "pmax", "aodds", "eodds", "asize"];
 // Remembered per viewer: in the browser (localStorage) and, where the page has
 // a database, in its "prefs" collection too (one doc, "board"), so a host whose
 // browser storage does not last, or a member on another device, gets the same
@@ -942,6 +948,9 @@ const inWin = c => { const w = $("awin").value, h = (Date.parse(c) - Date.now())
   return !w || (w[0] === ">" ? h > Number(w.slice(1)) : h > 0 && h <= Number(w)); };
 // Shortest odds, one setting for both views (user, 2026-12-12: a book may not take a few hundred dollars at −1000):
 // "" any, else a price must be that long or longer; an arb must clear it on BOTH sides.
+// Smallest size (user, 2026-12-13: an arb with a few dollars at an exchange is no arb). arbRoom (ev/calc.mjs,
+// injected) is the most total stake the arb takes at the prices shown; an arb with no known size (two sportsbooks) passes.
+const sizeOk = a => { const v = Number($("asize").value); if (!v) return true; const r = arbRoom(a.legs); return r == null || r >= v - 1e-9; };
 const oddsOk = dec => { const v = $("aodds").value; return !v || !(dec > 0) || dec >= am2d(Number(v)) - 1e-9; };
 
 function show(v) {
@@ -1191,7 +1200,7 @@ document.addEventListener("click", e => {
 function renderArbs() {
   const T = stakeT(), min = Number($("minret").value) / 100, exch = $("exch").checked, fresh = $("fresh").checked, nosus = $("nosus").checked, q = $("aq").value.trim().toLowerCase(), k = $("asort").value;
   st.pair = st.pair.filter(onBook);
-  const pre = ARBS.filter(a => a.legs.every(l => onBook(l.venue) && oddsOk(l.dec)) && inWin(a.commence) && typeOn(a.market) && a.ret >= min - 1e-9 && (!exch || a.legs.some(l => !(l.venue in BOOKS)))
+  const pre = ARBS.filter(a => a.legs.every(l => onBook(l.venue) && oddsOk(l.dec)) && inWin(a.commence) && typeOn(a.market) && sizeOk(a) && a.ret >= min - 1e-9 && (!exch || a.legs.some(l => !(l.venue in BOOKS)))
     && (!fresh || a.legs.every(l => l.ageS == null || l.ageS <= STALE_S)) && (!nosus || a.ret <= SUSPECT) && (!q || `${a.game} ${a.legs[0].label} ${a.legs[1].label}`.toLowerCase().includes(q)));
   syncPair(pre.filter(a => !st.sport || a.sport === st.sport));
   const base = pre.filter(a => pairOk(a));

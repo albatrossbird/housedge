@@ -487,6 +487,19 @@ minutes as `{ scannedAt, rows, arbs }`.
     American odds on +EV cards, Tracker tiles and the sheets, like Kalshi,
     Polymarket US and Novig; its sheet line reads "71.4% in the ProphetX app"
     (no "¢ a contract": it shows the percentage alone). Template only.
+  - **Arb size filter (board v56, 2026-12-13)**: "asize" on Arbs ("Any size"
+    to "$1,000+", default "$100+") hides an arb whose total stake room at the
+    shown prices is under the bar; the page computes room from each leg's
+    `limit`, `dec` and `decNet` (`arbRoom`), unknown room passes. `asize` is a
+    board setting (`lib/boardPrefs.js`). data.json arbs carry the same figure
+    as `room` (null when unknown), whitelisted. **The site counts an arb only
+    when room is null or $100+** (`isCountedArb` in `lib/sportsBoard.js`, with
+    the 10% cut): landing, locked counts, and the arb log (`smallSkipped`).
+  - **Stale sportsbook copies are filtered (scanner, 2026-12-13)**: a book's
+    price unchanged for 10+ minutes while other books moved against it is
+    left out. Fewer arbs on game days, especially at 1%+. **Arb-log episodes
+    from before then with a DraftKings, FanDuel, or bet365 leg may be stale**,
+    as with Fanatics; `exclude_venue` takes a comma list.
   - **Fanatics prices are checked against the market (scanner, 2026-12-12
     ~20:30 UTC)**: Owls' raw Fanatics feed sometimes stopped updating after
     a line move, so the board showed prices the app no longer offered. The

@@ -90,6 +90,8 @@ ok(r.body.continued === 1 && store.episodes.length === 1 && r.body.gapMin === 31
 const before = store.episodes.length;
 r = await recordScan({ env, fetchBoardImpl: boardAt(38, [arb(), { ...arb(), ret: 0.12, legs: [{ venue: "bet365", side: "Over" }, { venue: "novig", side: "Under" }], point: 9.5 }]) });
 ok(r.body.suspectSkipped === 1 && r.body.arbs === 1 && store.episodes.length === before, "an arb over 10% is not logged, and is counted as skipped", JSON.stringify(r.body));
+r = await recordScan({ env, fetchBoardImpl: boardAt(39, [arb(), { ...arb(), room: 40, legs: [{ venue: "fanduel", side: "Over" }, { venue: "novig", side: "Under" }], point: 8.5 }]) });
+ok(r.body.smallSkipped === 1 && r.body.arbs === 1 && store.episodes.length === before, "an arb with under $100 of room is not logged, and is counted as skipped (v56)", JSON.stringify(r.body));
 {
   const n = store.episodes.length;
   const withEnded = async () => ({ board: { scannedAt: at(40), rows: [], arbs: [arb()], ended: [{ ...arb(), event: "gone-game", ret: -0.01, ended: true }], truncated: false } });

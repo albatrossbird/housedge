@@ -4,7 +4,9 @@
 // aggregate figures only: no game, line, price or link.
 //   STAKES="100,250,500" DAYS=14 PRICE=39 node scripts/arb-days.mjs
 // EXCLUDE_VENUE=fanatics leaves out every episode with a leg at that venue
-// (the scanner found stale Fanatics prices before 2026-12-12 ~20:30 UTC).
+// (the scanner found stale Fanatics prices before 2026-12-12 ~20:30 UTC); a
+// comma list leaves out several (stale DraftKings, FanDuel and bet365 copies
+// were filtered from 2026-12-13).
 // NOVIG_FEE_BEFORE=<ISO time> re-prices episodes first seen before then with
 // Novig's pregame taker fee (0.03 x P x (1 - P) a contract, counted by the
 // scanner from board v53, 2026-12-12): the Novig leg's price is raised by the
@@ -22,11 +24,11 @@ const since = new Date(Date.now() - days * 86400000).toISOString();
 const eps = await pageAll(q => db(`/${q}`), "arb_episodes",
   "id,first_seen,last_seen,scans,commence,ret_first,ret_last,ret_max,max_stake,venues,legs",
   `first_seen=gte.${encodeURIComponent(since)}`);
-const excl = (process.env.EXCLUDE_VENUE || "").trim();
-if (excl) {
+const excl = (process.env.EXCLUDE_VENUE || "").split(",").map(s => s.trim()).filter(Boolean);
+if (excl.length) {
   const n = eps.length;
-  for (let i = eps.length - 1; i >= 0; i--) if ((eps[i].venues || []).includes(excl)) eps.splice(i, 1);
-  console.log(`Left out ${n - eps.length} episodes with a ${excl} leg.`);
+  for (let i = eps.length - 1; i >= 0; i--) if ((eps[i].venues || []).some(v => excl.includes(v))) eps.splice(i, 1);
+  console.log(`Left out ${n - eps.length} episodes with a leg at ${excl.join(", ")}.`);
 }
 const feeBefore = Date.parse(process.env.NOVIG_FEE_BEFORE || "");
 if (Number.isFinite(feeBefore)) {
