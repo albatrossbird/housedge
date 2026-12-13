@@ -469,6 +469,12 @@ minutes as `{ scannedAt, rows, arbs }`.
     reads must never send it. **The scanner no longer reads it** (it no
     longer slows down when nobody is looking) but asked us to keep sending
     it: a capped odds plan would bring the slowdown back.
+  - **Every 2 minutes since 2026-12-13** (inplay-lab #72; was 3): the board
+    is written ~24s after `scannedAt` (was ~44s); lead scans and the hourly
+    restart unchanged; file shapes unchanged. Site copy says "every 2
+    minutes", and `summarize()` counts a one-scan arb as open up to 2
+    minutes, so older durations read short, never long. An ended arb leaves
+    data.json up to a minute sooner, so arb-log gaps only get shorter.
   - **Novig charges takers pregame (scanner, board v53, 2026-12-12)**:
     0.03 x P x (1 - P) a contract (Novig's catalog `fee.preGame.coefficient`;
     its app shows 45.0% as "45.7% after fees"), netted into every Novig
