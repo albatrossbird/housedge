@@ -2323,6 +2323,19 @@ weekly promos), under the wording rules: "converted correctly, you profit
 whichever side wins", never "risk-free". FAQPage structured data from the
 same Q&A the page renders.
 
+**`/promos` and `/convert/<book>` (2026-12-14)** are the public pages
+around it: the books' own public offers ("Running now", from promo.json's
+`offers`) and one guide per bettable sportsbook (`BOOK_SLUGS` in
+`lib/promoPublic.js`, static paths), each with the calculator, that book's
+offers and the converter pitch. They read `/api/promo-offers` (public,
+cached 300s, allowed in robots.txt): offers plus COUNTS of converter lines
+by book and the best bonus-bet conversion at each (`converterByBook`,
+promoSummary's rule); `scripts/promo-public.test.mjs` pins that no game,
+line, price or hedge link leaves. No book-specific offer amounts are
+written into the guides: offers come from the feed and change weekly. The
+pages say MarketSlap is paid by no sportsbook (no affiliate links: most
+states license sportsbook affiliates).
+
 ### Search engines and AI search (2026-12-09)
 
 - **What crawlers can read is the signed-out site**: `/` (the landing,
