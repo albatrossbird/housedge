@@ -11,7 +11,15 @@ import { useEffect, useState } from "react";
 import LegalPage, { h2, p, li } from "../components/LegalPage.js";
 import { T, card } from "../components/AccountShell.js";
 import { ConverterPitch } from "./bonus-bet-calculator.js";
-import { bookName, slugOfVenue } from "../lib/promoPublic.js";
+import { bookName, slugOfVenue, bookBonusLine } from "../lib/promoPublic.js";
+
+// The one figure a page quotes per book. The scanner's (v59): dollars a $100
+// bonus bet converts to, the typical across that book's games on the next 5
+// days' game lines at +200 to +500. Ours, until it lands: the same idea from
+// the converter's own lines. Never the best line.
+export const bonusLineText = bl => !bl ? ""
+  : bl.kind === "scanner" ? `; a $${bl.amount} bonus bet converts to about $${bl.cash} in cash there right now, the typical across ${bl.games} game${bl.games === 1 ? "" : "s"} at +200 to +500`
+  : `; on a typical game, the best bonus-bet conversion there at +200 to +500 keeps ${pct(bl.kept)} right now`;
 import { CATALOG, dollars } from "../lib/billing/plans.js";
 
 const pct = x => `${Math.round(x * 1000) / 10}%`;
@@ -76,7 +84,7 @@ export default function Promos() {
       {data && !books.length && <p style={{ ...p, color: T.muted }}>No public offers on the last scan. Check back on a game day.</p>}
       {data?.offersAt && ago(data.offersAt) && <p style={{ ...p, fontSize: 13, color: T.muted }}>Offers read from the books' pages {ago(data.offersAt)}; converter lines from the last scan, {Math.max(1, Math.round((data.ageSeconds || 0) / 60))} min ago.</p>}
       {books.map(b => {
-        const c = data?.converter?.byBook?.[b], slug = slugOfVenue(b);
+        const c = data?.converter?.byBook?.[b], slug = slugOfVenue(b), bl = bookBonusLine(data, b);
         return (
           <section key={b} style={{ margin: "22px 0 0" }}>
             <h2 style={{ ...h2, margin: "0 0 4px", display: "flex", gap: 10, alignItems: "baseline", flexWrap: "wrap" }}>
@@ -85,7 +93,7 @@ export default function Promos() {
             </h2>
             {c && <p style={{ ...p, fontSize: 13.5, color: T.muted }}>
               In the converter now: {c.lines} {bookName(b)} promo line{c.lines === 1 ? "" : "s"} with a hedge elsewhere
-              {c.typicalBonus != null ? `; on a typical game, the best bonus-bet conversion there at +200 to +500 keeps ${pct(c.typicalBonus)} right now` : ""}. Pro and day-pass members see them.
+              {bonusLineText(bl)}. Pro and day-pass members see them.
             </p>}
             <div style={{ display: "grid", gap: 10 }}>{(byBook[b] || []).map(o => <OfferCard key={o.id || o.title} o={o} />)}</div>
             {!(byBook[b] || []).length && <p style={{ ...p, fontSize: 13.5, color: T.muted }}>No public offer listed for {bookName(b)} on the last scan; your account's own promos still convert.</p>}

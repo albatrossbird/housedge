@@ -10,8 +10,8 @@ import JsonLd, { faqPage } from "../../components/JsonLd.js";
 import { T } from "../../components/AccountShell.js";
 import BonusBetCalc from "../../components/BonusBetCalc.js";
 import { ConverterPitch } from "../bonus-bet-calculator.js";
-import { OfferCard, useOffers, isLive } from "../promos.js";
-import { BOOK_SLUGS, bookName } from "../../lib/promoPublic.js";
+import { OfferCard, useOffers, isLive, bonusLineText } from "../promos.js";
+import { BOOK_SLUGS, bookName, bookBonusLine } from "../../lib/promoPublic.js";
 import { EXCHANGES, list } from "../../lib/coverage.js";
 
 const pct = x => `${Math.round(x * 1000) / 10}%`;
@@ -31,7 +31,7 @@ const qa = name => [
 export default function ConvertBook({ slug, venue, name }) {
   const { data } = useOffers();
   const offers = (data?.offers || []).filter(o => o.book === venue && isLive(o));
-  const c = data?.converter?.byBook?.[venue];
+  const c = data?.converter?.byBook?.[venue], bl = bookBonusLine(data, venue);
   const QA = qa(name);
   return (
     <LegalPage title={`How to convert a ${name} bonus bet`} active={null} effective={false}
@@ -56,7 +56,7 @@ export default function ConvertBook({ slug, venue, name }) {
       <h2 style={h2}>{name} promos running now</h2>
       {c && <p style={{ ...p, fontSize: 13.5, color: T.muted }}>
         In the converter now: {c.lines} {name} promo line{c.lines === 1 ? "" : "s"} with a hedge elsewhere
-        {c.typicalBonus != null ? `; on a typical game, the best bonus-bet conversion there at +200 to +500 keeps ${pct(c.typicalBonus)} right now` : ""}. Pro and day-pass members see them.
+        {bonusLineText(bl)}. Pro and day-pass members see them.
       </p>}
       {offers.length
         ? <div style={{ display: "grid", gap: 10, margin: "0 0 18px" }}>{offers.map(o => <OfferCard key={o.id || o.title} o={o} />)}</div>
