@@ -19,7 +19,7 @@ const a = { color: "var(--accent)" };
 
 const qa = name => [
   [`How much is a ${name} bonus bet worth?`,
-    `Usually 50% to 80% of its face value in cash, depending on the odds you place it at. ${name} bonus bets do not return the stake, so a $100 bonus bet at +300 pays $300 if it wins. Hedge the other side elsewhere and you keep about $65 to $70 whichever way the game goes. At -110 it keeps under 50%.`],
+    `Usually 60% to 75% of its face value in cash on a game line at +200 to +500, more at longer odds, which need far more cash to hedge. ${name} bonus bets do not return the stake, so a $100 bonus bet at +300 pays $300 if it wins. Hedge the other side elsewhere and you keep about $65 to $70 whichever way the game goes. At -110 it keeps under 50%.`],
   [`Can I withdraw ${name} bonus bets as cash?`,
     `Not directly: a bonus bet can only be wagered, and only its winnings are paid as withdrawable cash. Converting means placing the bonus bet on one side and your own cash on the other side at a different book or an exchange, so the winnings on whichever side wins become cash you can withdraw.`],
   [`When do ${name} bonus bets expire?`,
@@ -39,7 +39,7 @@ export default function ConvertBook({ slug, venue, name }) {
       description={`Turn a ${name} bonus bet, no-sweat bet, or profit boost into cash: what it is worth, how much to hedge, where to hedge it, and the ${name} promos running now.`}
       head={<JsonLd data={faqPage(QA)} />}>
       <p style={p}>
-        A {name} bonus bet is worth cash, usually 50% to 80% of its face value, if you hedge the other side somewhere else. Here is
+        A {name} bonus bet is worth cash, usually 60% to 75% of its face value at +200 to +500, if you hedge the other side somewhere else. Here is
         how, with a calculator for your exact numbers and what {name} is running right now.
       </p>
 

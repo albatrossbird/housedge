@@ -611,6 +611,22 @@ minutes as `{ scannedAt, rows, arbs }`.
     the max odds to +500 and add a "hedge up to $X" filter with the hedge
     stake on every row. Until then Pro's default view can list more lines
     than the site counts.
+  - **Board v58 (2026-12-14)**: one Learn sentence, "60% to 75% of a bonus
+    bet is typical on game lines at +200 to +500, more at longer odds" (was
+    70% to 85%). The public copy (calculator, FAQ, /promos, the guides)
+    says the same range and band, so free and Pro agree. NBA slate facts
+    say "tip off".
+  - **`promo_value` facts (scanner, Thursdays US Eastern only, from
+    2026-12-17; ids `bb1`...)**: per sport, what a $100 bonus bet converts
+    to in cash at each sportsbook on the next 5 days' games, best first:
+    per book the median across games of each game's best game line (no
+    props) at 2-to-1 to 5-to-1, hedged at another book or an exchange with
+    size for the $100 hedge, rounded to the dollar; a book needs 4 games, a
+    sport 3 books; absent on other days and below the bar. Names no bet and
+    no price. Up to six on a Thursday; drafts pick one or two. `url` is
+    null, so `sportsFacts` links the free calculator. This is the figure
+    to prefer over anything computed from promo.json's selection; it was
+    asked for daily in promo.json so the public per-book pages can read it.
   - **Tracked promos** are `kind: "promo"`, ids `promo-<hash>` (migration
     `0038` widens 0037's id check), legs carrying `promo: true` plus `free`
     (bonus bet) or `refund` (0-1, no-sweat). A losing free leg costs 0, a
