@@ -159,6 +159,7 @@ img.vlogo { object-fit: cover; background: #fff; box-shadow: inset 0 0 0 1px var
 .lt { min-width: 0; display: grid; gap: 2px; }
 .sel { font-weight: 650; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
 .sub { color: var(--muted); font-size: 12.5px; }
+.pslim { color: var(--bad); }
 .first { color: var(--accent); font-weight: 750; text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
 .odds { position: relative; min-width: 86px; box-sizing: border-box; display: grid; justify-items: center; gap: 1px; padding: 9px 12px; border-radius: 14px; background: var(--raised); color: var(--fg); text-decoration: none; border: 1px solid transparent; }
 a.odds { cursor: pointer; transition: transform .12s; }
@@ -566,6 +567,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         <li><b>Profit boost</b>: the boost raises the winnings, then it's an ordinary hedge. Check which bets the boost allows and its maximum stake.</li>
         <li><b>Cash bet</b>: for a playthrough or a deposit match, the lines that cost least to turn over (the loss shown is the price of wagering the amount).</li>
         <li><b>Running now</b>: what DraftKings and Bally Bet show anyone, for your state. "Use in converter" fills in a profit boost (at its maximum stake) or a bonus-bet offer. Parlay and same-game parlay boosts, and boosted combos, have no single line to hedge. Most promos worth converting are in your own account at each book, not on its public page.</li>
+        <li><b>Hedge size</b>: a long promo price needs a hedge many times the promo (a $100 bonus bet at +1250 is hedged with about $1,150). A Kalshi, Novig or ProphetX hedge is used only if it has that much at its price for your amount; a sportsbook's limit is per account and isn't known here.</li>
         <li><b>Place the promo bet first</b> and check the book accepted it at this price, then hedge right away. At an exchange, check the hedge filled at its price for the full stake.</li>
         <li><b>Read the promo's terms</b>: minimum odds, eligible sports and markets, expiry. Player props carry a risk: books refund a player who doesn't play, but Novig settles a void at fair value. Polymarket US isn't used as a hedge here (its prices off the board need checking against its own book).</li>
       </ul></div></details>
@@ -1304,6 +1306,9 @@ const d2am = d => Math.round(d >= 2 ? (d - 1) * 100 : -100 / (d - 1));
 const pOpts = () => ({ amount: Math.max(1, Number($("pamt").value) || 100), boost: Math.max(0, Number($("pboost").value) || 0) / 100, refund: Math.min(100, Math.max(0, Number($("pref").value) || 0)) / 100 });
 const pid = (e, pv, hv, type) => "promo-" + hid(`${e.event}|${e.market}|${e.subject}|${e.point}|${e.side}|${pv}|${hv}|${type}`);
 const pctK = x => { const v = 100 * x, a = Math.abs(v); return `${v < -0.05 ? "−" : ""}${a < 10 ? a.toFixed(1) : a.toFixed(0)}`; };
+// An exchange hedge whose size at its price is known must take the whole hedge stake for this promo and amount
+// (a $100 bonus bet at +1250 needs ~$1,150 on the other side); a sportsbook's limit is per account, unknown.
+const pFits = (type, x, y, o) => y.venue in BOOKS || y.limit == null || y.limit >= promoMath(type, x.dec, y.decNet, o).hedge - 0.5;
 let PCAND = new Map(), PS = null;
 function renderPromos() {
   const type = $("ptype").value, o = pOpts();
@@ -1323,7 +1328,7 @@ function renderPromos() {
     if (q && !`${e.game} ${e.label}`.toLowerCase().includes(q)) continue;
     for (const x of e.p) {
       if (!onBook(x.venue) || (st.pbook && x.venue !== st.pbook) || x.dec < lo || x.dec > hi) continue;
-      const h = e.h.find(y => y.venue !== x.venue && onBook(y.venue) && (!exo || !(y.venue in BOOKS))); if (!h) continue;
+      const h = e.h.find(y => y.venue !== x.venue && onBook(y.venue) && (!exo || !(y.venue in BOOKS)) && pFits(type, x, y, o)); if (!h) continue;
       all.push({ id: pid(e, x.venue, h.venue, type), e, x, h, m: promoMath(type, x.dec, h.decNet, o) });
     }
   }
@@ -1411,6 +1416,7 @@ function drawPromo() {
       <div class="fld"><span class="lab">${i === 0 ? (PS.type === "bonus" ? "Bonus bet" : "Stake") : "Hedge stake"}</span><div class="srow"><span class="money">$<input class="bigin stk num" type="number" min="0" step="any" inputmode="decimal" data-pst="${i}" value="${i ? PS.H : PS.S}" aria-label="${i ? "Hedge stake" : "Promo stake"} at ${esc(name)}"></span></div></div>
       ${link ? `<a class="open" href="${esc(href(link))}" target="_blank" rel="noopener noreferrer">${slip ? "Open bet slip" : "Open game"} ↗</a>` : `<span class="open dim">No link</span>`}
       <span class="sub">${esc(age(seenS(i ? h.ageS : x.ageS)))}</span>
+      ${i === 1 ? `<span class="sub pslim" id="pslim" hidden></span>` : ""}
     </div>`; };
   const alts = e.h.filter(y => y.venue !== x.venue && onBook(y.venue));
   const tips = [`Place the ${nm(x.venue)} promo bet first and check it was accepted at this price, then place the hedge at ${nm(h.venue)} right away.`];
@@ -1444,6 +1450,8 @@ function updatePromo(r = psCalc()) {
   for (const el of $("sheet").querySelectorAll("[data-pam]")) { const i = Number(el.dataset.pam); el.classList.toggle("moved", PS.am[i] !== (i ? psHedge().am : PS.c.x.am)); }
   for (const el of $("sheet").querySelectorAll("[data-ppm]")) { const c = pmCents(am2d(PS.am[Number(el.dataset.ppm)]));
     el.textContent = pmLine(el.dataset.v, c); }
+  const hh = psHedge(), short = !(hh.venue in BOOKS) && hh.limit != null && PS.H > hh.limit + Math.max(0.5, st.round || 0);   // a stake rounded up to the next $1 or $5 is not "too much"
+  if ($("pslim")) { $("pslim").hidden = !short; $("pslim").textContent = short ? `Only ${money(hh.limit)} at this price at ${VNAME[hh.venue] || hh.venue}: lower the amount or hedge at another book.` : ""; }
   $("pstrk").innerHTML = sheetTrk(PS.id, "promo");
 }
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-promo]"); if (b) openPromo(b.dataset.promo); });

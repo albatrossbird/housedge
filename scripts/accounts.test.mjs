@@ -206,7 +206,7 @@ const soon = new Date(Date.now() + 86400e3).toISOString(), past = new Date(Date.
 const pline = (sport, family, commence, pdec, hdec, game) => ({ sport, event: game, game, home: "H", away: "A", commence, market: "h2h", family, subject: null, who: null, point: null,
   propLimit: null, side: "H", label: `${game} H`, hside: "A", hlabel: `${game} A`,
   p: [{ venue: "draftkings", am: 400, dec: pdec, link: "https://sportsbook.draftkings.com/secret-line", ageS: 10 }],
-  h: [{ venue: "draftkings", am: -500, dec: 1.2, decNet: 1.2, limit: null, link: "https://x.test/a", ageS: 5 }, { venue: "novig", am: -400, dec: hdec, decNet: hdec, limit: 50, link: "https://novig.us/secret-hedge", ageS: 5 }] });
+  h: [{ venue: "draftkings", am: -500, dec: 1.2, decNet: 1.2, limit: null, link: "https://x.test/a", ageS: 5 }, { venue: "novig", am: -400, dec: hdec, decNet: hdec, limit: 500, link: "https://novig.us/secret-hedge", ageS: 5 }] });   // $500 covers a $100 bonus bet's hedge (v57 rule)
 S.promoFile = { scannedAt: new Date().toISOString(),
   promos: [pline("basketball_nba", "main", soon, 5, 1.25, "Knicks at Celtics"), pline("americanfootball_nfl", "main", soon, 3, 1.5, "Jets at Bills"),
            pline("basketball_nba", "prop", soon, 9, 1.1, "Prop game"), pline("basketball_nba", "main", past, 9, 1.1, "Started game")],
