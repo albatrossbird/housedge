@@ -12,7 +12,7 @@ export default function Privacy() {
   return (
     <LegalPage title="Privacy Policy">
       <p style={p}>
-        This policy explains what {E} ("MarketSlap", "we", "us") collects when you use {LEGAL.site}, why, and the choices
+        This policy explains what {E} ("MarketSlap", "we", "us"), the data controller for {LEGAL.site}, collects when you use the site, why, and the choices
         you have. We collect as little as we need to run the Service, and we do not sell your personal information.
       </p>
 

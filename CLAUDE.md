@@ -2444,6 +2444,35 @@ states license sportsbook affiliates).
   same `qa()` the page renders).
 - No llms.txt: Google's May 2026 guide says AI search needs no special files.
 
+### Google Ads certification (prepared 2026-12-14, not yet filed)
+
+[`docs/google-ads-certification.md`](docs/google-ads-certification.md) is
+the application, answer by answer, from Google's own pages read that day.
+The facts that shape it:
+- **Applications are in the Google Ads account only** (Admin, Policy,
+  Account, "Apply for certification") since 2026-11-19; one per country;
+  category "online gambling-promoting content" (aggregator). Indiana is
+  paused for new aggregator applications since 2026-03-31.
+- **A gambling landing page is not a way round the rules**: Google's policy
+  covers information and comparison sites by name, judges the whole
+  destination and the business, and treats a page built to look clean to
+  reviewers as circumvention (suspension, not a declined ad).
+- **Google's Prediction Markets policy bars us from advertising the
+  prediction-market half**: only CFTC DCMs and NFA brokers may advertise
+  prediction markets, and informational sites with "trading signals, tips
+  or speculative trading information" are named as prohibited. So ads sell
+  only the sportsbook-promo pages (calculator, /promos, the guides), and
+  the mixed domain is the application's known risk; the fallback is a
+  separate domain for the promo product.
+- **The footer now carries the outbound-links statement** Google wants from
+  an aggregator (`LINKS_STATEMENT` in `lib/legal.js`, on `SiteFooter` and
+  the board app's footer), written as what is true: state-licensed
+  sportsbooks, CFTC-designated exchanges, paid by none. Never claim
+  per-state authorization for the reader's location: the board links every
+  venue whatever state is picked, and exchange sports contracts are
+  contested in some states. The privacy page names MarketSlap LLC as the
+  data controller.
+
 ### Public wording: what the board covers (2026-12-09)
 
 **Never "every sports arb".** The board sees 9 US sportsbooks and 4
