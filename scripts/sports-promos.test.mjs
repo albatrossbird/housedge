@@ -17,7 +17,14 @@ const offer = { id: "dk-1", book: "draftkings", type: "profit_boost", label: "Bo
   states: ["nj", "NY", "<script>", 7], starts: "2026-12-10T00:00:00Z", ends: "2026-12-14T00:00:00Z", seen: "2026-12-10T16:50:00Z", link: "https://sportsbook.draftkings.com/promos", boost: { price: 150, was: 120, x: 1 },
   targeted: true, convert: { type: "boost", boost: 50, amount: 25, evil: "y" }, internal: 1 };
 const now = Date.parse("2026-12-10T17:05:00Z");
-const d = sanitizePromos({ scannedAt: "2026-12-10T17:00:00Z", offersAt: "2026-12-10T16:55:00Z", promos: [promo, { ...promo, propLimit: 5000 }], offers: [offer, { ...offer, convert: { type: "sgp" } }], extra: 1 }, now);
+const bonusValue = { builtAt: "2026-12-10T16:58:00Z", amount: 100, band: [200, 500], hours: 120, minGames: 4, minBooks: 3, secret: "x",
+  bySport: { basketball_nba: { games: 11, byBook: { fanduel: { cash: 71, games: 11, raw: 1 }, "bad key!": { cash: 1 }, bet365: { games: 5 } } }, "<x>": { games: 1 } },
+  overall: { games: 18, byBook: { fanduel: { cash: 71, games: 18 } } } };
+const d = sanitizePromos({ scannedAt: "2026-12-10T17:00:00Z", offersAt: "2026-12-10T16:55:00Z", bonusValue, promos: [promo, { ...promo, propLimit: 5000 }], offers: [offer, { ...offer, convert: { type: "sgp" } }], extra: 1 }, now);
+ok(JSON.stringify(d.bonusValue) === JSON.stringify({ builtAt: "2026-12-10T16:58:00.000Z", amount: 100, band: [200, 500], hours: 120, minGames: 4, minBooks: 3,
+  bySport: { basketball_nba: { games: 11, byBook: { fanduel: { cash: 71, games: 11 } } } }, overall: { games: 18, byBook: { fanduel: { cash: 71, games: 18 } } } }),
+  "bonusValue (v59) passes with its named fields only: a book without cash, a bad key and extras are dropped", JSON.stringify(d.bonusValue));
+ok(sanitizePromos({ scannedAt: "2026-12-10T17:00:00Z", promos: [] }).bonusValue === null && sanitizePromos({ scannedAt: "2026-12-10T17:00:00Z", promos: [], bonusValue: null }).bonusValue === null, "no bonusValue reads as null, never as zeros");
 
 ok(d.ageSeconds === 300 && !("extra" in d), "the scan's age is reported, top-level extras dropped");
 ok(d.offersAt === "2026-12-10T16:55:00.000Z" && sanitizePromos({ scannedAt: "2026-12-10T17:00:00Z", promos: [] }).offersAt === null, "offersAt (v57) passes when present, null when the file has none");

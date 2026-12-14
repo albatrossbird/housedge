@@ -1,6 +1,6 @@
 // lib/promoPublic.js: the public promo pages get the books' own offers and
 // COUNTS of the converter, never a line, price, hedge or link of ours.
-import { promoOffersPublic, converterByBook, BOOK_SLUGS, bookName, slugOfVenue } from "../lib/promoPublic.js";
+import { promoOffersPublic, converterByBook, BOOK_SLUGS, bookName, slugOfVenue, bookBonusLine } from "../lib/promoPublic.js";
 import { sanitizePromos } from "../lib/sportsBoard.js";
 
 let fails = 0;
@@ -22,7 +22,10 @@ const raw = { scannedAt: new Date().toISOString(), offersAt: "2026-12-14T12:00:0
 ], offers: [{ id: "o1", book: "draftkings", type: "bonus", title: "Bet $5 get $150", link: "https://sportsbook.draftkings.com/promos", convert: { type: "bonus", amount: 150 }, states: ["nj"] }] };
 
 const pub = promoOffersPublic(sanitizePromos(raw));
-ok(Object.keys(pub).sort().join() === "ageSeconds,converter,offers,offersAt,scannedAt" && pub.offersAt === "2026-12-14T12:00:00.000Z", "the public shape carries offers, when they were read, and counts only", Object.keys(pub).join());
+ok(Object.keys(pub).sort().join() === "ageSeconds,bonusValue,converter,offers,offersAt,scannedAt" && pub.offersAt === "2026-12-14T12:00:00.000Z" && pub.bonusValue === null, "the public shape carries offers, when they were read, the scanner's bonusValue and counts only", Object.keys(pub).join());
+const withBv = promoOffersPublic(sanitizePromos({ ...raw, bonusValue: { builtAt: "2026-12-14T12:00:00Z", amount: 100, overall: { games: 18, byBook: { fanduel: { cash: 71, games: 18 } } }, bySport: {} } }));
+ok(withBv.bonusValue.overall.byBook.fanduel.cash === 71 && JSON.stringify(bookBonusLine(withBv, "fanduel")) === JSON.stringify({ kind: "scanner", cash: 71, games: 18, amount: 100 }) && bookBonusLine(withBv, "draftkings").kind === "ours" && bookBonusLine(pub, "fanduel").kind === "ours" && bookBonusLine(pub, "nope") === null,
+  "a page quotes the scanner's figure for a book it has, ours where it is under the bar or absent, nothing for an unknown book", JSON.stringify(bookBonusLine(withBv, "fanduel")));
 ok(JSON.stringify(pub).includes("A @ B") === false && !JSON.stringify(pub).includes("x.example"), "no game, line or hedge link of ours leaves");
 ok(pub.converter.lines === 4 && pub.converter.byBook.fanduel.lines === 3 && pub.converter.byBook.draftkings.lines === 1 && !pub.converter.byBook.betmgm && !pub.converter.byBook.bet365,
   "counts by book follow promoSummary's rule: non-prop, not started, hedge at another venue", JSON.stringify(pub.converter));

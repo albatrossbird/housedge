@@ -597,7 +597,7 @@ minutes as `{ scannedAt, rows, arbs }`.
     read put a single thin exchange offer at 94.8%.
   - **Nothing past +500 is counted (owner, 2026-12-14)**: a bonus bet's
     hedge grows with about the square of the promo odds (a $100 bonus bet
-    needs ~$130 of cash at +200, ~$420 at +500, ~$900 at +1000, ~$1,150 at
+    needs ~$140 of cash at +200, ~$420 at +500, ~$900 at +1000, ~$1,150 at
     +1250), and the keep rate falls past +500 (72% at +300..+499, 63% at
     +500+ on the Dec 10 scan), so a longer line costs more cash to keep
     less, and most readers cannot put up ten times the bonus. The v57 size
@@ -616,7 +616,32 @@ minutes as `{ scannedAt, rows, arbs }`.
     70% to 85%). The public copy (calculator, FAQ, /promos, the guides)
     says the same range and band, so free and Pro agree. NBA slate facts
     say "tip off".
-  - **`promo_value` facts (scanner, Thursdays US Eastern only, from
+  - **Board v59 (2026-12-14), the three asks landed**: the Promos tab opens
+    on "Up to +500" (`pmax`; "No max odds" is now the value `any`, a saved
+    "" opens at +500); a "Hedge up to $X" select (`phedge`: "", 100, 250,
+    500, 1000, 2500, a board setting like `asize`) keeps only lines whose
+    hedge stake at the entered amount is at most that; every list row shows
+    its hedge stake; Learn's "Hedge size" bullet gives the cash figures
+    ($140 at +200, not $130: a +200 line hedges near -222); the empty-list
+    message names "No max odds" and "Any hedge". Our server counts already
+    stop at +500, so they match Pro's default view again.
+  - **promo.json `bonusValue` (v59, once the scanner is redeployed)**: the
+    Thursday `promo_value` figure every scan, from the same function:
+    `{ builtAt, amount: 100, band: [200, 500], hours: 120, minGames: 4,
+    minBooks: 3, bySport: { <sport>: { games, byBook: { <venue>: { cash,
+    games } } } }, overall: { games, byBook } }`. `cash` is the dollars a
+    $100 bonus bet converts to (rounded), the median across that book's
+    games of each game's best game line at +200 to +500 hedged elsewhere
+    with size. ABSENT MEANS UNDER THE BAR, never zero (a book under 4 games,
+    a sport under 3 such books; NFL is usually missing Monday and Tuesday
+    since only games within 5 days count); `overall` pools sports per
+    book, weighting by that day's games, null under the bar; the whole
+    field is null if a build did not run. `sanitizeBonusValue` passes it,
+    `/api/promo-offers` carries it, and `bookBonusLine` makes the pages
+    quote it ("a $100 bonus bet converts to about $71 in cash there, the
+    typical across 18 games") over our computed `typicalBonus`, which stays
+    as the fallback until the field is live.
+
     2026-12-17; ids `bb1`...)**: per sport, what a $100 bonus bet converts
     to in cash at each sportsbook on the next 5 days' games, best first:
     per book the median across games of each game's best game line (no
