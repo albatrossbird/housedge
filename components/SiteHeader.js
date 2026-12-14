@@ -97,6 +97,7 @@ export default function SiteHeader({ active = null, width = 1080, menuExtra = nu
             {acct && <MenuLink href={acct.href} current={active === "account"}>{me.user ? "Account" : "Sign up or sign in"}</MenuLink>}
             <MenuLink href="/about" current={active === "about"}>About</MenuLink>
             <MenuLink href="/faq" current={active === "faq"}>FAQ</MenuLink>
+            <MenuLink href="/bonus-bet-calculator" current={active === "calculator"}>Bonus bet calculator</MenuLink>
             <MenuLink href="/contact" current={active === "contact"}>Contact</MenuLink>
           </div>
         </div>
@@ -120,7 +121,7 @@ export function SiteFooter({ width = 1080 }) {
         {HELP.minAge}+ only. Gambling problem? Call or text <a href={HELP.tel} style={{ ...help, whiteSpace: "nowrap" }}>{HELP.phone}</a> <span style={{ whiteSpace: "nowrap" }}>({HELP.digits})</span>.
       </p>
       <p style={{ margin: 0 }}>
-        <a href="/about" style={a}>About</a> · <a href="/faq" style={a}>FAQ</a> · <a href="/contact" style={a}>Contact</a> · <a href="/responsible-gambling" style={a}>Responsible gambling</a> · <a href="/terms" style={a}>Terms</a> · <a href="/privacy" style={a}>Privacy</a>
+        <a href="/about" style={a}>About</a> · <a href="/faq" style={a}>FAQ</a> · <a href="/bonus-bet-calculator" style={a}>Bonus bet calculator</a> · <a href="/contact" style={a}>Contact</a> · <a href="/responsible-gambling" style={a}>Responsible gambling</a> · <a href="/terms" style={a}>Terms</a> · <a href="/privacy" style={a}>Privacy</a>
       </p>
     </footer>
   );
