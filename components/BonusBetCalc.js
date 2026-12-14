@@ -6,7 +6,7 @@
 import { useMemo, useState } from "react";
 import { T, card, input } from "./AccountShell.js";
 import { p } from "./LegalPage.js";
-import { promoMath, americanToDecimal, PROMO_TYPES } from "../lib/promoMath.js";
+import { promoMath, americanToDecimal, PROMO_TYPES, PROMO_HEDGE_WARN } from "../lib/promoMath.js";
 
 const TYPE_NAMES = { bonus: "Bonus bet (stake not returned)", nosweat: "No-sweat bet (losing stake refunded as a bonus bet)", boost: "Profit boost", cash: "Cash bet (a playthrough)" };
 const AMOUNT_LABEL = { bonus: "Bonus bet amount", nosweat: "No-sweat bet amount", boost: "Bet amount", cash: "Bet amount" };
@@ -84,6 +84,9 @@ export default function BonusBetCalc({ initial = {}, style = {} }) {
             If the hedge wins: {money(m.hedge * (americanToDecimal(hedgeAm) - 1))} won{type === "bonus" ? ", nothing lost (the bonus bet was free)" : type === "nosweat" ? `, ${money(S)} back as a bonus bet` : `, ${money(S)} lost on the promo bet`}.
             {" "}Hedge odds should be the price after the venue's fee: an exchange price before fees reads slightly better than you get.
           </p>
+          {m.hedge > PROMO_HEDGE_WARN * S && <p data-bighedge style={{ ...p, margin: 0, fontSize: 13.5, color: T.no, fontWeight: 650 }}>
+            This needs {money(m.hedge)} in cash on the other side, over {PROMO_HEDGE_WARN} times the {type === "bonus" ? "bonus" : "promo"}. A shorter price, around +200 to +500, keeps about as much for far less cash.
+          </p>}
         </div>
       ) : (
         <p data-result style={{ ...p, margin: 0, color: T.muted }}>Enter American odds on both sides (like +300 and -350) and an amount.</p>
