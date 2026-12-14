@@ -72,9 +72,11 @@ const fj = { generatedAt: "2026-12-05T10:40:00Z", period: { from: "2026-12-04T05
   { id: "x1", kind: "best_arb", sport: "NFL", text: "The best arb yesterday was 3.1% on some game at two books.", url: null },
   { id: "../bad", kind: "line_move", sport: "NFL", text: "A fact with an id that is not an id at all, so it goes.", url: null },
   { id: "sl1", kind: "slate", sport: "NFL", text: "A second fact reusing the id sl1, which would make citations ambiguous.", url: null },
+  { id: "bb1", kind: "promo_value", sport: "NBA", text: "On the 11 NBA games on Monday, a $100 bonus bet converts to about $72 in cash at FanDuel, $70 at Bally Bet and $62 at bet365 this morning: for each sportsbook, the median across games of each game's best game line priced between 2-to-1 and 5-to-1, hedged on the other side.", url: null },
 ] };
 const sf = sportsFacts(fj, NOW);
-ok(sf.facts.length === 2 && sf.facts[0].id === "s_sl1" && sf.facts[0].kind === "sports:slate", "known kinds pass, ids prefixed", JSON.stringify(sf.facts.map(f => f.id)));
+ok(sf.facts.length === 3 && sf.facts[0].id === "s_sl1" && sf.facts[0].kind === "sports:slate", "known kinds pass, ids prefixed", JSON.stringify(sf.facts.map(f => f.id)));
+ok(sf.facts[2].id === "s_bb1" && sf.facts[2].kind === "sports:promo_value" && sf.facts[2].url === "https://marketslap.com/bonus-bet-calculator", "promo_value (Thursdays) passes and links the free calculator when the scanner sends no url", JSON.stringify(sf.facts[2]));
 ok(sf.dropped === 3, "unknown kind, bad id and duplicate id are dropped and counted", String(sf.dropped));
 ok(!sf.facts.some(f => /best arb/.test(f.text)), "a kind not on the list (e.g. a specific arb) never reaches a draft");
 ok(sf.facts[1].url === null && !/\n/.test(sf.facts[1].text), "non-https links dropped, text kept to one line");

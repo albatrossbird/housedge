@@ -23,7 +23,7 @@ import { SPORTSBOOKS, EXCHANGES, list } from "../lib/coverage.js";
 
 export const QA = [
   ["How much is a bonus bet worth?",
-    "Usually 50% to 80% of its face value in cash, depending on the odds. A bonus bet does not return its stake, so a $100 bonus bet at +300 pays $300 if it wins, not $400. Hedging the other side at a fair price turns that into about $65 to $70 whichever way the game goes. At short odds like -110 it keeps under 50%, which is why bonus bets go on underdogs."],
+    "Usually 60% to 75% of its face value in cash on a game line at +200 to +500, more at longer odds, which need far more cash to hedge. A bonus bet does not return its stake, so a $100 bonus bet at +300 pays $300 if it wins, not $400. Hedging the other side at a fair price turns that into about $65 to $70 whichever way the game goes. At short odds like -110 it keeps under 50%, which is why bonus bets go on underdogs."],
   ["Why do longer odds keep more of a bonus bet?",
     "Because the stake you never get back is a smaller share of what a long shot pays. At +100 the lost stake is half the payout; at +400 it is a fifth. The hedge costs more as the odds get longer, but the lost stake shrinks faster. Most bonus bets convert best somewhere between +200 and +500, as long as the other side is priced fairly."],
   ["What does \"converted correctly\" mean?",
@@ -63,7 +63,7 @@ export default function BonusBetCalculator() {
       description="Free calculator: type in your bonus bet, no-sweat bet, or profit boost and the odds, and see how much to hedge and what you keep in cash whichever side wins."
       head={<JsonLd data={faqPage(QA)} />}>
       <p style={p}>
-        A sportsbook bonus bet is worth cash, usually 50% to 80% of its face value, if you hedge the other side. Type in your promo
+        A sportsbook bonus bet is worth cash, usually 60% to 75% of its face value at +200 to +500, if you hedge the other side. Type in your promo
         and the odds and this works out the hedge and what you keep. The maths is the same the MarketSlap promo converter runs; the
         converter's job is finding you the best hedge price live, across {list(EXCHANGES)} and sportsbooks like {list(SPORTSBOOKS.slice(0, 3))}.
       </p>

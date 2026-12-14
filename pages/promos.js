@@ -67,8 +67,8 @@ export default function Promos() {
       metaTitle="Sportsbook promos running now, and what each is worth in cash · MarketSlap"
       description="The bonus bets, boosts, and no-sweat offers US sportsbooks are running now, with a free calculator for what each is worth in cash and a converter that finds the best hedge.">
       <p style={p}>
-        What the sportsbooks are showing right now, as they show it to anyone. A bonus bet is worth 50% to 80% of its face value in
-        cash when you hedge the other side; the <a href="/bonus-bet-calculator" style={a}>free calculator</a> works out how much, and the
+        What the sportsbooks are showing right now, as they show it to anyone. A bonus bet is worth 60% to 75% of its face value in
+        cash on a game line at +200 to +500 when you hedge the other side; the <a href="/bonus-bet-calculator" style={a}>free calculator</a> works out how much, and the
         Pro converter finds the best hedge across the books and exchanges. Your own bonus bets, no-sweats, and boost tokens are in
         your account at each book: bring those too.
       </p>
