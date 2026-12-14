@@ -595,6 +595,22 @@ minutes as `{ scannedAt, rows, arbs }`.
     selection until the scanner publishes the same figure from the full
     set, which it offered. Never show `bestBonus` publicly: the first live
     read put a single thin exchange offer at 94.8%.
+  - **Nothing past +500 is counted (owner, 2026-12-14)**: a bonus bet's
+    hedge grows with about the square of the promo odds (a $100 bonus bet
+    needs ~$130 of cash at +200, ~$420 at +500, ~$900 at +1000, ~$1,150 at
+    +1250), and the keep rate falls past +500 (72% at +300..+499, 63% at
+    +500+ on the Dec 10 scan), so a longer line costs more cash to keep
+    less, and most readers cannot put up ten times the bonus. The v57 size
+    check only says whether an EXCHANGE can fill the hedge, not whether the
+    reader can. `PROMO_MAX_DEC` (6.0) in `lib/sportsBoard.js` caps what
+    `promoHedge` returns, so the locked counts, `bestBonus` and the public
+    counts all stop at +500; the free calculator warns when the hedge is
+    over `PROMO_HEDGE_WARN` (5) times the amount (so +500 itself never trips it) and points at +200 to
+    +500. The converter itself opens on "No max odds" and ranks by kept, so
+    its first rows are long shots; inplay-lab has been asked to default
+    the max odds to +500 and add a "hedge up to $X" filter with the hedge
+    stake on every row. Until then Pro's default view can list more lines
+    than the site counts.
   - **Tracked promos** are `kind: "promo"`, ids `promo-<hash>` (migration
     `0038` widens 0037's id check), legs carrying `promo: true` plus `free`
     (bonus bet) or `refund` (0-1, no-sweat). A losing free leg costs 0, a
