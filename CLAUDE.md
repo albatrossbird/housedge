@@ -2304,6 +2304,25 @@ read as second to the prediction markets. Now:
   `lib/billing/plans.js` and the free caps from `lib/entitlements.js`, so it
   cannot quote a number the site does not charge or show.
 
+### The free bonus bet calculator (`/bonus-bet-calculator`, 2026-12-14)
+
+The promo converter's front door for people who are not arbers: anyone
+with a sportsbook app gets bonus bets, no-sweats and boosts, most do not
+know they are worth cash, and they expire in about a week. The page is
+PUBLIC (outside the wall, in the sitemap, linked from the menu and footer)
+and is MATHS ONLY: it runs `lib/promoMath.js`, the board's own `promoMath`
+formula (bonus, no-sweat, boost, cash), on odds the reader types, and shows
+no line, price, game or hedge from the scanner. The free page and the Pro
+converter must never disagree about what a bonus bet is worth, so the
+formula lives once; `scripts/promo-math.test.mjs` pins it by hand.
+Measured on the board's Dec 10 scan (1,108 promo lines with a hedge): a
+bonus bet keeps a median 38% under +100, 57% at +100..+199, 68% at
++200..+299, 72% at +300..+499, 63% at +500+; 23% of lines kept 70%+. It
+sells the converter at the end (day pass for a sign-up bonus, Pro for
+weekly promos), under the wording rules: "converted correctly, you profit
+whichever side wins", never "risk-free". FAQPage structured data from the
+same Q&A the page renders.
+
 ### Search engines and AI search (2026-12-09)
 
 - **What crawlers can read is the signed-out site**: `/` (the landing,
