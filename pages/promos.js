@@ -78,7 +78,7 @@ export default function Promos() {
             </h2>
             {c && <p style={{ ...p, fontSize: 13.5, color: T.muted }}>
               In the converter now: {c.lines} {bookName(b)} promo line{c.lines === 1 ? "" : "s"} with a hedge elsewhere
-              {c.bestBonus != null ? `; the best bonus-bet conversion keeps ${pct(c.bestBonus)}` : ""}. Pro and day-pass members see them.
+              {c.typicalBonus != null ? `; a typical bonus bet there keeps ${pct(c.typicalBonus)} right now` : ""}. Pro and day-pass members see them.
             </p>}
             <div style={{ display: "grid", gap: 10 }}>{(byBook[b] || []).map(o => <OfferCard key={o.id || o.title} o={o} />)}</div>
             {!(byBook[b] || []).length && <p style={{ ...p, fontSize: 13.5, color: T.muted }}>No public offer listed for {bookName(b)} on the last scan; your account's own promos still convert.</p>}

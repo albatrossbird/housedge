@@ -24,6 +24,8 @@ ok(JSON.stringify(pub).includes("A @ B") === false && !JSON.stringify(pub).inclu
 ok(pub.converter.lines === 3 && pub.converter.byBook.fanduel.lines === 2 && pub.converter.byBook.draftkings.lines === 1 && !pub.converter.byBook.betmgm && !pub.converter.byBook.bet365,
   "counts by book follow promoSummary's rule: non-prop, not started, hedge at another venue", JSON.stringify(pub.converter));
 ok(pub.converter.byBook.fanduel.bestBonus === 0.667 && pub.converter.bestBonus === 0.667, "the best bonus-bet conversion, per book and overall");
+ok(pub.converter.byBook.fanduel.typicalBonus === 0.661 && pub.converter.typicalBonus === 0.656 && pub.converter.byBook.draftkings.typicalBonus === 0.6 && !("kept" in pub.converter.byBook.fanduel),
+  "the typical (median) conversion is what the pages show, so one stale line cannot be the headline", JSON.stringify(pub.converter));
 ok(pub.offers.length === 1 && pub.offers[0].convert.amount === 150 && pub.offers[0].link.startsWith("https://"), "the books' public offers pass through the whitelist");
 ok(converterByBook([]).lines === 0 && converterByBook(undefined).bestBonus === null, "no promos reads as zero, not an error");
 ok(Object.keys(BOOK_SLUGS).length === 9 && BOOK_SLUGS.caesars === "williamhill_us" && bookName("williamhill_us") === "Caesars" && slugOfVenue("hardrockbet") === "hard-rock-bet" && slugOfVenue("kalshi") === null,
