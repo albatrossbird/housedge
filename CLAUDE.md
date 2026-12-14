@@ -2443,6 +2443,15 @@ states license sportsbook affiliates).
   (prices read from `lib/billing/plans.js`), FAQPage on the FAQ (from the
   same `qa()` the page renders).
 - No llms.txt: Google's May 2026 guide says AI search needs no special files.
+- **The share card is drawn, never hand-made** (2026-12-14): `scripts/make-og.mjs`
+  renders `OG_IMAGE` from `lib/coverage.js` (HEADLINE, SCAN_LINE, the venue
+  names), and `_app.js` reads the same constant for og:image. Twice a
+  one-off PNG went stale: the first kept the old hero line, the second kept
+  "Every sports arb" (banned wording) and "every 5 minutes" for a week after
+  both changed. On any change, give `OG_IMAGE` a NEW file name and rerun the
+  script: iMessage, X and Slack cache a preview by image URL, so an
+  overwritten file keeps showing the old card. The old files stay in
+  `public/` so already-sent previews keep an image.
 
 ### Google Ads certification (prepared 2026-12-14, not yet filed)
 

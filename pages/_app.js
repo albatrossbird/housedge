@@ -1,7 +1,7 @@
 import Head from "next/head";
 import { useEffect } from "react";
 import { useRouter } from "next/router";
-import { COVERAGE, TITLE } from "../lib/coverage.js";
+import { COVERAGE, TITLE, OG_IMAGE } from "../lib/coverage.js";
 import { CATALOG, dollars } from "../lib/billing/plans.js";
 
 import "@/styles/globals.css";
@@ -66,12 +66,12 @@ export default function App({ Component, pageProps }) {
         <meta property="og:title" content={TITLE} />
         <meta
           property="og:description"
-          content={`Arbs and +EV prices across ${COVERAGE}, after fees, for ${dollars(CATALOG.pro.amount)} a month.`}
+          content={`Arbs, +EV prices, and a promo converter across ${COVERAGE}, after fees, for ${dollars(CATALOG.pro.amount)} a month.`}
         />
         {/* A NEW file name, not og.png overwritten: iMessage, X and Slack cache
             a preview by the image URL, so the old card would keep showing. */}
-        <meta property="og:image" content="https://marketslap.com/og-sports.png" />
-        <meta name="twitter:image" content="https://marketslap.com/og-sports.png" />
+        <meta property="og:image" content={`https://marketslap.com${OG_IMAGE}`} />
+        <meta name="twitter:image" content={`https://marketslap.com${OG_IMAGE}`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:url" content={canonical} key="og:url" />
