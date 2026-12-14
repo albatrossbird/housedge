@@ -1182,3 +1182,97 @@ already pays. Prices from vendor pages; revenue figures are guesses.
 No trading idea joined the Queue today: the testable ones sit in closed
 families (favourite-longshot, options selling) or need recordings we do
 not have.
+
+## 2026-12-14 (scout)
+
+**Venues**
+- **Polymarket US rain hours on MRMS** (`RAINHRSMRMS`, certified
+  2026-12-09; e.g. at least 3 hours between 7am and 7pm on 2027-01-06
+  each with 0.01"+ at one Central Park point). *New*, medium: settles on
+  NOAA's MRMS one-hour radar estimate (QPE Pass 2), free on AWS, so the
+  settlement can be rebuilt from the archive and priced from hourly
+  forecasts. Needs a book and our own price recordings before any test.
+- **Kalshi heating degree days as a scalar** (certified 2026-12-09,
+  Cincinnati first): pays along a curve rather than yes/no; settles on
+  The Weather Company, then NWS daily figures. Update to the `KXHDD*`
+  series logged 12-11; CME HDD futures are a reference price.
+- **Polymarket US weather postponement** (`WCPC`, the 2027 Rose Parade):
+  one-offs settled by news. Low.
+- Kalshi 10-Q/10-K filing-date series certified 12-11 (four companies):
+  logged 12-12; still needs the no-stocks check.
+- Polymarket US API (changelog 12-02/03): sports props moved from the
+  `ATC` to an `ASTATC` prefix, and `SearchTrades` caps at 1,000 a page
+  with a token even on a short page. For the site session: code filtering
+  on `ATC` or paging trades needs a look.
+- Coinbase, Kraken and CME: nothing qualifying (stock and index products,
+  fertilizer on paid assessments).
+
+**Research**
+- **Polymarket BTC thresholds against Binance options** (arXiv
+  2606.19517): YES sits 5.6pp from the option-implied binary (t 6.46),
+  ~11pp against Deribit, gaps with a ~4h half-life, widest in long shots
+  and long maturities; a delta-hedged proxy survives conservative costs.
+  Main sample one contract, Sep 2023. Our Kalshi version failed (t 1.51,
+  12-04), and polymarket.com is not US-tradable. Low for us.
+- **Extrapolative commodity returns** (SSRN 6745679, 2026-05): a
+  holdings-based extrapolation measure predicts commodity futures returns
+  beyond known factors. Size and costs unread; may overlap positioning
+  (COT). Low-medium.
+- **Geopolitical-risk beta in FX** (SSRN 6438919, 2026): currencies
+  sorted on loadings to global geopolitical turmoil; spread not explained
+  by standard factors. No costs found. Free inputs (a public geopolitical
+  risk index and FRED rates), but FX carry and trend both failed here.
+  Low-medium.
+- **Informed Hyperliquid wallets predict 1-second returns** (arXiv
+  2608.04373): out-of-sample R2 12.31%, ranks persist over 10 days. No
+  cost test; a 1-second horizon is HFT. Low.
+- **Low-volatility coins beat high-volatility coins** (Finance Research
+  Letters, 2026): no cost or turnover figures; long-short needs shorting
+  a US account mostly cannot do in spot. Low.
+- Edge gone after costs: hedging spot crypto with Kalshi BTC contracts
+  (arXiv 2609.14267); forecasting BTC implied volatility (SSRN 7073558).
+
+**Traders** (unverified; Reddit refused again)
+- **Polymarket BTC monthly hit-price markets: fade 85%+ one-way taker
+  flow** (a public repo, 2026-12-10): 14% a year on 28 positions, -3.7%
+  without the best four; the repo itself rejected it on 12-12 after
+  adjusting for many trials. Dead end.
+- **Kalshi CPI: buy what the Cleveland Fed nowcast calls cheap** (same
+  repo, 12-12): +11.3% a year on 222 positions, but one fill made 64% of
+  it and a replay bug let orders fill after releases; fixed, 6.4% and
+  rejected. The nowcast was overconfident (57.7% won vs 73.8% implied).
+  Agrees with the 12-13 note: noise.
+- **Kalshi cross-game parlays priced above the product of their legs**
+  (arXiv 2607.14430): logged 12-03 (sell 8+ leg parlays); selling needs
+  Kalshi's RFQ and fees were not included.
+- Negative: selling BTC variance on Deribit, Sharpe -2.7 over 740 days
+  (a public repo); long variance's 1.16 does not survive 13 variants.
+
+**Ways to earn (not trading)**
+- **Expiring business-radio licences for two-way radio dealers** (FCC
+  ULS weekly Private Land Mobile file, free): licences expiring within
+  180 days, and lapsed ones inside the 2-year grace period, which cannot
+  legally operate until renewed, by county. Dealers charge ~$150-440 a
+  renewal; sell at $49-99 a month a territory. Legal: CAN-SPAM, and
+  dealers must not send notices that look like the FCC's (the FCC warns
+  about third-party renewal notices). First test: a free county sample to
+  20 dealers, then $49.
+- **401(k) plans nearing the audit line, for plan-audit firms** (Labor
+  Department Form 5500 data, public): plans at 80-120 participants (an
+  audit is required from 100; a published fee for 100-499 is ~$13,000),
+  plus plans that changed recordkeeper or auditor. A comparable lead tool
+  is ~$105-200 a month. First test: 50 flagged plans in their state to
+  20 audit firms.
+- **New trucking companies, paid by factoring referrals** (FMCSA new
+  authorities, public): a first-90-days checklist with referral links;
+  programs pay ~$500 a truck up to $2,500 a carrier, or 10% of fees
+  monthly. Legal: signed referral terms, disclosure, email only (TCPA
+  limits calls and texts). First test: a month of emails, count funded
+  referrals. The raw list is a commodity; the referral is the product.
+- Dropped: aircraft and boat registration reminders (an industry known
+  for misleading notices), Form D, H-1B and NPI lists (commodity feeds),
+  federal award alerts (too close to the SAM.gov bid alerts).
+
+No trading idea joined the Queue today: the testable ones are weak
+(no costs, factor families that failed here) or need prices we have not
+recorded.
