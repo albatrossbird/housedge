@@ -13,7 +13,7 @@
 // (the markets page lists its categories); `children` render inside the
 // sticky bar, under it (the markets page's pinned card).
 import { useEffect, useState } from "react";
-import { HELP } from "../lib/legal.js";
+import { HELP, LINKS_STATEMENT } from "../lib/legal.js";
 import { T, ACCENT } from "./AccountShell.js";
 
 const CSS = `
@@ -116,7 +116,7 @@ export function SiteFooter({ width = 1080 }) {
     <footer style={{ maxWidth: width, margin: "0 auto", padding: "8px max(16px, env(safe-area-inset-left, 0px)) 36px", fontSize: 12, lineHeight: 1.6, color: T.muted }}>
       <p style={{ margin: "0 0 4px" }}>
         Information only, not betting or investment advice. Prices move between scans, so check the venue before you trade, and only bet where it is legal for you.
-        MarketSlap is not affiliated with Kalshi, Polymarket, or any sportsbook.
+        MarketSlap is not affiliated with Kalshi, Polymarket, or any sportsbook. {LINKS_STATEMENT}
       </p>
       <p style={{ margin: "0 0 4px" }}>
         {HELP.minAge}+ only. Gambling problem? Call or text <a href={HELP.tel} style={{ ...help, whiteSpace: "nowrap" }}>{HELP.phone}</a> <span style={{ whiteSpace: "nowrap" }}>({HELP.digits})</span>.
