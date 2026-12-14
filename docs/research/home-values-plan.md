@@ -44,7 +44,7 @@ month T, horizon H = T - L months.
     g = log(v_L / v_{L-1}),  a = g - log(v_{L-1} / v_{L-2})
 
 Last month's growth plus half its change. Chosen on the free file only
-(targets 2023-01..2026-10, 50 states and the US, 2,392 forecasts):
+(targets 2023-01..2026-10, 50 states and the US, 2,346 forecasts):
 
 | rule | RMSE, H=1 | RMSE, H=2 |
 |---|---|---|
