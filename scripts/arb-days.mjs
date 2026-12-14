@@ -3,6 +3,17 @@
 // conservative). Read-only, service role (0036 is closed to anon). Prints
 // aggregate figures only: no game, line, price or link.
 //   STAKES="100,250,500" DAYS=14 PRICE=39 node scripts/arb-days.mjs
+// EXCLUDE_VENUE=fanatics leaves out every episode with a leg at that venue
+// (the scanner found stale Fanatics prices before 2026-12-12 ~20:30 UTC); a
+// comma list leaves out several (stale DraftKings, FanDuel and bet365 copies
+// were filtered from 2026-12-13).
+// NOVIG_FEE_BEFORE=<ISO time> re-prices episodes first seen before then with
+// Novig's pregame taker fee (0.03 x P x (1 - P) a contract, counted by the
+// scanner from board v53, 2026-12-12): the Novig leg's price is raised by the
+// fee and the return recomputed with the other leg held where it was.
+// When Novig began charging it is unknown (none pregame on 2026-10-06 and
+// 2026-10-10), so every earlier leg is re-priced: it can understate an old
+// arb, never overstate one.
 import { arbDays, peakCapital } from "../lib/arbLog.js";
 import { pageAll } from "../lib/restPage.js";
 import { db } from "../lib/serviceDb.js";
@@ -11,8 +22,30 @@ const stakes = (process.env.STAKES || "100,250,500").split(",").map(Number).filt
 const days = Number(process.env.DAYS || 14), price = Number(process.env.PRICE || 39);
 const since = new Date(Date.now() - days * 86400000).toISOString();
 const eps = await pageAll(q => db(`/${q}`), "arb_episodes",
-  "id,first_seen,last_seen,scans,commence,ret_first,ret_last,ret_max,max_stake",
+  "id,first_seen,last_seen,scans,commence,ret_first,ret_last,ret_max,max_stake,venues,legs",
   `first_seen=gte.${encodeURIComponent(since)}`);
+const excl = (process.env.EXCLUDE_VENUE || "").split(",").map(s => s.trim()).filter(Boolean);
+if (excl.length) {
+  const n = eps.length;
+  for (let i = eps.length - 1; i >= 0; i--) if ((eps[i].venues || []).some(v => excl.includes(v))) eps.splice(i, 1);
+  console.log(`Left out ${n - eps.length} episodes with a leg at ${excl.join(", ")}.`);
+}
+const feeBefore = Date.parse(process.env.NOVIG_FEE_BEFORE || "");
+if (Number.isFinite(feeBefore)) {
+  let n = 0;
+  for (const e of eps) {
+    const leg = (e.legs || []).find(l => l.venue === "novig");
+    if (!leg || !(Date.parse(e.first_seen) < feeBefore) || !Number.isFinite(Number(leg.am)) || !Number(leg.am)) continue;
+    const am = Number(leg.am), a = am > 0 ? 1 + am / 100 : 1 + 100 / -am, P = 1 / a, a2 = 1 / (P + 0.03 * P * (1 - P));
+    const adj = r => { if (r == null) return r; const ib = 1 / (1 + Number(r)) - 1 / a; return ib > 0 ? 1 / (1 / a2 + ib) - 1 : r; };
+    e.ret_first = adj(e.ret_first); e.ret_last = adj(e.ret_last); e.ret_max = adj(e.ret_max); n++;
+  }
+  // An arb the fee turns into a loss would never have been listed: drop it,
+  // so the first 10 of a morning are the first 10 the board would have shown.
+  const before = eps.length;
+  for (let i = eps.length - 1; i >= 0; i--) if (!(Number(eps[i].ret_first) > 0)) eps.splice(i, 1);
+  console.log(`Re-priced ${n} episodes with a Novig leg for Novig's pregame fee; ${before - eps.length} no longer arbs, left out.`);
+}
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(Date.now());
 console.log(`${eps.length} episodes since ${since}. Today (${today} ET) is partial; the summary leaves it and the first, partial day out.`);
 const med = xs => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };

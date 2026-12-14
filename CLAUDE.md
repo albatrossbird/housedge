@@ -469,6 +469,55 @@ minutes as `{ scannedAt, rows, arbs }`.
     reads must never send it. **The scanner no longer reads it** (it no
     longer slows down when nobody is looking) but asked us to keep sending
     it: a capped odds plan would bring the slowdown back.
+  - **Every 2 minutes since 2026-12-13** (inplay-lab #72; was 3): the board
+    is written ~24s after `scannedAt` (was ~44s); lead scans and the hourly
+    restart unchanged; file shapes unchanged. Site copy says "every 2
+    minutes", and `summarize()` counts a one-scan arb as open up to 2
+    minutes, so older durations read short, never long. An ended arb leaves
+    data.json up to a minute sooner, so arb-log gaps only get shorter.
+  - **Novig charges takers pregame (scanner, board v53, 2026-12-12)**:
+    0.03 x P x (1 - P) a contract (Novig's catalog `fee.preGame.coefficient`;
+    its app shows 45.0% as "45.7% after fees"), netted into every Novig
+    `decNet`, arb return, +EV and promo hedge. Novig arbs read ~1.5% lower at
+    even money. Each scan also re-reads Novig's own book for games with a
+    Novig arb leg, so its price, `limit` and `ageS` are Novig's at that
+    moment, and a side with under a contract is removed (an arb can go to
+    `ended`). No data.json field changed. Site copy must not call Novig free.
+    **When the fee began is unknown**: first seen 2026-12-12; Novig's fee
+    page (2026-10-06) and a market's fee field (2026-10-10, in-play only)
+    showed none pregame. So past-results figures re-price EVERY earlier
+    Novig leg with it (`NOVIG_FEE_BEFORE`, Arb days workflow), which can
+    understate an old arb and never overstates one. Say so as "Novig legs
+    re-priced with its current pregame fee".
+  - **ProphetX shows a percentage too (board v55, 2026-12-12)**: under the
+    American odds on +EV cards, Tracker tiles and the sheets, like Kalshi,
+    Polymarket US and Novig; its sheet line reads "71.4% in the ProphetX app"
+    (no "¢ a contract": it shows the percentage alone). Template only.
+  - **Arb size filter (board v56, 2026-12-13)**: "asize" on Arbs ("Any size"
+    to "$1,000+", default "$100+") hides an arb whose total stake room at the
+    shown prices is under the bar; the page computes room from each leg's
+    `limit`, `dec` and `decNet` (`arbRoom`), unknown room passes. `asize` is a
+    board setting (`lib/boardPrefs.js`). data.json arbs carry the same figure
+    as `room` (null when unknown), whitelisted. **The site counts an arb only
+    when room is null or $100+** (`isCountedArb` in `lib/sportsBoard.js`, with
+    the 10% cut): landing, locked counts, and the arb log (`smallSkipped`).
+  - **Stale sportsbook copies are filtered (scanner, 2026-12-13)**: a book's
+    price unchanged for 10+ minutes while other books moved against it is
+    left out. Fewer arbs on game days, especially at 1%+. **Arb-log episodes
+    from before then with a DraftKings, FanDuel, or bet365 leg may be stale**,
+    as with Fanatics; `exclude_venue` takes a comma list.
+  - **Fanatics prices are checked against the market (scanner, 2026-12-12
+    ~20:30 UTC)**: Owls' raw Fanatics feed sometimes stopped updating after
+    a line move, so the board showed prices the app no longer offered. The
+    scanner now keeps a Fanatics price only if 2+ other US books (Pinnacle
+    counted, exchanges not) quote the same side and line and it is no more
+    than 2 points of implied probability better than their median. Fanatics
+    arbs went 45 -> 8 on the scan measured. **Arb-log episodes with a
+    Fanatics leg from before then are suspect**: past-results figures are
+    run with `exclude_venue=fanatics` (Arb days workflow), which took the
+    ad's median morning at $500 per arb from $42 to $28.58, so the ad
+    quotes $1,000 per arb ($49, Dec 5-11). Fanatics `ageS` will later read
+    the price's real age, so it may look older; the field is unchanged.
   - **The arb log's 12-minute gap is safe for Polymarket US arbs** (scanner,
     2026-12-07): a real .us arb drops out of data.json for at most about
     one scan while its book is re-checked, and comes back with the same
@@ -2255,6 +2304,38 @@ read as second to the prediction markets. Now:
   `lib/billing/plans.js` and the free caps from `lib/entitlements.js`, so it
   cannot quote a number the site does not charge or show.
 
+### The free bonus bet calculator (`/bonus-bet-calculator`, 2026-12-14)
+
+The promo converter's front door for people who are not arbers: anyone
+with a sportsbook app gets bonus bets, no-sweats and boosts, most do not
+know they are worth cash, and they expire in about a week. The page is
+PUBLIC (outside the wall, in the sitemap, linked from the menu and footer)
+and is MATHS ONLY: it runs `lib/promoMath.js`, the board's own `promoMath`
+formula (bonus, no-sweat, boost, cash), on odds the reader types, and shows
+no line, price, game or hedge from the scanner. The free page and the Pro
+converter must never disagree about what a bonus bet is worth, so the
+formula lives once; `scripts/promo-math.test.mjs` pins it by hand.
+Measured on the board's Dec 10 scan (1,108 promo lines with a hedge): a
+bonus bet keeps a median 38% under +100, 57% at +100..+199, 68% at
++200..+299, 72% at +300..+499, 63% at +500+; 23% of lines kept 70%+. It
+sells the converter at the end (day pass for a sign-up bonus, Pro for
+weekly promos), under the wording rules: "converted correctly, you profit
+whichever side wins", never "risk-free". FAQPage structured data from the
+same Q&A the page renders.
+
+**`/promos` and `/convert/<book>` (2026-12-14)** are the public pages
+around it: the books' own public offers ("Running now", from promo.json's
+`offers`) and one guide per bettable sportsbook (`BOOK_SLUGS` in
+`lib/promoPublic.js`, static paths), each with the calculator, that book's
+offers and the converter pitch. They read `/api/promo-offers` (public,
+cached 300s, allowed in robots.txt): offers plus COUNTS of converter lines
+by book and the best bonus-bet conversion at each (`converterByBook`,
+promoSummary's rule); `scripts/promo-public.test.mjs` pins that no game,
+line, price or hedge link leaves. No book-specific offer amounts are
+written into the guides: offers come from the feed and change weekly. The
+pages say MarketSlap is paid by no sportsbook (no affiliate links: most
+states license sportsbook affiliates).
+
 ### Search engines and AI search (2026-12-09)
 
 - **What crawlers can read is the signed-out site**: `/` (the landing,
@@ -2296,6 +2377,7 @@ risk than live ones (never "no limits"); +EV comes "with receipts" (flags
 and a public record, never "high-quality", since the record shows exchange
 picks losing after fees); after fees, at the Pro price (never "from"), "most arb tools
 charge $80 a month or more" (no competitor named; re-check before ads).
+**The promo converter's line** (owner, 2026-12-12): a promo "converted correctly" profits "whichever side wins"; keep "correctly" in it, and still never "risk-free" or "guaranteed".
 **Oxford comma** in every list of three or more (owner, 2026-12-11): "A, B, and C", on the site, in bios and posts; `list()` in `lib/coverage.js` does it for the venue lists. The board app's own copy is inplay-lab's.
 The venue lists live once, in `lib/coverage.js`; landing, pricing, sign-up,
 FAQ, share card and structured data read them. Pricing said "17

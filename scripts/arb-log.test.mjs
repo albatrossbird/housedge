@@ -44,7 +44,7 @@ const eps = [
 const s = summarize(eps, { from: at(0), to: at(60) });
 ok(s.episodes === 3, "only episodes that started in the window");
 ok(s.medianRetPct === 0.6 && s.maxRetPct === 1.2, "median and max return, in percent");
-ok(s.medianOpenMin === 13 && s.openAtLeast30Min === 1, "one-scan arbs count as up to a scan open, not zero");
+ok(s.medianOpenMin === 12 && s.openAtLeast30Min === 1, "one-scan arbs count as up to a scan (2 minutes) open, not zero");
 ok(s.bestProfit.profit === 6 && s.bestProfit.stake === 1000, "best profit comes with its stake");
 ok(s.venues.fanduel === 2 && s.venues.kalshi === 2 && s.bySport.nfl === 2, "venue and sport counts");
 ok(summarize([], { from: at(0), to: at(60) }).medianRetPct === null, "no episodes: nulls, not zeros");
@@ -90,6 +90,8 @@ ok(r.body.continued === 1 && store.episodes.length === 1 && r.body.gapMin === 31
 const before = store.episodes.length;
 r = await recordScan({ env, fetchBoardImpl: boardAt(38, [arb(), { ...arb(), ret: 0.12, legs: [{ venue: "bet365", side: "Over" }, { venue: "novig", side: "Under" }], point: 9.5 }]) });
 ok(r.body.suspectSkipped === 1 && r.body.arbs === 1 && store.episodes.length === before, "an arb over 10% is not logged, and is counted as skipped", JSON.stringify(r.body));
+r = await recordScan({ env, fetchBoardImpl: boardAt(39, [arb(), { ...arb(), room: 40, legs: [{ venue: "fanduel", side: "Over" }, { venue: "novig", side: "Under" }], point: 8.5 }]) });
+ok(r.body.smallSkipped === 1 && r.body.arbs === 1 && store.episodes.length === before, "an arb with under $100 of room is not logged, and is counted as skipped (v56)", JSON.stringify(r.body));
 {
   const n = store.episodes.length;
   const withEnded = async () => ({ board: { scannedAt: at(40), rows: [], arbs: [arb()], ended: [{ ...arb(), event: "gone-game", ret: -0.01, ended: true }], truncated: false } });
