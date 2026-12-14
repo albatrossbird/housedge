@@ -1,0 +1,39 @@
+# Kalshi home-value ladders (Zillow ZHVI) against a free-data forecast: the
+# daily FORWARD paper record (docs/research/home-values-plan.md,
+# scripts/hv.py).
+#
+# Paper only: places no order and spends nothing. It reads public Kalshi
+# books and Zillow's free research files, and keeps what it records in the
+# PRIVATE bucket (stream-archive/hv/). Recorded Kalshi data is never
+# committed; never make the bucket public.
+#
+# A few minutes on entry days, about a minute otherwise. Needs SUPABASE_URL
+# and SUPABASE_SERVICE_ROLE_KEY as repository secrets.
+name: Home-value ladders (paper)
+
+on:
+  schedule:
+    - cron: "53 17 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: hv
+  cancel-in-progress: false
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull the record
+        run: python3 scripts/hv.py pull --state=hv-state
+      - name: Snapshot, enter, settle
+        run: python3 scripts/hv.py paper --state=hv-state
+      - name: Push the record
+        run: python3 scripts/hv.py push --state=hv-state
+      - name: Score so far
+        run: python3 scripts/hv.py score --state=hv-state

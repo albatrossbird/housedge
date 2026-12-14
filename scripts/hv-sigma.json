@@ -1,0 +1,415 @@
+{
+ "frozen": "2026-12-14",
+ "rule": "sigma = max(floor, 2 x RMSE of the frozen forecast, targets 2023-01..2026-10); floors h1 0.0015, h2 0.0040",
+ "series": {
+  "KXAKSTATEHOME": {
+   "region": "Alaska",
+   "region_id": "3",
+   "sigma": {
+    "1": 0.00226,
+    "2": 0.00595
+   }
+  },
+  "KXALSTATEHOME": {
+   "region": "Alabama",
+   "region_id": "4",
+   "sigma": {
+    "1": 0.00269,
+    "2": 0.00806
+   }
+  },
+  "KXARSTATEHOME": {
+   "region": "Arkansas",
+   "region_id": "6",
+   "sigma": {
+    "1": 0.00301,
+    "2": 0.00905
+   }
+  },
+  "KXAZSTATEHOME": {
+   "region": "Arizona",
+   "region_id": "8",
+   "sigma": {
+    "1": 0.00223,
+    "2": 0.00692
+   }
+  },
+  "KXCASTATEHOME": {
+   "region": "California",
+   "region_id": "9",
+   "sigma": {
+    "1": 0.00326,
+    "2": 0.00966
+   }
+  },
+  "KXCOSTATEHOME": {
+   "region": "Colorado",
+   "region_id": "10",
+   "sigma": {
+    "1": 0.00204,
+    "2": 0.00618
+   }
+  },
+  "KXCTSTATEHOME": {
+   "region": "Connecticut",
+   "region_id": "11",
+   "sigma": {
+    "1": 0.00219,
+    "2": 0.00641
+   }
+  },
+  "KXDESTATEHOME": {
+   "region": "Delaware",
+   "region_id": "13",
+   "sigma": {
+    "1": 0.00232,
+    "2": 0.00638
+   }
+  },
+  "KXFLSTATEHOME": {
+   "region": "Florida",
+   "region_id": "14",
+   "sigma": {
+    "1": 0.0015,
+    "2": 0.00452
+   }
+  },
+  "KXGASTATEHOME": {
+   "region": "Georgia",
+   "region_id": "16",
+   "sigma": {
+    "1": 0.0016,
+    "2": 0.00486
+   }
+  },
+  "KXHISTATEHOME": {
+   "region": "Hawaii",
+   "region_id": "18",
+   "sigma": {
+    "1": 0.004,
+    "2": 0.01119
+   }
+  },
+  "KXIASTATEHOME": {
+   "region": "Iowa",
+   "region_id": "19",
+   "sigma": {
+    "1": 0.00294,
+    "2": 0.00903
+   }
+  },
+  "KXIDSTATEHOME": {
+   "region": "Idaho",
+   "region_id": "20",
+   "sigma": {
+    "1": 0.00258,
+    "2": 0.00751
+   }
+  },
+  "KXILSTATEHOME": {
+   "region": "Illinois",
+   "region_id": "21",
+   "sigma": {
+    "1": 0.0024,
+    "2": 0.0069
+   }
+  },
+  "KXINSTATEHOME": {
+   "region": "Indiana",
+   "region_id": "22",
+   "sigma": {
+    "1": 0.00248,
+    "2": 0.00715
+   }
+  },
+  "KXKSSTATEHOME": {
+   "region": "Kansas",
+   "region_id": "23",
+   "sigma": {
+    "1": 0.00277,
+    "2": 0.00825
+   }
+  },
+  "KXKYSTATEHOME": {
+   "region": "Kentucky",
+   "region_id": "24",
+   "sigma": {
+    "1": 0.00369,
+    "2": 0.01086
+   }
+  },
+  "KXLASTATEHOME": {
+   "region": "Louisiana",
+   "region_id": "25",
+   "sigma": {
+    "1": 0.00348,
+    "2": 0.0099
+   }
+  },
+  "KXMASTATEHOME": {
+   "region": "Massachusetts",
+   "region_id": "26",
+   "sigma": {
+    "1": 0.00252,
+    "2": 0.00753
+   }
+  },
+  "KXMDSTATEHOME": {
+   "region": "Maryland",
+   "region_id": "27",
+   "sigma": {
+    "1": 0.002,
+    "2": 0.0061
+   }
+  },
+  "KXMESTATEHOME": {
+   "region": "Maine",
+   "region_id": "28",
+   "sigma": {
+    "1": 0.0027,
+    "2": 0.00775
+   }
+  },
+  "KXMISTATEHOME": {
+   "region": "Michigan",
+   "region_id": "30",
+   "sigma": {
+    "1": 0.00244,
+    "2": 0.00716
+   }
+  },
+  "KXMNSTATEHOME": {
+   "region": "Minnesota",
+   "region_id": "31",
+   "sigma": {
+    "1": 0.00233,
+    "2": 0.00681
+   }
+  },
+  "KXMOSTATEHOME": {
+   "region": "Missouri",
+   "region_id": "32",
+   "sigma": {
+    "1": 0.00229,
+    "2": 0.00679
+   }
+  },
+  "KXMSSTATEHOME": {
+   "region": "Mississippi",
+   "region_id": "34",
+   "sigma": {
+    "1": 0.0042,
+    "2": 0.01249
+   }
+  },
+  "KXMTSTATEHOME": {
+   "region": "Montana",
+   "region_id": "35",
+   "sigma": {
+    "1": 0.00357,
+    "2": 0.01084
+   }
+  },
+  "KXNCSTATEHOME": {
+   "region": "North Carolina",
+   "region_id": "36",
+   "sigma": {
+    "1": 0.00209,
+    "2": 0.00617
+   }
+  },
+  "KXNDSTATEHOME": {
+   "region": "North Dakota",
+   "region_id": "37",
+   "sigma": {
+    "1": 0.00311,
+    "2": 0.0091
+   }
+  },
+  "KXNESTATEHOME": {
+   "region": "Nebraska",
+   "region_id": "38",
+   "sigma": {
+    "1": 0.00237,
+    "2": 0.00667
+   }
+  },
+  "KXNHSTATEHOME": {
+   "region": "New Hampshire",
+   "region_id": "39",
+   "sigma": {
+    "1": 0.00269,
+    "2": 0.0078
+   }
+  },
+  "KXNJSTATEHOME": {
+   "region": "New Jersey",
+   "region_id": "40",
+   "sigma": {
+    "1": 0.0025,
+    "2": 0.00718
+   }
+  },
+  "KXNMSTATEHOME": {
+   "region": "New Mexico",
+   "region_id": "41",
+   "sigma": {
+    "1": 0.00197,
+    "2": 0.00579
+   }
+  },
+  "KXNVSTATEHOME": {
+   "region": "Nevada",
+   "region_id": "42",
+   "sigma": {
+    "1": 0.00178,
+    "2": 0.0054
+   }
+  },
+  "KXNYSTATEHOME": {
+   "region": "New York",
+   "region_id": "43",
+   "sigma": {
+    "1": 0.00174,
+    "2": 0.00485
+   }
+  },
+  "KXOHSTATEHOME": {
+   "region": "Ohio",
+   "region_id": "44",
+   "sigma": {
+    "1": 0.00282,
+    "2": 0.00833
+   }
+  },
+  "KXOKSTATEHOME": {
+   "region": "Oklahoma",
+   "region_id": "45",
+   "sigma": {
+    "1": 0.00238,
+    "2": 0.00716
+   }
+  },
+  "KXORSTATEHOME": {
+   "region": "Oregon",
+   "region_id": "46",
+   "sigma": {
+    "1": 0.00202,
+    "2": 0.00602
+   }
+  },
+  "KXPASTATEHOME": {
+   "region": "Pennsylvania",
+   "region_id": "47",
+   "sigma": {
+    "1": 0.00201,
+    "2": 0.0059
+   }
+  },
+  "KXRISTATEHOME": {
+   "region": "Rhode Island",
+   "region_id": "50",
+   "sigma": {
+    "1": 0.00251,
+    "2": 0.00719
+   }
+  },
+  "KXSCSTATEHOME": {
+   "region": "South Carolina",
+   "region_id": "51",
+   "sigma": {
+    "1": 0.00185,
+    "2": 0.00542
+   }
+  },
+  "KXSDSTATEHOME": {
+   "region": "South Dakota",
+   "region_id": "52",
+   "sigma": {
+    "1": 0.00267,
+    "2": 0.00774
+   }
+  },
+  "KXTNSTATEHOME": {
+   "region": "Tennessee",
+   "region_id": "53",
+   "sigma": {
+    "1": 0.00234,
+    "2": 0.00663
+   }
+  },
+  "KXTXSTATEHOME": {
+   "region": "Texas",
+   "region_id": "54",
+   "sigma": {
+    "1": 0.00167,
+    "2": 0.00516
+   }
+  },
+  "KXUSAHOME": {
+   "region": "United States",
+   "region_id": "102001",
+   "sigma": {
+    "1": 0.00168,
+    "2": 0.00508
+   }
+  },
+  "KXUTSTATEHOME": {
+   "region": "Utah",
+   "region_id": "55",
+   "sigma": {
+    "1": 0.00235,
+    "2": 0.00711
+   }
+  },
+  "KXVASTATEHOME": {
+   "region": "Virginia",
+   "region_id": "56",
+   "sigma": {
+    "1": 0.00173,
+    "2": 0.00522
+   }
+  },
+  "KXVTSTATEHOME": {
+   "region": "Vermont",
+   "region_id": "58",
+   "sigma": {
+    "1": 0.0041,
+    "2": 0.01065
+   }
+  },
+  "KXWASTATEHOME": {
+   "region": "Washington",
+   "region_id": "59",
+   "sigma": {
+    "1": 0.00265,
+    "2": 0.00794
+   }
+  },
+  "KXWISTATEHOME": {
+   "region": "Wisconsin",
+   "region_id": "60",
+   "sigma": {
+    "1": 0.0033,
+    "2": 0.00944
+   }
+  },
+  "KXWVSTATEHOME": {
+   "region": "West Virginia",
+   "region_id": "61",
+   "sigma": {
+    "1": 0.00438,
+    "2": 0.01233
+   }
+  },
+  "KXWYSTATEHOME": {
+   "region": "Wyoming",
+   "region_id": "62",
+   "sigma": {
+    "1": 0.00269,
+    "2": 0.00795
+   }
+  }
+ },
+ "vintage": "Zillow ZHVI single-family mid-tier smoothed SA, file through 2026-10"
+}

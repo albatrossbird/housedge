@@ -217,6 +217,14 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   trades on 263 dates, negative in both halves and every reference row.
   Favourites won more often than priced. With politics and sports, the
   favourite-longshot family on Kalshi stays closed.
+- Home-value ladders (`home-values-plan.md`, 2026-12-14): forward paper
+  record started, no verdict until ~May 2027. Kalshi's 50 state and US
+  ladders settle on Zillow's single-family, mid-tier, seasonally
+  adjusted index (first print). Forecast frozen from Zillow's file only:
+  last month's growth plus half its change, 0.133% error one month ahead;
+  per-state sigma at twice that state's error. Entered once a month, the
+  day the prior month's value appears; daily workflow
+  `home-values.yml`, record in the private `stream-archive/hv/`.
 - CME weekly bitcoin iron condor (`cme-condor-plan.md`, 2026-12-03):
   FAIL. On CME's micro Friday weeklies (data $2.34, plus $2.05 for the
   full-size monthlies that could not test it): -$338.81 per bitcoin a

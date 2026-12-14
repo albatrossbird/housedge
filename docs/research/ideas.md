@@ -1072,3 +1072,207 @@ already pays. Prices from vendor pages; revenue figures are guesses.
   refunds (needs a licensed broker), bankruptcy watch, FFL checks,
   airworthiness directives, fire-dispatch leads, PACA (no bulk data),
   nursing-home ownership changes (quarterly data).
+
+## 2026-12-13 (scout)
+
+**Venues**
+- **Polymarket US JOLTS openings and ISM manufacturing PMI thresholds**
+  (CFTC self-certification 2026-12-11, lists no earlier than 12-15; e.g.
+  "Manufacturing PMI for March 2027 above 50.0"), plus US rate-change
+  counts. *New*. Settle on free scheduled releases; mostly a cross-venue
+  pair for the site's matcher where Kalshi lists the same print (for the
+  site session). Check the book once listed.
+- **Polymarket US ENSO alert status** (same batch; e.g. "Final El Nino
+  Advisory in a CPC discussion, Jan-Jun 2027"), with NCEI precipitation
+  and an Alaska sockeye forecast (2028, too far out). *New*, medium: CPC
+  publishes free monthly ENSO odds to price against; settlements are
+  monthly, so a paper record would take most of a year.
+- **Coinbase Derivatives 15-minute up/down on 9 coins** (BTC, ETH, SOL,
+  XRP, DOGE, BNB, HYPE, NEAR, ZEC; market-maker program from 12-10).
+  *New*. Settles on Coinbase's own 60-second average, not the CF index
+  Kalshi's 15-minute BTC uses, so the same window can settle differently
+  on the two. Retail/API access unconfirmed; any test needs our own
+  recordings of both books.
+- **Kalshi Carbon Arc ad-spend share by industry** (from 11-23,
+  sportsbooks first). *New*, low: settles on a private data vendor.
+- **Kalshi CPI futures** (monthly CPI and core, 12-month strip) delayed
+  from 12-08 to January. *New* product, not yet listed.
+- Polymarket US API: `importantUpdate` on markets and a
+  `hasImportantUpdate=true` filter (changelog 12-12): a cheap rule-change
+  alarm for the site and any paper record.
+- Excluded: single-stock and index perps and up/downs, CME tungsten
+  (paid settlement data), more OpenRouter share variants.
+
+**Research**
+- **AI-scored macro fundamentals sort G10 currencies** (arXiv
+  2608.00761, revised 2026-08): long the strongest, short the weakest,
+  Sharpe above 0.7 and significant after standard FX factors. *New*,
+  low-medium: costs not stated, and an LLM scoring past data risks
+  look-ahead through memorisation; a fair test needs scores made only on
+  data after the model's training cutoff.
+- **BTC implied vol-of-vol predicts BTC returns** (SSRN 6771170, 2026,
+  abstract only): no strategy return or costs. *New*, low.
+- **Kalshi makers buying at 50c+** (a 2026 university working paper,
+  data 2021-04/2025): +2.6% after commission; takers about -31%. Already
+  logged (12-03); the sample predates Kalshi's maker fees, and the
+  favourite-longshot family closed 12-12. More evidence, no action.
+- **BTC filtered covered calls** (a crypto custodian's backtest,
+  2021-10..2026-04): +5.2% a year only when two filters both pass; about
+  zero unfiltered. Options selling is closed (CME condor 12-03). No
+  action.
+- **BTC reverses after Polymarket 5-minute settlement** (arXiv
+  2606.31675): gone since settlement moved to a 60-second average.
+- Negatives worth keeping: every Polymarket taker strategy in a 766M-trade
+  study lost 14-53% after fees and spreads, and passive making stopped
+  paying above ~$15 of capital (arXiv 2612.15568); the commodity
+  correlation premium is mostly known factors (a 2026-09 paper).
+
+**Traders** (unverified; Reddit refused the crawler this time)
+- **Polymarket daily "Bitcoin above" against a Deribit smile** (a public
+  repo, 2026-11): 41% of live snapshots over 2 days out showed 1c+ after
+  fees, but 8 snapshots on one night and $60-190 at the touch; its
+  6-hour historical test failed out of sample (+1.9c, t 0.4). Our Kalshi
+  version failed too (t 1.51, 12-04). Low.
+- **Kalshi price blended with a realized-volatility lognormal** (a public
+  repo): beat Kalshi's own price on a sealed Apr-Sep 2026 holdout 3 hours
+  out (Brier -0.0017, interval -0.0027 to -0.0005); no P&L; a live test
+  is due 2027-02-01, and about half the quoted size was gone 18 seconds
+  after the snapshot. Watch for the live result.
+- **Sell Kalshi CPI long shots at 5c or less** (a public repo): 1,123
+  events over 53 releases, priced 2.0c on average, resolved 0.9%. Runs
+  against the 12-03 note that CPI tails are priced too thin, and sits in
+  the favourite-longshot family closed 12-12; a fresh look only on
+  releases after 2026-12. Its nowcast rule (+4.9c on 14 releases,
+  interval -10.8c to +27c) is noise.
+- Dead ends: Kalshi NBA in-game run reversal (-11.3% on 1,570 games);
+  "Polymarket leads Kalshi by 30 seconds" (later data says Kalshi leads,
+  negative after fees).
+
+**Ways to earn (not trading)**
+- **Hail-swath alerts for roofers** (NOAA MRMS hail size, updated every
+  2 minutes, free on AWS with new-file notices, plus SPC storm reports):
+  a morning email with a map and address list for each roofer's area.
+  Comparable tools list $65-119 a month or $999-1,999 a year. Data is
+  public domain; buyers who door-knock or call must follow local
+  solicitation rules and Do Not Call. First test: 20 roofers in TX, CO
+  and OK, a free month then $49; hail season starts in spring, so build
+  over the winter.
+- **Government bid alerts for one trade** (SAM.gov public Opportunities
+  API plus a few state portals, filtered by industry code, summarised
+  plainly). Incumbents $36-55 a month, up to ~$99-199. SAM.gov's terms
+  want republished data from the public API, and a plain key may be
+  capped near 10 requests a day, so check the daily bulk extract. First
+  test: 20 small contractors in one trade at $29.
+- **Building-permit leads for one trade in one metro** (city open-data
+  portals, scored for solar, pools or roofing). Incumbents from ~$199 a
+  month per market. City data licences vary; check each. First test: one
+  metro, 20 subcontractors, $99.
+- **New-OSHA-inspection alerts for safety consultants and PPE vendors**
+  (Labor Department enforcement data, public domain; citations post ~30
+  days after inspection). Per-record feeds sell at ~$3.50 per 1,000; no
+  monthly comparable found. First test: a $49 regional digest to 20
+  consultants.
+- **Per-use listings on a scraper marketplace** (developers keep 80%
+  less run costs). Raw public feeds there already sell at $1-20 per
+  1,000 records, so a raw feed is a commodity; use a listing only as a
+  cheap demand check for a finished trade workflow.
+- Dropped: open-recall checks for used-car dealers (no comparable
+  prices published).
+
+No trading idea joined the Queue today: the testable ones sit in closed
+families (favourite-longshot, options selling) or need recordings we do
+not have.
+
+## 2026-12-14 (scout)
+
+**Venues**
+- **Polymarket US rain hours on MRMS** (`RAINHRSMRMS`, certified
+  2026-12-09; e.g. at least 3 hours between 7am and 7pm on 2027-01-06
+  each with 0.01"+ at one Central Park point). *New*, medium: settles on
+  NOAA's MRMS one-hour radar estimate (QPE Pass 2), free on AWS, so the
+  settlement can be rebuilt from the archive and priced from hourly
+  forecasts. Needs a book and our own price recordings before any test.
+- **Kalshi heating degree days as a scalar** (certified 2026-12-09,
+  Cincinnati first): pays along a curve rather than yes/no; settles on
+  The Weather Company, then NWS daily figures. Update to the `KXHDD*`
+  series logged 12-11; CME HDD futures are a reference price.
+- **Polymarket US weather postponement** (`WCPC`, the 2027 Rose Parade):
+  one-offs settled by news. Low.
+- Kalshi 10-Q/10-K filing-date series certified 12-11 (four companies):
+  logged 12-12; still needs the no-stocks check.
+- Polymarket US API (changelog 12-02/03): sports props moved from the
+  `ATC` to an `ASTATC` prefix, and `SearchTrades` caps at 1,000 a page
+  with a token even on a short page. For the site session: code filtering
+  on `ATC` or paging trades needs a look.
+- Coinbase, Kraken and CME: nothing qualifying (stock and index products,
+  fertilizer on paid assessments).
+
+**Research**
+- **Polymarket BTC thresholds against Binance options** (arXiv
+  2606.19517): YES sits 5.6pp from the option-implied binary (t 6.46),
+  ~11pp against Deribit, gaps with a ~4h half-life, widest in long shots
+  and long maturities; a delta-hedged proxy survives conservative costs.
+  Main sample one contract, Sep 2023. Our Kalshi version failed (t 1.51,
+  12-04), and polymarket.com is not US-tradable. Low for us.
+- **Extrapolative commodity returns** (SSRN 6745679, 2026-05): a
+  holdings-based extrapolation measure predicts commodity futures returns
+  beyond known factors. Size and costs unread; may overlap positioning
+  (COT). Low-medium.
+- **Geopolitical-risk beta in FX** (SSRN 6438919, 2026): currencies
+  sorted on loadings to global geopolitical turmoil; spread not explained
+  by standard factors. No costs found. Free inputs (a public geopolitical
+  risk index and FRED rates), but FX carry and trend both failed here.
+  Low-medium.
+- **Informed Hyperliquid wallets predict 1-second returns** (arXiv
+  2608.04373): out-of-sample R2 12.31%, ranks persist over 10 days. No
+  cost test; a 1-second horizon is HFT. Low.
+- **Low-volatility coins beat high-volatility coins** (Finance Research
+  Letters, 2026): no cost or turnover figures; long-short needs shorting
+  a US account mostly cannot do in spot. Low.
+- Edge gone after costs: hedging spot crypto with Kalshi BTC contracts
+  (arXiv 2609.14267); forecasting BTC implied volatility (SSRN 7073558).
+
+**Traders** (unverified; Reddit refused again)
+- **Polymarket BTC monthly hit-price markets: fade 85%+ one-way taker
+  flow** (a public repo, 2026-12-10): 14% a year on 28 positions, -3.7%
+  without the best four; the repo itself rejected it on 12-12 after
+  adjusting for many trials. Dead end.
+- **Kalshi CPI: buy what the Cleveland Fed nowcast calls cheap** (same
+  repo, 12-12): +11.3% a year on 222 positions, but one fill made 64% of
+  it and a replay bug let orders fill after releases; fixed, 6.4% and
+  rejected. The nowcast was overconfident (57.7% won vs 73.8% implied).
+  Agrees with the 12-13 note: noise.
+- **Kalshi cross-game parlays priced above the product of their legs**
+  (arXiv 2607.14430): logged 12-03 (sell 8+ leg parlays); selling needs
+  Kalshi's RFQ and fees were not included.
+- Negative: selling BTC variance on Deribit, Sharpe -2.7 over 740 days
+  (a public repo); long variance's 1.16 does not survive 13 variants.
+
+**Ways to earn (not trading)**
+- **Expiring business-radio licences for two-way radio dealers** (FCC
+  ULS weekly Private Land Mobile file, free): licences expiring within
+  180 days, and lapsed ones inside the 2-year grace period, which cannot
+  legally operate until renewed, by county. Dealers charge ~$150-440 a
+  renewal; sell at $49-99 a month a territory. Legal: CAN-SPAM, and
+  dealers must not send notices that look like the FCC's (the FCC warns
+  about third-party renewal notices). First test: a free county sample to
+  20 dealers, then $49.
+- **401(k) plans nearing the audit line, for plan-audit firms** (Labor
+  Department Form 5500 data, public): plans at 80-120 participants (an
+  audit is required from 100; a published fee for 100-499 is ~$13,000),
+  plus plans that changed recordkeeper or auditor. A comparable lead tool
+  is ~$105-200 a month. First test: 50 flagged plans in their state to
+  20 audit firms.
+- **New trucking companies, paid by factoring referrals** (FMCSA new
+  authorities, public): a first-90-days checklist with referral links;
+  programs pay ~$500 a truck up to $2,500 a carrier, or 10% of fees
+  monthly. Legal: signed referral terms, disclosure, email only (TCPA
+  limits calls and texts). First test: a month of emails, count funded
+  referrals. The raw list is a commodity; the referral is the product.
+- Dropped: aircraft and boat registration reminders (an industry known
+  for misleading notices), Form D, H-1B and NPI lists (commodity feeds),
+  federal award alerts (too close to the SAM.gov bid alerts).
+
+No trading idea joined the Queue today: the testable ones are weak
+(no costs, factor families that failed here) or need prices we have not
+recorded.
