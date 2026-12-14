@@ -56,7 +56,7 @@ export default function ConvertBook({ slug, venue, name }) {
       <h2 style={h2}>{name} promos running now</h2>
       {c && <p style={{ ...p, fontSize: 13.5, color: T.muted }}>
         In the converter now: {c.lines} {name} promo line{c.lines === 1 ? "" : "s"} with a hedge elsewhere
-        {c.typicalBonus != null ? `; a typical bonus bet there keeps ${pct(c.typicalBonus)} right now` : ""}. Pro and day-pass members see them.
+        {c.typicalBonus != null ? `; on a typical game, the best bonus-bet conversion there at +200 to +500 keeps ${pct(c.typicalBonus)} right now` : ""}. Pro and day-pass members see them.
       </p>}
       {offers.length
         ? <div style={{ display: "grid", gap: 10, margin: "0 0 18px" }}>{offers.map(o => <OfferCard key={o.id || o.title} o={o} />)}</div>

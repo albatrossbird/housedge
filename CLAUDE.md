@@ -563,6 +563,38 @@ minutes as `{ scannedAt, rows, arbs }`.
     tracker still accepts `kind: "promo"`. Pricing, the FAQ and sign-up list
     it as a Pro feature. `scripts/accounts.test.mjs` drives the route as
     signed out, free, Pro, the retired arbs-only plan and a day pass.
+  - **Hedge size (board v57, 2026-12-14)**: a long promo price needs a
+    hedge many times the promo (a $100 bonus bet at +1250 is hedged with
+    ~$1,150), so the app uses an exchange hedge only if its `limit` covers
+    the hedge stake for the entered amount (`pFits`), falls back to the next
+    hedge in `h`, and the sheet says "Only $X at this price at <exchange>:
+    lower the amount or hedge at another book" when the amount outgrows it;
+    a sportsbook's limit is per account and unknown, so never blocks. The
+    scanner puts an exchange hedge in `h` only if its size covers a $50
+    bonus bet's hedge at the longest promo price. `promoHedge` in
+    `lib/sportsBoard.js` is the server's copy of the rule at the default
+    $100 bonus bet, used by `promoSummary` (the locked counts) and
+    `converterByBook` (the public pages), so they count what Pro's default
+    view shows. Whitelist additions: top-level `offersAt` (when the books'
+    offer pages were read; the lines' own age stays `scannedAt`) and, on
+    offers, `starts` and `seen`. `/promos` shows "seen N min ago" and
+    the two read times. Offer facts (inplay-lab): the `offers` come only
+    from DraftKings' and Bally Bet's public pages (the other books publish
+    nothing readable); `states` are the book's own, upper case, may hold
+    AB, ON or PR, and an EMPTY list means no restriction was published, not
+    "everywhere"; `convert` set means the converter can use it;
+    `boost` set means a fixed boosted line, never convertible;
+    `parlay_boost`/`sgp_boost` types are not hedgeable.
+  - **promo.json is a SELECTION, so a file median is not a market figure**
+    (inplay-lab, 2026-12-14): the 8 lowest-hold prices per book, sport,
+    kind and odds band, short odds included, so a median over its lines
+    reflects which bands the file lists. The public `typicalBonus` is now
+    the median across GAMES of each game's best bonus-bet conversion at
+    promo odds +200 to +500 (`TYPICAL_BAND` in `lib/promoPublic.js`;
+    `typicalGames` says how many games it rests on), computed from the
+    selection until the scanner publishes the same figure from the full
+    set, which it offered. Never show `bestBonus` publicly: the first live
+    read put a single thin exchange offer at 94.8%.
   - **Tracked promos** are `kind: "promo"`, ids `promo-<hash>` (migration
     `0038` widens 0037's id check), legs carrying `promo: true` plus `free`
     (bonus bet) or `refund` (0-1, no-sweat). A losing free leg costs 0, a

@@ -22,6 +22,12 @@ const when = s => { const d = Date.parse(s); return Number.isFinite(d) ? new Dat
 const typeName = t => String(t || "").replace(/_/g, " ").replace(/^\w/, c => c.toUpperCase());
 // An offer whose end has passed is not "running now".
 export const isLive = (o, now = Date.now()) => !(o.ends && Number.isFinite(Date.parse(o.ends)) && Date.parse(o.ends) < now);
+// "seen 3 hours ago": when the book's page last showed the offer (v57).
+export const ago = (s, now = Date.now()) => {
+  const d = Date.parse(s); if (!Number.isFinite(d)) return null;
+  const m = Math.max(0, Math.round((now - d) / 60000));
+  return m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} hour${Math.round(m / 60) === 1 ? "" : "s"} ago` : `${Math.round(m / 1440)} days ago`;
+};
 
 export function OfferCard({ o }) {
   const bonus = o.convert?.type === "bonus" && o.convert.amount > 0 ? o.convert.amount : null;
@@ -34,7 +40,7 @@ export function OfferCard({ o }) {
       </div>
       {o.detail && <p style={{ ...p, margin: 0, fontSize: 14, color: T.muted }}>{o.detail}</p>}
       <p style={{ ...p, margin: 0, fontSize: 13, color: T.muted }}>
-        {[boosted, o.ends && when(o.ends) ? `ends ${when(o.ends)}` : null, o.states?.length ? o.states.map(s => s.toUpperCase()).join(", ") : null, o.targeted ? "targeted: may not show in your account" : null].filter(Boolean).join(" · ")}
+        {[boosted, o.starts && Date.parse(o.starts) > Date.now() && when(o.starts) ? `starts ${when(o.starts)}` : null, o.ends && when(o.ends) ? `ends ${when(o.ends)}` : null, o.seen && ago(o.seen) ? `seen ${ago(o.seen)}` : null, o.states?.length ? o.states.map(s => s.toUpperCase()).join(", ") : null, o.targeted ? "targeted: may not show in your account" : null].filter(Boolean).join(" · ")}
       </p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 4 }}>
         {bonus && <a href={`/bonus-bet-calculator?amount=${bonus}`} style={btn}>What's ${bonus} in bonus bets worth?</a>}
@@ -68,6 +74,7 @@ export default function Promos() {
       </p>
       {err && <p style={{ ...p, color: T.muted }}>The promo list is not available right now ({err}). The calculator and guides below still work.</p>}
       {data && !books.length && <p style={{ ...p, color: T.muted }}>No public offers on the last scan. Check back on a game day.</p>}
+      {data?.offersAt && ago(data.offersAt) && <p style={{ ...p, fontSize: 13, color: T.muted }}>Offers read from the books' pages {ago(data.offersAt)}; converter lines from the last scan, {Math.max(1, Math.round((data.ageSeconds || 0) / 60))} min ago.</p>}
       {books.map(b => {
         const c = data?.converter?.byBook?.[b], slug = slugOfVenue(b);
         return (
@@ -78,7 +85,7 @@ export default function Promos() {
             </h2>
             {c && <p style={{ ...p, fontSize: 13.5, color: T.muted }}>
               In the converter now: {c.lines} {bookName(b)} promo line{c.lines === 1 ? "" : "s"} with a hedge elsewhere
-              {c.typicalBonus != null ? `; a typical bonus bet there keeps ${pct(c.typicalBonus)} right now` : ""}. Pro and day-pass members see them.
+              {c.typicalBonus != null ? `; on a typical game, the best bonus-bet conversion there at +200 to +500 keeps ${pct(c.typicalBonus)} right now` : ""}. Pro and day-pass members see them.
             </p>}
             <div style={{ display: "grid", gap: 10 }}>{(byBook[b] || []).map(o => <OfferCard key={o.id || o.title} o={o} />)}</div>
             {!(byBook[b] || []).length && <p style={{ ...p, fontSize: 13.5, color: T.muted }}>No public offer listed for {bookName(b)} on the last scan; your account's own promos still convert.</p>}

@@ -14,12 +14,14 @@ const promo = { sport: "americanfootball_nfl", event: "e1", game: "IND @ PHI", h
   h: [{ venue: "novig", am: 105, dec: 2.05, decNet: 2.05, limit: 40, link: "javascript:alert(1)", ageS: 3 },
       ...Array.from({ length: 6 }, (_, i) => ({ venue: "kalshi", am: 100 + i, dec: 2, decNet: 1.98, limit: 10, link: "https://kalshi.com", ageS: 1 }))] };
 const offer = { id: "dk-1", book: "draftkings", type: "profit_boost", label: "Boost", title: "50% NFL boost", detail: "max $25", sport: "americanfootball_nfl",
-  states: ["nj", "NY", "<script>", 7], ends: "2026-12-14T00:00:00Z", link: "https://sportsbook.draftkings.com/promos", boost: { price: 150, was: 120, x: 1 },
+  states: ["nj", "NY", "<script>", 7], starts: "2026-12-10T00:00:00Z", ends: "2026-12-14T00:00:00Z", seen: "2026-12-10T16:50:00Z", link: "https://sportsbook.draftkings.com/promos", boost: { price: 150, was: 120, x: 1 },
   targeted: true, convert: { type: "boost", boost: 50, amount: 25, evil: "y" }, internal: 1 };
 const now = Date.parse("2026-12-10T17:05:00Z");
-const d = sanitizePromos({ scannedAt: "2026-12-10T17:00:00Z", promos: [promo, { ...promo, propLimit: 5000 }], offers: [offer, { ...offer, convert: { type: "sgp" } }], extra: 1 }, now);
+const d = sanitizePromos({ scannedAt: "2026-12-10T17:00:00Z", offersAt: "2026-12-10T16:55:00Z", promos: [promo, { ...promo, propLimit: 5000 }], offers: [offer, { ...offer, convert: { type: "sgp" } }], extra: 1 }, now);
 
 ok(d.ageSeconds === 300 && !("extra" in d), "the scan's age is reported, top-level extras dropped");
+ok(d.offersAt === "2026-12-10T16:55:00.000Z" && sanitizePromos({ scannedAt: "2026-12-10T17:00:00Z", promos: [] }).offersAt === null, "offersAt (v57) passes when present, null when the file has none");
+ok(d.offers[0].starts === "2026-12-10T00:00:00Z" && d.offers[0].seen === "2026-12-10T16:50:00Z", "an offer's starts and seen (v57) pass");
 ok(Object.keys(d.promos[0]).sort().join() === [...PROMO_FIELDS, "lowLimit", "p", "h"].sort().join(), "a promo carries exactly the whitelisted fields");
 ok(!("propLimit" in d.promos[0]), "propLimit never passes");
 ok(d.promos[0].lowLimit === true && d.promos[1].lowLimit === false, "propLimit becomes the yes/no lowLimit ($250 or less)");
