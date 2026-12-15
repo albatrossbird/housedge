@@ -563,6 +563,95 @@ minutes as `{ scannedAt, rows, arbs }`.
     tracker still accepts `kind: "promo"`. Pricing, the FAQ and sign-up list
     it as a Pro feature. `scripts/accounts.test.mjs` drives the route as
     signed out, free, Pro, the retired arbs-only plan and a day pass.
+  - **Hedge size (board v57, 2026-12-14)**: a long promo price needs a
+    hedge many times the promo (a $100 bonus bet at +1250 is hedged with
+    ~$1,150), so the app uses an exchange hedge only if its `limit` covers
+    the hedge stake for the entered amount (`pFits`), falls back to the next
+    hedge in `h`, and the sheet says "Only $X at this price at <exchange>:
+    lower the amount or hedge at another book" when the amount outgrows it;
+    a sportsbook's limit is per account and unknown, so never blocks. The
+    scanner puts an exchange hedge in `h` only if its size covers a $50
+    bonus bet's hedge at the longest promo price. `promoHedge` in
+    `lib/sportsBoard.js` is the server's copy of the rule at the default
+    $100 bonus bet, used by `promoSummary` (the locked counts) and
+    `converterByBook` (the public pages), so they count what Pro's default
+    view shows. Whitelist additions: top-level `offersAt` (when the books'
+    offer pages were read; the lines' own age stays `scannedAt`) and, on
+    offers, `starts` and `seen`. `/promos` shows "seen N min ago" and
+    the two read times. Offer facts (inplay-lab): the `offers` come only
+    from DraftKings' and Bally Bet's public pages (the other books publish
+    nothing readable); `states` are the book's own, upper case, may hold
+    AB, ON or PR, and an EMPTY list means no restriction was published, not
+    "everywhere"; `convert` set means the converter can use it;
+    `boost` set means a fixed boosted line, never convertible;
+    `parlay_boost`/`sgp_boost` types are not hedgeable.
+  - **promo.json is a SELECTION, so a file median is not a market figure**
+    (inplay-lab, 2026-12-14): the 8 lowest-hold prices per book, sport,
+    kind and odds band, short odds included, so a median over its lines
+    reflects which bands the file lists. The public `typicalBonus` is now
+    the median across GAMES of each game's best bonus-bet conversion at
+    promo odds +200 to +500 (`TYPICAL_BAND` in `lib/promoPublic.js`;
+    `typicalGames` says how many games it rests on), computed from the
+    selection until the scanner publishes the same figure from the full
+    set, which it offered. Never show `bestBonus` publicly: the first live
+    read put a single thin exchange offer at 94.8%.
+  - **Nothing past +500 is counted (owner, 2026-12-14)**: a bonus bet's
+    hedge grows with about the square of the promo odds (a $100 bonus bet
+    needs ~$140 of cash at +200, ~$420 at +500, ~$900 at +1000, ~$1,150 at
+    +1250), and the keep rate falls past +500 (72% at +300..+499, 63% at
+    +500+ on the Dec 10 scan), so a longer line costs more cash to keep
+    less, and most readers cannot put up ten times the bonus. The v57 size
+    check only says whether an EXCHANGE can fill the hedge, not whether the
+    reader can. `PROMO_MAX_DEC` (6.0) in `lib/sportsBoard.js` caps what
+    `promoHedge` returns, so the locked counts, `bestBonus` and the public
+    counts all stop at +500; the free calculator warns when the hedge is
+    over `PROMO_HEDGE_WARN` (5) times the amount (so +500 itself never trips it) and points at +200 to
+    +500. The converter itself opens on "No max odds" and ranks by kept, so
+    its first rows are long shots; inplay-lab has been asked to default
+    the max odds to +500 and add a "hedge up to $X" filter with the hedge
+    stake on every row. Until then Pro's default view can list more lines
+    than the site counts.
+  - **Board v58 (2026-12-14)**: one Learn sentence, "60% to 75% of a bonus
+    bet is typical on game lines at +200 to +500, more at longer odds" (was
+    70% to 85%). The public copy (calculator, FAQ, /promos, the guides)
+    says the same range and band, so free and Pro agree. NBA slate facts
+    say "tip off".
+  - **Board v59 (2026-12-14), the three asks landed**: the Promos tab opens
+    on "Up to +500" (`pmax`; "No max odds" is now the value `any`, a saved
+    "" opens at +500); a "Hedge up to $X" select (`phedge`: "", 100, 250,
+    500, 1000, 2500, a board setting like `asize`) keeps only lines whose
+    hedge stake at the entered amount is at most that; every list row shows
+    its hedge stake; Learn's "Hedge size" bullet gives the cash figures
+    ($140 at +200, not $130: a +200 line hedges near -222); the empty-list
+    message names "No max odds" and "Any hedge". Our server counts already
+    stop at +500, so they match Pro's default view again.
+  - **promo.json `bonusValue` (v59, once the scanner is redeployed)**: the
+    Thursday `promo_value` figure every scan, from the same function:
+    `{ builtAt, amount: 100, band: [200, 500], hours: 120, minGames: 4,
+    minBooks: 3, bySport: { <sport>: { games, byBook: { <venue>: { cash,
+    games } } } }, overall: { games, byBook } }`. `cash` is the dollars a
+    $100 bonus bet converts to (rounded), the median across that book's
+    games of each game's best game line at +200 to +500 hedged elsewhere
+    with size. ABSENT MEANS UNDER THE BAR, never zero (a book under 4 games,
+    a sport under 3 such books; NFL is usually missing Monday and Tuesday
+    since only games within 5 days count); `overall` pools sports per
+    book, weighting by that day's games, null under the bar; the whole
+    field is null if a build did not run. `sanitizeBonusValue` passes it,
+    `/api/promo-offers` carries it, and `bookBonusLine` makes the pages
+    quote it ("a $100 bonus bet converts to about $71 in cash there, the
+    typical across 18 games") over our computed `typicalBonus`, which stays
+    as the fallback until the field is live.
+
+    2026-12-17; ids `bb1`...)**: per sport, what a $100 bonus bet converts
+    to in cash at each sportsbook on the next 5 days' games, best first:
+    per book the median across games of each game's best game line (no
+    props) at 2-to-1 to 5-to-1, hedged at another book or an exchange with
+    size for the $100 hedge, rounded to the dollar; a book needs 4 games, a
+    sport 3 books; absent on other days and below the bar. Names no bet and
+    no price. Up to six on a Thursday; drafts pick one or two. `url` is
+    null, so `sportsFacts` links the free calculator. This is the figure
+    to prefer over anything computed from promo.json's selection; it was
+    asked for daily in promo.json so the public per-book pages can read it.
   - **Tracked promos** are `kind: "promo"`, ids `promo-<hash>` (migration
     `0038` widens 0037's id check), legs carrying `promo: true` plus `free`
     (bonus bet) or `refund` (0-1, no-sweat). A losing free leg costs 0, a
@@ -2354,8 +2443,58 @@ states license sportsbook affiliates).
   (prices read from `lib/billing/plans.js`), FAQPage on the FAQ (from the
   same `qa()` the page renders).
 - No llms.txt: Google's May 2026 guide says AI search needs no special files.
+- **The share card is drawn, never hand-made** (2026-12-14): `scripts/make-og.mjs`
+  renders `OG_IMAGE` from `lib/coverage.js` (HEADLINE, SCAN_LINE, the venue
+  names), and `_app.js` reads the same constant for og:image. Twice a
+  one-off PNG went stale: the first kept the old hero line, the second kept
+  "Every sports arb" (banned wording) and "every 5 minutes" for a week after
+  both changed. On any change, give `OG_IMAGE` a NEW file name and rerun the
+  script: iMessage, X and Slack cache a preview by image URL, so an
+  overwritten file keeps showing the old card. The old files stay in
+  `public/` so already-sent previews keep an image.
+
+### Google Ads certification (prepared 2026-12-14, not yet filed)
+
+[`docs/google-ads-certification.md`](docs/google-ads-certification.md) is
+the application, answer by answer, from Google's own pages read that day.
+The facts that shape it:
+- **Applications are in the Google Ads account only** (Admin, Policy,
+  Account, "Apply for certification") since 2026-11-19; one per country;
+  category "online gambling-promoting content" (aggregator). Indiana is
+  paused for new aggregator applications since 2026-03-31.
+- **A gambling landing page is not a way round the rules**: Google's policy
+  covers information and comparison sites by name, judges the whole
+  destination and the business, and treats a page built to look clean to
+  reviewers as circumvention (suspension, not a declined ad).
+- **Google's Prediction Markets policy bars us from advertising the
+  prediction-market half**: only CFTC DCMs and NFA brokers may advertise
+  prediction markets, and informational sites with "trading signals, tips
+  or speculative trading information" are named as prohibited. So ads sell
+  only the sportsbook-promo pages (calculator, /promos, the guides), and
+  the mixed domain is the application's known risk; the fallback is a
+  separate domain for the promo product.
+- **The footer now carries the outbound-links statement** Google wants from
+  an aggregator (`LINKS_STATEMENT` in `lib/legal.js`, on `SiteFooter` and
+  the board app's footer), written as what is true: state-licensed
+  sportsbooks, CFTC-designated exchanges, paid by none. Never claim
+  per-state authorization for the reader's location: the board links every
+  venue whatever state is picked, and exchange sports contracts are
+  contested in some states. The privacy page names MarketSlap LLC as the
+  data controller.
 
 ### Public wording: what the board covers (2026-12-09)
+
+**"Pregame" is not public wording (owner, 2026-12-15).** A pitch says
+"limit-friendly" (pricing's "Every limit-friendly arb the board finds",
+the headline, bios); a statement of coverage says "games before they
+start" or "no live betting", so the reader still learns live arbs are not
+on the board (FAQ, the landing's coverage line). The promo converter
+"turns sportsbooks' promotions into profit" (was "into cash"), next to
+"converted correctly" where there is room; "cash" stays where it is the
+measured figure ("worth $71 in cash", "60% to 75% of its face value in
+cash"), and paid ad text keeps "cash". The board app's own Promos hint
+("Turn a sportsbook promo into cash") and Learn tab ("pregame") are
+inplay-lab's copy, asked to change. `lib/coverage.js` has the rules.
 
 **Never "every sports arb".** The board sees 9 US sportsbooks and 4
 exchanges, pregame, every 3 minutes, so arbs on other books, live, or

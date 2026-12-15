@@ -206,7 +206,7 @@ const soon = new Date(Date.now() + 86400e3).toISOString(), past = new Date(Date.
 const pline = (sport, family, commence, pdec, hdec, game) => ({ sport, event: game, game, home: "H", away: "A", commence, market: "h2h", family, subject: null, who: null, point: null,
   propLimit: null, side: "H", label: `${game} H`, hside: "A", hlabel: `${game} A`,
   p: [{ venue: "draftkings", am: 400, dec: pdec, link: "https://sportsbook.draftkings.com/secret-line", ageS: 10 }],
-  h: [{ venue: "draftkings", am: -500, dec: 1.2, decNet: 1.2, limit: null, link: "https://x.test/a", ageS: 5 }, { venue: "novig", am: -400, dec: hdec, decNet: hdec, limit: 50, link: "https://novig.us/secret-hedge", ageS: 5 }] });
+  h: [{ venue: "draftkings", am: -500, dec: 1.2, decNet: 1.2, limit: null, link: "https://x.test/a", ageS: 5 }, { venue: "novig", am: -400, dec: hdec, decNet: hdec, limit: 500, link: "https://novig.us/secret-hedge", ageS: 5 }] });   // $500 covers a $100 bonus bet's hedge (v57 rule)
 S.promoFile = { scannedAt: new Date().toISOString(),
   promos: [pline("basketball_nba", "main", soon, 5, 1.25, "Knicks at Celtics"), pline("americanfootball_nfl", "main", soon, 3, 1.5, "Jets at Bills"),
            pline("basketball_nba", "prop", soon, 9, 1.1, "Prop game"), pline("basketball_nba", "main", past, 9, 1.1, "Started game")],
@@ -303,12 +303,12 @@ ok(res.statusCode === 200 && S.users.u1.user_metadata.board_state === "ny", "pre
 // /api/prefs board settings (board v49, 2026-12-12): profiles.board_prefs, 0039
 {
   const at1 = { ms_at: "AT1" }, o = "https://marketslap.com";
-  const board = { off: ["kalshi", 7, "bet365"], toff: ["prop"], pair: ["a", "b", "c"], round: 5, state: "va", total: "250", awin: "24", asize: "250", at: 1000, view: "arbs", evil: "x".repeat(10) };
+  const board = { off: ["kalshi", 7, "bet365"], toff: ["prop"], pair: ["a", "b", "c"], round: 5, state: "va", total: "250", awin: "24", asize: "250", pmax: "any", phedge: "250", at: 1000, view: "arbs", evil: "x".repeat(10) };
   res = await run(prefs, { method: "GET", cookies: at1 });
   ok(res.statusCode === 200 && res.body.board === null, "board prefs: none saved reads as null");
   res = await run(prefs, { method: "POST", body: { board }, cookies: at1, origin: o });
   const saved = S.profiles.find(p => p.id === "u1")?.board_prefs;
-  ok(res.statusCode === 200 && saved && saved.off.join() === "kalshi,bet365" && saved.pair.join() === "b,c" && saved.round === 5 && saved.total === "250" && saved.asize === "250" && saved.at === 1000, "board prefs: saved through the whitelist (strings only, last two pair, round)", JSON.stringify(saved));
+  ok(res.statusCode === 200 && saved && saved.off.join() === "kalshi,bet365" && saved.pair.join() === "b,c" && saved.round === 5 && saved.total === "250" && saved.asize === "250" && saved.pmax === "any" && saved.phedge === "250" && saved.at === 1000, "board prefs: saved through the whitelist (strings only, last two pair, round)", JSON.stringify(saved));
   ok(!("view" in saved) && !("evil" in saved), "board prefs: fields the board does not name are dropped");
   res = await run(prefs, { method: "GET", cookies: at1 });
   ok(res.body.board?.total === "250" && res.headers["cache-control"] === "private, no-store", "board prefs: read back as the member, never cached");
