@@ -1276,3 +1276,118 @@ not have.
 No trading idea joined the Queue today: the testable ones are weak
 (no costs, factor families that failed here) or need prices we have not
 recorded.
+
+## 2026-12-15 (scout)
+
+**Venues**
+- **Kalshi commodity "hit first", "when will it hit" and daily threshold
+  markets** on gold, silver, WTI and Brent (`KXGOLDHIT`, `KXSILVERHIT`,
+  `KXWTIHIT`, `KXBRENTHIT`, `KXWHEN{GOLD,SILVER,WTI}HIT`,
+  `KX{GOLD,SILVER,WTI,BRENT}THRESHOLD`, first markets after 12-01),
+  settled on Pyth. "Which price is hit first" has a closed-form barrier
+  price from futures and volatility to compare against. Volume ~0 so far:
+  a paper comparison only once books exist.
+- **Kalshi emerging-market FX daily and hourly ladders**, 15 pairs incl.
+  CNH, CNY, HKD, KRW, TWD, THB, TRY, ZAR, PLN (`KXUSD<CCY>AD/AH`, listed
+  11-25..12-04), settled on Pyth. HKD is pegged and CNY banded, so hourly
+  tails may be mispriced; check whether Pyth goes stale while the home
+  market is shut. Books are tens of contracts.
+- **Kalshi MLB fee multiplier back to 1** on 18 MLB series incl.
+  `KXMLBGAME` (scheduled 2026-12-14; checked on `/series/fee_changes`).
+  Any 2027 MLB backtest uses the full fee. For the site session: CLAUDE.md
+  still says 0.5.
+- **CME NBA team index futures** (launched 12-15, weekly and monthly,
+  standard and micro), cash-settled on an index scored from official
+  play-by-play. The scoring weights are unpublished; a sports index, not a
+  stock index, so not excluded. Watch.
+- **Polymarket US monthly US tornado count** (December 2026, created
+  12-14), settled on NOAA NCEI (free history from 1950); the Storm
+  Prediction Center's free daily preliminary reports show most of the
+  month before close. Same shape as the public-data ladders: a forecast
+  from free data against the price. Candidate for that record if .us
+  lists it monthly.
+
+**Research**
+- **FedWatch leads Kalshi and Polymarket Fed markets by ~4 hours** (a
+  crypto-data firm's newsletter, 2026-12-10). Mostly one meeting; FedWatch
+  publishes about daily, so the lead may be timestamps. New evidence on
+  Queue item "Kalshi Fed vs fed funds futures", not a new idea.
+- **Contract rolls fake commodity-futures forecasting skill** (arXiv
+  2612.04031): Sharpe ~3 on unadjusted active-contract prices falls to ~0
+  on roll-free returns, 17 futures 2016-2023. A check for the CME trend
+  Queue item: score on roll-free returns only.
+- **Polymarket signals on 26,964 markets** (arXiv 2612.13723): buying
+  where news had settled the outcome lost $23.4M net to false positives;
+  following large positions +$7.8M, mostly the 2024 election. Evidence
+  against the near-certain-contract and wallet-following ideas.
+- **Weekend crypto volatility predicts Monday volatility** since late 2023
+  (arXiv 2610.35702), 11-22% lower out-of-sample forecast error. A
+  forecast only; could feed Monday Kalshi BTC pricing. Low-medium.
+- Low: a sports win-probability model fitted to prediction-market prices
+  (arXiv 2612.13313). Nulls: ML on BTC next-day direction (2612.18797),
+  neural commodity forecasts (2612.14486), per-market momentum fitting
+  (2611.15646).
+
+**Traders** (public repos; to be checked, never trusted)
+- **Kalshi econ-release favourites at 80-99c only where a free nowcast
+  (Cleveland Fed inflation, Atlanta Fed GDPNow) puts them 3c+ higher**: a
+  claimed +$6.73 per $100 on 141 bets over 340 releases 2021-2026, ahead
+  in both halves, taker fees included; the same band without the nowcast
+  lost ~$5. The band was picked after looking. Differs from the logged
+  CPI-nowcast rules (buy what the nowcast calls cheap, rejected 12-14):
+  this uses the nowcast only as a filter on favourites. **Joins the
+  Queue** (below).
+- **Kalshi weather favourites by post-only maker bid** (50-95c, evening
+  before or morning of): +4.1-6.6% a contract claimed if filled at the
+  bid, about zero at the ask; 2,316 quotes, 9 cities, 75 days; fee rate
+  not given and the author calls bid fills optimistic. Fits our
+  `wx-favourites-plan.md` finding (favourites won more than priced) as the
+  maker form of the mirror trade; our p75 maker test showed queue
+  position decides it. Folds into that candidate's forward check.
+- Low: pregame bid 1c under Kalshi's mid on (likely) polymarket.com,
+  +$8.70 per $100 on 676 games, no queue model, fees not stated; Kalshi
+  tennis set-1 winner early in set 2, mined from 282 bet types, gone at
+  2c more a share.
+- Nulls: market making Polymarket 5-minute BTC (positive only with
+  estimated rebates, loses at realistic latency); gaps between Kalshi's
+  own Senate-control contracts average ~3.3pt, about the fees (supports
+  the bracket-sums Queue item's "slow markets only").
+
+**Ways to earn (not trading)**
+- **Restaurant pest-citation leads for commercial pest-control firms**
+  (city open data: NYC inspections codes 04K-04N had 775 restaurants cited
+  in the last month; Chicago, SF, LA County similar). A comparable
+  rat-alert product charges $299 a month a metro, $799 for five; it names
+  no customers, so demand is unproven. Build a weekly territory list with
+  repeat offenders flagged; ventilation citations as a second list for
+  hood cleaners. Legal: each city's data terms, CAN-SPAM, nothing that
+  looks like a health-department notice. First test: two free weekly
+  lists to 20 NYC and Chicago pest firms, then $99 a month.
+- **Energy-benchmarking non-filers for benchmarking consultants**
+  (Chicago lists 542 covered buildings "Not Submitted" for 2023;
+  Philadelphia, NYC LL84/LL97, Denver publish similar). Consultants charge
+  ~$800 a building to benchmark and file. Owner lookup is matcher work;
+  deadlines fall May-June, so build in winter. Check data lag (~2 years in
+  Chicago). First test: 20 consultants, $99 a month or $10 a lead.
+- **Tower-light outage alerts for tower-lighting crews** (FAA obstruction
+  -light NOTAMs, flagging ones extended repeatedly, joined to FCC tower
+  registrations for the owner). Repairs ~$450 a visit; the FCC has
+  proposed $20,000 for an unmaintained light. FAA's API key is free but
+  needs registration (not done). First test: count one month of outage
+  NOTAMs, then a free regional digest to 20 crews, ask $49-99.
+- **Funder lists for small nonprofits from IRS 990-PF grant schedules**
+  (free e-file data): "foundations that funded groups like yours", by
+  grantee-name matching. Paid grant databases run $219-349 a month, but
+  free tiers exist. First test: 20 animal-rescue groups in one state, a
+  free list each, then $29 a month.
+- Weak: nursing-home deficiency alerts (CMS Care Compare) for
+  infection-control consultants; no comparable price found.
+- Dropped: NYC building-violation monitoring (crowded at ~$9-10 a
+  building a month), new-RIA lead lists (sold at $2-6.60 per 1,000),
+  Polymarket tax reports (tax tools already integrate it).
+
+One trading idea joined the Queue today, at rank 3: Kalshi econ-release
+favourites filtered by a free nowcast. Backtestable on free data (Kalshi
+history, Cleveland Fed and GDPNow archives) with a fast verdict; the
+favourite-longshot family alone failed here, so it is judged only on the
+filter's added value against the unfiltered band.
