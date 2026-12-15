@@ -2484,6 +2484,18 @@ The facts that shape it:
 
 ### Public wording: what the board covers (2026-12-09)
 
+**"Pregame" is not public wording (owner, 2026-12-15).** A pitch says
+"limit-friendly" (pricing's "Every limit-friendly arb the board finds",
+the headline, bios); a statement of coverage says "games before they
+start" or "no live betting", so the reader still learns live arbs are not
+on the board (FAQ, the landing's coverage line). The promo converter
+"turns sportsbooks' promotions into profit" (was "into cash"), next to
+"converted correctly" where there is room; "cash" stays where it is the
+measured figure ("worth $71 in cash", "60% to 75% of its face value in
+cash"), and paid ad text keeps "cash". The board app's own Promos hint
+("Turn a sportsbook promo into cash") and Learn tab ("pregame") are
+inplay-lab's copy, asked to change. `lib/coverage.js` has the rules.
+
 **Never "every sports arb".** The board sees 9 US sportsbooks and 4
 exchanges, pregame, every 3 minutes, so arbs on other books, live, or
 between scans are not on it. Say "sports arbs and +EV prices across
