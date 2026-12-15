@@ -152,8 +152,42 @@ Possible on all three. Not set up. The owner posts by hand today.
   (FTC), may not make profit claims, and follow the wording table above.
   The one-page note for creators is not written yet (see Open tasks).
 - Approach only creators whose content is for adults. No scraped lists.
-- Outreach email: the current draft is in the engineering session's
-  transcript of 2026-12-15; ask the owner for the latest copy.
+
+### The outreach email (current wording, 2026-12-15)
+
+The recruiter sends this from his own email, one creator at a time, with
+the bracketed parts filled in. Change the wording only with the owner, and
+keep it inside the table above.
+
+```
+Subject: A partner deal for [channel/newsletter name]
+
+Hey [Name],
+
+I'm [Recruiter], an affiliate with MarketSlap. I watched [specific video or post] and think it fits what your audience is already doing.
+
+MarketSlap finds limit-friendly arbs and +EV prices across sportsbooks and prediction markets, priced after fees, and has a promo converter that, used correctly, turns sportsbooks' promotions into profit. Pro is $39 a month, where most arb tools charge $80 a month or more.
+
+The deal is a revenue share, not a flat sponsorship: you get your own referral link and code, and 30% of everything your referrals pay for their first two years, rising to 35% for good once ten of them are paying members.
+
+Before you mention it to anyone, you'd get a Pro account on us, no time limit, and a one-page note on what we do and don't say in public. We never ask creators to make profit claims, and nothing gets called risk-free or guaranteed.
+
+If that sounds interesting, reply and I'll send the full terms and set up your account.
+
+[Recruiter]
+Affiliate, MarketSlap
+[his own email]
+partners@marketslap.com
+```
+
+- The email promises two things that do not exist yet: the one-page note
+  and the full terms (Open tasks 2 and 3). Write both before it is sent.
+- "[specific video or post]" must be real and recent. An email that could
+  have gone to anyone reads as spam and gets his account flagged.
+- Low volume, by hand. No mail-merge tool, no sending from a
+  marketslap.com address: sign-in and renewal emails go out from that
+  domain, and spam complaints against it would land them in spam.
+- Keep a shared sheet of who was contacted, when, and the outcome.
 
 ## Paid ads (state, 2026-12-15)
 
