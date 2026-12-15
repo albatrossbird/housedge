@@ -1326,6 +1326,18 @@ when **both venues keyed games and none joined**. Guarded on `polyKeyed`
 too, so a league Kalshi lists and Polymarket does not — soccer today —
 stays quiet rather than going red every day for a real absence.
 
+### Marketing and social: `docs/marketing/brief.md`
+
+Marketing has its own session since 2026-12-15, and
+[`docs/marketing/brief.md`](docs/marketing/brief.md) is what it reads
+first: the wording rules in one table, what a post may contain, where its
+facts come from, the affiliate terms (30% for a member's first two years,
+35% for good at ten paying referrals), and what posting by API would take
+(possible on Instagram, Threads, and X; not set up; the owner posts by
+hand). That session drafts and never changes the site: copy changes come
+back here as `MARKETING -> SITE` blocks. **When a wording rule changes
+here, change the brief's table in the same commit**, or the two drift.
+
 ### Trading research, the recorders and the box: `docs/research/`
 
 The 15-minute market research (backtests, measurements, the late-favourite
