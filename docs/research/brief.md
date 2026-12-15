@@ -217,6 +217,12 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   trades on 263 dates, negative in both halves and every reference row.
   Favourites won more often than priced. With politics and sports, the
   favourite-longshot family on Kalshi stays closed.
+- Kalshi 5pm bitcoin favourites (`btcd-tails-plan.md`, 2026-12-15):
+  FAIL. The side over 80c on strikes within 5% of spot, 6 hours out,
+  2025-01..2026-05: -0.95c a contract, t -1.29 on 4,622 trades; +0.40c
+  (t 0.81) once a one-sided book is no longer read as a favourite. The
+  claimed +2.48c is the half-year we had already seen (+2.55c). Buying
+  favourites on Kalshi's daily bitcoin markets is closed.
 - Home-value ladders (`home-values-plan.md`, 2026-12-14): forward paper
   record started, no verdict until ~May 2027. Kalshi's 50 state and US
   ladders settle on Zillow's single-family, mid-tier, seasonally

@@ -67,3 +67,58 @@ events after 2026-12-15 by the same bar comes first.
   not its size.
 - That Coinbase equals Kalshi's settlement index (CF Benchmarks' BRTI,
   an average at 5pm); it is only used to pick strikes.
+
+## Result (2026-12-15): FAIL
+
+Events closing 2025-01-01..2026-12-13: 712 days, every one with an
+event; primary period 516 days, median 40 strikes a day, 20 quoted
+within 5% of spot at the decision. Kalshi omits an hour with no
+activity, so the quote is the last candle ending at or before the
+decision, at most 2 hours earlier (added during plumbing, before any
+score).
+
+| primary cell (6h, >80c, within 5%, 2025-01-01..2026-05-31) | trades | days | per contract | t | won at paid |
+|---|---|---|---|---|---|
+| as committed | 4,622 | 516 | **-0.95c** | -1.29 | 93.3% at 93.9c |
+| first half (to 2025-09-15) | 1,973 | 258 | -1.88c | -1.63 | |
+| second half | 2,649 | 258 | -0.25c | -0.27 | |
+| corrected: favourite on a two-sided quote | 4,547 | 516 | **+0.40c** | 0.81 | 94.8% at 94.0c |
+| corrected, first half | 1,939 | 258 | -0.42c | -0.50 | |
+| corrected, second half | 2,608 | 258 | +1.01c | 1.69 | |
+
+**A flaw in the committed rule, found in scoring.** "Buy the side whose
+ask is over 80c" also fires on a ONE-SIDED book: a strike 9% from spot
+with no bid and a 99c YES offer passes the test on the LONGSHOT side.
+75 such trades lost 96% of the time and cost ~1.3c a contract over the
+cell. The corrected rule (two-sided quote, the side bought has a mid
+over 50c) is what the claim means by "the side priced over 80c", but it
+was written after the first score, so it could only ever be a
+candidate. It fails too: t 0.81, negative first half. Either way the
+verdict is the same.
+
+Reference only (committed rule; the far-strike rows carry the same flaw):
+
+| row | trades | per contract | t |
+|---|---|---|---|
+| 4h before | 3,952 | +0.43c | 0.69 |
+| 8h before | 5,040 | -4.35c | -4.62 |
+| 70c | 5,365 | -0.98c | -1.33 |
+| 90c | 3,467 | -0.57c | -1.04 |
+| within 2.5% | 2,882 | -0.32c | -0.46 |
+| within 10% | 5,418 | -4.68c | -4.64 |
+| period already read, 2026-06-01..11-28 | 2,494 | **+2.55c** | 4.75 |
+| after it, 2026-11-29..12-13 | 167 | +2.79c | 0.76 |
+
+By price paid (primary): 80-85c -6.22c (won 77.8% at 83.0c), 85-90c
++1.22c, 90-95c -1.58c, 95-99c -0.08c (won 98.0% at 97.9c).
+
+**Reading.** The claimed +2.48c matches the recent half-year we had
+already seen (+2.55c, t 4.75) and not the 17 months before it. Over
+2025 to May 2026 the favourites were priced about right, before or
+after the fix. A run of good months in one regime is what a cell chosen
+from recent data looks like.
+
+**Stop rule applied.** Buying favourites on Kalshi's daily bitcoin
+markets is closed. With politics, sports and weather, the
+favourite-longshot family on Kalshi stays shut. The digital-vs-options
+margin-0c forward re-score is separate and continues.

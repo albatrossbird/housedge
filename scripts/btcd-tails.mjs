@@ -103,7 +103,7 @@ for (const d of days) {
       const k = ks.filter(x => x[0] <= at && x[0] >= at - 2 * HOUR).at(-1);
       if (!k || !S) continue;
       const [, bid, ask] = k;
-      rows.push({ d, h, K: m.K, dist: Math.abs(m.K / S - 1), yesAsk: ask > 0 && ask < 1 ? ask : null, noAsk: bid > 0 && bid < 1 ? 1 - bid : null, result: m.result });
+      rows.push({ d, h, K: m.K, dist: Math.abs(m.K / S - 1), bid, ask, yesAsk: ask > 0 && ask < 1 ? ask : null, noAsk: bid > 0 && bid < 1 ? 1 - bid : null, result: m.result });
     }
   }
   D.push({ d, close, strikes: ms.length, near: near.length, rows });
@@ -121,16 +121,21 @@ if (!SCORE || !ok) process.exit(ok ? 0 : 1);
 
 // ---- the rule ----
 const fee = p => kalshiTakerFee(p, SIZE, 1) / SIZE;
-function trade(r, { lo = 0.80, band = 0.05 } = {}) {
+// fav: the side bought must be the favourite on a two-sided quote (mid over 50c).
+// Added after the first score: a one-sided book (bid 0, ask 99c) passed the
+// committed "ask over 80c" test on the LONGSHOT side (see the plan's result).
+function trade(r, { lo = 0.80, band = 0.05, fav = false } = {}) {
   if (r.dist > band) return null;
+  if (fav && !(r.bid > 0 && r.ask < 1 && r.bid < r.ask)) return null;
   let side = null, price = null;
   if (r.yesAsk != null && r.yesAsk > lo + 1e-9 && r.yesAsk <= 0.99 + 1e-9) { side = "yes"; price = r.yesAsk; }
   else if (r.noAsk != null && r.noAsk > lo + 1e-9 && r.noAsk <= 0.99 + 1e-9) { side = "no"; price = r.noAsk; }
   if (!side) return null;
+  if (fav && (side === "yes" ? (r.bid + r.ask) / 2 <= 0.5 : (r.bid + r.ask) / 2 >= 0.5)) return null;
   return { day: r.d, ctrs: SIZE, price, won: side === r.result, pnl: ((side === r.result ? 1 : 0) - price - fee(price)) * SIZE };
 }
 const cents = x => `${x >= 0 ? "+" : ""}${(100 * x).toFixed(2)}c`;
-const sel = (from, to, h, o) => have.filter(x => x.d >= from && x.d <= to).flatMap(x => x.rows.filter(r => r.h === h).map(r => trade(r, o)).filter(Boolean));
+const sel = (from, to, h, o = {}) => have.filter(x => x.d >= from && x.d <= to).flatMap(x => x.rows.filter(r => r.h === h).map(r => trade(r, o)).filter(Boolean));
 function line(label, T) {
   if (!T.length) return `  ${label.padEnd(40)} no trades`;
   const s = dayStats(T), won = T.filter(x => x.won).length / T.length, paid = T.reduce((a, x) => a + x.price, 0) / T.length;
@@ -145,6 +150,12 @@ console.log(`\nPRIMARY: 6h before, ask over 80c, within 5% of spot, ${FROM}..${P
 console.log(`  ${"".padEnd(40)} trades  days  per ctr         t`);
 console.log(line("rule", P)); console.log(line("first half", P1)); console.log(line("second half", P2));
 console.log(pass ? "PASS on the bar: a CANDIDATE, forward record first" : "FAIL on the bar");
+// the committed rule with the favourite fix, same cell otherwise; run after the first score
+const F = sel(FROM, PRIMARY_TO, 6, { fav: true }), F1 = F.filter(x => x.day < mid), F2 = F.filter(x => x.day >= mid);
+const sf = dayStats(F), passF = F.length >= 200 && sf.days >= 60 && sf.perCtr > 0 && (sf.t ?? 0) >= 2 && dayStats(F1).perCtr > 0 && dayStats(F2).perCtr > 0;
+console.log(`\nCORRECTED (favourite on a two-sided quote; same cell, run after the first score)`);
+console.log(line("rule", F)); console.log(line("first half", F1)); console.log(line("second half", F2));
+console.log(passF ? "corrected: clears the bar" : "corrected: FAILS the bar");
 console.log(`\nReference only (never a second chance)`);
 console.log(line("decision 4h before", sel(FROM, PRIMARY_TO, 4, {})));
 console.log(line("decision 8h before", sel(FROM, PRIMARY_TO, 8, {})));
