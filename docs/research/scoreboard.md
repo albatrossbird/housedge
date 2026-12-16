@@ -72,36 +72,47 @@ its clock starts. New items join at their rank, not at the end.
    2610.23517). Free: Kalshi candles and our recorded books. Structural,
    but our ladder test found fast gaps close in ~5ms, so only slow
    markets are worth it.
-2. Kalshi econ-release favourites at 80-99c, only where a free nowcast
+2. Kalshi's gasoline CPI ladder (`KXUSGASCPI`) against a forecast from
+   EIA's weekly pump prices (`ideas.md`, 2026-12-16): the month's pump
+   prices are fully known about two weeks before the CPI release. First
+   measure the fit on decades of free BLS and EIA history and freeze the
+   error, as for home values; only three settled months on Kalshi, so it
+   is a forward paper record with a monthly clock, which is why it goes
+   early. The other component ladders (used cars, airfares, rent,
+   electricity) follow only if a free input tracks them as closely.
+3. Kalshi econ-release favourites at 80-99c, only where a free nowcast
    (Cleveland Fed inflation, Atlanta Fed GDPNow) puts them 3c+ higher
    (`ideas.md`, 2026-12-15, a public repo: +$6.73 per $100 on 141 bets,
    band picked after looking). Free: Kalshi history and the nowcast
    archives, 2021 on, so a verdict in days. The plain favourite band lost
    here and in the repo, so the bar is the filter beating the unfiltered
-   band, not just a positive mean.
-3. Buy near 50c at a 15-minute window's open, sell at +x (the user,
+   band, not just a positive mean. A study logged 2026-12-16 finds
+   Kalshi already beats the Cleveland Fed nowcast on CPI and PCE the day
+   before release and ties GDPNow, so expect the filter to add little
+   outside GDP.
+4. Buy near 50c at a 15-minute window's open, sell at +x (the user,
    2026-12-03): on our own recorded KXBTC15M books, free. If the price is
    fair, any take-profit rule earns minus its costs (~4-5c a round trip
    near 50c); the earlier take-profit test on our bots lost 5-7c a
    contract (`m15.md`). A day to settle for good; low odds.
-4. Trend across CME futures: metals, energy, rates (no index futures);
+5. Trend across CME futures: metals, energy, rates (no index futures);
    judge on large-tick contracts, where trend survived after 2009
    (arXiv 2607.01550). Score on roll-free returns: unadjusted
    active-contract prices fake a Sharpe of ~3 (arXiv 2612.04031). The best-documented premium on the list, but
    small and slow at our size.
-5. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
+6. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
    first, on free data (FX minute bars, Coinbase daily); trade a 2-sigma
    stretch back to the mean, judged only on years after the pair was
    picked. CME gold/silver later if one holds (cheap paid data).
-6. USD/JPY carry, held only while USD/JPY trends up (the user,
+7. USD/JPY carry, held only while USD/JPY trends up (the user,
    2026-12-10): earn the rate gap, step aside on a downtrend to dodge
    unwinds (2008, August 2024). Free data (HistData minute bars, FRED
    rates). Chosen after the FX test showed JPY as the one currency where
    trend worked (Sharpe 0.35, `fx-plan.md`), so a backtest is weak
    evidence: a pass leads to a forward record, never straight to money.
-7. Kalshi's Fed markets against CME fed funds futures. Likely watched
+8. Kalshi's Fed markets against CME fed funds futures. Likely watched
    closely by professionals, and may need cheap paid data (ask first).
-8. Kalshi perp against spot gaps (needs a keyed recorder and weeks of
+9. Kalshi perp against spot gaps (needs a keyed recorder and weeks of
    recording; our perp funding carry already failed).
 
 Dropped 2026-12-12: Kalshi daily highs against a weather-model forecast.

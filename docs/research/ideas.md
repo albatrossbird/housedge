@@ -1391,3 +1391,136 @@ favourites filtered by a free nowcast. Backtestable on free data (Kalshi
 history, Cleveland Fed and GDPNow archives) with a fast verdict; the
 favourite-longshot family alone failed here, so it is judged only on the
 filter's added value against the unfiltered band.
+
+## 2026-12-16 (scout)
+
+**Venues** (market facts read from the venues' public APIs, 12-16)
+- **Kalshi CPI-component index ladders** (`KXUSGASCPI`, `KXUSEDCARCPI`,
+  `KXAIRFARECPI`, `KXOER`, `KXSHELTERCPI`, `KXCPINDEX`, `KXPOWERKWH`;
+  first markets 2026-09-11, three settled months, never logged). The
+  gasoline CPI ladder has ~285k contracts traded. Gasoline CPI should
+  follow EIA's weekly pump prices closely, and the month's pump prices
+  are fully known about two weeks before the release; decades of BLS and
+  EIA history are free, so the forecast error can be measured and frozen
+  as for home values. The fit is not yet measured. **Promoted to the
+  Queue at rank 2.**
+- **Kalshi weekly max wave height at 11 NOAA buoys** (`KXWAVEWAIMEA`,
+  `KXWAVESFBAR`, `KXWAVENYHARBOR` and eight more; created 12-15, first
+  week Dec 21-27). Settles on the highest valid reading in NOAA buoy
+  data; Waimea has yearly files 2004-2025. Books are market-maker wide
+  (4c / 85c), 0-600 contracts. A climatology-plus-wave-forecast price
+  against the book, once books tighten.
+- **Polymarket US Zillow city home values** (8 cities, created 12-15,
+  settles ~2027-01-16 on the first print). The rules name the ALL-HOMES
+  mid-tier SA index, not the single-family one Kalshi uses. Books empty
+  (a 99c ask only). A second venue for the home-value forecast if books
+  appear; it needs its own sigma on the all-homes file.
+- **Kalshi busiest Christmas air-travel day** (`KXTSAXMASPEAKDAY`,
+  ~124k contracts; Dec 27 at 74c). One settlement a year: no backtest.
+- Low: Polymarket US ski-resort snowfall totals (68 events, settle on
+  each resort's own report, empty books). Out of scope: equity perps on
+  a US crypto derivatives venue. Not usable: a Kalshi gas-basis market
+  that settles on paid data.
+- Source worth a daily look: the CFTC's product-filings table.
+
+**Research**
+- **Kalshi beats the Fed nowcasts the day before a release** (a think
+  tank's study, 2026-12-02, PDF read; not peer reviewed). Mean absolute
+  error, Kalshi against the Cleveland Fed: headline CPI month-on-month
+  0.085 vs 0.122, core PCE 0.036 vs 0.077 (both significant), core CPI
+  0.076 vs 0.093. GDP against GDPNow is a tie (0.715 vs 0.722). So the
+  nowcast filter in the Queue's econ-favourites item should add little
+  outside GDP; noted on that item. Kalshi's weakest markets against
+  their own scale: weekly jobless claims (52 events) and payrolls (38).
+- **Weather, model blended with the price** (a public repo, README only).
+  The model alone lost in 2026 (-1.5c, t -4.1). A price-plus-model blend
+  on the 2026 holdout: evening highs +3.2c (t 4.3), evening lows +4.1c
+  (t 4.9); its 10-day paper run lost on highs and made on lows (32
+  trades) with 44% fills. Daily LOWS are the one untested piece of the
+  weather family here.
+- Midterms (an advocacy group's brief, PDF read): markets and a
+  six-model consensus tied on accuracy; Kalshi favourites at 65c or less
+  won 10 of 24. One night; next test 2027-28.
+- Nulls: seven AI forecasters all lose to Polymarket on 506 midterm
+  races (arXiv 2612.17741); the best public NBA model is worse than
+  Kalshi's close on 1,556 games; seven hourly-bitcoin procedures all
+  lose at 10bp (arXiv 2612.03609); crypto-ETF options flow does not
+  predict weekend bitcoin (arXiv 2612.02319).
+
+**Traders** (leads to check, never trusted)
+- **Kalshi weekly jobless claims (`KXJOBLESSCLAIMS`): the print came in
+  below the market's median, a day before the close, in 49 of 68 weeks**
+  (2025-06..2026-12, a research page). No rule, P&L or fees; one regime;
+  the median is interpolated from thin quotes; 8 settlements did not
+  match the first release. With the study above calling claims Kalshi's
+  weakest market, this is the next to promote: buy NO on the strike
+  nearest the median a day out, at the ask with fees, on free Kalshi
+  candles and first-release claims data.
+- **Kalshi daily national gas price (`KXAAAGASD`): resting offers to
+  sell YES in the last hours** (a public repo): +10.1c a contract on
+  14,213 SIMULATED maker fills over 67 days, the survivor of 85 ideas, in
+  a sample where gas mostly fell. A separate replication (258 events)
+  finds no directional bias. Our own maker tests lost on fills; only a
+  taker version (NO at the ask) would be worth scoring.
+- Kalshi daily rain, buy NO (a public repo): +6.8c on a holdout, then
+  its own pre-registered forward test lost 3.6c on 656 trades and was
+  stopped. A null in practice.
+- Low: Kalshi's weekly 30-year mortgage rate against a daily rate
+  tracker (the weekly figure averages Thursday-Wednesday quotes); no
+  rule or sample, and the study above finds that market tight.
+- Nulls: a public-data model lost to Kalshi's CPI prices over 63
+  releases; resting NO on Kalshi NBA props made +0.2c live against
+  +1.65..2.93c simulated; no taker edge on 17,726 `KXBTC15M` contracts
+  against a settlement-average fair value; Binance order-flow signals
+  earn 1-4bp against 10-20bp costs.
+
+**Ways to earn (not trading)**
+Only three new candidates survived, and none has a proven paying
+comparable for the exact product.
+- **Vape-directory SKU watch (best; demand unproven).** About 14 states
+  bar selling vapour products missing from a state directory. Online
+  retailers, distributors and convenience chains upload their product
+  list; we flag unlisted and newly removed items with the pull-by date.
+  Wisconsin fines $1,000 a day per device with 21 days to clear delisted
+  stock (revenue.wi.gov/Pages/FAQS/ise-vape-directory.aspx); Iowa's
+  penalties start 2026-12-17, Tennessee's 2027-01-01. No matching tool
+  found; a vendor blog describes it as manual. Data: state revenue
+  department directories (Iowa confirmed as a PDF, updated monthly or
+  more; Wisconsin nightly, format unchecked), one parser per state;
+  product-name matching is our matcher's job. Legal: state data terms
+  (not federal public domain), "the directory is the official notice",
+  CAN-SPAM, and check the payment processor accepts vape-adjacent
+  software. Risk: states email directory updates free. First test: parse
+  IA, WI and NC, a free catalogue audit for 20 retailers and
+  distributors, ask $49-99 a month.
+- **California appliance-listing check.** Regulated products (wine
+  coolers, ice makers, PCs and more) must be in the state Energy
+  Commission's database before sale; 2026 settlements ran $10,844 to
+  $497,325. No comparable product or price found. Bulk export is not
+  confirmed and the site carries "authorized users" wording: read its
+  terms first. An unsolicited "you are non-compliant" report can read as
+  a shakedown, so audits on request only. First test: one category, 20
+  sellers, a $299 audit or $99 a month.
+- **Snowfall totals for snow contractors' invoices** (NOAA's National
+  Snowfall Analysis, public domain, confirmed current). Per-inch snow
+  contracts need a third-party total per storm per site. Crowded by one
+  cheap, meteorologist-certified incumbent (from ~$200 a season), so
+  never "certified" without a meteorologist. First test this winter:
+  free storm reports for 20 small contractors in two metros, ask $99 a
+  season.
+- Dropped: NIH funded-lab leads ($1-6 per 1,000), HUD inspection-due
+  lists (stale data), drilling-permit alerts for mineral owners (served
+  at $29-129 a month), council-agenda alerts, unclaimed-property scans
+  (contingency incumbents, fee caps), bank sign-up affiliate pages,
+  nursing-home staffing leads (quarterly data), flood-zone leads (FEMA
+  gives agents kits free), hemp and kratom registries (an add-on to the
+  vape watch), construction weather-day reports (no US price found).
+- Set aside after talking with the user (12-15/16): anonymous
+  peer-to-peer money sending (unlicensed money transmission), bank-in
+  stablecoin-out transfers (licences, reversal fraud, crowded), dead-NFT
+  conversion (only the tax loss has value; served), creator metrics for
+  advertisers (public stats are free, demographics need the creator's
+  login, free verified media kits exist).
+
+One trading idea joined the Queue today, at rank 2: Kalshi's gasoline
+CPI ladder against a forecast from EIA pump prices.
