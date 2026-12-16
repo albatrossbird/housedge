@@ -128,3 +128,51 @@ may not be there), all six legs are assumed filled at the quoted prices
   open position.
 - That the gap is not a quote in the middle of being replaced (a market
   maker's cancel-and-replace seen between two updates).
+
+## Result (2026-12-16): FAIL
+
+Plumbing: 62 `KXHIGH*` series listed, 24 with events in the window;
+**719 events on 30 days** (every day had 10 or more), one dropped for
+not having exactly one YES. Fee multiplier 1 everywhere. A leg has a
+candle on a median 24% of its minutes. Carry-forward check: **60 of 60**
+open markets matched their last candle.
+
+| primary cell (daily highs, 1c+ after fees, one minute later, 10 sets) | gaps | still there | days | locked | a day |
+|---|---|---|---|---|---|
+| rule | 18 | 12 | 8 | **$2.60** | **$0.09** |
+| first half | 9 | 6 | 5 | $1.68 | $0.11 |
+| second half | 9 | 6 | 3 | $0.92 | $0.06 |
+
+The bar was $10 a day, $5 a day in each half and 100 episodes. The
+market shows 18 gaps in 719 events over a month.
+
+Reference only:
+
+| row | gaps | still there | locked | a day |
+|---|---|---|---|---|
+| no delay | 18 | 18 | $3.57 | $0.12 |
+| 2 minutes later | 18 | 7 | $1.20 | $0.04 |
+| 5 minutes later | 18 | 2 | $0.40 | $0.01 |
+| threshold 0c | 168 | 93 | $4.38 | $0.15 |
+| threshold 3c | 2 | 1 | $0.77 | $0.03 |
+| over side only | 2 | 1 | $0.26 | $0.01 |
+| under side only | 16 | 11 | $2.34 | $0.08 |
+| last 6 hours | 0 | 0 | $0 | $0 |
+| daily lows (718 events) | 105 | 46 | $20.86 | $0.70 |
+| gas ladders (34 events, 610 strikes), higher bid over lower ask | 0 | 0 | $0 | $0 |
+
+A 1c+ gap lasts a median 2 minutes; 89% are gone within 5.
+
+**Reading.** H0 held. The six quoted prices sit inside the fee band
+almost all the time: the fee on six legs is several cents a set, so a
+sum has to be well off $1 before anything is locked, and the market
+makers keep it inside that. Daily lows show more gaps, but still 70c a
+day with no size check. The gas ladders never crossed in a month.
+
+**Stop rule applied.** Bracket sums on Kalshi's daily ladders are
+closed. The gas-ladder reference row is $0, under the $5 a day that
+would have kept implication violations alive, so the rest of the Queue
+item (implications between separate events, an earlier deadline over a
+later one, Polymarket US's exclusive sets) leaves the Queue with it.
+Those shapes were not tested; they are dropped on this evidence and on
+the fast-ladder result (`ladder-step2-plan.md`), not disproved.

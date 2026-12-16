@@ -223,6 +223,12 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   (t 0.81) once a one-sided book is no longer read as a favourite. The
   claimed +2.48c is the half-year we had already seen (+2.55c). Buying
   favourites on Kalshi's daily bitcoin markets is closed.
+- Bracket sums on Kalshi's daily temperature ladders
+  (`bracket-sums-plan.md`, 2026-12-16): FAIL. Six prices adding away
+  from $1 by 1c+ after fees, taken a minute later at 10 sets: 18 gaps in
+  719 events over 30 days, $0.09 a day locked against a $10 bar. Daily
+  lows $0.70 a day; the gas ladders never crossed. Bracket sums and
+  implication violations are closed.
 - Home-value ladders (`home-values-plan.md`, 2026-12-14): forward paper
   record started, no verdict until ~May 2027. Kalshi's 50 state and US
   ladders settle on Zillow's single-family, mid-tier, seasonally
@@ -255,8 +261,9 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   record running weekly from 2026-11-18 (`sports-margin-plan.md`).
 - **Next tests, in order** (`scoreboard.md` Queue): Kalshi's hourly
   bitcoin markets against Deribit's options; a `dry` CME options data
-  quote; bracket sums; CME futures trend (no index futures); Kalshi Fed
-  markets against fed funds futures; Kalshi perp against spot gaps.
+  quote; CME futures trend (no index futures); Kalshi Fed markets
+  against fed funds futures; Kalshi perp against spot gaps. The ranked
+  list in `scoreboard.md` is the one to follow.
   Equity and index perps are dropped: no stock-market trading.
 - **Quoting a liquidity-reward market only until its outcome starts to
   arrive** (from the market-making study's FAIL): untested. Knowing
