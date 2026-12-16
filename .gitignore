@@ -60,3 +60,4 @@ __pycache__/
 .wxfav-cache/
 hv-state/
 .btcd-cache/
+.bsum-cache/

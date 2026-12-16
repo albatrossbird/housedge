@@ -43,6 +43,7 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 | selling S&P 500 iron condors (defined risk) | Cboe CNDR index, 1986-2026 | +0.194% a month over cash, t 2.13, but -0.031% since 2006 and negative every decade since 2010, at Cboe's prices with no spread; worst month erases 54 average months. Closed | `spx-options-plan.md` |
 | selling weather favourites late (NO at 75-95c, 10:00 local) | Kalshi daily highs, 24 US cities, 2025-06..2026-11 | -6.14c a contract, t -4.14 on 463 trades on 263 dates; negative in both halves, at every hour, band and season. Favourites won more often than priced. Family closed | `wx-favourites-plan.md` |
 | buying political favourites at 60-90c | Kalshi Politics + Elections | -3.62c a contract, t -6.14 on 6,328 trades in 2,573 events; favourites won 75.2% at 77.6c paid. Family closed | `political-favourites-plan.md` |
+| bracket sums (six prices of a daily ladder not adding to $1) | Kalshi daily highs, 24 cities, 2026-11-14..12-13 | 18 gaps of 1c+ after fees in 719 events; $0.09 a day locked at 10 sets, one minute later (bar $10 a day). Daily lows $0.70 a day; gas ladders never crossed. Closed, with implication violations | `bracket-sums-plan.md` |
 | buying the 80c+ side of Kalshi's 5pm bitcoin market, 6h out | Kalshi `KXBTCD`, 2025-01..2026-05 | -0.95c a contract, t -1.29 on 4,622 trades on 516 days; +0.40c (t 0.81) with a one-sided-book flaw fixed. The claimed +2.48c matches only the half-year already read (+2.55c). Family closed | `btcd-tails-plan.md` |
 | a published 15-minute rule with a cooldown after losses | Kalshi BTC 15-minute | -1.33c a contract, t -1.28 on 1,284 trades (Sep-Oct); the skipped trades did better | `cooldown-plan.md` |
 | Kalshi 5pm bitcoin markets against the options market | Kalshi `KXBTCD` vs Deribit | +4.36c, t 1.51 on 161 trades (needs 200, t 2); the two markets agree except in the tails | `digital-vs-options-plan.md` |
@@ -66,19 +67,24 @@ trade it at our size on a US account, and how fast a verdict comes;
 something that takes a day to build but months to judge goes early, so
 its clock starts. New items join at their rank, not at the end.
 
-1. Bracket sums on slow Kalshi markets (and Polymarket US's exclusive
-   sets), plus logical-implication violations: an earlier deadline priced
-   above a later one, a narrower event above a wider one (arXiv
-   2610.23517). Free: Kalshi candles and our recorded books. Structural,
-   but our ladder test found fast gaps close in ~5ms, so only slow
-   markets are worth it.
+1. Kalshi's gasoline CPI ladder (`KXUSGASCPI`) against a forecast from
+   EIA's weekly pump prices (`ideas.md`, 2026-12-16): the month's pump
+   prices are fully known about two weeks before the CPI release. First
+   measure the fit on decades of free BLS and EIA history and freeze the
+   error, as for home values; only three settled months on Kalshi, so it
+   is a forward paper record with a monthly clock, which is why it goes
+   early. The other component ladders (used cars, airfares, rent,
+   electricity) follow only if a free input tracks them as closely.
 2. Kalshi econ-release favourites at 80-99c, only where a free nowcast
    (Cleveland Fed inflation, Atlanta Fed GDPNow) puts them 3c+ higher
    (`ideas.md`, 2026-12-15, a public repo: +$6.73 per $100 on 141 bets,
    band picked after looking). Free: Kalshi history and the nowcast
    archives, 2021 on, so a verdict in days. The plain favourite band lost
    here and in the repo, so the bar is the filter beating the unfiltered
-   band, not just a positive mean.
+   band, not just a positive mean. A study logged 2026-12-16 finds
+   Kalshi already beats the Cleveland Fed nowcast on CPI and PCE the day
+   before release and ties GDPNow, so expect the filter to add little
+   outside GDP.
 3. Buy near 50c at a 15-minute window's open, sell at +x (the user,
    2026-12-03): on our own recorded KXBTC15M books, free. If the price is
    fair, any take-profit rule earns minus its costs (~4-5c a round trip
