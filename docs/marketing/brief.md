@@ -46,7 +46,11 @@ the state changes: it is the first thing the next session reads.
 - Free and public, good for posts: the bonus bet calculator
   (`/bonus-bet-calculator`), the promos running now (`/promos`), and one
   guide per sportsbook (`/convert/<book>`).
-- Handle: `@marketslap`. Site: marketslap.com.
+- Handles (owner, 2026-12-16): `@marketslap` on X; `@marketslapcom` on
+  Instagram and Threads (`marketslap` was taken on Instagram, and Threads
+  takes Instagram's handle), display name "MarketSlap". Never write
+  "@marketslap" in an Instagram or Threads caption or graphic. Site:
+  marketslap.com.
 - Bio (2026-12-11, with the Oxford comma): "Limit-friendly arbs, +EV
   bets, and a promo converter across sportsbooks and prediction markets.
   All after fees. Pro $39/mo. 21+"
