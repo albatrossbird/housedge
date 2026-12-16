@@ -212,6 +212,9 @@ partners@marketslap.com
 ## Open tasks
 
 1. A two-week content calendar for X and Instagram from the daily facts.
+   Drafted 2026-12-16: `calendar-2026-12-17.md` (Dec 17 to Dec 30), with
+   the post log at its end. Fact slots are filled each morning from the
+   drafts email; the next calendar is due before Dec 31.
 2. The one-page wording and disclosure note for creators.
 3. The written affiliate terms (payout monthly by hand, minimum payout,
    what counts as paying).
