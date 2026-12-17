@@ -1632,6 +1632,6 @@ CPI ladder against a forecast from EIA pump prices.
   unchecked: housing-subsidy expiry lists, DMCA agent expiry, new
   candidate leads.
 
-One trading idea joined the Queue today, at rank 2: Kalshi weekly
-jobless claims, NO on the strike nearest the market's median a day out
+One trading idea joined the Queue today, at rank 2 (now rank 1: today's
+sprint closed the gasoline CPI ladder): Kalshi weekly jobless claims, NO on the strike nearest the market's median a day out
 (flagged 12-16).

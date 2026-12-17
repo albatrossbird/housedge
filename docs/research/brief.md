@@ -229,6 +229,14 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   719 events over 30 days, $0.09 a day locked against a $10 bar. Daily
   lows $0.70 a day; the gas ladders never crossed. Bracket sums and
   implication violations are closed.
+- Gasoline CPI ladder (`gas-cpi-plan.md`, 2026-12-17): FAIL. A
+  forecast from EIA's weekly pump prices (fit 2000-2019, 1.39% error
+  out of sample) against Kalshi's `KXUSGASCPI` the day after the
+  month's last Monday: -4.01c a contract, t -0.53 on 31 trades in 9
+  events. Kalshi's own median missed the print by 1.6 index points on
+  average against the forecast's 4.8, so the market already knows more
+  than the pump average. Gasoline CPI and the other CPI-component
+  ladders are closed on this idea.
 - Home-value ladders (`home-values-plan.md`, 2026-12-14): forward paper
   record started, no verdict until ~May 2027. Kalshi's 50 state and US
   ladders settle on Zillow's single-family, mid-tier, seasonally
