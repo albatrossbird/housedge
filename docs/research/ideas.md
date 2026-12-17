@@ -1524,3 +1524,114 @@ comparable for the exact product.
 
 One trading idea joined the Queue today, at rank 2: Kalshi's gasoline
 CPI ladder against a forecast from EIA pump prices.
+
+## 2026-12-17 (scout)
+
+**Venues** (market facts read from the venues' public APIs, 12-17)
+- **Kalshi Coin Race, 15 minutes** (`KXCRYPTOLEAD15M`, first window
+  2026-12-16 10:45 UTC). Five markets a window: which of BTC, ETH, SOL,
+  XRP or HYPE has the highest 15-minute return. ~700k contracts on its
+  first day, a median ~4,300 a window over 100 settled windows; touch
+  sizes are tens of contracts. Settles on a 60-second average of paid
+  index rates; free exchange minute bars are the proxy (HYPE's coverage
+  unchecked). Priceable from the five coins' joint volatility and
+  correlation, and our 15-minute recorders could carry it. No history
+  yet: a candidate for recording, not a test.
+- **Kalshi weekly SPR level** (`KXSPRLVL`, since 2026-10-07, 11 weeks
+  settled, ~60k contracts). Settles on the SPR row of EIA's weekly
+  petroleum report, free weekly from 1982. Next week's ladder centres
+  ~4M barrels below the last print. The Energy Department publishes its
+  sale and exchange delivery schedules, so the weekly change may be
+  close to known in advance (unchecked). The cheapest new item to check:
+  do the published schedules predict the weekly change, and does the
+  ladder already price it? Siblings: commercial crude stocks
+  (`KXEIACRUDEW`, ~166k contracts) and mortgage applications.
+- Polymarket US FAA ground-delay-program counts by airport and month
+  (certified 12-16, not listed); base rates from the FAA's public
+  advisories archive, depth unchecked.
+- Kalshi HKMA base rate (`KXHKBASE`, listed 12-17): set mechanically from
+  the Fed range, so a near-copy of the January Fed decision; priced in
+  line with it today. Nothing at the mid.
+- Polymarket US daily 10-year Treasury ladder (`TENYC`, created 12-11):
+  empty books. Low: LMArena score thresholds, peak El Niño index,
+  KenPom ratings, ForecastEx crypto prices (same shape as `KXBTCD`).
+
+**Research**
+- **Kalshi's econ ladders show no favourite-longshot bias** (Diercks,
+  Katz and Wright, revised 2026-09-20, ECB conference version; the
+  February FEDS version was logged earlier). Headline CPI, core CPI,
+  unemployment and the Fed rate, 1 and 28 days out: price bins are
+  calibrated (p 0.10-0.57). Buying YES loses ~8c on CPI and ~7c on
+  unemployment, neither significant clustered by event; fees likely
+  excluded. For the Queue's econ-favourites item: the plain band is
+  fair, so a profit must come from the filter alone. The same paper
+  finds Kalshi right the day before every FOMC meeting, so on the
+  Kalshi-vs-fed-funds-futures item the futures are the likelier biased
+  side.
+- Kalshi beat every poll-based forecast in its first month of 2024
+  election contracts; none would have made money against it (arXiv
+  2610.28277). A null for a poll model in 2027-28.
+- Polymarket's longshot bias flips sign with grouping: buys under 10c
+  lose 6.3c with contracts weighted equally but gain 4.1c grouped by
+  parent event; absent in Sports (arXiv 2609.12878, 588M trades). Group
+  by event in any favourite or longshot test.
+- LLM nowcasts of 16 US releases beat the consensus on housing and
+  activity data only; simulated bets paid only on GDP (arXiv
+  2608.30110). Housing releases are where a forecast might add.
+- Not found: any measured fit of gasoline CPI to EIA pump prices (only a
+  2013 BLS note), so today's sprint measures it.
+
+**Traders** (leads to check, never trusted)
+- **Buy the Kalshi weather favourite at the ask** (the mirror trade in
+  `wx-favourites-plan.md`, never planned): one public repo claims +2.2%
+  on stake over 1,179 out-of-sample trades at 15c-or-under and 85c-or-over
+  where the bias exceeds 2 points after fees, mostly weather; a second
+  finds the bias (16,350 bins, z 5.3) but smaller than half-spread plus
+  fee in 7 of 8 price buckets. Ours to settle with our own fixed plan,
+  scored only on dates after 2026-11-30.
+- CME 2-year Treasury futures timed by the yield's gap to a Taylor-rule
+  rate: Sharpe ~0.33 net against 0.36 for holding, 1987-2026, leaning on
+  2022, with the neutral rate picked after the fact. Weekly signal log
+  public. Below the CME trend item; worth scoring only on its forward log.
+- Kalshi Treasury-yield ladders missed by more than "yesterday's yield"
+  (median 4.0bp against 3.0bp, 77 days, a research page); the daily
+  10-year market stopped listing after 2026-07-01. Weak: few days, thin
+  books, no rule.
+- Low: BTC/ETH breakout past the previous day's range, +0.09R on ~650
+  trades with an interval touching zero; nothing on FX majors.
+- Nulls: Kalshi snow and ERCOT peak demand beat both public forecasts;
+  daily WTI thresholds negative against a calibrated forecast; Kalshi
+  CPI and GDP calibration correction failed out of sample on 181
+  releases; GFS-ensemble weather negative at every threshold on 10,817
+  signals. For the Polymarket US tornado item: 10 monthly counts would
+  have settled differently on preliminary than on final figures.
+
+**Ways to earn (not trading)**
+- **IRS disaster-deadline alerts matched to a tax firm's client ZIPs
+  (best; season fits).** Small CPA and enrolled-agent firms upload
+  client ZIPs plus their own client codes (never names); when the IRS
+  postpones deadlines for a county we email which clients are covered
+  and the new date. Demand: a tax-software user forum asked for exactly
+  this in 2025 with no product answer; a large tax suite has preparers
+  type relief dates by hand. No paid comparable, so price unproven
+  (~$99 a season). Data: IRS relief announcements (HTML, a few dozen a
+  year) plus FEMA's disaster declarations (CSV, refreshed every 20
+  minutes); public domain. "Not tax advice". First test: 20 firms in FL,
+  TX and CA, free January to April 15 2027, then ask for next season.
+- Heat and smoke alerts with a daily log for outdoor crews in CA, OR
+  and WA (weather.gov and AirNow, free). A small incumbent sells it at
+  ~$49 flat; never claim "compliant". First test May-June 2027.
+- Electronics brand-registration check for refurbished-electronics
+  sellers (~25 states bar selling unregistered brands): the vape
+  watch's matcher on brands. Only if the vape test works; demand weaker.
+- For the site session, small: an IBKR-owned event-contract exchange
+  with an affiliate program; payouts and data terms unchecked.
+- Dropped: ERCOT peak alerts (free from retailers), patent-lapse watch,
+  stormwater-permit leads, lightning-by-address (precise data is paid),
+  mine-safety citations, flood determinations; from memory and
+  unchecked: housing-subsidy expiry lists, DMCA agent expiry, new
+  candidate leads.
+
+One trading idea joined the Queue today, at rank 2 (now rank 1: today's
+sprint closed the gasoline CPI ladder): Kalshi weekly jobless claims, NO on the strike nearest the market's median a day out
+(flagged 12-16).
