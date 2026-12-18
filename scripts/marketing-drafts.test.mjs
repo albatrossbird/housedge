@@ -1,6 +1,6 @@
 // lib/marketing — the daily post drafts: facts, the checks, and the call.
 // No API is called: Claude is a stand-in that returns what each case needs.
-import { moverFacts, arbFacts, checkDraft, numbersIn, sportsFacts } from "../lib/marketing/facts.js";
+import { moverFacts, arbFacts, checkDraft, numbersIn, sportsFacts, freshMoverRows, MOVERS_MAX_AGE_S } from "../lib/marketing/facts.js";
 import { draftPosts, draftsEmail, MODEL, X_MAX, SYSTEM } from "../lib/marketing/drafts.js";
 import { gatherFacts } from "../pages/api/marketing/drafts.js";
 
@@ -105,6 +105,19 @@ g = await gatherFacts({ env: env2, now: NOW, fetchImpl: routeFetch(new Response(
 ok(g.sections.sports.length === 0 && g.warnings.some(w => /sports facts: HTTP 401/.test(w)), "a failed read is a named warning, not a silent empty section");
 g = await gatherFacts({ env: { ...env2, SPORTS_FACTS_URL: "" }, now: NOW, fetchImpl: routeFetch(null) });
 ok(!g.warnings.some(w => /sports facts/.test(w)), "without SPORTS_FACTS_URL the scanner is not asked at all");
+
+console.log("stale movers rows are left out, by venue, and named");
+{
+  const fresh = new Date(NOW - 20 * 60e3).toISOString(), old = new Date(NOW - 5 * 86400e3).toISOString();
+  const rows = [{ venue: "kalshi", updated_at: fresh, id: "a" }, { venue: "polymarket", updated_at: old, id: "b" }, { venue: "polymarket", updated_at: old, id: "c" }];
+  const fr = freshMoverRows(rows, NOW);
+  ok(fr.rows.map(r => r.id).join() === "a" && fr.staleVenues.length === 1 && fr.staleVenues[0].venue === "polymarket" && fr.staleVenues[0].hours === 120,
+    "a venue whose newest write is past the budget is dropped whole and named with its age", JSON.stringify(fr));
+  ok(freshMoverRows([{ venue: "kalshi", updated_at: new Date(NOW - (MOVERS_MAX_AGE_S - 60) * 1000).toISOString() }], NOW).rows.length === 1, "just inside the budget is kept");
+  const moverFetch = async url => (String(url).includes("/movers") ? new Response(JSON.stringify(rows), { status: 200 }) : new Response("[]", { status: 200 }));
+  const gm = await gatherFacts({ env: { ...env2, SPORTS_FACTS_URL: "" }, now: NOW, fetchImpl: moverFetch });
+  ok(gm.warnings.some(w => /movers: polymarket last written 120h ago, left out/.test(w)), "gatherFacts names the stale venue in the email's warnings", JSON.stringify(gm.warnings));
+}
 
 console.log("two-section email");
 const m2 = draftsEmail({ sections: [
