@@ -21,7 +21,7 @@ import { cronAuthorized } from "../../../lib/cronAuth.js";
 import { authHeaders } from "../../../lib/supabaseHeaders.js";
 import { shapeMovers } from "../../../lib/movers.js";
 import { summarize } from "../../../lib/arbLog.js";
-import { moverFacts, arbFacts, sportsFacts } from "../../../lib/marketing/facts.js";
+import { moverFacts, arbFacts, sportsFacts, freshMoverRows } from "../../../lib/marketing/facts.js";
 import { draftPosts, draftsEmail, SECTIONS } from "../../../lib/marketing/drafts.js";
 import { sendEmail } from "../../../lib/billing/notice.js";
 import { LEGAL } from "../../../lib/legal.js";
@@ -37,7 +37,9 @@ export async function gatherFacts({ env = process.env, now = Date.now(), fetchIm
   try {
     const r = await fetchImpl(`${env.SUPABASE_URL}/rest/v1/movers?select=*&limit=5000`, { headers: authHeaders(env.SUPABASE_ANON_KEY), signal: AbortSignal.timeout(10000) });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    prediction.push(...moverFacts(shapeMovers(await r.json(), now)));
+    const { rows, staleVenues } = freshMoverRows(await r.json(), now);
+    for (const s of staleVenues) warnings.push(`movers: ${s.venue} last written ${s.hours}h ago, left out (the movers job on the box may have stopped)`);
+    prediction.push(...moverFacts(shapeMovers(rows, now)));
   } catch (e) { warnings.push(`movers: ${e.message}`); }
   if (env.SPORTS_FACTS_URL) {
     try {
