@@ -1,5 +1,5 @@
 // lib/sportsBoard.js — what of the scanner's data.json a visitor may see.
-import { sanitizeBoard, ROW_FIELDS, venueName } from "../lib/sportsBoard.js";
+import { sanitizeBoard, ROW_FIELDS, EV_GONE_FIELDS, venueName } from "../lib/sportsBoard.js";
 
 let failed = 0;
 const ok = (c, w, extra = "") => { if (c) console.log(`  ok  ${w}`); else { failed++; console.error(`FAIL ${w} ${extra}`); } };
@@ -42,6 +42,25 @@ ok(venueName("williamhill_us") === "Caesars" && venueName("unknown_book") === "u
   const many = Array.from({ length: 3005 }, () => endedArb);
   const capped = sanitizeBoard({ scannedAt: "2026-11-02T12:00:00Z", rows: [], arbs: [], ended: many });
   ok(capped.ended.length <= 3000 && capped.endedTruncated === true && JSON.stringify(capped.ended).length <= 1_500_000 + 5000, "ended is capped by count and bytes, and says so", String(capped.ended.length));
+}
+
+// ---- evEnded (board v61, 2026-12-17): +EV prices from the last hour that left the board
+{
+  const priced = { ...row, evNet: -0.012, ev: -0.01, ended: true };
+  const gone = { market: "h2h", subject: null, point: null, side: "BUF", venue: "kalshi", event: "e1", commence: "2026-11-08T18:00:00Z",
+    ended: true, gone: true, am: -250, link: "https://kalshi.com/x", stake: 9, lead: "kalshi" };
+  const e = sanitizeBoard({ scannedAt: "2026-11-02T12:00:00Z", rows: [row], arbs: [], evEnded: [priced, gone, null, "x"] }, now);
+  ok(e.evEnded.length === 2 && e.rows.length === 1, "evEnded passes through beside rows; malformed entries are dropped");
+  ok(Object.keys(e.evEnded[0]).sort().join() === [...ROW_FIELDS, "ended"].sort().join() && e.evEnded[0].evNet === -0.012,
+    "a priced entry carries exactly the row fields plus ended: true, with its latest EV");
+  ok(!("stake" in e.evEnded[0]) && !("lead" in e.evEnded[0]) && !("raw" in e.evEnded[0]) && !("source" in e.evEnded[0]), "the scanner's stake, research tag and extras are dropped from it");
+  ok(Object.keys(e.evEnded[1]).sort().join() === [...EV_GONE_FIELDS, "ended", "gone"].sort().join(),
+    "a gone entry carries only its identity, ended and gone: no price, no link");
+  ok(!("ended" in e.rows[0]), "rows themselves never carry ended");
+  ok(sanitizeBoard({ scannedAt: "2026-11-02T12:00:00Z", rows: [], arbs: [] }).evEnded.length === 0, "no evEnded list reads as an empty one");
+  const capped = sanitizeBoard({ scannedAt: "2026-11-02T12:00:00Z", rows: [], arbs: [], evEnded: Array.from({ length: 2005 }, () => priced) });
+  ok(capped.evEnded.length <= 2000 && capped.evEndedTruncated === true && JSON.stringify(capped.evEnded).length <= 1_000_000 + 2000,
+    "evEnded is capped by count and bytes, and says so", String(capped.evEnded.length));
 }
 
 console.log(failed ? `\n${failed} FAILED` : "\nall passed");

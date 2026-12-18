@@ -62,6 +62,8 @@ the state changes: it is the first thing the next session reads.
 | "converted correctly, you profit whichever side wins" | "risk-free", "guaranteed", "free money", "easy money", "lock", "can't lose", "sure thing" | profit promises; also what ad review polices |
 | "turns sportsbooks' promotions into profit" (organic), "worth $X in cash" (figures and paid ads) | "into profit" in paid ad text | ad review flags outcome words |
 | "+EV with quality flags and a public record, losses included" | "high-quality +EV", any +EV profit claim | our record shows exchange picks losing after fees |
+| a +EV bet's "EV +$Y" is "on average, over many bets like it" | "locked in", "guaranteed" for +EV | only an arb's profit is locked in (board v62) |
+| "rescanned every 2 minutes" | "about every 2 minutes" | owner, 2026-12-18: "about" reads as sloppy |
 | "$39 a month" | "from $39" | the yearly plan is cheaper per month |
 | "most arb tools charge $80 a month or more" | a competitor's name | owner's rule; re-check the figure before ads |
 | "A, B, and C" | "A, B and C" | Oxford comma everywhere |
