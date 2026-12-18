@@ -119,6 +119,25 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
 - **Threads**: the X posts, re-cut to 500 characters.
 - Keep a log here or in a sheet of what went out and how it did, so the
   next session can see what worked.
+- **Voice (owner, 2026-12-18)**: short, direct, confident. The first
+  evergreen drafts were rejected as "tip-toeing": stacked caveats,
+  defensive framing. Keep the wording table's rules, but state them
+  plainly and drop anything that only sounds careful. "No sportsbook pays
+  us / no affiliate links" as a post was cut as pretentious; keep it for
+  the FAQ and creator note, not the feed. "21+" sits in the bio; organic
+  posts do not need it, paid ads do.
+- **Buffer (connected 2026-12-18)**: this session schedules posts through
+  the Buffer connector, only after the owner says "post" to the exact
+  text in chat. Custom-scheduled times, never "share now". Never edit or
+  delete a queued post without asking. Free plan: 3 channels, 10
+  scheduled posts (per channel or per workspace, unconfirmed), so load
+  about four days ahead and top up. Channels: X MarketSlap, Threads and
+  Instagram (Business) marketslapcom; time zone America/New_York; slots
+  9 AM and 6 PM on X and Threads.
+- **The drafts email**: the repo's `/api/marketing/drafts` writes it daily
+  at 7:07 ET. This session reads it through the owner's Gmail connector
+  once connected; otherwise the owner pastes it. Never ask for
+  `CRON_SECRET` to call the route directly.
 
 ### Posting by API (checked 2026-12-15; re-check before building)
 
