@@ -229,6 +229,13 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   719 events over 30 days, $0.09 a day locked against a $10 bar. Daily
   lows $0.70 a day; the gas ladders never crossed. Bracket sums and
   implication violations are closed.
+- Jobless claims (`jobless-claims-plan.md`, 2026-12-18): FAIL. NO on
+  the `KXJOBLESSCLAIMS` strike nearest 50c a day before the release:
+  +9.10c a contract, t 1.55 on 69 weeks, all of it in the first half
+  (+21.0c, then -2.4c). The print did come in below the median in 37 of
+  51 weeks, but on the 2021-22 markets the claim never saw the same trade
+  lost 6.3c. Closed, with continuing claims. Kalshi's historical archive
+  returns candle prices in dollars under `close`, not cents.
 - Gasoline CPI ladder (`gas-cpi-plan.md`, 2026-12-17): FAIL. A
   forecast from EIA's weekly pump prices (fit 2000-2019, 1.39% error
   out of sample) against Kalshi's `KXUSGASCPI` the day after the

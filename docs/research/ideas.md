@@ -1635,3 +1635,128 @@ CPI ladder against a forecast from EIA pump prices.
 One trading idea joined the Queue today, at rank 2 (now rank 1: today's
 sprint closed the gasoline CPI ladder): Kalshi weekly jobless claims, NO on the strike nearest the market's median a day out
 (flagged 12-16).
+
+## 2026-12-18 (scout)
+
+**Venues** (market facts read from the venues' public APIs, 12-18)
+- **Kalshi Arctic sea-ice winter maximum** (`KXARCTICICEMAX-27APR01`,
+  12 strikes, 12.4k contracts, books 1-4c wide). YES if NSIDC's daily
+  Arctic extent tops the strike on any day Dec 18 - Apr 1. NSIDC daily
+  extent is free from 1978. A rough read (not a model): extent on Dec 16
+  was 11.10M km², near a record low; adding each winter's Dec-16-to-max
+  rise (2006-25) gives ~60% for 14.0, ~15% for 14.2 and ~10% for 14.4,
+  against asks of 74c, 59c and 28c. One settlement a year, so a fixed
+  forecast and a single priced position, not a strategy with a verdict.
+  The 2026 rows come from a different satellite (check for a source
+  break). Sibling: the September minimum (`KXARCTICICEMIN`); Polymarket
+  US filed sea-ice contracts with the CFTC on 12-17.
+- Polymarket US filings of 12-17 (not listed yet): sea-ice extent,
+  accumulated cyclone energy, tropical cyclone counts, USGS earthquake
+  alert and shaking contracts, a Fed emergency-cut market. All settle on
+  free government data with long histories; watch for listing.
+- Kalshi Hong Kong ladders (12-15..17): private home resale index
+  (`KXHKHOMEPRICE`, first print, closes 12-28; a weekly private index
+  may nowcast it, fit unmeasured; no volume), CPI (`KXHKCPIYOY`, 3.3k
+  contracts), unemployment and GDP (no volume), Cathay and HK Express
+  load factors and MTR ridership (mostly 1c/99c). Too few settlements.
+- Low: a daily ladder on a polling average of presidential approval, a
+  New Jersey gas ladder, an Iowa bird-flu market, a 2-year Treasury
+  ladder, foreign GDP and unemployment ladders (all Polymarket US, empty
+  or one-sided books); AI-capability index markets (long-dated); thin
+  local snowfall and rain markets. Polymarket US 5-minute to hourly
+  up/down markets now cover gold, silver, WTI, natural gas and more
+  coins. No new non-equity CME, Coinbase or Kraken product.
+
+**Research**
+- **Kalshi's CPI ladders put too little weight on the outer strikes**
+  (two papers). A journal paper (Int. Rev. Econ. & Finance 110, 2026,
+  full text): on 45 headline-CPI releases 2022-26 the 10-90% band held
+  the print 66.7% of the time against 80% (p 0.025), with prints landing
+  above the median (mean PIT 0.60); mostly 2022-23, and since 2024 74%,
+  not significant. arXiv 2606.30040: one hour out, a bottom-third bin
+  priced at 0.000 happened 7.7% of the time, and Kalshi's core-CPI error
+  is no better than a 6-month moving average. No fee or trading test.
+  For the Queue's jobless-claims and econ-favourites tests: record where
+  the print lands in the whole ladder, not only against the median.
+- Polymarket's flu and measles markets lost to simple models (arXiv
+  2605.11220): a blend with the CDC's FluSight ensemble put zero weight
+  on the market; ARIMA beat measles every month; 7.8% of probability sat
+  on already-impossible bins two weeks out. Volume $15-25k a week.
+  Usable only if a US venue lists these.
+- The prediction-market vs FedWatch gap is mostly measurement: FedWatch
+  prices the rate path, the venues one meeting; three 2026 holds closed
+  within 1c the day before (a data blog, 2026-05-21). For the Fed Queue
+  item: derive per-meeting odds from the futures ourselves.
+- Crypto pairs: Sharpe 0.69 a pair out of sample on 229 cointegrated
+  pairs, 2021-24, thresholds tuned by a genetic algorithm, fees unclear
+  (Quantitative Finance 26(5), 2026). Weak support for ETH/BTC.
+- Nulls: copying profitable Polymarket wallets (arXiv 2610.34754; live
+  -$3.04 on 20 buys); eight LLMs lose to market prices on 4,865 rows
+  (arXiv 2612.19068); Polymarket's top markets miss by 0.03 a week out
+  (arXiv 2610.37669); linked-outcome arbitrage on the global venue was
+  $1.12M in total, taken by a conversion tool (arXiv 2608.00666); the
+  BTC/ETH implied-volatility premium fell to about zero in 2024-26 (a
+  personal research page), which keeps options selling closed.
+
+**Traders** (leads to check, never trusted)
+- **USD/JPY short after the 09:55 Tokyo fix** (a public repo): sell at
+  the fix, buy back by 10:25 or 11:00; +1.59 pips a trade net of broker
+  spread and slippage, t 2.77, 2016-2026-09. Red flags: ordinary days do
+  it too (t 3.41), it is one of 108 variants tried, and the exit was
+  picked after looking. It is the other half of our Gotobi record (long
+  03:00-09:55, which also works on ordinary days and has faded to about
+  zero in 2024-26); the repo's own Gotobi replication enters at 00:55.
+  Free on the minute bars we hold. **Promoted to the Queue at rank 3.**
+- Kalshi NFL player props, buy the under at the ask (a public repo):
+  +13.9% on 376 buys, rushing-yards unders +44% on 83. One half-season,
+  ~50 cuts before choosing, 3 games of paper trading, and the book filter
+  needs paid odds. A price-only version (NO on every rushing-yards prop
+  ~2 hours before kickoff) is testable on free Kalshi history.
+- Kalshi tennis, buy the late-match leader at 90c+ (a public repo): 136
+  paper trades at 94.9% against an 87.9% break-even after fees, 68 after
+  the rule was frozen; about 22 strategies ran in parallel, paper fills
+  only. Our late-favourite tests failed in other sports.
+- Kalshi mention markets, a per-word base rate against the first hour's
+  print: forward test running since 11-10; entry at a print, not the ask.
+  Watch their result; the family is logged as bias real, edge not.
+- Nulls: long-only crypto trend on Coinbase, pre-registered over 20
+  folds (best of 11 beat benchmarks in 35% of folds); a forward Kalshi
+  non-sports maker test (-0.57c inside the spread, +0.34c joining, t
+  1.06); Rotten Tomatoes markets against the live score (-7.3c on 152
+  films); G10 rate-differential signals were look-ahead (the author
+  says so); CME bitcoin weekend gaps stopped with 24/7 trading
+  (unchecked); a 15-minute crypto edge that was a 9-second-stale feed;
+  Polymarket insider-wallet scores (global venue); crypto pairs that
+  only work after dropping bad coins.
+
+**Ways to earn (not trading)**
+- **Recalled-product check for second-hand sellers (best).** eBay,
+  Mercari and Facebook sellers, bin and liquidation stores, and kids'
+  consignment shops upload or connect inventory; we flag items matching
+  a CPSC recall. Reselling a recalled product is illegal, and CPSC says
+  it sent its 100,000th takedown notice this year. Comparables: an
+  appliance-recall check for home inspectors at ~$7-10 a report with
+  3,600+ users (forum reports); a $19-a-month Shopify recall app whose
+  listing is now gone. CPSC recalls are public domain with a free API;
+  the matching is our matcher's job, 2-3 weeks. "Not a CPSC
+  determination", never look like a CPSC notice. First test: a free
+  stock check for 20 consignment or bin stores, then $19-29 a month or
+  $5 a check. (Vehicle-recall checks for car dealers were dropped 12-13;
+  this is consumer products.)
+- NLRB union-petition digest for management-side labour firms and
+  consultants: ~270 petitions a month, public domain, scraped (no
+  export); a large law firm runs a tracker in its client portal; no
+  priced digest found. 1-2 weeks; first test two weeks free to 20 firms
+  in 3 regions, then $99 a month.
+- Dropped: Global Entry slot alerts (crowded, ~$25), wage-determination
+  alerts (free from SAM.gov), FDA import alerts (free weekly email),
+  CFPB complaint benchmarking (commodity scrapers), pharmacy
+  reimbursement appeals (served; a solo attempt was archived), Schedule
+  A lawsuit alerts (free case search exists), Florida open-permit
+  searches (no bulk records), mining-claim alerts ($6 a month apps),
+  heating-oil degree-day planning (crowded), Florida condo-inspection
+  leads (engineers mine it already); from memory, unchecked: hunting
+  draw-odds tools.
+
+One trading idea joined the Queue today, at rank 3: USD/JPY short after
+the 09:55 Tokyo fix, on the minute bars we hold.
