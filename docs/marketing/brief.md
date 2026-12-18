@@ -130,7 +130,7 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   the Buffer connector, only after the owner says "post" to the exact
   text in chat. Custom-scheduled times, never "share now". Never edit or
   delete a queued post without asking. Free plan: 3 channels, 10
-  scheduled posts (per channel or per workspace, unconfirmed), so load
+  scheduled posts per channel (confirmed 2026-12-18: 12 queued across three channels was accepted), so load
   about four days ahead and top up. Channels: X MarketSlap, Threads and
   Instagram (Business) marketslapcom; time zone America/New_York; slots
   9 AM and 6 PM on X and Threads.
