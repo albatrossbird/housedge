@@ -30,11 +30,15 @@ body{width:1080px;height:1350px;background:#0a0c11;color:#f3f5f9;
 .body{font-size:44px;line-height:1.35;color:#aab3c5;margin-top:40px}
 .body b{color:#f3f5f9}
 .foot{display:flex;justify-content:space-between;align-items:center;font-size:30px;color:#8b93a7}
+.rows{margin-top:44px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;justify-content:space-between;align-items:baseline;font-size:50px;padding:14px 0;border-bottom:2px solid #1c2029}
+.row span:first-child{color:#d5dae6}.row span:last-child{font-weight:800;color:#2fd17c;font-variant-numeric:tabular-nums}
+.note{font-size:28px;color:#8b93a7;margin-top:28px;line-height:1.4}
 .dots{display:flex;gap:12px}.dots i{width:14px;height:14px;border-radius:50%;background:#262b37}.dots i.on{background:#5b8cff}
 </style></head><body><div class="glow"></div><div class="wrap">
 <div class="brand">${logo}MarketSlap</div>
 <div class="main">${s.kicker ? `<div class="kicker">${esc(s.kicker)}</div>` : ""}
-<div class="title">${esc(s.title)}</div>${s.body ? `<div class="body">${esc(s.body).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</div>` : ""}</div>
+<div class="title">${esc(s.title)}</div>${s.body ? `<div class="body">${esc(s.body).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</div>` : ""}${s.rows ? `<div class="rows">${s.rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join("")}</div>` : ""}${s.note ? `<div class="note">${esc(s.note)}</div>` : ""}</div>
 <div class="foot"><span>${esc(s.foot || "marketslap.com")}</span><span class="dots">${Array.from({ length: n }, (_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</span></div>
 </div></body></html>`;
 

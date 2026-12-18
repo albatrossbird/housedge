@@ -1,0 +1,8 @@
+{ "slides": [
+  { "title": "Limit-friendly arbs and +EV betting, at a fraction of the price.", "big": true, "foot": "Swipe →" },
+  { "kicker": "Arbs", "title": "Across sportsbooks and prediction markets.", "body": "Priced **after fees**. Rescanned **every 2 minutes**." },
+  { "kicker": "+EV", "title": "+EV bets with a public record.", "body": "Losses included." },
+  { "kicker": "Promos", "title": "Turn sportsbook promos into profit.", "body": "Bonus bets, no-sweats, and boosts. Converted correctly, you profit **whichever side wins**." },
+  { "kicker": "No live betting", "title": "Games before they start.", "body": "Arbs stay open longer and **limit risk is lower**." },
+  { "kicker": "Pricing", "title": "Pro is $39 a month.", "body": "Most arb tools run **$80+**. Or start free.", "foot": "marketslap.com" }
+] }

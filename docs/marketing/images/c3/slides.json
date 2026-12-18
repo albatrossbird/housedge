@@ -1,0 +1,7 @@
+{ "slides": [
+  { "kicker": "Bonus bets", "title": "What a $100 bonus bet is worth in cash this week", "big": true, "foot": "Swipe →" },
+  { "kicker": "16 games · per $100 bonus bet", "title": "NFL", "rows": [["Hard Rock","$72"],["FanDuel","$70"],["DraftKings","$69"],["BetMGM","$69"],["Fanatics","$66"],["Caesars","$66"],["Bally Bet","$62"],["BetRivers","$62"]] },
+  { "kicker": "8 games · per $100 bonus bet", "title": "College football", "rows": [["BetMGM","$69"],["DraftKings","$68"],["FanDuel","$67"],["Fanatics","$64"],["Caesars","$64"]] },
+  { "kicker": "10 games · per $100 bonus bet", "title": "Premier League", "rows": [["Hard Rock","$67"],["Bally Bet","$66"],["BetRivers","$66"],["DraftKings","$66"],["FanDuel","$65"]] },
+  { "kicker": "Free", "title": "What's yours worth?", "body": "Type your odds into the free bonus bet calculator.", "note": "Median across each book's games, best game line at +200 to +500, hedged at another book or exchange. Read Dec 17.", "foot": "Link in bio" }
+] }
