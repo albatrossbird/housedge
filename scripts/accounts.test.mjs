@@ -141,6 +141,12 @@ ok(pro.rows.length === 4 && pro.arbs.length === 2 && pro.locked === null, "Sport
   ok(limitBoard(E).ended.length === 0 && !/https:\/\/ended/.test(JSON.stringify(limitBoard(E))) && limitBoard(E, { ev: true, arb: false }).ended.length === 0, "ended arbs: none for a reader without arbs");
   ok(limitBoard(E, { ev: true, arb: true }).ended.length === 1 && limitBoard(E).locked.arb.count === 2, "ended arbs: all for Pro, and never in a locked count");
 }
+{
+  const E = { ...B, evEnded: [{ sport: "mlb", evNet: 0.04, ended: true, link: "https://evended" }, { sport: "mlb", evNet: -0.02, ended: true, label: "under" }] };
+  ok(limitBoard(E).evEnded.length === 0 && !/https:\/\/evended|"under"/.test(JSON.stringify(limitBoard(E))), "ended +EV prices: none for a reader without +EV, whatever their EV");
+  ok(limitBoard(E, { ev: true, arb: false }).evEnded.length === 2 && limitBoard(E, { ev: true, arb: true }).evEnded.length === 2, "ended +EV prices: all for a reader with +EV");
+  ok(limitBoard(E).locked.ev.count === 3, "ended +EV prices are never in a locked count");
+}
 
 // ---- profiles and referrals ----------------------------------------------
 ok(normalizeCode(" creator ") === "CREATOR" && normalizeCode("a b") === null && normalizeCode("ab") === null && normalizeCode(null) === null, "codes are trimmed, capitalised and checked");
