@@ -729,6 +729,12 @@ Two Vercel crons (`vercel.json`; Vercel Pro allows minute schedules).
   banned profit-promise phrases, X length, and arb figures not framed as
   past. Flags are shown, never silently fixed. Weekly arb figures wait
   until the log covers 7 days.
+- **Stale movers are left out of the drafts (2026-12-18)**: a venue whose
+  newest `movers` row is over 6 hours old is dropped before shaping
+  (`freshMoverRows`) and named in the email. The recorder box went silent
+  on 2026-12-13 ~00:20 UTC and the drafts quoted the same "over about a
+  day" moves for four mornings; the watchdog had been red every run and
+  nobody saw it. The watchdog now names `movers` too (1-hour budget).
 - **The drafts route refuses to run without `CRON_SECRET`** (503), unlike
   the permissive job routes: it spends API credits per call.
 - `scripts/arb-log.test.mjs` and `scripts/marketing-drafts.test.mjs`.
