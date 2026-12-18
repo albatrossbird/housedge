@@ -493,8 +493,9 @@ minutes as `{ scannedAt, rows, arbs }`.
     profit is.**
   - **Cadence (scanner, 2026-12-17)**: a scan uses about half the CPU it did;
     the cycle holds 2 minutes while CPU allows and stretches on a heavy
-    slate (about 2.5 minutes, at most 6). Public copy says "about every 2
-    minutes" (share card `og-2026-12-18.png`). The arb log already keys on
+    slate (about 2.5 minutes, at most 6). Public copy keeps "every 2
+    minutes" (owner, 2026-12-18: "about" reads as sloppy; share card
+    `og-2026-12-18b.png`). The arb log already keys on
     `scannedAt`; `summarize()`'s fixed 2-minute pad reads short, never long,
     on a stretched scan. SportsGameOdds is gone from the scanner (it
     restored some Fanatics, BetMGM, Caesars and bet365 prices the outlier
@@ -2521,8 +2522,9 @@ The facts that shape it:
 
 ### Public wording: what the board covers (2026-12-09)
 
-**"About every 2 minutes"** (scanner, 2026-12-17), never a flat "every 2
-minutes": heavy slates stretch a scan. **A +EV bet's "EV +$Y" is an
+**"Every 2 minutes"**, never "about every 2 minutes" (owner, 2026-12-18:
+"about" reads as sloppy), though heavy slates stretch a scan to ~2.5
+minutes. **A +EV bet's "EV +$Y" is an
 average over many bets like it**, never "locked in"; only an arb's profit
 is locked in.
 
