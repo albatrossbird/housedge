@@ -62,3 +62,4 @@ hv-state/
 .btcd-cache/
 .bsum-cache/
 .gascpi-cache/
+.jc-cache/
