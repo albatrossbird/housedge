@@ -41,7 +41,7 @@ export function ConverterPitch({ book = null }) {
       <p style={{ ...p, fontSize: 14.5 }}>
         The maths is the easy part. The money is in the hedge price: a few cents better on the other side is a few dollars more
         kept, and the best price moves between {list(EXCHANGES)} and the sportsbooks all day. The MarketSlap promo converter scans
-        them every 2 minutes, lists every line you can place a {book ? `${book} ` : ""}promo on with the best hedge after fees, works
+        them about every 2 minutes, lists every line you can place a {book ? `${book} ` : ""}promo on with the best hedge after fees, works
         out both stakes, and links to both bets. Converted correctly, you profit whichever side wins.
       </p>
       <ul style={{ paddingLeft: 18, margin: "0 0 12px" }}>

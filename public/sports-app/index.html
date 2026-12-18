@@ -188,6 +188,10 @@ a.odds:active { transform: scale(.96); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.quiet { background: transparent; color: var(--muted); }
 .trk { margin-left: auto; }
+.card.evc { cursor: pointer; }
+.det { margin-left: auto; }
+.det + .trk { margin-left: 0; }
+.duo.one { grid-template-columns: 1fr; }
 .trk[aria-pressed="true"] { background: var(--good-soft); border-color: transparent; color: var(--good); }
 /* Track on a sheet: a full-width button under the profit; once tracked, what the saved stakes lock in. */
 .trkbox { display: grid; gap: 6px; justify-items: center; }
@@ -579,12 +583,20 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         <dt style="--vc:var(--prophetx)">ProphetX</dt><dd>2% of net winnings per market.</dd>
         <dt style="--vc:var(--book)">Sportsbooks</dt><dd>No fee: the price is the payout. Their limits are not shown: soft books publish none, and they limit accounts that win.</dd>
       </dl></div></details>
+      <details class="li acc"><summary>The fair price, and what "power" means</summary><div class="accb"><ul>
+        <li><b>A sportsbook's two prices add up to more than 100%.</b> The extra is its margin. At −150 and +120 the implied chances are 60.0% and 45.5%: 105.5% together. To get a fair chance, that margin has to come out. There is more than one way to take it out, and they give different answers.</li>
+        <li><b>Multiplicative</b> shrinks both sides by the same share: 56.9% and 43.1%.</li>
+        <li><b>Power</b>, the method this board uses, raises both chances to the same power until they add up to 100%: 57.5% and 42.5%. It takes more of the margin off the underdog and less off the favourite, because books usually put more of their margin on the longer price.</li>
+        <li><b>The two drift apart on lopsided lines.</b> At −1000 and +650, multiplicative gives 87.2% and 12.8%; power gives 89.8% and 10.2%. On a near coin flip they agree.</li>
+        <li><b>The fair price</b> on a +EV card is the average of the books' power chances for that side, leaving out the book you would bet at, from at least 3 books. EV is that fair chance × the payout after fees, less 1.</li>
+        <li><b>power-only</b> on a card means the price is +EV with power but not with multiplicative, so the edge rests on that choice. It is mostly heavy favourites. Not a reason to skip on its own, but a weaker signal than a price that is +EV both ways.</li>
+      </ul></div></details>
       <details class="li acc"><summary>Flags on +EV prices</summary><div class="accb"><ul>
         <li><b>Kalshi lead</b>: a Kalshi game line, fair above 75%, EV at least 2% after the fee. NFL +4.7% ±2.6, college +1.1% ±2.8. Promising, not proven.</li>
         <li><b>book-prop lead</b>: a sportsbook's player prop at EV 2% to 8%. 3,642 bets returned +6.6% ±2.2; EVs of 8% or more lost (stale books). Found after looking, so not proven.</li>
         <li><b>low limit</b>: a player prop that Pinnacle, the sharpest book, caps at $250. US sportsbooks limit props tightly too, and per account (no feed can show your own limit), so type the full stake on the slip and check it is accepted before betting the other side.</li>
         <li><b>Only $X at Novig</b> (prop arbs): the dollars resting at the exchange side's price. Above that, the rest fills at a worse price or not at all, so keep the exchange stake at or under it.</li>
-        <li><b>power-only</b>: +EV under the power devig but not the multiplicative one, so the edge depends on the devig choice. Shown, not hidden.</li>
+        <li><b>power-only</b>: +EV with the power method but not the multiplicative one (see "The fair price" above), so the edge depends on that choice. Shown, not hidden.</li>
         <li><b>thin</b>: fewer than 4 sportsbooks in the fair price. <b>dispersed</b>: the books disagree by over 8 points. <b>small</b>: under $10 resting at that price. <b>stale</b>: the venue's quote is over 2 minutes old. "Hide risky" hides these.</li>
         <li><b>longshot</b>: fair chance under 25%. In the backfill, such bets won 2 of 28 against 3.4 expected.</li>
       </ul></div></details>
@@ -598,9 +610,10 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
       </div></details>
       <details class="li acc"><summary>How tracking works</summary><div class="accb"><ul>
         <li><b>Track</b> saves the bet with the stakes on the card when you tapped it. If you bet a different amount, change the stake on the pending card.</li>
+        <li><b>Details</b>: tap a +EV card to open it on its own. Type the price you got and your stake, and Track saves those. While it is open it takes each new scan, and says so when the price is no longer +EV or the book has pulled it.</li>
         <li id="trkhow"><b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. Mark each result yourself once the game is over, and undo it if you need to.</li>
         <li><b>Profit is after fees</b>: a won leg pays stake × (decimal − 1), less ProphetX's 2% of winnings; a push or void gives the stake back. Novig settles a voided market at fair value, so mark those by hand.</li>
-        <li><b>Expected</b>: an arb's is the profit it locks in at its smaller payout; a +EV bet's is its stake × EV.</li>
+        <li><b>Expected</b>: an arb's is the profit it locks in at its smaller payout; a +EV bet's is its stake × EV, an average over many such bets, not a locked-in amount: each +EV bet wins (and pays the "Pays" figure, stake included) or loses its stake.</li>
       </ul></div></details>
         </div>
     <p class="hint">MarketSlap is not affiliated with, endorsed by or operated by any venue shown here.</p>
@@ -1051,7 +1064,7 @@ function arbRow(a, T) {
 }
 
 // ---- The detail sheet: both sides, editable odds and stakes (a price that moved can be typed in), locks, profit ----
-let SH = null;
+let SH = null, ES = null;   // the open arb sheet; the open +EV sheet
 const am2d = x => x > 0 ? 1 + x / 100 : 1 - 100 / x;
 // A typed price keeps the leg's fee as a share of the winnings: exact for ProphetX's 2%, close for Kalshi's and Polymarket's per-contract fee.
 const netOf = (l, x) => x === l.am ? l.decNet : 1 + (am2d(x) - 1) * (l.dec > 1 ? (l.decNet - 1) / (l.dec - 1) : 1);
@@ -1063,7 +1076,7 @@ function openArb(id) {
   $("sheet").hidden = false; document.body.style.overflow = "hidden"; drawSheet(); $("sheet").scrollTop = 0;
   $("sheet").querySelector(".back")?.focus();
 }
-function closeSheet() { if (PS) return closePromo(); if (!SH) return; const id = SH.id; SH = null; $("sheet").hidden = true; document.body.style.overflow = ""; renderArbs();
+function closeSheet() { if (PS) return closePromo(); if (ES) return closeEv(); if (!SH) return; const id = SH.id; SH = null; $("sheet").hidden = true; document.body.style.overflow = ""; renderArbs();
   document.querySelector(`[data-arb="${CSS.escape(id)}"]`)?.focus(); }
 const shNet = () => SH.a.legs.map((l, i) => netOf(l, SH.am[i]));
 // The other side follows the side last edited, so both pay the same, unless it is locked.
@@ -1155,6 +1168,115 @@ $("sheet").addEventListener("input", e => {
     if (Number.isFinite(x) && Math.abs(x) >= 100) { SH.am[i] = x; rebalance(); updateSheet(); } }
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && SH) closeSheet(); });
+
+// ---- The +EV sheet (2026-12-17): a +EV card opens on its own, like an arb. New data with it open brings in the
+// price's latest quote and fair chance (data.json's `evEnded` once it has left the board: EV below 0, or the venue
+// no longer quotes it), except a price the viewer typed; the stake stays as set.
+let EV_ENDED = new Map();
+function openEv(id) {
+  const x = EV_BY.get(id); if (!x) return;
+  ES = { id, x, am: x.am, am0: x.am, st: evStake(x), gone: false, ended: null };
+  $("sheet").hidden = false; document.body.style.overflow = "hidden"; drawEv(); $("sheet").scrollTop = 0;
+  $("sheet").querySelector(".back")?.focus();
+}
+function closeEv() { const id = ES.id; ES = null; $("sheet").hidden = true; document.body.style.overflow = ""; render();
+  document.querySelector(`[data-ev="${CSS.escape(id)}"]`)?.focus(); }
+const esNet = () => netOf(ES.x, ES.am);
+function drawEv() {
+  const x = ES.x, u = x.link, name = VNAME[x.venue] || x.venue, slip = u && isSlip(u), lead = leadOf(x), ex = !(x.venue in BOOKS);
+  const logo = `${vlogo(x.venue)}<span class="bkn">${esc(name)}</span>`, flags = x.flags || [];
+  const tips = [ex ? `${esc(name)}'s price is someone's resting order: check in the app that it filled at this price, for the full stake.`
+    : `Check the price on the bet slip before you place it: sportsbooks move fast and limit props per account.`];
+  if (x.family === "prop") tips.push("A player prop: check the player is active. Books refund a player who doesn't play; Novig settles a void at fair value.");
+  if (lead) tips.push(`${LEADNAME[lead]}: a pattern found on past games, not proven. See Learn.`);
+  $("sheetin").innerHTML = `
+    <div class="shead"><button type="button" class="back" data-close>‹ +EV</button></div>
+    <div class="stitle"><span class="meta">${metaLine(x)}</span>${matchup(x)}<span class="amk">${esc(mktTitle({ ...x, legs: [{ label: x.label }] }))}</span></div>
+    <p class="gone" id="esgone" hidden></p>
+    <div class="ring" id="esring"><b id="esev"></b><span>EV</span></div>
+    <div class="duo one"><div class="side">
+      ${u ? `<a class="bk" href="${esc(href(u))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${slip ? "Bet slip" : "Game page"} at ${name}`)}">${logo}</a>` : `<span class="bk">${logo}</span>`}
+      <span class="pick">${esc(pickOf(x))}</span>
+      <label class="fld"><span class="lab">Odds</span><input class="bigin num" type="text" autocomplete="off" data-eam value="${am(ES.am)}" aria-label="Odds at ${esc(name)}"></label>
+      ${PMV.has(x.venue) ? `<span class="sub pmp" id="espm"></span>` : ""}
+      <span class="sub" id="eswas" hidden></span>
+      <div class="fld"><span class="lab">Stake</span><div class="srow"><span class="money">$<input class="bigin stk num" type="number" min="0" step="any" inputmode="decimal" data-est value="${ES.st}" aria-label="Stake at ${esc(name)}"></span></div></div>
+      <span class="sub" id="eskel" hidden></span>
+      ${u ? `<a class="open" href="${esc(href(u))}" target="_blank" rel="noopener noreferrer">${slip ? "Open bet slip" : "Open game"} ↗</a>` : `<span class="open dim">No link</span>`}
+      <span class="sub" data-age="${x.ageS ?? ""}">${esc(age(seenS(x.ageS)))}</span>
+    </div></div>
+    <div class="sumbox"><div class="row"><span class="lab">Expected profit</span><span class="pv" id="esexp"></span></div>
+      <div class="row"><span class="sm" id="eswin"></span><span class="sm" id="esstk"></span></div>
+      <div class="row"><span class="sm">An average over many bets like this one. This bet either wins or loses.</span></div>
+      <div class="row"><span class="sm">Fair chance <b id="esfair"></b></span><span class="sm">Price after fees <b id="esprice"></b></span></div>
+      <div class="row"><span class="sm">${x.n ?? "?"} books in the fair price</span>${x.disp != null ? `<span class="sm">They disagree by ${(100 * x.disp).toFixed(1)} points</span>` : ""}</div></div>
+    <div class="trkbox" id="estrk"></div>
+    ${tips.map(t => `<p class="tip">${t}</p>`).join("")}
+    ${flags.length ? `<div class="flags">${chips(flags)}</div>` : ""}
+    <div class="acts"><button type="button" class="btn quiet" data-ereset>Reset price and stake</button></div>`;
+  updateEv();
+}
+function updateEv() {
+  const x = ES.x, dn = esNet(), e = x.p * dn - 1, exp = ES.st * e;
+  $("esev").textContent = pct(e, 2); $("esring").classList.toggle("bad", e < 0);
+  $("esexp").textContent = smoney(exp); $("esexp").classList.toggle("neg", exp < 0);
+  $("eswin").textContent = `Pays ${money(ES.st * dn)} if it wins (${smoney(ES.st * (dn - 1))})`; $("esstk").textContent = `Staked ${money(ES.st)}`;
+  $("esfair").textContent = `${(100 * x.p).toFixed(1)}%`; $("esprice").textContent = `${(100 / dn).toFixed(1)}%`;
+  for (const el of $("sheet").querySelectorAll("[data-est]")) if (el !== document.activeElement) el.value = ES.st;
+  for (const el of $("sheet").querySelectorAll("[data-eam]")) { if (el !== document.activeElement) el.value = am(ES.am); el.classList.toggle("moved", ES.am !== x.am); }
+  if ($("espm")) $("espm").textContent = pmLine(x.venue, pmCents(am2d(ES.am)));
+  const was = ES.am0 !== x.am; $("eswas").hidden = !was; if (was) $("eswas").textContent = `It was ${am(ES.am0)} when you opened it`;
+  const kel = $("emode").value !== "flat"; $("eskel").hidden = !kel;
+  if (kel) { const f = (x.p * dn - 1) / (dn - 1), k = f > 0 ? rnd((Number($("bank").value) || 0) * Number($("frac").value) * f) : 0;
+    $("eskel").textContent = `${stakeLab()} at this price: ${k > 0 ? money(k) : "no bet"}`; }
+  $("esgone").hidden = !ES.gone; if (ES.gone) $("esgone").textContent = evGoneText();
+  $("estrk").innerHTML = evTrk();
+}
+function evGoneText() {
+  const e = ES.ended, nm = VNAME[ES.x.venue] || ES.x.venue;
+  if (!e) return "Not in the latest scan: check the price before betting.";
+  if (e.gone) return `${nm} no longer offers this price: check before betting.`;
+  return e.evNet < 0 ? "No longer +EV: this is the latest price and fair chance." : "No longer listed, though still +EV at the latest price: check before betting.";
+}
+function refreshEv() {
+  const cur = EV_BY.get(ES.id); ES.gone = !cur; ES.ended = cur ? null : EV_ENDED.get(ES.id) ?? null;
+  const x = cur ?? (ES.ended && !ES.ended.gone ? ES.ended : null);
+  if (x) { if (ES.am === ES.x.am) ES.am = x.am; ES.x = x; }
+  if (x && !$("sheet").contains(document.activeElement?.closest?.("input") ?? null)) drawEv(); else updateEv();
+}
+// Track on the +EV sheet: the stake and price typed there; once tracked, what it expects and pays.
+function evTrk() {
+  if (!st.db) return "";
+  const d = st.bets.get(ES.id);
+  if (!d) return `<button type="button" class="btn primary trkbig" data-trk="${esc(ES.id)}">${TRK_ICON}Track this bet</button>
+    <span class="trkhint">Saves this stake and price to your Tracker</span>`;
+  if (d.status === "settled" || d.kind !== "ev") return sheetTrk(ES.id, "bet");
+  const l = d.legs[0], x = expected(d);
+  return `<div class="trkdone${x < 0 ? " lossy" : ""}"><span class="trkok">✓ Tracked</span>
+    <span class="lab">Expected profit</span><b class="trkv${x < 0 ? " neg" : ""}">${smoney(x)}</b>
+    <span class="sm">Pays ${money(l.stake * l.decNet)} if it wins at ${esc(am(l.am))} (${smoney(l.stake * (l.decNet - 1))})</span><span class="sm">Staked ${money(l.stake)}</span>
+    <div class="acts"><button type="button" class="btn" data-gotrack>View in Tracker</button><button type="button" class="btn quiet" data-trk="${esc(ES.id)}">Untrack</button></div></div>`;
+}
+function evDoc() {
+  const x = ES.x, dn = esNet(), stake = ES.st || rnd(st.round || 1);
+  return { kind: "ev", ...baseDoc(x), evNet: x.p * dn - 1, p: x.p, legs: [{ ...legOf(x, stake), am: ES.am, dec: am2d(ES.am), decNet: dn }] };
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest?.("[data-ev]"); if (b) return openEv(b.dataset.ev);
+  const c = e.target.closest?.("[data-evc]"); if (c && !e.target.closest("a, button, input, select, label, summary")) openEv(c.dataset.evc);
+});
+$("sheet").addEventListener("click", e => {
+  if (!ES || !e.target.closest("[data-ereset]")) return;
+  ES.am = ES.am0 = ES.x.am; ES.st = evStake(ES.x); drawEv();
+});
+$("sheet").addEventListener("input", e => {
+  if (!ES) return;
+  const t = e.target;
+  if (t.dataset.est != null) { ES.st = Math.max(0, Number(t.value) || 0); updateEv(); }
+  if (t.dataset.eam != null) { const v = Number(String(t.value).replace(/[−–]/g, "-").replace(/^\+/, "").trim());
+    if (Number.isFinite(v) && Math.abs(v) >= 100) { ES.am = v; updateEv(); } }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && ES) closeEv(); });
 // Which side to bet first: the exchange side (its resting order can go); with
 // two exchange sides, the one with less size at its price; else either.
 const firstLeg = a => { const ex = a.legs.map(l => !(l.venue in BOOKS)); if (ex[0] !== ex[1]) return ex[0] ? 0 : 1;
@@ -1263,13 +1385,13 @@ document.addEventListener("click", e => {
 });
 
 function evCard(x) {
-  const lead = leadOf(x), s = evStake(x);
-  return `<article class="card">
+  const lead = leadOf(x), s = evStake(x), id = eid(x);
+  return `<article class="card evc" data-evc="${esc(id)}">
     <div class="ctop"><span class="meta">${metaLine(x)}</span><span class="pill ${x.evNet >= 0 ? "good" : "bad"} num">${pct(x.evNet)} EV</span></div>
     ${matchup(x)}
     <div class="legs">${legRow(x, s > 0 ? money(s) : "—", [age(seenS(x.ageS))])}</div>
-    <div class="facts"><span>Fair <b>${(100 * x.p).toFixed(1)}%</b></span><span>Price <b>${(100 * x.price).toFixed(1)}¢</b></span><span><b>${x.n}</b> books</span>${s > 0 ? `<span>${stakeLab()} <b>${money(s)}</b></span>` : ""}</div>
-    ${lead || x.flags.length || st.db ? `<div class="cfoot"><div class="flags">${lead ? `<span class="flag lead">${LEADNAME[lead]}</span>` : ""}${chips(x.flags)}</div>${trkBtn(eid(x))}</div>` : ""}
+    <div class="facts"><span>Fair <b>${(100 * x.p).toFixed(1)}%</b></span><span>Price <b>${(100 * x.price).toFixed(1)}¢</b></span><span><b>${x.n}</b> books</span>${s > 0 ? `<span>${stakeLab()} <b>${money(s)}</b></span><span>Pays <b>${money(s * x.decNet)}</b></span><span>EV <b>${smoney(s * x.evNet)}</b></span>` : ""}</div>
+    <div class="cfoot"><div class="flags">${lead ? `<span class="flag lead">${LEADNAME[lead]}</span>` : ""}${chips(x.flags)}</div><button type="button" class="btn det" data-ev="${esc(id)}" aria-label="${esc(`Details: ${x.label}`)}">Details ›</button>${trkBtn(id)}</div>
   </article>`;
 }
 // +EV stake: Kelly f = (p x decNet - 1) / (decNet - 1) of the bankroll, times the
@@ -1527,6 +1649,7 @@ const baseDoc = x => ({ trackedAt: new Date().toISOString(), scannedAt: SCANNED,
 const legOf = (l, stake) => ({ venue: l.venue, side: l.side, label: l.label, am: l.am, dec: l.dec, decNet: l.decNet, stake });
 function trackDoc(id) {
   if (PS && PS.id === id) return promoDoc();
+  if (ES && ES.id === id) return evDoc();
   if (SH && SH.id === id) { const a = SH.a, dn = shNet(); return { kind: "arb", ...baseDoc(a), ret: 1 / (1 / dn[0] + 1 / dn[1]) - 1,
     legs: a.legs.map((l, i) => ({ ...legOf(l, SH.st[i]), am: SH.am[i], dec: am2d(SH.am[i]), decNet: dn[i] })) }; }
   if (ARB_BY.has(id)) { const a = ARB_BY.get(id), s = arbStakes(a, stakeT()); return { kind: "arb", ...baseDoc(a), ret: a.ret, legs: a.legs.map((l, i) => legOf(l, s[i])) }; }
@@ -1592,7 +1715,7 @@ function trackCard(id, d) {
     ${matchup(d)}
     <div class="legs">${d.legs.map(leg).join("")}</div>
     <div class="facts"><span>Staked <b>${money(staked(d))}</b></span>${done ? `<span>${d.settledBy === "manual" ? "Marked by you" : "Settled from the box score"}</span>`
-      : `<span>${d.kind === "arb" || d.kind === "promo" ? "Locks in" : "Expected"} <b>${smoney(expected(d))}</b></span><span>${begun ? "Waiting for the result" : "Not started"}</span>`}</div>
+      : `${d.kind === "ev" ? `<span>Pays <b>${money(d.legs[0].stake * d.legs[0].decNet)}</b></span>` : ""}<span>${d.kind === "arb" || d.kind === "promo" ? "Locks in" : "Expected"} <b>${smoney(expected(d))}</b></span><span>${begun ? "Waiting for the result" : "Not started"}</span>`}</div>
     ${!done && d.why ? `<p class="why">${esc(d.why)}</p>` : ""}
     <div class="acts">${acts}</div>
   </article>`;
@@ -1648,7 +1771,7 @@ $("v-track").addEventListener("change", e => {
   } catch {}
   db.collection("bets").onSnapshot(snap => {
     st.bets = new Map(snap.docs.map(x => [x.id, x.data()])); st.dbState = "on";
-    render(); renderArbs(); renderTrack(); if (SH) updateSheet(); if (PS) updatePromo();
+    render(); renderArbs(); renderTrack(); if (SH) updateSheet(); if (PS) updatePromo(); if (ES) updateEv();
   }, () => { st.dbState = "error"; renderTrack(); });
   render(); renderArbs();
 })();
@@ -1658,9 +1781,10 @@ function useData(d) {
   ROWS = d.rows || []; ARBS = d.arbs || []; SCANNED = d.scannedAt || SCANNED;
   ALLV = [...new Set([...VENUES.map(v => v[0]).filter(v => v !== "book" && !UNREAD.has(v)), ...Object.keys(BOOKS).filter(v => !UNREAD.has(v)), ...ROWS.map(x => x.venue), ...ARBS.flatMap(a => a.legs.map(l => l.venue))])]
     .sort((a, b) => ((a in BOOKS) - (b in BOOKS)) || String(VNAME[a] || a).localeCompare(VNAME[b] || b));
-  ARB_BY = new Map(ARBS.map(a => [aid(a), a])); EV_BY = new Map(ROWS.map(x => [eid(x), x])); ENDED_BY = new Map((d.ended || []).map(a => [aid(a), a]));
+  ARB_BY = new Map(ARBS.map(a => [aid(a), a])); EV_BY = new Map(ROWS.map(x => [eid(x), x])); ENDED_BY = new Map((d.ended || []).map(a => [aid(a), a])); EV_ENDED = new Map((d.evEnded || []).map(x => [eid(x), x]));
   syncBooks(); syncTypes(); renderStrip(); renderArbs(); render(); fresh();
   if (SH) refreshSheet();
+  if (ES) refreshEv();
 }
 // "Updated N min ago"; amber once the prices are over 10 minutes old (scans run every 3).
 function fresh() {
@@ -1671,7 +1795,7 @@ function fresh() {
   $("upd").classList.toggle("old", m > 10);
 }
 setInterval(fresh, 30e3);
-setInterval(() => { renderArbs(); render(); if (SH) for (const e of $("sheet").querySelectorAll("[data-age]")) if (e.dataset.age !== "") e.textContent = age(seenS(Number(e.dataset.age))); }, 60e3);
+setInterval(() => { renderArbs(); render(); if (SH || ES) for (const e of $("sheet").querySelectorAll("[data-age]")) if (e.dataset.age !== "") e.textContent = age(seenS(Number(e.dataset.age))); }, 60e3);
 // A hosted copy sits beside data.json, rewritten every 5 minutes; read it every
 // 30 s while the page is open, and at once when its tab comes back into view.
 // Where there is none (the artifact), the first read fails and the page keeps

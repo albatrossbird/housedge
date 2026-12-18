@@ -475,6 +475,31 @@ minutes as `{ scannedAt, rows, arbs }`.
     minutes", and `summarize()` counts a one-scan arb as open up to 2
     minutes, so older durations read short, never long. An ended arb leaves
     data.json up to a minute sooner, so arb-log gaps only get shorter.
+  - **Board v60-v62 and `evEnded` (scanner, 2026-12-17)**: v60 adds a Learn
+    section ("The fair price, and what 'power' means"); v61 opens a +EV card
+    (or its "Details" button) on a sheet like the arb sheet (EV ring,
+    editable price and stake, Kelly's stake, fair chance, books in the fair
+    price, flags, full-width "Track this bet" saving the typed price and
+    stake); v62 shows "Pays $X" (stake included) and "EV +$Y" on cards, the
+    sheet and tracked +EV bets. data.json's `evEnded` (at most 2,000): +EV
+    prices from the last 60 minutes that left the board, priced (a row plus
+    `ended: true`, EV the latest) or `gone` (identity only:
+    `EV_GONE_FIELDS`). `sanitizeBoard` passes it capped (`MAX_EV_ENDED`,
+    1MB, `evEndedTruncated`); `limitBoard` sends it only to readers with
+    +EV, as `ended` goes only to readers with arbs, so a free reader's open
+    sheet says "Not in the latest scan". NEVER counted: not +EV prices on
+    the landing, the locked counts, or any log. **A +EV bet's dollar EV is
+    an average over many bets like it, never "locked in"; only an arb's
+    profit is.**
+  - **Cadence (scanner, 2026-12-17)**: a scan uses about half the CPU it did;
+    the cycle holds 2 minutes while CPU allows and stretches on a heavy
+    slate (about 2.5 minutes, at most 6). Public copy says "about every 2
+    minutes" (share card `og-2026-12-18.png`). The arb log already keys on
+    `scannedAt`; `summarize()`'s fixed 2-minute pad reads short, never long,
+    on a stretched scan. SportsGameOdds is gone from the scanner (it
+    restored some Fanatics, BetMGM, Caesars and bet365 prices the outlier
+    check hides), so a few fewer arbs and +EV rows at those four books. No
+    field changes.
   - **Novig charges takers pregame (scanner, board v53, 2026-12-12)**:
     0.03 x P x (1 - P) a contract (Novig's catalog `fee.preGame.coefficient`;
     its app shows 45.0% as "45.7% after fees"), netted into every Novig
@@ -2495,6 +2520,11 @@ The facts that shape it:
   data controller.
 
 ### Public wording: what the board covers (2026-12-09)
+
+**"About every 2 minutes"** (scanner, 2026-12-17), never a flat "every 2
+minutes": heavy slates stretch a scan. **A +EV bet's "EV +$Y" is an
+average over many bets like it**, never "locked in"; only an arb's profit
+is locked in.
 
 **"Pregame" is not public wording (owner, 2026-12-15).** A pitch says
 "limit-friendly" (pricing's "Every limit-friendly arb the board finds",

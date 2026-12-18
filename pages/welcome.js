@@ -117,7 +117,7 @@ export default function Welcome() {
             ))}
           </ul>
           <p style={{ margin: "0 0 14px", fontSize: 14, lineHeight: 1.5, color: T.muted }}>
-            Sportsbooks include DraftKings, FanDuel, BetMGM, Caesars, and bet365. Rescanned every 2 minutes, games before they start only, no live betting.
+            Sportsbooks include DraftKings, FanDuel, BetMGM, Caesars, and bet365. Rescanned about every 2 minutes, games before they start only, no live betting.
           </p>
           {counts && (
             <p style={{ margin: "0 0 18px", fontSize: 14, display: "flex", gap: 8, alignItems: "baseline" }}>

@@ -37,7 +37,7 @@ export default function About() {
       <h2 style={h2}>Sports</h2>
       <p style={p}>
         Prices from the big US sportsbooks and the sports exchanges (Kalshi, Polymarket US, Novig, and ProphetX), rescanned
-        every 2 minutes. It shows two kinds of bets, each with its stake worked out for you and a link that opens it at the
+        about every 2 minutes. It shows two kinds of bets, each with its stake worked out for you and a link that opens it at the
         venue, and a promo converter that, used correctly, turns sportsbooks' promotions into profit.
       </p>
 
