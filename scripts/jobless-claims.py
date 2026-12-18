@@ -70,8 +70,8 @@ def price(o):
     if o.get("close_dollars") is not None:
         try: return float(o["close_dollars"])
         except ValueError: return None
-    if o.get("close") is not None:
-        return float(o["close"]) / 100
+    if o.get("close") is not None:  # the historical archive: dollars, as a string
+        return float(o["close"])
     return None
 
 def hourly(series, m):
