@@ -2536,9 +2536,9 @@ on the board (FAQ, the landing's coverage line). The promo converter
 "turns sportsbooks' promotions into profit" (was "into cash"), next to
 "converted correctly" where there is room; "cash" stays where it is the
 measured figure ("worth $71 in cash", "60% to 75% of its face value in
-cash"), and paid ad text keeps "cash". The board app's own Promos hint
-("Turn a sportsbook promo into cash") and Learn tab ("pregame") are
-inplay-lab's copy, asked to change. `lib/coverage.js` has the rules.
+cash"), and paid ad text keeps "cash". The board app's own copy follows
+both since board v63 (2026-12-18): its Promos hint says "into profit" and
+"pregame" appears nowhere on it. `lib/coverage.js` has the rules.
 
 **Never "every sports arb".** The board sees 9 US sportsbooks and 4
 exchanges, pregame, every 3 minutes, so arbs on other books, live, or
