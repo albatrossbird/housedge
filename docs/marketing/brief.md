@@ -243,4 +243,5 @@ partners@marketslap.com
    what counts as paying).
 4. Reels scripts for the bonus bet calculator.
 5. Set `twitter:site` once the X handle is confirmed (hand to SITE).
-6. Check the first Thursday `promo_value` drafts on 2026-12-17.
+6. ~~Check the first Thursday `promo_value` drafts on 2026-12-17.~~ Done 2026-12-18: they arrive as `s_bb1`... in the Sports facts (per sport, $ per $100 bonus bet by book). First used in the Dec 18 9 AM post.
+7. A scheduled task wakes the marketing session at 7:24 AM ET daily to read the email, draft the day's posts, and wait for the owner's "post" (set 2026-12-18).
