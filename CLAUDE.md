@@ -740,7 +740,7 @@ Two Vercel crons (`vercel.json`; Vercel Pro allows minute schedules).
 - **Both arb log reads are paged (2026-12-19)** through `lib/restPage.js`.
   The drafts' 7-day read asked `limit=20000`, which PostgREST's 1000-row cap
   ignores, oldest first: the week read exactly "1000 arbitrage pairs" (true:
-  27,413) and the 24-hour figure came from whatever of the last day fell
+  27,393 on 2026-12-19) and the 24-hour figure came from whatever of the last day fell
   inside the oldest 1000. The recorder's open-episode read had the same
   `limit=5000`. The Arb days workflow prints the drafts' own figure for its
   window, so a drafted count can be checked against the log.
