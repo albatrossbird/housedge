@@ -91,6 +91,16 @@ More:
   "make up to". Arb-log figures before 2026-12-13 exclude Fanatics legs
   and re-price Novig legs with its current fee; say so if quoting them.
 - The typical arb is about half a percent. Do not imply more.
+- **Arb counts (site, 2026-12-19)**: the facts email's arb read stopped at
+  the 1000-row cap until Dec 19, so every arb count or median in an email
+  dated Dec 19 or earlier is wrong; drafts from Dec 20 on are fixed. Counts
+  include arbs seen on only one scan (two or more scans is about 1,150 to
+  4,200 a day), so say "the scanner found", never "you could have placed"
+  or "arbs you could take". True figures as of Dec 19: last 24 hours 4,047
+  arbs, median 0.61%, median 8 minutes open; last 7 days 27,393, 0.68%,
+  8 minutes (that window starts before Dec 13, so it needs the caveat).
+- The recorder box was down Dec 13-19, which is why the prediction-market
+  facts repeated; fresh again from Dec 19.
 - X posts are 280 characters. Threads posts are 500.
 
 ## Where the facts come from
