@@ -87,7 +87,10 @@ its clock starts. New items join at their rank, not at the end.
    other half of our Gotobi record. Free on the minute bars we hold, so
    a verdict in a day; the repo's sample covers ours, so a pass leads to
    a forward record, never to money. Score all days and settlement days
-   separately.
+   separately. One extra pre-set exit at 15:00 Tokyo (a second public
+   repo, logged 2026-12-19: +2.9 pips a trade on settlement days, t
+   2.74, 2016-26, while ordinary days lost), with settlement days scored
+   against ordinary days.
 3. Buy near 50c at a 15-minute window's open, sell at +x (the user,
    2026-12-03): on our own recorded KXBTC15M books, free. If the price is
    fair, any take-profit rule earns minus its costs (~4-5c a round trip
