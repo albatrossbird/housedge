@@ -14,7 +14,7 @@
 // When Novig began charging it is unknown (none pregame on 2026-10-06 and
 // 2026-10-10), so every earlier leg is re-priced: it can understate an old
 // arb, never overstate one.
-import { arbDays, peakCapital } from "../lib/arbLog.js";
+import { arbDays, peakCapital, summarize } from "../lib/arbLog.js";
 import { pageAll } from "../lib/restPage.js";
 import { db } from "../lib/serviceDb.js";
 
@@ -79,6 +79,13 @@ if (only.length) {
   }
 }
 console.log(`${eps.length} episodes since ${since}. Today (${today} ET) is partial; the summary leaves it and the first, partial day out.`);
+// The same summarize() the daily drafts quote, over the whole window and the
+// last 24 hours, so a drafted count can be checked against the log (counts
+// and medians only: no game).
+for (const [label, from] of [[`last ${days} days`, since], ["last 24 hours", new Date(Date.now() - 86400000).toISOString()]]) {
+  const s = summarize(eps, { from, to: new Date().toISOString() });
+  console.log(`drafts' figure, ${label}: ${s.episodes} episodes, median return ${s.medianRetPct}%, median open ${s.medianOpenMin} min, ${s.suspectExcluded} over 10% left out`);
+}
 const med = xs => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
 const usd = v => `$${v.toFixed(2)}`;
 for (const stake of stakes) {
