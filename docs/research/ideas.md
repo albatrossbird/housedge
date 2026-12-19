@@ -1760,3 +1760,155 @@ sprint closed the gasoline CPI ladder): Kalshi weekly jobless claims, NO on the 
 
 One trading idea joined the Queue today, at rank 3: USD/JPY short after
 the 09:55 Tokyo fix, on the minute bars we hold.
+
+## 2026-12-19 (scout)
+
+**Venues** (market facts read from the venues' public APIs, 12-19)
+- **Kalshi USD/ARS "CCL" rate at month-end** (`KXUSDARSCCL`, listed
+  12-18): settles on the AL30 bond's peso close over its dollar close
+  (the Buenos Aires exchange bulletin, then BYMA). Bonds, not stocks.
+  Three events (Dec 30, Jan 29, Feb 26), eight strikes each from 1,575
+  to 1,925, quotes of 100 lots 10-20c wide, no volume yet. Spot 1,748 on
+  12-18; the Jan 1,775 strike was 47/57c. A free daily CCL history from
+  2013 exists, but it may not be computed as the AL30 ratio (check
+  against BYMA closes). Three settlements, so a fitted drift and
+  volatility and a forward paper record, not a backtest verdict.
+- Kalshi Hong Kong home sale agreements (`KXHKHOMESALES-27FEB02`):
+  January's count of sale agreements lodged with the Land Registry; free
+  monthly history; 7 strikes, books 10c wide, no volume. Agencies
+  publish counts during the month, which may nowcast it (unchecked).
+  Monthly, so a forward record only.
+- Kalshi ski-resort closing dates (`KX*CLOSE`, ~18 resorts, 12 new
+  12-18): most of the price sits on the scheduled date (Alta before Apr
+  26 at 92/99c); the only edge is extensions, testable against past
+  closing dates and free SNOTEL snowpack. One settlement a resort a
+  year.
+- Kalshi Hong Kong Lunar New Year peak mainland arrivals
+  (`KXHKLNYVISITORPEAK`): YES above 212,292 (the 2026 peak) on any day
+  Feb 5-13, 74/84c, no volume; 2024 and 2025 peaks were ~186k, October
+  Golden Week peaks rose 19% in 2026. Free daily data from 2021. One
+  settlement: a single bet, not a strategy.
+- Watch: a CFTC filing for Kalshi Mexico cumulative sugar production
+  (12-18, not listed); the weekly harvest reports are free with years of
+  history, so a cumulative total is mostly known before close.
+- Low: Hong Kong negative-equity mortgages (settles once, books 20c
+  wide); Polymarket US filings for drought, drug-approval and vote-count
+  contracts; award-show and supercross series; assorted one-offs. 26
+  new Kalshi company revenue and earnings-date series and the week's
+  CME, Coinbase and Bitnomial stock perps and futures are excluded
+  (no stocks). Polymarket US's 831 new events are all new dates of
+  families it already lists.
+
+**Research**
+- **USD/JPY fade from the 09:55 Tokyo fix to 15:00, on settlement days
+  only** (a public repo, a different one from 12-18's; pre-registered
+  as 1 of 4 tests, but about 60 studies ran in two days): +0.148R net a
+  trade (~2.9 pips) on 771 trades, t 2.74, 2016-26, 8 of 11 years
+  positive; 2010-15 +0.131R, t 2.45. Ordinary days lose (-0.063R), which
+  contradicts the 12-18 repo. Breaks even at ~3.7 pips round trip. A
+  linked six-cross replication on 2005-09 fails at cost. **Folded into
+  Queue item 2** as its one extra pre-set exit (15:00), with settlement
+  days scored against ordinary days.
+- A strategy-research site, Gotobi long 03:00-09:55, 5-minute bars
+  2010-26: USD/JPY net 8.1 pips a trade in 2010-17 and 2.5 in 2018-26,
+  losing in 2023, 2024 and 2025; EUR/JPY 6.6 and 4.4. Ranks at the 100th
+  percentile against 400 random-day placebos in every cell. Fills five
+  minutes late cut USD/JPY 2018-26 to 0.25 pips. Its post-fix fade made
+  money but ranked only at the 79th percentile against random days. A
+  trading blog (tick data, optimised 2019-22, tested 2022-26): entering
+  9 hours before the fix held (profit factor 1.36, 283 trades), 4 hours
+  before failed (0.79). For our Gotobi forward record: a candidate
+  EUR/JPY leg and an earlier entry, to be pre-set before any reading,
+  and any live version needs a resting entry, not an alert.
+- The academic case for the fix pattern is Krohn, Mueller and Whelan
+  (Journal of Finance, 2024): the dollar rises into the Tokyo, ECB and
+  London fixes and falls back after them, 1999-2019. Nothing newer.
+- Moskowitz, Sabbatucci, Tamoni and Uhl, "Nonlinear Time Series
+  Momentum" (SSRN 5933974): S-shaped weights that damp extreme trend
+  signals beat linear ones (Sharpe 0.84 vs 0.70, 55 futures 1980-2024,
+  function fitted on data to 2000); 2015-24 not significant for either;
+  no modelled costs; rolled front-month prices. For Queue item 4: the
+  S-shaped weights as its one pre-set variant, on roll-free returns.
+- Bartlett and O'Hara (SSRN 6615739, 41.6M Kalshi trades 2021-26):
+  makers earn 1.91c a contract gross on single-name markets and 0.82c
+  on broad ones; takers buy YES 60% of the time while 31% of
+  single-name markets settle YES, but selling YES on all of them gives a
+  mean/SD of only 0.019 with large losses. No new trade for us: maker
+  approaches have failed here.
+- Nulls: funding-rate arbitrage across 26 venues (8 of 20 top gaps net
+  positive, 8 days); BTC funding carry negative in 2025 and 12-month
+  crypto momentum t 0.47 (arXiv 2510.14435). Both agree with our failed
+  tests and keep the perp-spot item low.
+
+**Traders** (leads to check, never trusted)
+- Kalshi favourites at 80c+ seven days before close (a public repo):
+  won 4.3 points more often than priced (interval 2.0-6.6) on 2,798
+  markets in 627 series, 2021-26; last-trade prices, no profit computed,
+  bounds added after the first look. *Known family*: favourite-longshot
+  closed on Kalshi 12-12 (our political favourites lost, t -6.14);
+  agrees with the weather finding that favourites won more than priced.
+  No action.
+- Bet against Kalshi NBA pregame favourites at 50-69c (a public repo):
+  +$4.15 per $100 at the ask after fees, interval -$3.71 to +$12.26, on
+  815 games; the band was formed after looking, p 0.83 after 41 tests,
+  and the author rejects it. Only a 2026-27 out-of-sample look would
+  count. Low.
+- BTC long 22:00-24:00 UTC (SSRN 4081000, via a strategy database):
+  ~+0.09% a day on 2015-21, hour picked in-sample, no costs, under a
+  retail round trip. A free 2022-26 out-of-sample check on Coinbase
+  hourly bars is cheap if a slot opens; low odds.
+- Kalshi parlays (`KXMVE*`), buy NO at the bid (a public repo): 122
+  trades, 85.2% won, +$497, self-reported, maker fills; YES under 10c
+  settled NO 99.15% of the time on 194,718 markets. Adds to the
+  12-03 parlay item; still needs a fill check on resting bids.
+- A weekly-refit picker over 24 rules on BTC/ETH 4-hour bars (Sharpe
+  1.20 ±0.64, settings chosen from 108, parameters withheld, perps):
+  not replicable; overlaps our crypto-trend record.
+- Watch: a Kalshi favourite-bid forward test (first readout unrun), a
+  Kalshi weather live-paper test (verdict due 12-27), the logged
+  eBasketball item (130 paper trades, +2.2c, interval -4.35 to +9.18).
+- Nulls: Kalshi earnings-mention markets (-2.4c out of sample, near
+  stocks anyway); a Kalshi macro "insurance premium" (+1.7c, not
+  significant); BTC funding carry (-1.52% after fees); futures
+  positioning on gold, oil, euro and bonds; Polymarket favourites (~-1%
+  after fees); an unverifiable Sharpe-3.8 commodity pairs claim; gold
+  session continuation.
+
+**Ways to earn (not trading)**
+- **FCC ID check for marketplaces and high-volume electronics sellers
+  (best; has deadlines).** An FCC order in force since 2026-10-13 makes
+  online marketplaces show a valid FCC ID on new listings of radio
+  devices, take "reasonable steps" to confirm it is in the FCC's
+  equipment database, and have third-party sellers certify it; deadlines
+  2027-03-01 (own stock) and 2027-06-01 (third-party); used devices and
+  small sellers exempt. A funded compliance company documents such an
+  API as "not yet available"; plain ID lookups are a commodity at
+  ~$0.50 per 1,000, so what sells is matching listings to grants
+  (our matcher's job) plus a Covered List flag and an audit trail.
+  Grantee data is free; a bulk file of all grants is unconfirmed. 3-4
+  weeks. "Not legal advice", never promise a liability shield. First
+  test: a free 1,000-listing audit for 20 mid-size marketplaces and 20
+  large-platform electronics sellers, then $199-499 a month.
+- Study leads for independent clinical-research sites: a weekly digest
+  of new industry Phase 2/3 US trials "not yet recruiting" or with few
+  US sites, with the sponsor or CRO contact, from the free
+  ClinicalTrials.gov API; a trials monitor sells for ~$1,000-1,300 a
+  year. 1-2 weeks. Risk: sites may be chosen before registration (ask
+  in the test). First test: 20 sites in two therapeutic areas, four
+  free digests, then $49-99 a month.
+- CARB parts check for performance-parts web stores: California fines
+  online sellers of emissions parts with no Executive Order (settlements
+  up to $1.7M, recent ones in 2026); match a catalogue to EOs and block
+  California checkout for flagged SKUs. No comparable found. EO part
+  numbers sit in PDFs, no bulk export (check the terms); 3-5 weeks. Say
+  "EO found / not found", never "compliant"; audits only on request.
+- Dropped: government surplus-auction alerts (cheap scrapers, ~$20
+  alert sites), FDA 510(k) alerts (commodity), data-breach notices for
+  plaintiff firms (served), insurance rate-filing alerts (licensed
+  data), public-sector accessibility deadlines (crowded monitoring),
+  March 1 telecom filings (overlaps the robocall watch), SNAP item flags
+  (paid barcode data), new TTB permit leads (overlaps the label watch).
+
+No trading idea joined the Queue today. Queue item 2 (USD/JPY after the
+Tokyo fix) gained one pre-set variant: a 15:00 exit, with settlement
+days scored against ordinary days.

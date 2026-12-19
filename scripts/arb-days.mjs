@@ -30,6 +30,15 @@ if (excl.length) {
   for (let i = eps.length - 1; i >= 0; i--) if ((eps[i].venues || []).some(v => excl.includes(v))) eps.splice(i, 1);
   console.log(`Left out ${n - eps.length} episodes with a leg at ${excl.join(", ")}.`);
 }
+// ONLY_VENUES=kalshi,polymarket_us,novig,prophetx keeps only episodes whose
+// EVERY leg is at one of those venues (exchange-only arbs, a bot's universe;
+// docs/research/sports-xarb-plan.md), and prints their size and duration.
+const only = (process.env.ONLY_VENUES || "").split(",").map(s => s.trim()).filter(Boolean);
+if (only.length) {
+  const n = eps.length;
+  for (let i = eps.length - 1; i >= 0; i--) { const v = eps[i].venues || []; if (!v.length || !v.every(x => only.includes(x))) eps.splice(i, 1); }
+  console.log(`Kept ${eps.length} of ${n} episodes with every leg at ${only.join(", ")}.`);
+}
 const feeBefore = Date.parse(process.env.NOVIG_FEE_BEFORE || "");
 if (Number.isFinite(feeBefore)) {
   let n = 0;
@@ -47,6 +56,22 @@ if (Number.isFinite(feeBefore)) {
   console.log(`Re-priced ${n} episodes with a Novig leg for Novig's pregame fee; ${before - eps.length} no longer arbs, left out.`);
 }
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(Date.now());
+if (only.length) {
+  const md = xs => { const t = xs.filter(Number.isFinite).sort((a, b) => a - b), m = t.length >> 1; return t.length ? (t.length % 2 ? t[m] : (t[m - 1] + t[m]) / 2) : null; };
+  const f = (v, d = 2) => v == null ? "-" : v.toFixed(d);
+  const ok = eps.filter(e => !(Number(e.ret_max) > 0.10));
+  const groups = new Map([["all", ok]]);
+  for (const e of ok) { const k = [...(e.venues || [])].sort().join("+"); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
+  const dayCount = Math.max(1, new Set(ok.map(e => e.first_seen.slice(0, 10))).size);
+  console.log(`\n== exchange-only size and duration (${dayCount} days with any; returns are the worse of first/last) ==`);
+  console.log("group                         scans  n   n/day  medRet%  medMin  pct>=4min  medRoom$");
+  for (const [k, list] of groups) for (const [lab, sel] of [["2+", e => (e.scans || 1) >= 2], ["1", e => (e.scans || 1) < 2]]) {
+    const l = list.filter(sel); if (!l.length) continue;
+    const ret = l.map(e => Math.min(...[e.ret_first, e.ret_last].filter(v => v != null).map(Number)) * 100);
+    const mins = l.map(e => (Date.parse(e.last_seen) - Date.parse(e.first_seen)) / 60000 + 2);
+    console.log(`${k.padEnd(30)}${lab.padStart(4)}  ${String(l.length).padStart(4)}  ${f(l.length / dayCount, 1).padStart(5)}  ${f(md(ret)).padStart(7)}  ${f(md(mins), 1).padStart(6)}  ${f(100 * mins.filter(m => m >= 4).length / l.length, 0).padStart(8)}%  ${f(md(l.map(e => Number(e.max_stake))), 0).padStart(8)}`);
+  }
+}
 console.log(`${eps.length} episodes since ${since}. Today (${today} ET) is partial; the summary leaves it and the first, partial day out.`);
 const med = xs => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
 const usd = v => `$${v.toFixed(2)}`;

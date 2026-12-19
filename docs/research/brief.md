@@ -236,6 +236,12 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   51 weeks, but on the 2021-22 markets the claim never saw the same trade
   lost 6.3c. Closed, with continuing claims. Kalshi's historical archive
   returns candle prices in dollars under `close`, not cents.
+- Exchange-only sports arbs (`sports-xarb-plan.md`, 2026-12-19): FAIL
+  for games before they start. From the arb log: 577 arbs seen on 2+
+  scans in 16 days, median 0.20% on $42 of depth, open a median 14
+  minutes; median day $2.74 at $100 per arb (bar $10). Mostly Novig +
+  ProphetX; Kalshi + Polymarket US crossed once. Size, not speed, is the
+  limit. In-play gaps are unmeasured (needs a live two-book recorder).
 - Gasoline CPI ladder (`gas-cpi-plan.md`, 2026-12-17): FAIL. A
   forecast from EIA's weekly pump prices (fit 2000-2019, 1.39% error
   out of sample) against Kalshi's `KXUSGASCPI` the day after the
