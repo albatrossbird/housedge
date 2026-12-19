@@ -22,7 +22,7 @@ const stakes = (process.env.STAKES || "100,250,500").split(",").map(Number).filt
 const days = Number(process.env.DAYS || 14), price = Number(process.env.PRICE || 39);
 const since = new Date(Date.now() - days * 86400000).toISOString();
 const eps = await pageAll(q => db(`/${q}`), "arb_episodes",
-  "id,first_seen,last_seen,scans,commence,ret_first,ret_last,ret_max,max_stake,venues,legs",
+  "id,first_seen,last_seen,scans,commence,ret_first,ret_last,ret_max,max_stake,venues,legs,market,sport",
   `first_seen=gte.${encodeURIComponent(since)}`);
 const excl = (process.env.EXCLUDE_VENUE || "").split(",").map(s => s.trim()).filter(Boolean);
 if (excl.length) {
@@ -62,6 +62,12 @@ if (only.length) {
   const ok = eps.filter(e => !(Number(e.ret_max) > 0.10));
   const groups = new Map([["all", ok]]);
   for (const e of ok) { const k = [...(e.venues || [])].sort().join("+"); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
+  // Player props against game lines, and the most common markets.
+  const isProp = m => /^(player|batter|pitcher)_/.test(m || "");
+  for (const [k, sel] of [["PROPS", e => isProp(e.market)], ["GAME LINES", e => !isProp(e.market)]]) groups.set(k, ok.filter(sel));
+  for (const v of [...new Set(ok.flatMap(e => e.venues || []))]) groups.set(`PROPS with ${v}`, ok.filter(e => isProp(e.market) && (e.venues || []).includes(v)));
+  const mk = {}; for (const e of ok) mk[e.market || "?"] = (mk[e.market || "?"] || 0) + 1;
+  console.log("markets:", Object.entries(mk).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([m, n]) => `${m} ${n}`).join(", "));
   const dayCount = Math.max(1, new Set(ok.map(e => e.first_seen.slice(0, 10))).size);
   console.log(`\n== exchange-only size and duration (${dayCount} days with any; returns are the worse of first/last) ==`);
   console.log("group                         scans  n   n/day  medRet%  medMin  pct>=4min  medRoom$");
