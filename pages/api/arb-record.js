@@ -16,6 +16,7 @@ import { cronAuthorized } from "../../lib/cronAuth.js";
 import { fetchBoard, isSuspectArb, isSmallArb } from "../../lib/sportsBoard.js";
 import { planScan, gapFor } from "../../lib/arbLog.js";
 import { db } from "../../lib/serviceDb.js";
+import { pageAll } from "../../lib/restPage.js";
 
 export async function recordScan({ env = process.env, fetchBoardImpl = fetchBoard } = {}) {
   // A background read: the scanner must not take this cron for a person.
@@ -29,7 +30,11 @@ export async function recordScan({ env = process.env, fetchBoardImpl = fetchBoar
   const prev = await db(`/arb_scans?scanned_at=lt.${encodeURIComponent(at)}&select=scanned_at&order=scanned_at.desc&limit=1`, { env });
   const gapMs = gapFor(at, prev?.[0]?.scanned_at);
   const since = new Date(Date.parse(at) - gapMs).toISOString();
-  const open = await db(`/arb_episodes?last_seen=gte.${encodeURIComponent(since)}&last_seen=lt.${encodeURIComponent(at)}&select=arb_key,first_seen,last_seen,scans,ret_first,ret_max,max_profit,max_stake&limit=5000`, { env });
+  // Paged: `limit=5000` never lifted PostgREST's 1000-row cap, and an open
+  // episode cut from this read would be logged again as a new one.
+  const open = await pageAll(q => db(`/${q}`, { env }), "arb_episodes",
+    "id,arb_key,first_seen,last_seen,scans,ret_first,ret_max,max_profit,max_stake",
+    `last_seen=gte.${encodeURIComponent(since)}&last_seen=lt.${encodeURIComponent(at)}`, { key: "last_seen", dedupeOn: "id" });
   // Left out, as the board hides them by default: arbs over 10% (v46; on the
   // scan that prompted it, every one had a stale bet365 prop leg) and arbs
   // with under $100 of stake room at the shown prices (v56, `room`).

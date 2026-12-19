@@ -119,6 +119,36 @@ console.log("stale movers rows are left out, by venue, and named");
   ok(gm.warnings.some(w => /movers: polymarket last written 120h ago, left out/.test(w)), "gatherFacts names the stale venue in the email's warnings", JSON.stringify(gm.warnings));
 }
 
+console.log("the arb log is paged past PostgREST's 1000-row cap");
+{
+  // A fake that behaves like PostgREST: at most 1000 rows whatever `limit`
+  // says, ordered, every first_seen filter ANDed. 2,500 episodes over the
+  // week, 25 per scan (one scan opens many episodes at the same first_seen).
+  const eps = [];
+  for (let i = 0; i < 2500; i++) {
+    const t = new Date(NOW - 6.9 * 86400e3 + Math.floor(i / 25) * (6.8 * 86400e3 / 100)).toISOString();
+    eps.push({ id: i + 1, first_seen: t, last_seen: t, ret_max: 0.005 + (i % 10) / 1000, max_profit: 1, max_stake: 200, venues: ["kalshi"], sport: "nba", game: "g" });
+  }
+  const capped = async url => {
+    const u = new URL(String(url));
+    if (u.pathname.endsWith("/arb_scans")) return new Response(JSON.stringify([{ scanned_at: new Date(NOW - 7 * 86400e3).toISOString() }]), { status: 200 });
+    if (!u.pathname.endsWith("/arb_episodes")) return new Response("[]", { status: 200 });
+    let rows = eps.slice();
+    for (const c of u.searchParams.getAll("first_seen")) {
+      const [op, v] = [c.slice(0, c.indexOf(".")), c.slice(c.indexOf(".") + 1)];
+      rows = rows.filter(r => (op === "gte" ? r.first_seen >= v : op === "gt" ? r.first_seen > v : true));
+    }
+    rows.sort((a, b) => (a.first_seen < b.first_seen ? -1 : a.first_seen > b.first_seen ? 1 : a.id - b.id));
+    return new Response(JSON.stringify(rows.slice(0, Math.min(Number(u.searchParams.get("limit") || 1000), 1000))), { status: 200 });
+  };
+  globalThis.fetch = capped;
+  const ga = await gatherFacts({ env: { ...env2, SPORTS_FACTS_URL: "" }, now: NOW, fetchImpl: capped });
+  const week = ga.sections.sports.find(x => x.id === "arbs_thelast7days"), day = ga.sections.sports.find(x => x.id === "arbs_thelast24hours");
+  ok(week && /found 2500 arbitrage pairs/.test(week.text), "the week counts all 2,500 episodes, not the first 1000", JSON.stringify({ week, w: ga.warnings }));
+  const dayN = eps.filter(e => Date.parse(e.first_seen) >= NOW - 86400e3).length;
+  ok(day && new RegExp(`found ${dayN} arbitrage`).test(day.text), `the last 24 hours counts its ${dayN} episodes (the newest, which an oldest-first capped read cut)`, JSON.stringify(day));
+}
+
 console.log("two-section email");
 const m2 = draftsEmail({ sections: [
   { name: "Sports", posts: [{ ...spPost, angle: "a", flags: [] }], facts: sf.facts, note: null },
