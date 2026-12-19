@@ -36,6 +36,11 @@ LoadCredential=polyus.key:/etc/polyus/polyus.key
 StateDirectory=marketslap-pmus15
 # Cycles hourly so new code lands, at minute 1-2 of a window.
 Environment=STREAM_RUN_MINUTES=60
+# Also hold the .us game markets paired with Kalshi, written to
+# xsport-us/ (the live sports books recorder; docs/research/
+# sports-xarb-plan.md). A failed selection never stops the 15-minute
+# recording. Set to 0 to turn it off.
+Environment=PMUS_SPORTS=1
 ExecStart=/usr/bin/node scripts/pmus15-stream.mjs
 Restart=always
 # 3 = the .us key was refused while the gateway was up: a deleted key,

@@ -129,3 +129,56 @@ count. Neither changes the result.
 
 Limit: this is what the board's scanner reads. If it misses prop markets
 an exchange lists, those arbs are not here.
+
+## Live books: Kalshi vs Polymarket US, during games (plan, 2026-12-19)
+
+The user asked to go further (2026-12-19), "even if it's a dollar a day".
+The board cannot answer this: it scans every 2 minutes and only before
+games start. Written and committed before any recording exists.
+
+**What is recorded.** Every Kalshi game market listed on both venues
+(paired moneylines in `pairs`, .us slugs dated today or yesterday UTC,
+`lib/xsport.js`), from the morning of the game through the end:
+- Kalshi: every book change and trade from its socket, on Kalshi's clock
+  (`scripts/xsport-kalshi-stream.mjs`, `xsport-kalshi/` in the private
+  bucket).
+- Polymarket US: every whole book and trade from its socket, on the .us
+  exchange's clock, riding on the existing .us recorder because the box's
+  .us key holds one socket (`scripts/pmus15-stream.mjs` with
+  `PMUS_SPORTS=1`, `xsport-us/`).
+Re-selected every 10 minutes. Private, like every recording.
+
+**How it is scored** (after 14 days of recording):
+- Which .us outcome a book quotes is PROVEN per market against Kalshi's
+  book for each team (as `usPolyOffers` does on the site); a market whose
+  side cannot be proven is left out, never guessed.
+- At every Kalshi book change, pair it with the .us book current at that
+  instant on the venues' own timestamps, and walk both directions (team A
+  on one venue plus team B on the other) to the most profitable size, with
+  each venue's taker fee as charged: Kalshi 0.07 x the series multiplier x
+  C x p(1-p) rounded up to the cent per order, .us 0.0695 x C x p(1-p)
+  rounded half-even per fill.
+- Consecutive crossing samples are one EPISODE, worth its best moment, never
+  a sum. Report episodes a day, median life, median and total dollars, by
+  sport and before/during the game.
+- Then the same episodes with each leg sent at the price seen and filled
+  against the book +250ms and +1s later.
+
+**Bar.** Worth a paper bot if the best-moment total is a median of at
+least **$1 a day** over full days, AND it is still at least $1 a day when
+both legs fill against the book 1 second later. The 1-second figure is the
+one that counts: a bot on this box reads books about a second apart.
+
+**Stop rule.** Under $1 a day at +1s: record and stop. Under $1 a day even
+at +0ms: the venues do not cross at any speed we could reach.
+
+**Upper bounds, said now.** Both legs at the same instant, as a taker,
+with no latency in the +0ms row; .us depth from its whole book; Kalshi
+depth from its socket. No settlement-rule check (the user ruled that out
+as a concern; moneylines on both venues settle on the official result).
+
+**Not covered here: player props.** Polymarket US lists almost none, and
+the prop arbs the board sees are mostly Novig and ProphetX, whose market
+data needs keys: Novig's API key comes from an account's settings,
+ProphetX's market-data key by request. With those keys the same recorder
+shape covers props.

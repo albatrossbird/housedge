@@ -45,6 +45,8 @@ import { WINDOW_MS, parsePmusSlug, kalshiM15Ticker, normalizeBook, wantedSlugs }
 import { assertCredential } from "../lib/supabaseCredential.js";
 import { recorderSource } from "../lib/recorderSource.js";
 import { createArchive } from "../lib/streamArchive.js";
+import { selectXsportPairs, supabaseRest } from "../lib/xsport.js";
+import { join } from "node:path";
 
 const env = process.env;
 const SUPABASE_URL = env.SUPABASE_URL;
@@ -67,6 +69,14 @@ const MAX_BACKOFF_MS = 60000;
 const MAX_DRIFT_MS = Number(env.PMUS_MAX_DRIFT_MS || 10000);
 const MAX_LEVELS = 500;
 const SOURCE = recorderSource(env, "PMUS_SOURCE");
+// PMUS_SPORTS=1: also hold the .us game markets paired with Kalshi
+// (lib/xsport.js), for the live two-book sports recorder
+// (docs/research/sports-xarb-plan.md). Same socket, because the key holds
+// one; a SEPARATE archive (xsport-us/, in its own directory) so nothing
+// that reads pmus15/ sees a line it does not expect. A failed selection
+// keeps the previous one and never stops the 15-minute recording.
+const SPORTS = env.PMUS_SPORTS === "1";
+const SPORTS_SELECT_MS = Number(env.PMUS_SPORTS_SELECT_MS || 600000);
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fatal = (...lines) => { for (const l of lines) console.error(`::error::${l}`); process.exit(1); };
@@ -110,6 +120,32 @@ const write = archive.write;
   if (bad) fatal(...bad);
 }
 archive.recoverLeftovers();
+let sportsArchive = null;
+if (SPORTS) {
+  sportsArchive = createArchive({
+    dir: join(DIR, "xsport"), bucket: BUCKET, supabaseUrl: SUPABASE_URL, key: KEY, prefix: "xsport-us", source: SOURCE, rotateMs: ROTATE_MS, log,
+    meta: now => ({ k: "meta", t: now, source: SOURCE, venue: "polymarket_us", side: "as published (long side); prove per market against Kalshi", heartbeatMs: HEARTBEAT_MS, v: 1 }),
+  });
+  const bad = await sportsArchive.probe();
+  if (bad) { log(`::warning::sports archive unusable, sports off: ${bad.join("; ")}`); sportsArchive = null; }
+  else sportsArchive.recoverLeftovers();
+}
+const sportRest = SPORTS ? supabaseRest(SUPABASE_URL, KEY) : null;
+let sportWanted = new Set(), sportSelecting = false, sportSelectedAt = 0;
+async function selectSports(now) {
+  if (!sportsArchive || sportSelecting) return;
+  sportSelecting = true; sportSelectedAt = now;
+  try {
+    const pairs = await selectXsportPairs(sportRest, now);
+    const next = new Set(pairs.map(p => p.slug));
+    if ([...next].sort().join(",") !== [...sportWanted].sort().join(",")) {
+      sportsArchive.write({ k: "sel", t: Date.now(), n: next.size, pairs });
+      log(`sports: ${next.size} .us games paired with Kalshi`);
+    }
+    sportWanted = next;
+  } catch (e) { log(`::warning::sports selection failed, keeping ${sportWanted.size}: ${e.message}`); }
+  finally { sportSelecting = false; }
+}
 // Printing the secret's length is allowed; its content never is.
 log(`source: ${SOURCE}, assets ${ASSETS.join(",")}, archive ${DIR} -> ${BUCKET}/pmus15, run ${RUN_MINUTES}m`);
 
@@ -137,6 +173,14 @@ function subscribe(slug, now) {
 }
 
 function plan(now) {
+  if (sportsArchive) {
+    for (const slug of sportWanted) if (!subs.has(slug)) subs.set(slug, { close: Infinity, sport: true, state: "want", retryAt: 0, lastKey: null, lastAt: 0 });
+    for (const [slug, s] of subs) if (s.sport && !sportWanted.has(slug)) {
+      send({ unsubscribe: { requestId: `md:${slug}` } });
+      send({ unsubscribe: { requestId: `tr:${slug}` } });
+      subs.delete(slug);
+    }
+  }
   for (const slug of wantedSlugs(now, ASSETS, AHEAD)) {
     if (subs.has(slug)) continue;
     const p = parsePmusSlug(slug);
@@ -180,14 +224,14 @@ function onMessage(msg, now) {
     if (key === s.lastKey && now - s.lastAt < HEARTBEAT_MS) return;
     s.lastKey = key; s.lastAt = now;
     const vol = Number(md.stats?.sharesTraded);
-    write({ k: "pb", t: now, m: slug, x: bk.x, ...body, vol: Number.isFinite(vol) ? vol : null });
+    (s.sport ? sportsArchive.write : write)({ k: "pb", t: now, m: slug, x: bk.x, ...body, vol: Number.isFinite(vol) ? vol : null });
     stats.booksWritten++;
     return;
   }
   if (msg.trade) {
     stats.trades++;
     const tr = msg.trade, x = Date.parse(tr.tradeTime || "");
-    write({ k: "tr", t: now, m: tr.marketSlug, p: Number(tr.price?.value), q: Number(tr.quantity?.value ?? tr.quantity),
+    (subs.get(tr.marketSlug)?.sport ? sportsArchive.write : write)({ k: "tr", t: now, m: tr.marketSlug, p: Number(tr.price?.value), q: Number(tr.quantity?.value ?? tr.quantity),
       side: tr.taker?.side ?? null, intent: tr.taker?.intent ?? null, x: Number.isFinite(x) ? x : null });
   }
 }
@@ -221,6 +265,7 @@ function connect() {
 // ── Run ────────────────────────────────────────────────────────────────
 const started = Date.now();
 archive.open(started);
+sportsArchive?.open(started);
 let stopping = false;
 const stop = async why => {
   if (stopping) return; stopping = true;
@@ -228,6 +273,7 @@ const stop = async why => {
   write({ k: "conn", t: Date.now(), ev: "stop", why });
   try { ws?.close(1000, "OK"); } catch {}
   await archive.close();
+  if (sportsArchive) await sportsArchive.close();
   printStats();
   process.exit(0);
 };
@@ -237,6 +283,7 @@ process.on("SIGINT", () => stop("SIGINT"));
 function printStats() {
   const { lines, uploads, uploadFails } = archive.stats, free = archive.diskFreeGB();
   const live = [...subs.values()].filter(s => s.state === "live").length;
+  if (sportsArchive) log(`sports: wanted=${sportWanted.size} held=${[...subs.values()].filter(s => s.sport).length} lines=${sportsArchive.stats.lines} uploads=${sportsArchive.stats.uploads} uploadFails=${sportsArchive.stats.uploadFails} backlog=${sportsArchive.backlog()}`);
   log(`frames=${stats.frames} books=${stats.books} booksWritten=${stats.booksWritten} trades=${stats.trades} heartbeats=${stats.heartbeats} errors=${stats.errors} reconnects=${stats.reconnects} windows=${subs.size} live=${live} lines=${lines} uploads=${uploads} uploadFails=${uploadFails} backlog=${archive.backlog()} diskFreeGB=${free}`);
   if (free != null && Number(free) < 1) log(`::warning::less than 1GB free under ${DIR} — uploads are not keeping up`);
 }
@@ -244,6 +291,8 @@ function printStats() {
 setInterval(() => {
   const now = Date.now();
   archive.rotateIfDue(now);
+  sportsArchive?.rotateIfDue(now);
+  if (sportsArchive && now - sportSelectedAt >= SPORTS_SELECT_MS) selectSports(now);
   plan(now);
   // A socket that stays open and says nothing is the failure a close
   // event never reports. The current window's book always has something
@@ -261,6 +310,12 @@ setInterval(() => {
 }, TICK_MS);
 setInterval(archive.flush, 5000);
 setInterval(() => archive.uploadAll().catch(e => log(`::warning::upload: ${e.message}`)), UPLOAD_MS);
+if (sportsArchive) {
+  setInterval(sportsArchive.flush, 5000);
+  setInterval(() => sportsArchive.uploadAll().catch(e => log(`::warning::sports upload: ${e.message}`)), UPLOAD_MS);
+  sportsArchive.uploadAll().catch(() => {});
+  selectSports(Date.now());   // not awaited: the 15-minute socket never waits on the database
+}
 setInterval(printStats, Number(env.STREAM_STATS_MS || 300000));
 archive.uploadAll().catch(() => {});
 plan(Date.now());
@@ -293,6 +348,7 @@ while (!stopping) {
   if (refusedInARow >= Number(env.STREAM_MAX_REFUSED || 5)) {
     if (await gatewayUp()) {
       await archive.close();
+      if (sportsArchive) await sportsArchive.close();
       console.error(`::error::the .us socket refused ${refusedInARow} handshakes in a row while the gateway is up — the key has probably been deleted or rotated (check PM_KEY_ID in /etc/polyus/id.env), or the clock is off. Not restarting.`);
       process.exit(KEY_REFUSED_EXIT);
     }

@@ -1,0 +1,53 @@
+# The Kalshi half of the live two-book sports recorder
+# (scripts/xsport-kalshi-stream.mjs, docs/research/sports-xarb-plan.md):
+# every book change and trade on the Kalshi game markets also listed on
+# Polymarket US, before and during games. The .us half rides on
+# marketslap-pmus15-stream.service (PMUS_SPORTS=1), because the box's .us
+# key holds one socket.
+#
+# NOT enabled by bootstrap or by the sync timer: starting a recorder is a
+# human decision.
+#   sudo systemctl enable --now marketslap-xsport-stream.service
+#
+# THE LOAD STOP is exit status 3, not restarted: receive lag p99 over 1s,
+# or under 100MB of memory available. It yields to the live recorders
+# (Nice=10). After a load stop the unit stays down until a person looks:
+#   sudo journalctl -u marketslap-xsport-stream -n 30 --no-pager
+#
+# THE KALSHI KEY is the same READ-ONLY key m15-stream uses, handed over by
+# LoadCredential and never in an environment variable. This unit sends no
+# order.
+
+[Unit]
+Description=MarketSlap live sports books recorder (Kalshi side)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=marketslap
+WorkingDirectory=/opt/marketslap
+EnvironmentFile=/etc/marketslap/env
+LoadCredential=kalshi.pem:/etc/marketslap/kalshi-read.pem
+# /var/lib/marketslap-xsport, owned by the service user. NOT under
+# /opt/marketslap, which the update timer resets to origin/main.
+StateDirectory=marketslap-xsport
+# Cycles hourly so new code lands; each start re-reads every book.
+Environment=XSPORT_RUN_MINUTES=60
+ExecStart=/usr/bin/node scripts/xsport-kalshi-stream.mjs
+Restart=always
+RestartSec=5
+RestartPreventExitStatus=3
+TimeoutStopSec=30
+Nice=10
+MemoryMax=300M
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

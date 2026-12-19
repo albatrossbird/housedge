@@ -1,0 +1,22 @@
+# Which games the live sports books recorder would hold right now
+# (scripts/xsport-kalshi-stream.mjs --select-only): a check that the
+# selection finds paired Kalshi / Polymarket US games before the box
+# records. Read-only; prints tickers and slugs only.
+name: Sports books selection
+
+on:
+  workflow_dispatch:
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Select
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/xsport-kalshi-stream.mjs --select-only
