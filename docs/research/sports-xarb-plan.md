@@ -65,6 +65,47 @@ arb is too small at our size to justify a bot; record it and stop.
 - Settlement differences: Novig settles a void at fair value, and the
   venues may grade some edge cases differently. Not measured here.
 
-## Result
+## Result (2026-12-19): FAIL for games before they start
 
-(to be filled in from the run)
+Run: `Arb days`, 21 days back (log starts 2026-11-28), stakes $50/$100/$250,
+every leg at Kalshi, Polymarket (either venue), Novig or ProphetX, Novig legs
+first seen before 2026-12-12 re-priced with its pregame fee.
+
+- 2,477 of 59,382 logged episodes were exchange-only; Novig's fee turned
+  1,446 of those into losses, leaving 1,031.
+- **Seen on 2+ scans: 577 episodes, median return 0.20%, median depth
+  $42 for both legs together, median open 14 minutes** (97% open 4+
+  minutes).
+- By venue pair (2+ scans): Novig + ProphetX 446 (0.20%, $75 of depth);
+  Kalshi + ProphetX 76 (0.13%, $10); Kalshi + Novig 49 (0.24%, $25);
+  anything with Polymarket US 6; **Kalshi + Polymarket US: one episode in
+  three weeks, seen once, $1 of depth.**
+- **Median full day at $100 per arb: $2.74** (bar $10); $1.37 at $50,
+  $5.86 at $250. One day of eleven reached $39 (12-12: 314 arbs, $83). That
+  day is likely overstated: Novig's fee was counted by the scanner from
+  partway through 12-12, and arbs earlier that day were not re-priced.
+- Since 2026-12-13, when the scanner began re-reading Novig's own book and
+  filtering stale copies, exchange-only arbs seen on 2+ scans run 0-5 a
+  day.
+- One-scan episodes, the upper bound a faster scanner could add: 451 in 16
+  days, median 0.36% on $57 of depth. Taking every one would add about $5
+  a day.
+
+**Reading.** Time is not the constraint: the exchange-only arbs the board
+sees stay open a median 14 minutes, ample for a bot. **Size is.** The
+quoted depth is tens of dollars and the edge a fifth of a percent, so a bot
+taking every one would have made a few dollars a day, before the arbs that
+had already gone by the time it reached them. Kalshi and Polymarket US,
+the two venues with the deepest books and full APIs, almost never cross
+each other before a game, which fits two exchanges priced off the same
+sharp lines. The stop rule applies: record and stop for games before they
+start.
+
+**What this does not cover: games in progress.** The board is pregame only,
+so in-play gaps between Kalshi and Polymarket US, where speed would
+matter, have never been measured. Both venues charge takers about 1.7c a
+contract each at 50c (less on Kalshi series with a 0.5 multiplier), so an
+in-play cross needs the two prices to sum below about 96.5c, at depth,
+before faster bots take it. Measuring it needs a recorder reading both
+books for paired live games every second or two: free, and the next step
+if the user wants it.
