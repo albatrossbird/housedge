@@ -1,5 +1,5 @@
 // Builds a text-card Reel (1080x1920, H.264, no audio) from reel.json:
-// { "seconds": 2.6, "cards": [ { "kicker": "", "title": "", "body": "", "foot": "" } ] }
+// { "seconds": 2.6, "cards": [ { "kicker": "", "title": "", "body": "", "foot": "", "seconds": 4 } ] }
 // Usage: node docs/marketing/reels/make-reel.mjs <reel.json> <out-dir>
 import { readFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -40,12 +40,14 @@ for (const [i, c] of spec.cards.entries()) {
   await page.screenshot({ path: f }); frames.push(f);
 }
 await browser.close();
-const d = spec.seconds || 2.6, fade = 0.35, n = frames.length;
+const fade = 0.35, n = frames.length;
+// A card's own "seconds" overrides the reel's default; the last card gets +1s.
+const dur = spec.cards.map((c, i) => (c.seconds || spec.seconds || 2.6) + (i === n - 1 ? 1 : 0));
 const args = ["-y"];
-frames.forEach((f, i) => args.push("-loop", "1", "-t", String(i === n - 1 ? d + 1 : d), "-i", f));
+frames.forEach((f, i) => args.push("-loop", "1", "-t", String(dur[i]), "-i", f));
 let chain = "", last = "[0:v]", off = 0;
 for (let i = 1; i < n; i++) {
-  off += d - fade;
+  off += dur[i - 1] - fade;
   const out = i === n - 1 ? "[v]" : `[x${i}]`;
   chain += `${last}[${i}:v]xfade=transition=fade:duration=${fade}:offset=${off.toFixed(2)}${out};`;
   last = out;
