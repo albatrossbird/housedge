@@ -109,3 +109,23 @@ in-play cross needs the two prices to sum below about 96.5c, at depth,
 before faster bots take it. Measuring it needs a recorder reading both
 books for paired live games every second or two: free, and the next step
 if the user wants it.
+
+## Player props vs game lines (2026-12-19, same run, split asked by the user)
+
+Same filters, seen on 2+ scans:
+
+| | arbs a day | median return | median depth (both legs) | median open |
+|---|---|---|---|---|
+| player props | 25.8 | 0.20% | $22 | 17.5 min |
+| game lines | 10.3 | 0.19% | $235 | 11 min |
+
+Props are where most exchange-only arbs are (412 of 577; touchdowns,
+points, rushing yards, assists and shots lead), almost all at Novig or
+ProphetX (Kalshi in 110, Polymarket US in 4). They are more frequent and
+last longer, but the depth is smaller: a median prop arb pays about 4c at
+the size the books show (0.20% of $22), so all of them together come to
+about $1 a day. Game lines have ten times the depth but a third of the
+count. Neither changes the result.
+
+Limit: this is what the board's scanner reads. If it misses prop markets
+an exchange lists, those arbs are not here.
