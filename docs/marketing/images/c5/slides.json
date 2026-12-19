@@ -1,5 +1,5 @@
 { "slides": [
-  { "title": "Extracting value from sportsbooks shouldn't start at $80 a month.", "big": true, "body": "Most arb tools do. Plenty charge far more.", "foot": "Swipe →" },
+  { "title": "Extracting value from sportsbooks shouldn't cost $80+ a month.", "big": true, "body": "That's where most arb tools start.", "foot": "Swipe →" },
   { "kicker": "Arbs", "title": "Books and prediction markets disagree on prices every day.", "body": "That's where arbs come from. Priced **after fees**." },
   { "kicker": "Promos", "title": "Your promos are worth real cash.", "body": "Usually **60–75%** of a bonus bet on a game line at +200 to +500, **converted correctly**." },
   { "kicker": "+EV", "title": "+EV with a public record.", "body": "Losses included." },
