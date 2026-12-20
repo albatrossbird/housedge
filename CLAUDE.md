@@ -1044,6 +1044,17 @@ Rules live in `lib/movers.js`, pinned by `scripts/movers.test.mjs`.
   like the category tabs. A move reads "4% -> 94%", not "+90 PTS".
 - A venue whose read did not complete keeps its previous rows and fails
   the unit.
+- **A game's twin is turned to the lead's team (2026-12-20)**
+  (`orientCounterpart`). A Kalshi game market is ONE team's side, while
+  .com's price is its first outcome and the .us list's bid/ask quote the
+  long side, both the slug's FIRST team. Unturned, Green Bay at 89% on
+  Kalshi rode beside Miami at 12% on Polymarket US, and the drafts posted it
+  as "a 77-point gap". Same slug lookup as `/api/markets`
+  (`polyOutcomeIndex`); a game it cannot orient is left off. The site's card
+  for that game was right all along (91% on .us, read from `marketSides` in
+  slug order). The view (`shapeMovers`) and the drafts' gap fact also drop
+  any twin over `IMPLAUSIBLE_SPREAD_PTS` (15, now in `lib/fees.js`, shared
+  with `/api/markets`).
 - **Memory: the venues are read ONE AFTER ANOTHER, under a 160MB heap
   cap.** The first box run read all three at once and was OOM-killed at
   the unit's 400MB `MemoryMax` 3s in: the .us event-slug lookup alone
