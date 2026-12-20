@@ -249,7 +249,9 @@ partners@marketslap.com
    the post log at its end. Fact slots are filled each morning from the
    drafts email; the next calendar is due before Dec 31.
 2. The one-page wording and disclosure note for creators.
-3. The written affiliate terms (payout monthly by hand, minimum payout,
+3. The written affiliate terms: template drafted 2026-12-20 in
+   `affiliate-agreement.md`, owner decisions and a lawyer read still open
+   (payout monthly by hand, minimum payout,
    what counts as paying).
 4. Reels scripts for the bonus bet calculator.
 5. Set `twitter:site` once the X handle is confirmed (hand to SITE).
