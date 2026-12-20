@@ -150,6 +150,32 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   about four days ahead and top up. Channels: X MarketSlap, Threads and
   Instagram (Business) marketslapcom; time zone America/New_York; slots
   9 AM and 6 PM on X and Threads.
+- **Instagram hashtags (owner, 2026-12-20)**: every Instagram post and
+  Reel carries hashtags; never queue one without them, and do not ask.
+  - **Five at most.** Instagram caps a post or Reel at 5 since December
+    2025, and says hashtags help search, not reach, so the caption's own
+    words matter as much: name the thing (sportsbooks, bonus bets,
+    prediction markets) in the caption.
+  - **Mix**: one broad tag (`#sportsbetting`), the rest specific to the
+    post. Promo posts: `#sportsbetting #bonusbets #sportsbookpromos
+    #sportsbook` plus the sport in season (`#nflbetting`, `#nbabetting`).
+    Product and arb posts: `#sportsbetting #arbitragebetting #positiveev
+    #predictionmarkets` plus `#bonusbets` or `#sportsbookpromos`.
+  - **Never**: pick-seller or win-promise tags (`#freepicks`, `#locks`,
+    `#bettingtips`, `#winbig`, `#guaranteed`), which break the wording
+    rules as tags just as they would as text; nor `#gambling` (huge,
+    generic, and the audience Meta restricts).
+  - **Hidden, the way creators do it**: caption, then five lines of a
+    single dot, then the tags on one line. Each line needs a character
+    (blank lines collapse) and no trailing space. The tags then sit under
+    "more" and are still indexed. Buffer's first-comment option is paid,
+    so the tags go in the caption.
+  - Post counts were not checked from here (Instagram is not readable
+    from this session): the owner checks a new tag in Instagram search
+    before it joins the list. Review the sets monthly against which posts
+    reached non-followers (Insights, "From hashtags" / "From search").
+  - A disclosure tag (`#ad`) is never hidden; that is the creators' rule
+    in the one-pager too.
 - **The drafts email**: the repo's `/api/marketing/drafts` writes it daily
   at 7:07 ET. This session reads it through the owner's Gmail connector
   once connected; otherwise the owner pastes it. Never ask for
