@@ -1,5 +1,29 @@
-{ "banners": [
-  { "name": "a", "title": "Extract value from sportsbooks and prediction markets for only **$39 a month**." },
-  { "name": "a-logo", "accent": "logo", "title": "Extract value from sportsbooks and prediction markets for only **$39 a month**." },
-  { "name": "b", "title": "Extract value from sportsbooks and prediction markets.", "sub": "Arbs, +EV, and promo conversion. **$39 a month.**" }
-] }
+{
+ "banners": [
+  {
+   "name": "a",
+   "title": "Extract value from sportsbooks and prediction markets for only **$39 a month**."
+  },
+  {
+   "name": "a-logo",
+   "accent": "logo",
+   "title": "Extract value from sportsbooks and prediction markets for only **$39 a month**."
+  },
+  {
+   "name": "b",
+   "title": "Extract value from sportsbooks and prediction markets.",
+   "sub": "Arbs, +EV, and promo conversion. **$39 a month.**"
+  },
+  {
+   "name": "fb",
+   "w": 1640,
+   "h": 924,
+   "left": 840,
+   "right": 70,
+   "size": 64,
+   "url": false,
+   "accent": "logo",
+   "title": "Extract value from\nsportsbooks and\nprediction markets\nfor only **$39 a month**."
+  }
+ ]
+}
