@@ -1,6 +1,7 @@
 // Renders X header banners (1500x500) in the site's dark theme.
 // Usage: node docs/marketing/images/banner/banner.mjs <banners.json> <out-dir>
-// banners.json: { "banners": [ { "name": "a", "title": "...", "sub": "..." } ] }
+// banners.json: { "banners": [ { "name": "a", "title": "...", "sub": "...", "accent": "logo" } ] }
+// accent: "logo" (the logo's purple-to-teal gradient), "blue", or green by default.
 // X puts the profile photo over the bottom-left and crops top and bottom on
 // some screens, so text sits right of center and inside the middle band.
 import { readFileSync, mkdirSync } from "node:fs";
@@ -20,7 +21,7 @@ body{width:1500px;height:500px;background:#0a0c11;color:#f3f5f9;position:relativ
  background:radial-gradient(circle,rgba(107,99,232,.30),rgba(42,165,192,.10) 45%,transparent 70%)}
 .wrap{position:absolute;left:420px;right:90px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
 .title{font-size:${b.size || 62}px;line-height:1.08;font-weight:800;letter-spacing:-1.5px}
-.title b{color:#2fd17c}
+.title b{${b.accent === "logo" ? "background:linear-gradient(90deg,#9B80FF 0%,#6B63E8 45%,#2AA5C0 100%);-webkit-background-clip:text;background-clip:text;color:transparent" : b.accent === "blue" ? "color:#5b8cff" : "color:#2fd17c"}}
 .sub{font-size:32px;color:#aab3c5;margin-top:22px}
 .sub b{color:#f3f5f9}
 .url{position:absolute;right:90px;bottom:44px;font-size:24px;color:#8b93a7}

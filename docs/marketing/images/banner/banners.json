@@ -1,4 +1,5 @@
 { "banners": [
   { "name": "a", "title": "Extract value from sportsbooks and prediction markets for only **$39 a month**." },
+  { "name": "a-logo", "accent": "logo", "title": "Extract value from sportsbooks and prediction markets for only **$39 a month**." },
   { "name": "b", "title": "Extract value from sportsbooks and prediction markets.", "sub": "Arbs, +EV, and promo conversion. **$39 a month.**" }
 ] }
