@@ -23,6 +23,17 @@ ok(/fell from 45% to 30% .* on polymarket.com, with \$2k traded/.test(mf.find(f 
 ok(/\$1\.3M traded .* Polymarket US, now at 58%/.test(mf.find(f => f.id === "traded1").text), "most traded", mf.find(f => f.id === "traded1").text);
 ok(/62% on Kalshi and 55% on Polymarket US, a 7-point gap/.test(mf.find(f => f.id === "gap1").text), "the cross-venue gap, the product's point");
 ok(!moverFacts({ moves: { all: [{ ...shaped.moves.all[0], also: [{ venue: "polymarket_us", price: 0.61 }] }] } }).some(f => f.id === "gap1"), "a 1-point gap is not a fact worth posting");
+{
+  // 2026-12-20: Green Bay 89% on Kalshi against Miami's 12% on .us, "a
+  // 77-point gap". Over 15 points is a fault, never a fact; the next real
+  // gap is used instead.
+  const r = { ...shaped.moves.all[0], price: 0.89, also: [{ venue: "polymarket_us", price: 0.12 }] };
+  const r2 = { ...shaped.moves.all[0], price: 0.5, also: [{ venue: "polymarket_us", price: 0.44 }] };
+  ok(!moverFacts({ moves: { all: [r] } }).some(f => f.id === "gap1"), "a 77-point gap is not a fact (the card's 15-point rule)");
+  const g = moverFacts({ moves: { all: [r, r2] } }).find(f => f.id === "gap1");
+  ok(g && /6-point gap/.test(g.text), "the biggest plausible gap is used instead", JSON.stringify(g));
+  ok(moverFacts({ moves: { all: [{ ...r2, price: 0.6, also: [{ venue: "polymarket_us", price: 0.45 }] }] } }).some(f => f.id === "gap1"), "exactly 15 points is still allowed, as on the card");
+}
 const sum = { episodes: 14, medianRetPct: 0.6, medianOpenMin: 15, bestProfit: { profit: 6.2, stake: 1000, retPct: 0.62, game: "Lakers @ Suns" } };
 const af = arbFacts(sum, "the last 24 hours");
 ok(af.length === 1 && /14 arbitrage pairs .* median return of 0\.6% after fees .* about 15 minutes open/.test(af[0].text), "arb summary");

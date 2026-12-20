@@ -16,7 +16,7 @@
 import {
   sweepKalshi, fetchCom, fetchComByIds, sweepUs, usTight, usRow, usBbo,
   snapshotOf, dayAgoSnapshot, SNAPSHOT_EVERY_MS, US_BBO_BUDGET, US_BBO_PAUSE_MS,
-  appendHistory, fromHistory, rankVenue, indexPairs, counterpartIds, storedRow,
+  appendHistory, fromHistory, rankVenue, indexPairs, counterpartIds, orientCounterpart, storedRow,
   kalshiMarketUrl, usUrl, DAY_MS,
 } from "../lib/movers.js";
 import { fetchUsEventSlugs } from "../lib/polymarketUs.js";
@@ -235,6 +235,8 @@ for (const [v, lists] of Object.entries(ranked)) {
     for (const r of lists[list]) {
       const also = counterpartIds(v, r.market_id, pairs)
         .map(c => byVenueId[c.venue]?.get(c.id))
+        .filter(Boolean)
+        .map(c => orientCounterpart(r, c))
         .filter(Boolean);
       stored.push(storedRow(r, list, also, runAt));
     }

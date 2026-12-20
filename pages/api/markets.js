@@ -9,7 +9,7 @@ import { kalshiCloseHasPassed } from "../../lib/kalshiClosed.js";
 
 // Beyond this gap the two venues are not pricing the same thing, and
 // the difference is a matching or data fault rather than an edge.
-const IMPLAUSIBLE_SPREAD_PTS = 15;
+import { IMPLAUSIBLE_SPREAD_PTS } from "../../lib/fees.js";
 
 // createClient THROWS AT IMPORT TIME on a missing url, before any
 // handler runs — which is why a dev server without credentials could
