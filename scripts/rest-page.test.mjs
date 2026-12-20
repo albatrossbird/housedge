@@ -146,6 +146,26 @@ console.log("\nthe dedupe column must be selected too");
      "an unselected dedupe column is refused before any request");
 }
 
+console.log("\na composite dedupe key (tracked_bets: profile_id + id)");
+{
+  // The same bet id under two members, and kickoffs that repeat across a
+  // page boundary: deduping on id alone would drop one member's bet.
+  const rows = [];
+  for (const c of ["2026-12-06", "2026-12-07", "2026-12-08"]) for (const p of ["p1", "p2"]) for (const id of ["ev-a", "ev-b"]) rows.push({ profile_id: p, id: `${id}-${c}`, commence: c });
+  const serve = (q) => {
+    const m = /commence=(gte?)\.([^&]+)/.exec(q);
+    let out = rows;
+    if (m) out = rows.filter(r => (m[1] === "gt" ? r.commence > decodeURIComponent(m[2]) : r.commence >= decodeURIComponent(m[2])));
+    return out.slice(0, Number(/limit=(\d+)/.exec(q)[1]));
+  };
+  const got = await pageAll(async q => serve(q), "tracked_bets", "profile_id,id,commence", "status=eq.pending",
+                            { key: "commence", pageSize: 5, dedupeOn: "profile_id,id" });
+  ok(got.length === 12 && new Set(got.map(r => r.profile_id + r.id)).size === 12, `every member's bet comes back once (got ${got.length} of 12)`);
+  let threw = null;
+  try { await pageAll(async () => [], "tracked_bets", "id,commence", "x=1", { key: "commence", dedupeOn: "profile_id,id" }); } catch (e) { threw = e; }
+  ok(threw && /dedupe column/.test(String(threw.message)), "every column of a composite key must be selected");
+}
+
 console.log("\nan empty filter is a whole-table read, not a bare '&&'");
 {
   // prune's markets scan has no filter at all. Every other caller
