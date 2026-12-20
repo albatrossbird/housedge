@@ -403,11 +403,12 @@ minutes as `{ scannedAt, rows, arbs }`.
     0037, via `/api/tracker`, `lib/tracker.js`); signed out it stays in the
     browser (`ms-tracker`), and a browser's bets move into the account once
     on sign-in, never overwriting one already there. Results:
-    `/api/tracker-settle` (daily cron) grades pending bets from the
+    `/api/tracker-settle` (cron) grades pending bets from the
     scanner's results feed, `SPORTS_RESULTS_URL`
     (`https://board.marketslap.com/results.json`, live 2026-12-03, same
     token as the board, rebuilt every 30 min, a line graded 3.5h after its
-    game began; run every 3 hours here), keyed EXACTLY as the board keys a line
+    game began; run every 15 minutes here since 2026-12-20, was 3 hours,
+    which left a 1 PM game's bets pending past 5 PM), keyed EXACTLY as the board keys a line
     (`event|market|subject|point|side`). Inert until that variable is set;
     `/api/me` reports `features.trackerResults` so the Learn text only
     promises automatic results once they exist. A voided Novig leg is left
