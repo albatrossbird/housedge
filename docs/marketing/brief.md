@@ -176,6 +176,9 @@ Possible on all three. Not set up. The owner posts by hand today.
   the affiliate's referrals are paying members. It never steps back down.
   "Paying" means a paid monthly, yearly, or day-pass invoice: not a
   sign-up, not the $1 trial, and net of refunds.
+- **First creator only (owner, 2026-12-20)**: a second step to 40%. The
+  threshold is not set yet (25 active paying members suggested). Not part
+  of the standard offer; do not quote it to anyone else.
 - Each affiliate gets a referral link (`?ref=CODE`, 60-day cookie, first
   touch wins) and a Pro account on us.
 - Earlier offers on record: two creators at 35% for 12 months with free
@@ -248,7 +251,10 @@ partners@marketslap.com
    Drafted 2026-12-16: `calendar-2026-12-17.md` (Dec 17 to Dec 30), with
    the post log at its end. Fact slots are filled each morning from the
    drafts email; the next calendar is due before Dec 31.
-2. The one-page wording and disclosure note for creators.
+2. ~~The one-page wording and disclosure note for creators.~~ Drafted
+   2026-12-20: `creator-one-pager.md` and `.pdf` (rebuild with
+   `md-to-pdf.mjs ... --scale=0.94 --margin=0.5in --compact`). Awaiting
+   the owner's read.
 3. The written affiliate terms: template drafted 2026-12-20 in
    `affiliate-agreement.md`, owner decisions and a lawyer read still open
    (payout monthly by hand, minimum payout,

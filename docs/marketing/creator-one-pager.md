@@ -1,0 +1,69 @@
+# Talking about MarketSlap: the one page
+
+<!-- For MarketSlap affiliates. Draft 2026-12-20. The wording comes from the table in brief.md; when a rule changes there, change it here. -->
+
+**In one line:** MarketSlap finds arbs and +EV prices across sportsbooks
+and prediction markets, priced after fees, and turns sportsbook promos
+into profit when converted correctly. Pro is $39 a month.
+
+## Always
+
+- **Say it's paid, every time.** At the start of the post or video, in
+  words the viewer sees or hears without tapping "more": "#ad", "paid
+  partnership", or "MarketSlap pays me a commission if you sign up". Use
+  the platform's paid-partnership label too. The FTC requires it.
+- **21+ only.** Make content for adults.
+- **Use your own link and code** so your sign-ups are counted.
+
+## Good things to say
+
+- "Your bonus bet is worth real cash. Usually 60% to 75% of its face
+  value on a game line at +200 to +500."
+- "Converted correctly, you profit whichever side wins."
+- "The bonus bet calculator is free, no account needed."
+- "Limit-friendly: games before they start, no live betting, so arbs stay
+  open longer and limit risk is lower."
+- "+EV comes with a public record, losses included."
+- "Pro is $39 a month. Most arb tools charge $80 or more."
+
+## Never say
+
+| Never | Why |
+|---|---|
+| "risk-free", "guaranteed", "free money", "can't lose", "lock" | No bet is. Platforms and regulators act on these words |
+| "you'll make $X" or any promise of earnings | Nobody can promise that |
+| "no limits", "you won't get limited" | Any winning account can be limited |
+| "every arb", "all the sportsbooks" | The board covers the major US books and exchanges, not all of them |
+| "+EV picks win" or any +EV profit claim | Our own record shows exchange picks losing after fees |
+| A competitor's name | Compare on price: "most arb tools charge $80 or more" |
+| Longer odds are better for bonus bets | Past +500 the hedge costs several times the bonus |
+
+## Facts you can use
+
+| | |
+|---|---|
+| Free | Bonus bet calculator; arbs under 0.5% and +EV under 2% on the board |
+| Day pass | $5 for 24 hours of Pro. Good for one sign-up bonus |
+| Trial | $1 for 3 days of Pro, then $39 a month unless cancelled |
+| Pro | $39 a month, or $329 a year |
+| The board | Rescanned every 2 minutes. Games before they start |
+| A typical arb | About half a percent. Thin margins, short windows |
+
+## Showing it in use
+
+- Show yourself using the tool: converting a bonus bet, checking the
+  calculator, finding an arb. Real use beats a pitch.
+- Your own results are fine if they are real, with the stake and the
+  dates, and you don't call them typical.
+- Say prices move: what's on screen was the price at that moment.
+- Don't post the board's arbs or prices as a running feed or alert
+  service.
+
+## Ideas that work
+
+1. "I turned a $100 bonus bet into about $70 in cash. Here's how."
+2. "Stop using bonus bets on long shots."
+3. "What your sportsbook promo is actually worth" (the free calculator).
+4. "Arb tools cost $80 or more a month. This one is $39."
+
+Not sure about a line? Ask before you post: support@marketslap.com

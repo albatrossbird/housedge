@@ -35,9 +35,16 @@ promise anything on MarketSlap's behalf.
 
 - **Rate:** [30]% of what each referred member pays MarketSlap, for that
   member's first [two years] from their first payment.
-- **Step up:** once [ten] of Affiliate's referrals are paying members, the
-  rate is [35]% on all of Affiliate's referrals, with no time limit, and it
+- **Step up:** once [ten] of Affiliate's referrals are paying members at
+  the same time, the rate is [35]% on all of Affiliate's referrals, with no
+  time limit, and it does not step back down.
+- **Second step (FIRST CREATOR ONLY; delete for everyone else):** once
+  [25] of Affiliate's referrals are paying members at the same time, the
+  rate is [40]% on all of Affiliate's referrals, with no time limit, and it
   does not step back down.
+- **"Paying member"** for the steps means a referred member with an active
+  paid monthly or yearly subscription. Day passes and trials earn
+  commission when paid but do not count toward a step.
 - **What counts:** paid monthly, yearly, and day-pass invoices, net of
   refunds, chargebacks, and taxes. A sign-up, a free account, and the $1
   trial charge do not count.
@@ -96,8 +103,8 @@ Affiliate as an affiliate. Either permission ends when this agreement does.
 
 ### 8. Ending this agreement
 
-- Either side may end it at any time with [14] days' written notice
-  (email counts).
+- This agreement has no fixed end date. Either side may end it at any
+  time with [30] days' written notice (email counts).
 - MarketSlap may end it at once if Affiliate breaks section 6 or acts
   fraudulently (for example self-referrals or fake sign-ups). In that case
   unpaid commission from the breach or fraud is not owed.
