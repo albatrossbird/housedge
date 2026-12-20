@@ -101,6 +101,12 @@ More:
   8 minutes (that window starts before Dec 13, so it needs the caveat).
 - The recorder box was down Dec 13-19, which is why the prediction-market
   facts repeated; fresh again from Dec 19.
+- **Cross-venue gaps (site, 2026-12-20)**: until Dec 20 the movers job
+  could attach the other team's price to a game (Dec 20's gap1 read 89%
+  vs 12%; the 12% was the opponent). Fixed: the drafts, the cards, and the
+  movers share the 15-point rule, so a gap over 15 points is never
+  drafted. Don't use a gap fact from an email dated Dec 20 or earlier.
+  Single-game gaps stay out of posts regardless.
 - X posts are 280 characters. Threads posts are 500.
 
 ## Where the facts come from
