@@ -182,3 +182,61 @@ the prop arbs the board sees are mostly Novig and ProphetX, whose market
 data needs keys: Novig's API key comes from an account's settings,
 ProphetX's market-data key by request. With those keys the same recorder
 shape covers props.
+
+## Venue notes for a four-exchange bot (2026-12-20)
+
+The user wants a live two-leg bot on the trader box across Kalshi,
+Polymarket US, Novig and ProphetX, small size, no months of recording
+(2026-12-19). The trader session builds it; this section is what research
+knows. **From other traders' published notes and vendor docs; unverified
+unless marked.** Check each against the venue before relying on it.
+
+**Leg order.** In one vendor's study of crossed prices (NFL and college
+football, 2026), the ProphetX offer was gone 30 minutes later 35% of the
+time and Novig's 21%, against 3% for Kalshi and 6% for Polymarket. Send
+the ProphetX or Novig leg first.
+
+**ProphetX**
+- Fee: 2% of net winnings per market, charged at settlement, nothing on a
+  loss (one trader, on their own fills).
+- Self-serve keys: 1 request a second across all endpoints (measured by
+  that trader); 10 a second after 500+ sandbox orders and a review.
+- Its terms of use reportedly bar building a database of its prices: do
+  not record ProphetX on the recorder box before reading them.
+- Size an order from `value`, not the legacy `quantity`. The socket sends
+  no snapshot on subscribe. `get_order` can 404 for a few seconds after an
+  order is accepted. `strike_id` is the tradeable id. An NFL tie voids the
+  moneyline. Prices are moving from American odds to probabilities.
+
+**Novig** (docs.novig.com read 2026-12-19)
+- Key scopes: `trading` places orders, `trading::read` cannot; the
+  management key never goes on a box.
+- Taker fee 0.03 x P x (1-P) pregame on game lines, 0.06 live; read
+  `market.fee.preGame` per market (docs). One repo reports the pregame fee
+  began 2026-12-01 per Novig's changelog (unverified; the site's
+  `NOVIG_FEE_BEFORE` treats the date as unknown).
+- Books are bids only: the ask on one outcome is 1 minus the bid on the
+  other. Match outcomes by `outcomeId`; they have no fixed order.
+- A replayed POST places a second order (`clientId` is not an idempotency
+  key). Orders are refused (HTTP 451) if the key holder's phone has not
+  shared its location within 3 days. A void settles at fair value, a tie
+  at $0.50. The trading key cannot read a balance.
+
+**Polymarket US**
+- API orders pay the 0.0695 coefficient; app and web takers under $10,000
+  of 30-day volume pay 0.11 (fee page, read 2026-12-20). The API taker
+  rebate ends 12-31.
+- `price.value` is always the YES price, even when buying NO; the NO
+  price does not error, it buys at the wrong price. Without
+  `synchronousExecution: true` the response carries no fills. The account
+  activity endpoint, not the private stream, is the record of fills.
+- Whether .us delays marketable orders in live sports (the global venue
+  does, ~3 seconds) is unchecked; a delay removes a live two-leg trade.
+
+**Kalshi**
+- New API keys are Ed25519 by default. Balances sit per exchange shard,
+  so an unfunded shard rejects orders.
+
+**Nobody has published fills from a two-leg bot across these four.** The
+bot's own log (every opportunity, order, fill, fee and one-sided close)
+is the first measurement.

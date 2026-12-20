@@ -1912,3 +1912,184 @@ the 09:55 Tokyo fix, on the minute bars we hold.
 No trading idea joined the Queue today. Queue item 2 (USD/JPY after the
 Tokyo fix) gained one pre-set variant: a 15:00 exit, with settlement
 days scored against ordinary days.
+
+## 2026-12-20 (scout)
+
+**Venues** (market facts read from the venues' public APIs, 12-20)
+- **Kalshi Mexico inflation, full month** (`KXMXCPICOREYOY`, listed
+  12-19, volume 0; `KXMXCPIYOY`, logged 12-03, ~5,300 contracts, one
+  settled event). Settle on INEGI's full-month annual rate; December's
+  events close 2027-01-07, 8 strikes each (core 3.7% 43/53c, headline
+  4.2% 50/62c). INEGI publishes the FIRST HALF of the month about two
+  weeks earlier (December's on 12-23), free, with a long half-month
+  history; in November the first half read 3.96% headline and 3.68% core
+  against 3.88% and 3.65% for the month. Test: fit full month on first
+  half over the history, freeze the error spread, price both ladders
+  after each first-half print. 24 settlements a year, so a forward paper
+  record, not a backtest of prices. Check that the listed source's figure
+  equals INEGI's. **Promoted to the Queue at rank 2** (a day to build,
+  months to judge, and the next print is 12-23).
+- **Kalshi hourly bitcoin "how high / how low" touch ladders**
+  (`KXBTCMAXH`, `KXBTCMINH`, from 2026-12-15; ETH and SOL versions
+  empty). YES if any minute's trimmed mean of the index crosses the
+  strike within the hour; 8 strikes $100 apart; a median 1,200-1,800
+  contracts a window over ~108 settled windows a side. With no drift a
+  touch is worth about twice the same-strike terminal contract
+  (`KXBTCD`): 22-24c against a 12/35c quote in the hour read, so inside
+  the spread. Free: Kalshi candles on both ladders. A day's test of
+  touch quotes against twice the terminal mid; adjacent to the failed
+  ladder and tail tests, low odds. Not promoted today.
+- Kalshi Mexico activity ladders (nine series, 12-19, volume 0, 10-20c
+  wide): annual and quarterly GDP, industrial production, retail sales,
+  tourist arrivals, vehicle exports, remittances. All on first prints
+  from free INEGI and Banco de México series. The annual GDP figure has
+  three quarters known before it prints (from memory, unchecked). Too few
+  settlements each; candidates for the public-data ladders record.
+- Kalshi daily highs and lows for 10 foreign cities in °C (20 series,
+  from 12-16; London, Tokyo, Seoul, Hong Kong and others): books 30-98c
+  wide, ~1,400 contracts a day across all. Settles on a commercial
+  weather figure, not the airport report; the gap is unmeasured. Wait
+  for books to tighten.
+- Low: a bitcoin "$30,000 before $60,000" race (one settlement),
+  Charlotte monthly snowfall, French first-round department markets,
+  political one-offs; Polymarket US factoring, robotaxi-launch and
+  restaurant-list markets (empty books). 18 new Kalshi company series
+  and the week's stock perps and futures are excluded (no stocks). No new
+  non-equity CME, Coinbase, Kraken or Bitnomial contract.
+
+**Research** (sports exchanges, after the 12-19 exchange-arb result)
+- **Which side of a crossed market is right** (a betting-tool vendor's
+  study, not reviewed; NFL 120 games and college football 1,067 games,
+  2026 season, 12 books and exchanges; its price data is free to
+  download). When two venues' prices cross, the Kalshi or Polymarket
+  side beat the other venue's side against the closing price (NFL:
+  +2.2 points against ProphetX and Novig, +0.5 against the sharpest
+  book; no intervals, no fees taken out, exchange prices per whole
+  minute, and the page does not say which Polymarket). Thirty minutes
+  after a cross, the ProphetX offer was gone 35% of the time and Novig's
+  21%, against 3% for Kalshi and 6% for Polymarket. For a two-leg bot:
+  send the ProphetX or Novig leg first. A one-leg test (buy only the
+  Kalshi or .us side of a cross, scored against the close after fees)
+  is free on the published files.
+- In-game, Kalshi leads the global Polymarket on ~80% of large NFL
+  moves by a median ~7 seconds (a research club's summary of a fund's
+  report, 282 games, 2025 season); that venue delays marketable orders
+  ~3 seconds in live sports. Check whether Polymarket US does the same:
+  a delay removes a live two-leg trade. Our recorder's 1-second bar is
+  the floor.
+- Arbitrage inside the global Polymarket's NBA markets (arXiv
+  2605.00864, 173 games, one month, no fees then): 7 single-market
+  episodes (median 3.6s) and 290 moneyline-against-spread episodes
+  (median 16s in-game, 101bp); 77% could not place $100; $560 in the
+  month at a $100 cap. The same answer as ours: size is the limit.
+- Whelan, "Agreeing to Disagree" (2026, Betfair soccer 2022-24, 200,622
+  matches): takers lose 2.5% pre-play and makers earn 0.6% after
+  commission; late in matches takers on likely outcomes earn small
+  significant profits and longshot buyers lose ~70% (size of the profit
+  not read). The opposite sign to our two failed Kalshi late-favourite
+  tests; whether those covered soccer was not checked. Kalshi's
+  three-way soccer markets would be a fourth cut of a closed family.
+- How long Kalshi-Polymarket gaps last (four practitioner logs,
+  unreviewed, mostly the global venue, last prints): hours on
+  season-long outrights (385 gaps of 2c+, median 4.5 hours, on two
+  events), seconds on games (median ~9s; 96% closed within 30s; 3 of
+  254 games had a gap after Kalshi's fee, at most $42 on offer).
+  Outrights are the one part our 12-19 test did not cover besides
+  in-play; capital is locked for months.
+- Queue notes: Swanson, Wang and Wu (draft, 2026-10) find Kalshi's Fed
+  contracts and fed funds futures co-move closely, 1c spreads at the
+  money, no lead-lag test (item 7: no evidence of a gap). A frozen
+  gold/silver ETF pair made a net Sharpe of -0.60 over 2018-25 (item 5:
+  one more null). Nothing new on items 1-4, 6 or 8.
+- Nulls: a one-hour, 10-game NBA check across three venues (none under
+  $1 after fees); a ten-venue cross-listing paper that excludes sports
+  (arXiv 2601.01706); abstracts only: real-money AI agents mostly lost
+  on Kalshi (arXiv 2604.07355), learned market makers on Polymarket
+  (arXiv 2610.26789), no public-lean shading in MLB prices (arXiv
+  2609.06739).
+
+**Traders** (leads to check, never trusted)
+- **A live bot routing single +EV bets across Kalshi, Novig and
+  ProphetX against a sharp book's fair price** (a public repo, real
+  money at $10 an order since 12-04): closing-line value negative in
+  every edge bucket over 240 games (-0.59c ± 0.20 under 0.5c of edge),
+  best-venue replay -0.53c ± 0.25 on 177 games; paper P&L +$245 on 122
+  trades, which the author calls noise. One variant, taking the bet only
+  after the sharp book moved 2c+ toward the side in the last 3-15
+  minutes while the exchange did not: +0.39c ± 0.32 on 60 games, one of
+  eleven variants on eight days. Agrees with the board's own record that
+  exchange picks lose after fees. The "steam" variant is testable on the
+  sports scanner's saved scans (another repo's data; ask first).
+- In-play cross-venue gaps (three public monitors, detection only): 7
+  signals on one NFL Sunday at 2.6-18.6% after fees against the global
+  venue (one late in a fourth quarter, likely a stale book; 24 phantom
+  signals from one wrong pairing); on Polymarket US, 2 of 12,481 rows
+  under $1, each for one scan, gone within 25 seconds, 0.2-1.2c on
+  210-500 contracts. Nobody publishes fills. Our recorder
+  (`sports-xarb-plan.md`) is the test.
+- Polymarket US NFL long-shot props (safety, pick six, overtime and
+  the like), NO against a sportsbook price (a public repo): no ledger;
+  its resting-1c-bid side test filled 55 times in one game and lost all
+  55. Favourite-longshot family, closed. Low.
+- No published live ledger of a two-leg arb bot across Kalshi,
+  Polymarket US, Novig and ProphetX exists that we could find. Venue
+  notes from people trading them are in `sports-xarb-plan.md`.
+- Nulls: 65 days of hourly Kalshi-Polymarket books (median gap 0.5c
+  against ~2c to cross); 13 episodes in 69 hours on Fed pairs, none
+  executable from the US; $20 locked in across 25,228 contract groups;
+  40 of 4,391 sports pairs settled differently on the two venues in 7
+  days (one monitor's count); 113,916 evolved Kalshi sports rules, none
+  out of sample; real-money Kalshi ledgers (15 strategies, 6,849
+  trades, -$76; liquidity rewards $20 against $36 of losses); a .us
+  market-making paper lab (interval through zero); two FX repos and a
+  crypto perps repo with nothing out of sample.
+- Watch: the +EV bot's eleven variants; a Kalshi favourite-bid forward
+  test (readout overdue); the Kalshi weather live-paper verdict (12-27).
+
+**Ways to earn (not trading)**
+- **VIN check for the new car-loan interest form (best; deadlines in
+  weeks).** Lenders must file IRS Form 1098-VLI for every qualifying car
+  loan with $600+ of interest, starting with 2026 interest: borrower
+  statements by 2027-02-01, e-file by 2027-03-31, no transition relief.
+  The form has the lender affirm US final assembly, and the IRS lets
+  lenders rely on the VIN's plant of manufacture from NHTSA's free
+  decoder (no key, 50 VINs a call; one live call returned plant country,
+  weight class and body type). The credit unions' association told the
+  IRS small lenders lack this data; one core system defaults both boxes
+  to "yes"; filing vendors file the form but do no VIN check, and no
+  such product was found. Build, 1-2 weeks: upload loan id + VIN +
+  dates, get qualifies / does not / review with a dated decode per loan
+  as the audit record. No names or SSNs. "Not tax advice; the lender
+  decides." Risks: cores and filing vendors can add it cheaply, lenders
+  buy slowly, the deduction ends after tax year 2028 (three seasons),
+  and a VIN cannot show new against used. Price unproven (filing alone
+  runs ~$1-3 a form). First test, first two weeks of January: a free
+  file check for 20-30 credit unions under ~$500M (from free NCUA data)
+  and 10 community banks, then $199-499 a season or 10-25c a VIN; go if
+  5 send a file and 2 pay.
+- US importer-status file for small customs brokers: a CBP interim rule
+  effective 2027-01-05 (warnings only until 2027-05-05) makes every
+  entry declare whether the importer is a US importer of record, with
+  the broker verifying ownership (51% of 25%+ owners US persons) and
+  keeping records five years; ~3,100 brokers, 60,000+ foreign importers
+  affected. The brokers' association sued 12-11 to block it (response
+  due 01-04). Build 3-4 weeks; data only partly free (state registries);
+  holding identity documents is heavy for two people. Wait for the
+  court; if the rule stands, a free name-and-address pre-check for 20
+  small brokers, then $99-199 a month. Details from law-firm summaries,
+  not the rule text.
+- Weak: a banned-additive catalogue check for California food sellers
+  (AB 418 from 2027-01-01; small penalties, public prosecutors only, no
+  demand found).
+- Update to the vape-directory watch (12-16): Hawaii's directory from
+  2027-01-01, South Carolina's from 2027-02-01 (search summaries).
+- Dropped: drug-tracing checks for small pharmacies (exempt to
+  2027-11-27, served), CPSC certificate e-filing (served by test labs),
+  clean-truck checks for freight brokers, supplement age checks,
+  packaging-reporting apps ($15-19 a month exist), Texas food labels
+  (enjoined), CFPB small-business lending data (2028, lenders only),
+  beneficial-ownership filing (ended for US companies).
+
+One trading idea joined the Queue today, at rank 2: Mexico's full-month
+inflation ladders priced from the first-half print (a forward paper
+record; the next print is 12-23).
