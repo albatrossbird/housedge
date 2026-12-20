@@ -240,3 +240,25 @@ the ProphetX or Novig leg first.
 **Nobody has published fills from a two-leg bot across these four.** The
 bot's own log (every opportunity, order, fill, fee and one-sided close)
 is the first measurement.
+
+## In-play rules for the bot (2026-12-20, the trader asked)
+
+**The board log has no in-play arbs.** Checked 2026-12-20: of 2,506
+exchange-only episodes with a start time, none was first seen after the
+start and none was last seen after it. The scanner stops at the start, so
+this research has NO measurement of live gaps, their life or their depth.
+
+What others report (unverified, mostly the global Polymarket): live gaps
+close in seconds (median ~9s, 96% within 30s in one log; ~4s median with
+24% lasting 10s+ in another; on Polymarket US, 2 of 12,481 rows, gone
+within 25s); Kalshi leads on ~80% of large in-game moves by ~7s; one
+analyst puts in-game depth 76% below pregame.
+
+So the in-play numbers sent to the trader are judgment, not findings, and
+the bot's log is the measurement: both legs at once as immediate-or-cancel
+(no thin-leg-first wait), an unmatched fill closed at once with a
+1-second limit, one-sided for at most 3 seconds, a 1c minimum edge after
+live fees, books from sockets under 500ms old, no trade while either
+market is paused or within 5 seconds of a 3c+ move on either book, and a
+smaller cap with its own loss stop. Review in-play separately after 50
+completed arbs.
