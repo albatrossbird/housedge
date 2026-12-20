@@ -68,6 +68,11 @@ if (only.length) {
   for (const v of [...new Set(ok.flatMap(e => e.venues || []))]) groups.set(`PROPS with ${v}`, ok.filter(e => isProp(e.market) && (e.venues || []).includes(v)));
   const mk = {}; for (const e of ok) mk[e.market || "?"] = (mk[e.market || "?"] || 0) + 1;
   console.log("markets:", Object.entries(mk).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([m, n]) => `${m} ${n}`).join(", "));
+  // The board is pregame only by design; this counts what the log says.
+  { const c = e => Date.parse(e.commence), has = ok.filter(e => Number.isFinite(c(e)));
+    const startedAfter = has.filter(e => Date.parse(e.first_seen) > c(e)), ranPast = has.filter(e => Date.parse(e.first_seen) <= c(e) && Date.parse(e.last_seen) > c(e));
+    const over = ranPast.map(e => (Date.parse(e.last_seen) - c(e)) / 60000).sort((a, b) => a - b);
+    console.log(`in-play check: ${has.length} with a start time; first seen after the start ${startedAfter.length}; first seen before and last seen after ${ranPast.length} (minutes past the start: median ${over.length ? over[over.length >> 1].toFixed(1) : "-"}, max ${over.length ? over.at(-1).toFixed(1) : "-"})`); }
   const dayCount = Math.max(1, new Set(ok.map(e => e.first_seen.slice(0, 10))).size);
   console.log(`\n== exchange-only size and duration (${dayCount} days with any; returns are the worse of first/last) ==`);
   console.log("group                         scans  n   n/day  medRet%  medMin  pct>=4min  medRoom$");
