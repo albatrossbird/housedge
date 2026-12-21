@@ -181,6 +181,11 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   and how long arbs stayed open, with "the scanner found". No return
   figure, and so no profit figure either. If someone asks, the answer is
   still the true one (about half a percent per arb).
+- **Not in posts (owner, 2026-12-21)**: the word "board" (a reader only
+  knows "the site" or "MarketSlap"), and the scan pace ("every 2
+  minutes"): it draws attention to prices not being instant. Applies to
+  posts, carousels, Reels, and the creator one-pager. The site's own copy
+  is the site session's.
 - **Guest-post and link-placement emails** to support@ are link sellers:
   no reply. The site has no blog, and paid links break Google's spam
   rules.

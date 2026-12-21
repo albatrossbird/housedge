@@ -33,7 +33,7 @@ into profit when converted correctly. Pro is $39 a month.
 | "risk-free", "guaranteed", "free money", "can't lose", "lock" | No bet is. Platforms and regulators act on these words |
 | "you'll make $X" or any promise of earnings | Nobody can promise that |
 | "no limits", "you won't get limited" | Any winning account can be limited |
-| "every arb", "all the sportsbooks" | The board covers the major US books and exchanges, not all of them |
+| "every arb", "all the sportsbooks" | MarketSlap covers the major US books and exchanges, not all of them |
 | "+EV picks win" or any +EV profit claim | Our own record shows exchange picks losing after fees |
 | A competitor's name | Compare on price: "most arb tools charge $80 or more" |
 | Longer odds are better for bonus bets | Past +500 the hedge costs several times the bonus |
@@ -42,11 +42,11 @@ into profit when converted correctly. Pro is $39 a month.
 
 | | |
 |---|---|
-| Free | Bonus bet calculator; arbs under 0.5% and +EV under 2% on the board |
+| Free | Bonus bet calculator; arbs under 0.5% and +EV under 2% on the site |
 | Day pass | $5 for 24 hours of Pro. Good for one sign-up bonus |
 | Trial | $1 for 3 days of Pro, then $39 a month unless cancelled |
 | Pro | $39 a month, or $329 a year |
-| The board | Rescanned every 2 minutes. Games before they start |
+| Coverage | Games before they start. No live betting |
 | A typical arb | About half a percent. Thin margins, short windows |
 
 ## Showing it in use
@@ -56,7 +56,7 @@ into profit when converted correctly. Pro is $39 a month.
 - Your own results are fine if they are real, with the stake and the
   dates, and you don't call them typical.
 - Say prices move: what's on screen was the price at that moment.
-- Don't post the board's arbs or prices as a running feed or alert
+- Don't post MarketSlap's arbs or prices as a running feed or alert
   service.
 
 ## Ideas that work
