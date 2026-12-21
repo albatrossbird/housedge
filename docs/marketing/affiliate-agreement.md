@@ -36,12 +36,14 @@ promise anything on MarketSlap's behalf.
 - **Rate:** [30]% of what each referred member pays MarketSlap, for that
   member's first [two years] from their first payment.
 - **Step up:** once [ten] of Affiliate's referrals are paying members at
-  the same time, the rate is [35]% on all of Affiliate's referrals, with no
-  time limit, and it does not step back down.
+  the same time, the rate is [35]% on all of Affiliate's referrals, for as
+  long as each member keeps paying and this agreement is in effect, and it
+  does not step back down.
 - **Second step (FIRST CREATOR ONLY; delete for everyone else):** once
   [25] of Affiliate's referrals are paying members at the same time, the
-  rate is [40]% on all of Affiliate's referrals, with no time limit, and it
-  does not step back down.
+  rate is [40]% on all of Affiliate's referrals, for as long as each member
+  keeps paying and this agreement is in effect, and it does not step back
+  down.
 - **"Paying member"** for the steps means a referred member with an active
   paid monthly or yearly subscription. Day passes and trials earn
   commission when paid but do not count toward a step.
@@ -53,10 +55,9 @@ promise anything on MarketSlap's behalf.
 
 ### 4. Payouts
 
-- MarketSlap pays monthly, within [15] days after the end of each month,
-  for payments received in that month. OWNER: confirm the timing.
-- Minimum payout: $[25]. A smaller balance carries to the next month.
-  OWNER: confirm the amount.
+- MarketSlap pays monthly, within 30 days after the end of each month,
+  for payments received in that month.
+- Minimum payout: $25. A smaller balance carries to the next month.
 - Paid by [PayPal / Venmo / bank transfer] to the account Affiliate gives.
   OWNER: confirm the method.
 - Each payout comes with a statement: referred members paying, total paid
@@ -108,11 +109,10 @@ Affiliate as an affiliate. Either permission ends when this agreement does.
 - MarketSlap may end it at once if Affiliate breaks section 6 or acts
   fraudulently (for example self-referrals or fake sign-ups). In that case
   unpaid commission from the breach or fraud is not owed.
-- OWNER: choose one.
-  - **A.** After it ends without a breach, MarketSlap keeps paying
-    commission on members referred before the end date, for [the rest of
-    each member's commission period / 12 months].
-  - **B.** Commission stops on payments received after the end date.
+- Commission is earned on payments MarketSlap receives up to the end
+  date, and is paid on the normal schedule (the minimum payout does not
+  apply to the final payout). No commission is earned on payments received
+  after the end date, whichever side ends the agreement.
 
 ### 9. Changes
 
@@ -148,8 +148,9 @@ By: [name], [title] · Date: [date]
    "35% of what each referred member pays, for 12 months from this
    agreement's effective date" (or from each member's first payment: say
    which was promised).
-2. Decide the OWNER items: payout timing, minimum, method, and what
-   happens to commission after the agreement ends (8A or 8B).
+2. Decide the OWNER item left: the payout method. Decided 2026-12-21:
+   paid within 30 days of month end, $25 minimum, and no commission on
+   payments after the agreement ends (no tail).
 3. Create the creator's code with the site session before the agreement
    names it.
 4. Have a lawyer read it once. The same template then serves every
