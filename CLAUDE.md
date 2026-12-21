@@ -369,9 +369,12 @@ minutes as `{ scannedAt, rows, arbs }`.
 - **Dropped on purpose:** the scanner's bankroll `stake`, its research
   `lead` tag, its `source`, and any non-https link.
 - **A body that is not a board is a 502,** never an empty board.
-- **The app's Learn tab states the measured record**: exchange picks lose
-  after fees, and the leads are labelled promising, not proven. It explains
-  every flag, and goes amber when the scan is over 10 minutes old (two
+- **No +EV past results anywhere (board v64, 2026-12-21).** The Learn tab
+  dropped "What the history says", the "Leads only" chip, the lead tags and
+  the backtest figures under the flags (owner: the history is not a good
+  enough read to show), and the site's pages took their copies down. Rows
+  still carry `lead`; the whitelist never passes it. Learn explains
+  every flag, says how each sport settles, and goes amber when the scan is over 10 minutes old (two
   failed scans in a row at the 3-minute pace; artifact v40, 2026-12-07).
   A leg is marked stale at 5 minutes (`STALE_S`), not tighter, because
   bet365's prices are already 2-3 minutes old when the feed delivers them.
@@ -881,8 +884,8 @@ migration is `0034` (`payments`). Billing needs accounts on as well, so in
     Stripe's card fingerprint is the next step if that is abused. AVO is $88 a month with
   near-instant odds and many more books, so the price sits well under it.
   - **+EV is not sold on its own.** Its backtests lose after fees on the
-    exchanges, so it rides inside Pro as a tool with a published record,
-    never a profit claim. The `ev` plan stays in `CATALOG` with
+    exchanges, so it rides inside Pro as a tool with quality flags, never a
+    profit claim, and no +EV past-results figure is published (2026-12-21). The `ev` plan stays in `CATALOG` with
     `offered: false` (checkout refuses it) so a profile holding it still
     reads.
   - **Pro is sold on pregame arbs**, which stay open minutes to hours and
@@ -2581,9 +2584,8 @@ order: lower limit risk, a fraction of the price, prediction markets built
 in, simple to use, honest about results.
 **The three value points** (owner, 2026-12-10), each with the line it must
 not cross, are written in `lib/coverage.js`: pregame arbs carry LOWER limit
-risk than live ones (never "no limits"); +EV comes "with receipts" (flags
-and a public record, never "high-quality", since the record shows exchange
-picks losing after fees); after fees, at the Pro price (never "from"), "most arb tools
+risk than live ones (never "no limits"); +EV comes with quality flags (never "high-quality", never a past-results
+figure: owner, 2026-12-21); after fees, at the Pro price (never "from"), "most arb tools
 charge $80 a month or more" (no competitor named; re-check before ads).
 **The promo converter's line** (owner, 2026-12-12): a promo "converted correctly" profits "whichever side wins"; keep "correctly" in it, and still never "risk-free" or "guaranteed".
 **Oxford comma** in every list of three or more (owner, 2026-12-11): "A, B, and C", on the site, in bios and posts; `list()` in `lib/coverage.js` does it for the venue lists. The board app's own copy is inplay-lab's.

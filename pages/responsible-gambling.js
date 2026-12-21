@@ -54,8 +54,8 @@ export default function ResponsibleGambling() {
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
         <li style={li}>Set a budget you can afford to lose before you start, and keep betting money apart from everything else.</li>
         <li style={li}>Use the limits your sportsbook or exchange offers: deposit, wager, and time limits, and cool-off periods.</li>
-        <li style={li}>No strategy removes risk. An arb can go wrong when one side doesn't fill, a bet is voided, or a price moves, and our
-          own record shows +EV picks on the exchanges have lost after fees. Never bet expecting a sure thing.</li>
+        <li style={li}>No strategy removes risk. An arb can go wrong when one side doesn't fill, a bet is voided, or a price moves, and a +EV
+          price rests on an estimate of the fair price that can be wrong. Never bet expecting a sure thing.</li>
         <li style={li}>Take breaks. Nothing on the board is a reason to bet right now.</li>
       </ul>
 

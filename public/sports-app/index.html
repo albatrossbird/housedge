@@ -183,7 +183,6 @@ a.odds:active { transform: scale(.96); }
 .lowlim { color: var(--warn); font-weight: 650; }
 .side .avail.over { color: var(--warn); font-weight: 650; }
 .flag { font-size: 12px; font-weight: 650; padding: 4px 9px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); }
-.flag.lead { background: var(--good-soft); color: var(--good); }
 .btn { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--raised); border: 1px solid var(--line); font-weight: 650; font-size: 14px; cursor: pointer; white-space: nowrap; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.quiet { background: transparent; color: var(--muted); }
@@ -434,7 +433,6 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
       <span class="chip sel"><select id="ewin" data-win aria-label="Prices by start time"><option value="">Any start time</option><option value="3">Within 3 h</option><option value="12">Within 12 h</option><option value="24">Within 24 h</option><option value="48">Within 48 h</option><option value="72">Within 72 h</option><option value=">72">After 72 h</option></select></span>
       <span class="chip sel"><select id="minev" aria-label="Minimum EV"><option value="-2">EV −2%+</option><option value="0">EV 0%+</option><option value="1" selected>EV 1%+</option><option value="2">EV 2%+</option><option value="3">EV 3%+</option><option value="5">EV 5%+</option></select></span>
       <span class="chip sel"><select id="eodds" data-odds aria-label="Shortest odds"><option value="">Any odds</option><option value="-1000">−1000 or longer</option><option value="-500">−500 or longer</option><option value="-300">−300 or longer</option><option value="-200">−200 or longer</option><option value="-150">−150 or longer</option></select></span>
-      <label class="chip tg"><input type="checkbox" id="lead">Leads only</label>
       <label class="chip tg"><input type="checkbox" id="clean" checked>Hide risky</label>
       <label class="chip tg"><input type="checkbox" id="longs">Longshots</label>
       <label class="chip tg"><input type="checkbox" id="slip">Bet-slip links</label>
@@ -530,7 +528,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
 
   <section class="view" id="v-learn" aria-label="Learn" hidden>
     <h2 class="vh">Learn</h2>
-    <p class="hint">How to read the board, what the history says, the fees we price in, and how links and tracking work.</p>
+    <p class="hint">How to read the board, how each sport settles, the fees we price in, and how links and tracking work.</p>
     <div class="list">
       <details class="li acc" open><summary>Reading an arb</summary><div class="accb"><ul>
         <li><b>Return</b> is profit over the total stake when both legs pay the same: 1 ÷ (the two implied chances added, after fees) − 1. Each leg's stake is worked out for your amount.</li>
@@ -540,31 +538,12 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         <li><b>A sportsbook leg</b> can be voided as an obvious error, and accounts that win get limited.</li>
         <li><b>Over 10% is almost always a bad price</b>: a stale quote, a book's error, or a player who is out. "Hide 10%+" (on by default) hides them; turn it off to see them, flagged "suspect".</li>
       </ul></div></details>
-      <details class="li acc"><summary>What the history says</summary><div class="accb"><p>The calculator's own rule (EV ≥ 2% after fees, power devig of the sportsbooks, one bet per line) replayed on stored snapshots and settled on real results. ROI is after fees, ± one standard error clustered by game. "Won vs fair" compares the hit rate with what the fair price said.</p>
-<div class="tablebox"><table>
-<thead><tr><th>Venue</th><th>Sample</th><th class="r">Bets</th><th class="r">Won vs fair</th><th class="r">ROI after fees</th></tr></thead>
-<tbody>
-<tr><td><span class="vn" style="--vc:var(--kalshi)">Kalshi</span></td><td>NFL, Nov 2025 – Oct 2026</td><td class="r num">352</td><td class="r num">82.1% vs 80.6%</td><td class="r num pos">+5.7% ±3.8</td></tr>
-<tr><td><span class="vn" style="--vc:var(--kalshi)">Kalshi</span></td><td>College, 2026 season</td><td class="r num">362</td><td class="r num">82.9% vs 83.5%</td><td class="r num pos">+1.5% ±3.5</td></tr>
-<tr><td><span class="vn" style="--vc:var(--polymarket)">Polymarket US</span></td><td>NFL, Jan – Oct 2026</td><td class="r num">92</td><td class="r num">85.9% vs 89.8%</td><td class="r num neg">−1.5% ±6.9</td></tr>
-<tr><td><span class="vn" style="--vc:var(--novig)">Novig</span></td><td>NFL, Nov 2025 – Oct 2026</td><td class="r num">2,597</td><td class="r num">49.4% vs 52.6%</td><td class="r num neg">−3.1% ±2.2</td></tr>
-<tr><td><span class="vn" style="--vc:var(--novig)">Novig</span></td><td>College, 2026 season</td><td class="r num">882</td><td class="r num">59.3% vs 61.8%</td><td class="r num neg">−2.8% ±4.0</td></tr>
-<tr><td><span class="vn" style="--vc:var(--prophetx)">ProphetX</span></td><td>NFL, Nov 2025 – Oct 2026</td><td class="r num">982</td><td class="r num">46.7% vs 50.4%</td><td class="r num neg">−3.5% ±3.6</td></tr>
-<tr><td><span class="vn" style="--vc:var(--prophetx)">ProphetX</span></td><td>College, 2026 season</td><td class="r num">238</td><td class="r num">50.4% vs 53.4%</td><td class="r num neg">−2.6% ±6.7</td></tr>
-<tr><td><span class="vn" style="--vc:var(--book)">Sportsbooks</span></td><td>All bets, NFL + college, Dec 2024 – Oct 2026</td><td class="r num">29,560</td><td class="r num">54.9% vs 60.2%</td><td class="r num neg">−3.9% ±1.5</td></tr>
-<tr><td><span class="vn" style="--vc:var(--book)">Sportsbooks</span></td><td>Player props only</td><td class="r num">3,642</td><td class="r num">50.5% vs 50.0%</td><td class="r num pos">+6.6% ±2.2</td></tr>
-</tbody></table></div>
-<ul>
-<li><b>Novig and ProphetX picks lose.</b> They win about 3 points less than the fair price says. When an exchange disagrees with the books on a prop, the exchange tends to be right.</li>
-<li><b>Kalshi is the one open lead:</b> heavy favourites on game lines, mostly alt spreads. NFL +4.7% ±2.6 on 270 bets; then a pre-registered test on fresh college data came in at +1.1% ±2.8 on 300. Pooled, about +3% ±1.9. Promising but not proven: the next test is forward, on prices recorded from now on.</li>
-<li><b>The lead lives in "power-only" rows.</b> Kalshi bets the calculator flagged power-only made +4.8% (NFL, 275) and +3.0% (college, 308); Kalshi bets with no flag at all lost (−13.6% on 46, −22.9% on 23). Use the "Kalshi lead only" toggle to see the pattern.</li>
-<li><b>Sportsbook props are the second lead.</b> A soft book's prop priced against every other book returned +6.6% ±2.2, on overs (+5.4%) and unders (+8.1%) alike. It mirrors the exchange result: on props the exchanges are right, so a sportsbook's outlier prop price is the one to take. Game lines lose (−5.4%). Limits are the catch: books cut back accounts that win.</li>
-<li><b>Soccer is new: no record yet</b> (Premier League, Champions League; MLS when its season starts). Every soccer line here settles on 90 minutes plus stoppage time, never extra time or penalties. A match result is shown as three Yes/No bets, one per outcome (home win, draw, away win): a book's result price is the Yes, and its opposite double chance, or Kalshi's and Polymarket US's No, is the No. Quarter-goal handicaps and totals (±0.25, ±0.75) are left out.</li>
-<li><b>NHL is new too: no record yet.</b> NHL +EV prices have not been backtested either, and the lead tags never apply to NHL. Every NHL line here includes overtime, with a shootout counted as one goal for the winner, as US sportsbooks, Kalshi and Polymarket US settle; 60-minute (regulation) markets are left out. Power-play-point props are shown but cannot be settled automatically: mark those by hand in the Tracker.</li>
-<li><b>NBA is new: no record yet.</b> Everything above is football. NBA +EV prices have not been backtested, so treat them as untested; the Kalshi and Book-prop lead tags never apply to NBA. NBA arbs need no record: an arb is locked in when both sides are placed at the shown prices.</li>
-<li><b>Fills are not the problem on Kalshi.</b> 97–98% of prices were still there five minutes later, often with thousands of contracts resting.</li>
-</ul>
-</div></details>
+      <details class="li acc"><summary>How each sport settles</summary><div class="accb"><ul>
+        <li><b>Football and basketball</b>: full-game lines include overtime. First-half and first-quarter lines count that period only.</li>
+        <li><b>NHL</b>: every line here includes overtime, with a shootout counted as one goal for the winner, as US sportsbooks, Kalshi and Polymarket US settle. 60-minute (regulation) markets are left out. Power-play-point props are shown but cannot be settled automatically: mark those by hand in the Tracker.</li>
+        <li><b>Soccer</b> (Premier League, Champions League; MLS when its season starts): every line settles on 90 minutes plus stoppage time, never extra time or penalties. A match result is shown as three Yes/No bets, one per outcome (home win, draw, away win): a book's result price is the Yes, and its opposite double chance, or Kalshi's and Polymarket US's No, is the No. Quarter-goal handicaps and totals (±0.25, ±0.75) are left out.</li>
+        <li><b>A +EV price is an estimate, not a record.</b> The fair chance comes from the other books' prices at that moment. An arb needs no estimate: it is locked in when both sides are placed at the prices shown.</li>
+      </ul></div></details>
       <details class="li acc"><summary>Promo converter</summary><div class="accb"><ul>
         <li><b>How it works</b>: bet the promo at your book and the other side somewhere else, sized so you keep about the same whichever side wins. The list ranks lines by what you keep, with the hedge's fee priced in.</li>
         <li><b>Bonus bet</b> (the stake isn't returned): you keep stake × (odds − 1) × (1 − 1 ÷ hedge odds). Longer odds convert better; 60% to 75% of a bonus bet is typical on game lines at +200 to +500, more at longer odds.</li>
@@ -592,13 +571,11 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         <li><b>power-only</b> on a card means the price is +EV with power but not with multiplicative, so the edge rests on that choice. It is mostly heavy favourites. Not a reason to skip on its own, but a weaker signal than a price that is +EV both ways.</li>
       </ul></div></details>
       <details class="li acc"><summary>Flags on +EV prices</summary><div class="accb"><ul>
-        <li><b>Kalshi lead</b>: a Kalshi game line, fair above 75%, EV at least 2% after the fee. NFL +4.7% ±2.6, college +1.1% ±2.8. Promising, not proven.</li>
-        <li><b>book-prop lead</b>: a sportsbook's player prop at EV 2% to 8%. 3,642 bets returned +6.6% ±2.2; EVs of 8% or more lost (stale books). Found after looking, so not proven.</li>
         <li><b>low limit</b>: a player prop that Pinnacle, the sharpest book, caps at $250. US sportsbooks limit props tightly too, and per account (no feed can show your own limit), so type the full stake on the slip and check it is accepted before betting the other side.</li>
         <li><b>Only $X at Novig</b> (prop arbs): the dollars resting at the exchange side's price. Above that, the rest fills at a worse price or not at all, so keep the exchange stake at or under it.</li>
         <li><b>power-only</b>: +EV with the power method but not the multiplicative one (see "The fair price" above), so the edge depends on that choice. Shown, not hidden.</li>
         <li><b>thin</b>: fewer than 4 sportsbooks in the fair price. <b>dispersed</b>: the books disagree by over 8 points. <b>small</b>: under $10 resting at that price. <b>stale</b>: the venue's quote is over 2 minutes old. "Hide risky" hides these.</li>
-        <li><b>longshot</b>: fair chance under 25%. In the backfill, such bets won 2 of 28 against 3.4 expected.</li>
+        <li><b>longshot</b>: fair chance under 25%. At long odds a small error in the fair chance is a large error in the EV.</li>
       </ul></div></details>
       <details class="li acc"><summary>What's Kelly?</summary><div class="accb">
         <p>Kelly sizes each bet by its edge: stake = bankroll × (fair chance × decimal odds − 1) ÷ (decimal odds − 1). The bigger the edge, the bigger the bet; with no edge it bets nothing. Example: a fair chance of 52% at +110 (2.10) gives (0.52 × 2.10 − 1) ÷ 1.10 = 8.4% of bankroll at full Kelly, 2.1% at quarter Kelly.</p>
@@ -809,11 +786,6 @@ const teamsIn = x => { const T = TEAMS[x.sport]; return T && T[x.away] && T[x.ho
 // Same rules as ev/calc.mjs: power-only informs, it does not hide.
 const SUSPECT = 0.10;   // an arb returning more than this is hidden by default ("Hide 10%+")
 const HIDING = new Set(["longshot", "thin", "dispersed", "stale", "small"]);
-const leadOf = x => x.lead !== undefined ? x.lead || null
-  : x.venue === "kalshi" && x.family !== "prop" && x.p > 0.75 && x.evNet >= 0.02 ? "kalshi"
-  : x.venue in BOOKS && x.venue !== "bet365" && x.family === "prop" && x.evNet >= 0.02 && x.evNet < 0.08 ? "book-prop" : null;
-const isLead = x => !!leadOf(x);
-const LEADNAME = { kalshi: "Kalshi lead", "book-prop": "Book-prop lead" };
 const SPORT = { americanfootball_nfl: "NFL", americanfootball_ncaaf: "College", baseball_mlb: "MLB", basketball_nba: "NBA", icehockey_nhl: "NHL",
   soccer_epl: "EPL", soccer_uefa_champs_league: "UCL", soccer_usa_mls: "MLS" };
 const $ = id => document.getElementById(id);
@@ -1183,12 +1155,11 @@ function closeEv() { const id = ES.id; ES = null; $("sheet").hidden = true; docu
   document.querySelector(`[data-ev="${CSS.escape(id)}"]`)?.focus(); }
 const esNet = () => netOf(ES.x, ES.am);
 function drawEv() {
-  const x = ES.x, u = x.link, name = VNAME[x.venue] || x.venue, slip = u && isSlip(u), lead = leadOf(x), ex = !(x.venue in BOOKS);
+  const x = ES.x, u = x.link, name = VNAME[x.venue] || x.venue, slip = u && isSlip(u), ex = !(x.venue in BOOKS);
   const logo = `${vlogo(x.venue)}<span class="bkn">${esc(name)}</span>`, flags = x.flags || [];
   const tips = [ex ? `${esc(name)}'s price is someone's resting order: check in the app that it filled at this price, for the full stake.`
     : `Check the price on the bet slip before you place it: sportsbooks move fast and limit props per account.`];
   if (x.family === "prop") tips.push("A player prop: check the player is active. Books refund a player who doesn't play; Novig settles a void at fair value.");
-  if (lead) tips.push(`${LEADNAME[lead]}: a pattern found on past games, not proven. See Learn.`);
   $("sheetin").innerHTML = `
     <div class="shead"><button type="button" class="back" data-close>‹ +EV</button></div>
     <div class="stitle"><span class="meta">${metaLine(x)}</span>${matchup(x)}<span class="amk">${esc(mktTitle({ ...x, legs: [{ label: x.label }] }))}</span></div>
@@ -1344,10 +1315,10 @@ $("amore").addEventListener("click", () => { st.shownA += 40; renderArbs(); });
 // ---- +EV ----
 function renderStrip() {
   $("strip").innerHTML = VENUES.map(([k, name]) => {
-    const all = ROWS.filter(r => group(r.venue) === k), pos = all.filter(r => r.evNet > 0), clean = pos.filter(r => !r.flags.some(f => HIDING.has(f))), leads = all.filter(isLead).length;
+    const all = ROWS.filter(r => group(r.venue) === k), pos = all.filter(r => r.evNet > 0), clean = pos.filter(r => !r.flags.some(f => HIDING.has(f)));
     const best = clean.reduce((a, r) => Math.max(a, r.evNet), -Infinity);
     return `<button type="button" class="tile" data-evv="${k}" aria-pressed="${st.evv === k}" aria-label="${esc(`${st.evv === k ? "Show all venues" : `Show ${name} only`}: ${clean.length} clean +EV`)}" style="--vc:var(--${k})"><span class="v">${name}</span><span class="big">${clean.length}</span>
-      <span class="s2">clean +EV${leads ? ` · ${leads} lead` : ""}${clean.length ? ` · best ${pct(best)}` : ""}</span></button>`;
+      <span class="s2">clean +EV${clean.length ? ` · best ${pct(best)}` : ""}</span></button>`;
   }).join("");
 }
 // "Your books": one list in Settings; the chips on Arbs and +EV show how many are on.
@@ -1385,13 +1356,13 @@ document.addEventListener("click", e => {
 });
 
 function evCard(x) {
-  const lead = leadOf(x), s = evStake(x), id = eid(x);
+  const s = evStake(x), id = eid(x);
   return `<article class="card evc" data-evc="${esc(id)}">
     <div class="ctop"><span class="meta">${metaLine(x)}</span><span class="pill ${x.evNet >= 0 ? "good" : "bad"} num">${pct(x.evNet)} EV</span></div>
     ${matchup(x)}
     <div class="legs">${legRow(x, s > 0 ? money(s) : "—", [age(seenS(x.ageS))])}</div>
     <div class="facts"><span>Fair <b>${(100 * x.p).toFixed(1)}%</b></span><span>Price <b>${(100 * x.price).toFixed(1)}¢</b></span><span><b>${x.n}</b> books</span>${s > 0 ? `<span>${stakeLab()} <b>${money(s)}</b></span><span>Pays <b>${money(s * x.decNet)}</b></span><span>EV <b>${smoney(s * x.evNet)}</b></span>` : ""}</div>
-    <div class="cfoot"><div class="flags">${lead ? `<span class="flag lead">${LEADNAME[lead]}</span>` : ""}${chips(x.flags)}</div><button type="button" class="btn det" data-ev="${esc(id)}" aria-label="${esc(`Details: ${x.label}`)}">Details ›</button>${trkBtn(id)}</div>
+    <div class="cfoot"><div class="flags">${chips(x.flags)}</div><button type="button" class="btn det" data-ev="${esc(id)}" aria-label="${esc(`Details: ${x.label}`)}">Details ›</button>${trkBtn(id)}</div>
   </article>`;
 }
 // +EV stake: Kelly f = (p x decNet - 1) / (decNet - 1) of the bankroll, times the
@@ -1404,9 +1375,9 @@ function evStake(x) {
   return f > 0 ? rnd((Number($("bank").value) || 0) * Number($("frac").value) * f) : 0;
 }
 function render() {
-  const slip = $("slip").checked, lead = $("lead").checked, min = Number($("minev").value) / 100, clean = $("clean").checked, longs = $("longs").checked, q = $("q").value.trim().toLowerCase(), k = $("sort").value;
+  const slip = $("slip").checked, min = Number($("minev").value) / 100, clean = $("clean").checked, longs = $("longs").checked, q = $("q").value.trim().toLowerCase(), k = $("sort").value;
   const base = ROWS.filter(x => onBook(x.venue) && oddsOk(x.dec) && inWin(x.commence) && typeOn(x.market) && (!st.evv || group(x.venue) === st.evv) && x.evNet >= min - 1e-9
-    && (!lead || isLead(x)) && (!slip || isSlip(x.link))
+    && (!slip || isSlip(x.link))
     && (longs || !x.flags.includes("longshot")) && (!clean || !x.flags.some(f => f !== "longshot" && HIDING.has(f)))
     && (!q || `${x.label} ${x.game}`.toLowerCase().includes(q)));
   sportChips($("esports"), base);
