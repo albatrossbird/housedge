@@ -10,7 +10,7 @@ nowcast chart files, the Atlanta Fed's GDPNow workbook). Cached under
 .ef-cache/ (gitignored): recorded Kalshi data is never committed.
 Needs openpyxl for the GDPNow workbook.
 """
-import json, math, os, re, sys, time, urllib.request, urllib.error
+import json, math, os, re, sys, time, urllib.request, urllib.error, urllib.parse
 from datetime import datetime, timezone, timedelta, date
 from zoneinfo import ZoneInfo
 
@@ -116,7 +116,8 @@ def hourly(series, m):
     t = m["ticker"]
     def fetch():
         e = ts(m["close_time"]); s = max(ts(m["open_time"]), e - 60 * 24 * H)
-        paths = [f"{KB}/series/{series}/markets/{t}/candlesticks", f"{KB}/historical/markets/{t}/candlesticks"]
+        tq = urllib.parse.quote(t)                     # one old ticker carries a space
+        paths = [f"{KB}/series/{series}/markets/{tq}/candlesticks", f"{KB}/historical/markets/{tq}/candlesticks"]
         if time.time() - e > 90 * 24 * H: paths.reverse()
         for p in paths:
             d = get(f"{p}?start_ts={s}&end_ts={e}&period_interval=60")
