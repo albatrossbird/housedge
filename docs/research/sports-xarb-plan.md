@@ -241,6 +241,13 @@ the ProphetX or Novig leg first.
 bot's own log (every opportunity, order, fill, fee and one-sided close)
 is the first measurement.
 
+- **Postponed games settle differently (a public pre-registered check,
+  logged 2026-12-21, unverified):** on 74 Kalshi / Polymarket US
+  moneyline pairs, none had identical settlement terms. Kalshi settles a
+  postponed game at a fair price after 48 hours; Polymarket US waits two
+  weeks. So a pair on a game at risk of postponement (weather, MLB
+  above all) is not a locked profit: skip it, or read both rule texts.
+
 ## In-play rules for the bot (2026-12-20, the trader asked)
 
 **The board log has no in-play arbs.** Checked 2026-12-20: of 2,506

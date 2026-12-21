@@ -140,3 +140,21 @@ Figures are upper bounds: a candle gives the touch price, not its size.
   this sample.
 - **Pass:** a candidate, never money. A forward paper record starts with
   the next release, scored by the same bar on releases after 2026-12-21.
+
+## Notes before the first score (2026-12-21)
+
+Made while building the runner, from the markets' terms only; no price
+or result had been read.
+
+- Older markets carry no strike fields. The strike is read from the
+  ticker (`T0.3`; `TN0.3` and `T-0.3` are -0.3; `T.5` is 0.5) and checked
+  against the label; one market whose fields disagree is skipped.
+- Events are matched to the nowcast archive by release date (within a
+  day of the close) and then checked against the month or quarter in the
+  title: the same check as planned, in the other order.
+- Candles are read from 60 days before the close, so "however old" means
+  up to 60 days.
+- The Cleveland file's "actual" may be a later vintage than the first
+  print for seasonally adjusted series. It is used only for the spread
+  of past errors; the outcome is Kalshi's result.
+
