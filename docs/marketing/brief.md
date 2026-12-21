@@ -195,8 +195,11 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   before any paid promotion, a boosted post included. In the US, X lists
   "gambling affiliate and aggregator ads" as permitted with restrictions:
   the ad cannot link straight to an operator, and neither the ad nor the
-  landing page may let anyone place a bet. Not applied for yet. Do not
-  boost before it is granted. A boosted post is a paid ad, so it carries
+  landing page may let anyone place a bet. APPLIED 2026-12-21 by the owner
+  as an Aggregator, product type "Aggregators & Affiliates", URL
+  `marketslap.com/bonus-bet-calculator`, 24 states (the site's state
+  list, no DC on the form); the form took no attachment. Answer comes by
+  email. Do not boost before it is granted. A boosted post is a paid ad, so it carries
   "21+" and a link (the calculator), unlike organic posts.
 - **X bars paid partnerships for gambling (reported 2026-02-13; found
   2026-12-21)**: X's Paid Partnerships policy lists gambling, "sports
