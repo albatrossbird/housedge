@@ -1,0 +1,14 @@
+{ "ads": [
+  {
+    "name": "calc-1",
+    "kicker": "Free bonus bet calculator",
+    "title": "What's your bonus bet worth?",
+    "from": ["Bonus bet", "$100"],
+    "to": ["In cash", "$60 to $75"],
+    "note": "Usual range on a game line at +200 to +500, converted correctly.",
+    "cta": "Free. No account needed.",
+    "url": "marketslap.com/bonus-bet-calculator",
+    "pill": "Try it",
+    "legal": "21+. Gambling problem? Call 1-800-MY-RESET."
+  }
+] }

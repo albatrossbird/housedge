@@ -205,7 +205,10 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   links to the calculator, and carries "21+" and the helpline. If the
   quick Boost screen cannot limit states or age, use the full campaign
   form on ads.x.com; never run it nationwide. A boosted post is a paid ad, so it carries
-  "21+" and a link (the calculator), unlike organic posts.
+  "21+" and a link (the calculator), unlike organic posts. **The "21+"
+  and helpline line goes in the IMAGE, small at the bottom, not in the
+  post text** (owner, 2026-12-21: typed out it "doesn't look authentic").
+  `images/ad/ad.mjs` draws the ad image (1200x1200) from `images/ad/ads.json`.
 - **X bars paid partnerships for gambling (reported 2026-02-13; found
   2026-12-21)**: X's Paid Partnerships policy lists gambling, "sports
   betting, and other gambling-related content" as a prohibited industry,
