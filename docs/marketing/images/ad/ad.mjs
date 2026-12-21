@@ -1,6 +1,7 @@
 // Renders a paid-ad image (1200x1200, 1:1, X and Instagram feed) in the site's dark theme.
 // Usage: node docs/marketing/images/ad/ad.mjs <ads.json> <out-dir>
-// ads.json: { "ads": [ { "name", "kicker", "title", "from", "to", "note", "cta", "url", "legal" } ] }
+// ads.json: { "ads": [ { "name", "kicker", "title", "from", "to", "note", "cta", "url", "pill", "legal" } ] }
+// Leave out from/to for a headline-only ad; **bold** in the title takes the logo gradient; size = title px.
 // A paid ad carries "21+" and the helpline; here it sits small at the bottom of the image,
 // so the post text can read like a normal post (owner, 2026-12-21).
 import { readFileSync, mkdirSync } from "node:fs";
@@ -26,7 +27,9 @@ body{width:1200px;height:1200px;background:#0a0c11;color:#f3f5f9;position:relati
 .brand svg{width:58px;height:58px}
 .main{flex:1;display:flex;flex-direction:column;justify-content:center}
 .kicker{font-size:32px;font-weight:700;color:#8f86ff;letter-spacing:1px;text-transform:uppercase;margin-bottom:22px}
-.title{font-size:92px;line-height:1.04;font-weight:800;letter-spacing:-2.5px}
+.title{font-size:${a.size || 92}px;line-height:1.04;font-weight:800;letter-spacing:-2.5px}
+.title b{${GRAD};-webkit-background-clip:text;background-clip:text;color:transparent}
+.title+.note{margin-top:40px}
 .card{margin-top:52px;border:2px solid #232836;background:#10131b;border-radius:28px;padding:38px 44px;display:flex;align-items:center;justify-content:space-between}
 .side .lab{font-size:28px;color:#8b93a7;margin-bottom:8px}
 .side .val{font-size:74px;font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums}
@@ -43,9 +46,9 @@ body{width:1200px;height:1200px;background:#0a0c11;color:#f3f5f9;position:relati
 <div class="main">
 <div class="kicker">${esc(a.kicker)}</div>
 <div class="title">${rich(a.title)}</div>
-<div class="card"><div class="side"><div class="lab">${esc(a.from[0])}</div><div class="val">${esc(a.from[1])}</div></div>
+${a.from ? `<div class="card"><div class="side"><div class="lab">${esc(a.from[0])}</div><div class="val">${esc(a.from[1])}</div></div>
 <div class="arrow">→</div>
-<div class="side to"><div class="lab">${esc(a.to[0])}</div><div class="val">${esc(a.to[1])}</div></div></div>
+<div class="side to"><div class="lab">${esc(a.to[0])}</div><div class="val">${esc(a.to[1])}</div></div></div>` : ""}
 <div class="note">${rich(a.note)}</div>
 </div>
 <div class="cta"><div><div class="t">${esc(a.cta)}</div><div class="u">${esc(a.url)}</div></div><div class="pill">${esc(a.pill)}</div></div>
