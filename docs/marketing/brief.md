@@ -198,6 +198,18 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   landing page may let anyone place a bet. Not applied for yet. Do not
   boost before it is granted. A boosted post is a paid ad, so it carries
   "21+" and a link (the calculator), unlike organic posts.
+- **X bars paid partnerships for gambling (reported 2026-02-13; found
+  2026-12-21)**: X's Paid Partnerships policy lists gambling, "sports
+  betting, and other gambling-related content" as a prohibited industry,
+  and counts affiliate commissions, revenue share, and referral codes as
+  paid partnerships. So a creator posting a MarketSlap referral link ON X
+  may break X's rules, disclosed or not. One March 2026 report says X
+  lifted it under a labeling policy; other reports do not. UNRESOLVED:
+  the owner reads X's current Paid Partnerships policy before any creator
+  posts a referral link on X. Until then, creators promote on Instagram,
+  TikTok, and YouTube, and X outreach is for finding them, not for where
+  they post. Instagram's own branded-content rule for gambling tools is
+  not checked yet either. X Ads (pre-authorization) is a separate policy.
 - **The drafts email**: the repo's `/api/marketing/drafts` writes it daily
   at 7:07 ET. This session reads it through the owner's Gmail connector
   once connected; otherwise the owner pastes it. Never ask for
