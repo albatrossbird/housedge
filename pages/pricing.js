@@ -2,7 +2,7 @@
 // checkout charges from, so the page cannot quote a price Stripe does not.
 //
 // One paid plan, Pro (decided 2026-11-22): the arbs are what it is sold on;
-// +EV rides inside it as a tool with a published record, never as a profit
+// +EV rides inside it as a tool with quality flags, never as a profit
 // claim. Its price is a founding price: lib/billing/plans.js keeps every
 // subscriber on the price they bought at. Every
 // button says what pressing it does right now: "Coming soon" while billing
@@ -23,10 +23,10 @@ const arbCap = `+${Math.round(FREE_ARB_CAP * 1000) / 10}%`;
 
 const PLANS = [
   { id: "free", name: "Free", blurb: "See what MarketSlap finds.",
-    features: ["Kalshi and Polymarket prices side by side, with search", `Sports +EV prices under ${cap}, with how picks like them have actually done`, `Sports arbs under ${arbCap}, and how many more are open`] },
+    features: ["Kalshi and Polymarket prices side by side, with search", `Sports +EV prices under ${cap}, with quality flags`, `Sports arbs under ${arbCap}, and how many more are open`] },
   { id: "pro", name: CATALOG.pro.name, blurb: "Every arb and +EV price the board finds.", month: "pro", year: "pro_year", trial: "trial", best: true, founding: true,
     features: [`Every limit-friendly arb the board finds across ${COVERAGE}`, "Returns after each venue's fees", "Stake calculator, with links that open the bet",
-      "Every +EV price the board finds, with quality flags and our published track record",
+      "Every +EV price the board finds, with quality flags",
       "Promo converter for bonus bets, no-sweats, and profit boosts: the hedge, both stakes, and links to both bets",
       "Filters for your books, start time, and bet types",
       ["Email alerts on your own conditions", "Soon"], ["A free 1:1 onboarding call", "Yearly"]] },
@@ -220,8 +220,8 @@ export default function Pricing() {
           and they limit accounts that win. Returns are small per bet, usually under 1%.
         </p>
         <p style={{ margin: 0 }}>
-          +EV is a tool, not a promise. It shows prices that beat the sportsbooks' consensus after fees, and we publish how picks like them have
-          actually done: on the exchanges they have lost after fees.
+          +EV is a tool, not a promise. It shows prices that beat the sportsbooks' consensus after fees, and that consensus is an estimate. Any
+          single bet can lose, and a +EV price's edge is an average over many bets like it.
         </p>
         <p style={{ margin: 0 }}>
           Prices in US dollars. Subscriptions renew automatically until you cancel; cancel anytime from your account and keep access to the end
