@@ -229,6 +229,15 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   719 events over 30 days, $0.09 a day locked against a $10 bar. Daily
   lows $0.70 a day; the gas ladders never crossed. Bracket sums and
   implication violations are closed.
+- Econ favourites with a nowcast (`econ-favourites-plan.md`,
+  2026-12-21): FAIL. Kalshi CPI, core CPI, PCE and GDP favourites at
+  80-99c a day before the release, bought only where the Cleveland Fed
+  or GDPNow nowcast put them 3c+ above the ask: +1.03c a contract,
+  t 0.30 on 90 trades in 41 release dates, first half -4.6c. The plain
+  band lost 2.70c at the ask. The nowcast forecasts worse than Kalshi's
+  mid (Brier 0.146 against 0.110), so it cannot pick the market's
+  mistakes. Closed. Kalshi candle requests cost 50 of a 600 budget
+  (about 30-40 a minute); wait `x-ratelimit-reset` on a 429.
 - Jobless claims (`jobless-claims-plan.md`, 2026-12-18): FAIL. NO on
   the `KXJOBLESSCLAIMS` strike nearest 50c a day before the release:
   +9.10c a contract, t 1.55 on 69 weeks, all of it in the first half

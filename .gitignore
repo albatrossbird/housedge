@@ -51,6 +51,7 @@ __pycache__/
 .perps-cache/
 .algo-cache/
 .wx-cache/
+.ef-cache/
 .cooldown-cache/
 .digital-cache/
 .polfav-cache/
