@@ -158,3 +158,62 @@ or result had been read.
   print for seasonally adjusted series. It is used only for the spread
   of past errors; the outcome is Kalshi's result.
 
+## Result (2026-12-21): FAIL
+
+Run: `python3 -I scripts/econ-favourites.py --plumbing`, `--fetch`, then
+`--score`.
+
+**Plumbing (passed).** 254 settled events, 2,672 markets, 104 release
+dates, 2021-07 to 2026-12. No inconsistent ladder, no title mismatch,
+every event with a nowcast chance. 13 events did not match the archive's
+release date and were skipped: all from the autumn 2025 gap in federal
+data (September and October 2025 CPI, September to December 2025 PCE,
+third-quarter 2025 GDP). 8 markets had no candles.
+
+**Primary cell.** 1,150 markets were two-sided a day before the close;
+832 were favourites at 80-99c. The filter kept 90 trades on 41 release
+dates: **+1.03c a contract after fees, t +0.30**; first half -4.56c,
+second half +8.34c; won 81 of 90 at an average 88.3c, where the nowcast
+said 95.3%. Fails on t and on the first half.
+
+The rest of the band (742 trades) lost 3.15c (t -2.35), so the filtered
+trades did beat it, by 4.18c, t 1.18: not a difference to rely on.
+
+**Why.** The nowcast is the worse forecaster. On all 1,150 two-sided
+markets its Brier score is 0.146 against 0.110 for Kalshi's mid, and
+where it called a favourite 95% likely the favourite won 90%. A filter
+built on the weaker forecast cannot pick the market's mistakes.
+
+**Reference only.**
+
+| variant | trades | release dates | c a contract | t | halves |
+|---|---|---|---|---|---|
+| whole band, no filter | 832 | 100 | -2.70 | -2.09 | -3.41 / -2.05 |
+| mirror (nowcast 3c+ below the ask) | 523 | 89 | -3.40 | -2.03 | -4.70 / -1.97 |
+| filter 0c | 173 | 59 | +0.93 | +0.39 | -2.50 / +5.63 |
+| filter 5c | 63 | 34 | -1.80 | -0.38 | -8.10 / +8.44 |
+| band 70-99c, filter 3c | 139 | 62 | +4.94 | +1.60 | -0.05 / +11.70 |
+| band 90-99c, filter 3c | 36 | 23 | +6.46 | none lost | +6.21 / +6.68 |
+| decision 2 hours before, filter 3c | 85 | 41 | -2.44 | -0.54 | -5.94 / +2.11 |
+| decision 3 days before, filter 3c | 94 | 38 | +2.16 | +0.59 | -1.50 / +6.70 |
+| CPI month on month, filtered | 36 | 23 | -5.37 | -1.05 | -6.31 / -3.89 |
+| core CPI month on month, filtered | 18 | 14 | -0.57 | -0.08 | -7.51 / +10.33 |
+| CPI year on year, filtered | 15 | 13 | +11.15 | none lost | +9.25 / +12.81 |
+| core CPI year on year, filtered | 9 | 9 | +10.95 | none lost | +11.98 / +10.13 |
+| PCE, filtered | 4 | 3 | +9.86 | none lost | |
+| GDP, filtered | 8 | 6 | -1.13 | -0.09 | +12.23 / -9.15 |
+| GDP, whole band | 89 | 21 | -7.17 | -1.50 | -1.21 / -10.04 |
+
+- The plain band lost 2.70c a contract at the ask after fees (won 91.6%
+  at 93.9c), as the repo also found. That is a spread and a fee paid on a
+  roughly fair price, not a reason to buy the other side: the other side
+  was not priced here.
+- The year-on-year rows (24 of 24 won near 88c) and the 90-99c row are
+  cells seen after the fact on 9 to 36 trades. By the stop rule they are
+  not pursued on this sample.
+- GDP, where a study had the nowcast tied with Kalshi, gave the filter
+  8 trades.
+
+**Closed** by the stop rule: nowcast-filtered favourites on inflation
+and GDP, with no second band, threshold, decision time or error model
+on this sample.
