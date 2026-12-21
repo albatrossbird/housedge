@@ -230,8 +230,9 @@ Possible on all three. Not set up. The owner posts by hand today.
   the affiliate's referrals are paying members. It never steps back down.
   "Paying" means a paid monthly, yearly, or day-pass invoice: not a
   sign-up, not the $1 trial, and net of refunds.
-- **First creator only (owner, 2026-12-20)**: a second step to 40%. The
-  threshold is not set yet (25 active paying members suggested). Not part
+- **First creator only (owner, 2026-12-20)**: a second step to 40% at
+  25 paying members at the same time (owner, 2026-12-21: 30%, 35% at 10,
+  40% at 25). How long each rate is paid is still the owner's call. Not part
   of the standard offer; do not quote it to anyone else.
 - Each affiliate gets a referral link (`?ref=CODE`, 60-day cookie, first
   touch wins) and a Pro account on us.
