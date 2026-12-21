@@ -199,7 +199,12 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   as an Aggregator, product type "Aggregators & Affiliates", URL
   `marketslap.com/bonus-bet-calculator`, 24 states (the site's state
   list, no DC on the form); the form took no attachment. Answer comes by
-  email. Do not boost before it is granted. A boosted post is a paid ad, so it carries
+  email. GRANTED 2026-12-21 (case POLICY-33263): "eligible to advertise
+  Gambling Content - Aggregators & Affiliates targeting the United
+  States". A boosted post targets only those 24 states and ages 21+,
+  links to the calculator, and carries "21+" and the helpline. If the
+  quick Boost screen cannot limit states or age, use the full campaign
+  form on ads.x.com; never run it nationwide. A boosted post is a paid ad, so it carries
   "21+" and a link (the calculator), unlike organic posts.
 - **X bars paid partnerships for gambling (reported 2026-02-13; found
   2026-12-21)**: X's Paid Partnerships policy lists gambling, "sports
