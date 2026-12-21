@@ -176,6 +176,14 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
     reached non-followers (Insights, "From hashtags" / "From search").
   - A disclosure tag (`#ad`) is never hidden; that is the creators' rule
     in the one-pager too.
+- **Arb posts leave out the median return (owner, 2026-12-21)**: "it
+  makes it look worse than it is". An arb post gives the count, the dates,
+  and how long arbs stayed open, with "the scanner found". No return
+  figure, and so no profit figure either. If someone asks, the answer is
+  still the true one (about half a percent per arb).
+- **Guest-post and link-placement emails** to support@ are link sellers:
+  no reply. The site has no blog, and paid links break Google's spam
+  rules.
 - **Boosting on X (checked 2026-12-21, from search results; X's policy
   pages refuse automated reads, so the owner confirms on the page)**:
   gambling is Restricted Content in X Ads and needs X's pre-authorization
