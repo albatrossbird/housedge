@@ -176,6 +176,15 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
     reached non-followers (Insights, "From hashtags" / "From search").
   - A disclosure tag (`#ad`) is never hidden; that is the creators' rule
     in the one-pager too.
+- **Boosting on X (checked 2026-12-21, from search results; X's policy
+  pages refuse automated reads, so the owner confirms on the page)**:
+  gambling is Restricted Content in X Ads and needs X's pre-authorization
+  before any paid promotion, a boosted post included. In the US, X lists
+  "gambling affiliate and aggregator ads" as permitted with restrictions:
+  the ad cannot link straight to an operator, and neither the ad nor the
+  landing page may let anyone place a bet. Not applied for yet. Do not
+  boost before it is granted. A boosted post is a paid ad, so it carries
+  "21+" and a link (the calculator), unlike organic posts.
 - **The drafts email**: the repo's `/api/marketing/drafts` writes it daily
   at 7:07 ET. This session reads it through the owner's Gmail connector
   once connected; otherwise the owner pastes it. Never ask for
