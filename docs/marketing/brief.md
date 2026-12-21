@@ -235,8 +235,10 @@ Possible on all three. Not set up. The owner posts by hand today.
   40% at 25). The two-year limit per member applies at 30% only; at
   35% and 40% commission runs while the member pays and the agreement is
   in effect.
-- **Payouts and ending (owner, 2026-12-21)**: paid monthly, within 30
-  days of month end, $25 minimum. No fixed end date, 30 days' notice
+- **Payouts and ending (owner, 2026-12-21)**: paid monthly by PayPal as
+  a business payment (never "friends and family": that is what moves the
+  tax reporting to PayPal), within 30 days of month end, $25 minimum. A
+  W-9 only if the law requires one; it never goes through chat. No fixed end date, 30 days' notice
   either way, and NO tail: commission stops on payments received after
   the end date. Never tell a creator "for life" or "forever". Not part
   of the standard offer; do not quote it to anyone else.

@@ -58,12 +58,13 @@ promise anything on MarketSlap's behalf.
 - MarketSlap pays monthly, within 30 days after the end of each month,
   for payments received in that month.
 - Minimum payout: $25. A smaller balance carries to the next month.
-- Paid by [PayPal / Venmo / bank transfer] to the account Affiliate gives.
-  OWNER: confirm the method.
+- Paid by PayPal, as a business payment, to the PayPal account Affiliate
+  gives.
 - Each payout comes with a statement: referred members paying, total paid
   by them, and the commission.
-- Affiliate gives MarketSlap a completed tax form (W-9 for US persons)
-  before the first payout and is responsible for their own taxes.
+- Affiliate is responsible for their own taxes on what they earn.
+  Affiliate gives MarketSlap a completed tax form (W-9 for US persons) if
+  MarketSlap asks for one because the law requires it.
 
 ### 5. Pro account
 
@@ -148,9 +149,9 @@ By: [name], [title] · Date: [date]
    "35% of what each referred member pays, for 12 months from this
    agreement's effective date" (or from each member's first payment: say
    which was promised).
-2. Decide the OWNER item left: the payout method. Decided 2026-12-21:
-   paid within 30 days of month end, $25 minimum, and no commission on
-   payments after the agreement ends (no tail).
+2. Decided 2026-12-21: paid by PayPal (business payment, never "friends
+   and family") within 30 days of month end, $25 minimum, and no
+   commission on payments after the agreement ends (no tail).
 3. Create the creator's code with the site session before the agreement
    names it.
 4. Have a lawyer read it once. The same template then serves every
