@@ -40,7 +40,7 @@ MONTHS = ["january", "february", "march", "april", "may", "june", "july", "augus
 
 _next = [0.0]
 def get(url, raw=False):
-    for i in range(8):
+    for i in range(40):
         w = _next[0] - time.time()
         if w > 0: time.sleep(w)
         _next[0] = max(time.time(), _next[0]) + 0.3
@@ -50,9 +50,12 @@ def get(url, raw=False):
                 return b if raw else json.loads(b)
         except urllib.error.HTTPError as e:
             if e.code == 404: return None
-            if e.code == 429 or e.code >= 500:
-                ra = e.headers.get("Retry-After")
-                time.sleep(float(ra) if ra and ra.isdigit() else 2 * 2 ** i); continue
+            if e.code == 429:   # Kalshi says when the bucket refills; candles cost 50 of 600
+                try: time.sleep(float(e.headers.get("x-ratelimit-reset") or 3) + 0.1)
+                except ValueError: time.sleep(3)
+                continue
+            if e.code >= 500:
+                time.sleep(2 * 2 ** i); continue
             raise
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError):
             time.sleep(2 ** i)
