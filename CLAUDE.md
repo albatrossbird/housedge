@@ -2478,15 +2478,23 @@ weekly promos), under the wording rules: "converted correctly, you profit
 whichever side wins", never "risk-free". FAQPage structured data from the
 same Q&A the page renders.
 
-**X ads land here, so it must never link straight to a sportsbook.** X
+**X ads land here: no way to place a bet, and no sportsbook links.** X
 approved the account for "Gambling Content - Aggregators & Affiliates" in
-the US on 2026-12-21 (case POLICY-33263, reported by marketing): ads only
-to the 24 states on the form and ages 21+, and neither the ad nor its
-landing page links straight to a sportsbook. `scripts/ad-landing.test.mjs`
-reads the page and every component it renders and fails on a link that
-leaves the site; run it after any change to the page, the header, or the
-footer. **`/promos` and `/convert/<book>` DO link to sportsbooks** (each
-book's own offer), so they cannot be ad landing pages as they are.
+the US on 2026-12-21 (case POLICY-33263): ads only to the 24 states on the
+form and ages 21+. The owner read the policy on 2026-12-22: "Ads must not
+directly link to gambling operator sites", and "There cannot be any ability
+to place a bet in either the ad text or on the landing page". So a
+sportsbook link on a landing page is NOT banned, but one that opens a bet
+slip could be read as placing a bet. **Never add a bet-slip link to this
+page, `/promos`, or `/convert/<book>` without telling marketing.**
+- This page is held to more than X asks: no off-site link at all, checked by
+  `scripts/ad-landing.test.mjs` over the page and every component it
+  renders. Run it after changing the page, the header, or the footer.
+- `/promos` and `/convert/<book>` show each book's own offer link, passed
+  through from the scanner's `offers`. On 2026-12-22 all 7 were Bally Bet
+  event pages (`play.ballybet.com/sports#event/<id>`) with no bet in the
+  URL. Nothing on our side checks that, so look at the links before an ad
+  lands on either page.
 
 **The Pro pitch on these pages is `components/PromoPitch.js` (2026-12-22)**:
 "One bonus bet can pay for a month of Pro", every dollar computed from

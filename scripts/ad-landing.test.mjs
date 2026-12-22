@@ -1,7 +1,8 @@
 // /bonus-bet-calculator is where the X ads land. X approved us as an
-// aggregator (case POLICY-33263, 2026-12-21) on terms that neither the ad nor
-// its landing page links straight to a sportsbook. This reads the page and
-// every component it renders, and fails on any link that leaves the site.
+// aggregator (case POLICY-33263, 2026-12-21); its policy says a landing page
+// must have no way to place a bet. It does not ban sportsbook links there. We
+// hold this page to the simpler, stricter rule: no link leaves the site. This
+// reads the page and every component it renders, and fails on any that does.
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 let bad = 0; const ok = (c, m) => { console.log(`${c ? "ok  " : "FAIL"} ${m}`); if (!c) bad++; };
