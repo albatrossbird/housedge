@@ -2576,8 +2576,8 @@ on the board (FAQ, the landing's coverage line). The promo converter
 "turns sportsbooks' promotions into profit" (was "into cash"), next to
 "converted correctly" where there is room; what the reader keeps is
 "profit" in figures too since 2026-12-22 ("60% to 75% of its face value in
-profit"), "cash" is only the hedge money, and paid ad text keeps "cash". The board app's own copy follows
-both since board v63 (2026-12-18): its Promos hint says "into profit" and
+profit"), "cash" is only the hedge money, and Google and Meta ad text keeps "cash"
+(X ads say "profit"; owner, 2026-12-22). The board app's own copy follows both since board v63 (2026-12-18): its Promos hint says "into profit" and
 "pregame" appears nowhere on it. `lib/coverage.js` has the rules.
 
 **Never "every sports arb".** The board sees 9 US sportsbooks and 4
