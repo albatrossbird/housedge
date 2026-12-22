@@ -209,6 +209,14 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   and helpline line goes in the IMAGE, small at the bottom, not in the
   post text** (owner, 2026-12-21: typed out it "doesn't look authentic").
   `images/ad/ad.mjs` draws the ad image (1200x1200) from `images/ad/ads.json`.
+  **The approval is for the account and the category, not one page**
+  (owner, 2026-12-22: do not limit our own scope, and do not ask X to
+  narrow it). Ads may sell the calculator, the promo pages, and Pro. What
+  still binds every ad: the 24 states, 21+, and X's rule that neither the
+  ad nor the page it opens links straight to a sportsbook or takes a bet.
+  The calculator runs first because a free tool is the cheapest click,
+  not because of scope. Ad headlines carry no hedge word ("about", "up
+  to"): one typical figure, with the usual range in the small line under it.
 - **X bars paid partnerships for gambling (reported 2026-02-13; found
   2026-12-21)**: X's Paid Partnerships policy lists gambling, "sports
   betting, and other gambling-related content" as a prohibited industry,
