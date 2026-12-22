@@ -90,7 +90,18 @@ its clock starts. New items join at their rank, not at the end.
    repo, logged 2026-12-19: +2.9 pips a trade on settlement days, t
    2.74, 2016-26, while ordinary days lost), with settlement days scored
    against ordinary days.
-3. Kalshi player props on rungs the sharp book does not post
+3. Kalshi's weekly post-count ladders (`KXTRUTHSOCIAL`) priced from the
+   running count (`ideas.md`, 2026-12-22, an independent write-up:
+   +20.5% per dollar risked at taker prices with fees, clustered p
+   0.005, on 25 weeks and 528 trades, but +8.4% with an interval
+   through zero in the second half, and the plan came after the data).
+   Free: the settlement page's post history plus Kalshi candles. Freeze
+   our own count model, replay every past week, report 2026-06..12 as
+   already seen by its author, and let only a forward record decide.
+   Bands are 1-2c wide with ~100,000 contracts a week. First check:
+   whether the public count carries timestamps and what it counts
+   (reposts, deletions).
+4. Kalshi player props on rungs the sharp book does not post
    (`ideas.md`, 2026-12-21, a public repo with a public bet file: +2.42c
    of closing-line value, t 5.4, and +43.4 units, t 2.2, on 135 NBA
    paper bets, against nothing on 57 exact-line bets). Value is mid to
@@ -101,33 +112,33 @@ its clock starts. New items join at their rank, not at the end.
    sharp-book prop history), so a pass leads to a forward record. Use
    scheduled start times, never `occurrence_datetime` (kickoff plus 180
    minutes), and no filter on final volume.
-4. Buy near 50c at a 15-minute window's open, sell at +x (the user,
+5. Buy near 50c at a 15-minute window's open, sell at +x (the user,
    2026-12-03): on our own recorded KXBTC15M books, free. If the price is
    fair, any take-profit rule earns minus its costs (~4-5c a round trip
    near 50c); the earlier take-profit test on our bots lost 5-7c a
    contract (`m15.md`). A day to settle for good; low odds.
-5. Trend across CME futures: metals, energy, rates (no index futures);
+6. Trend across CME futures: metals, energy, rates (no index futures);
    judge on large-tick contracts, where trend survived after 2009
    (arXiv 2607.01550). Score on roll-free returns: unadjusted
    active-contract prices fake a Sharpe of ~3 (arXiv 2612.04031). The best-documented premium on the list, but
    small and slow at our size.
-6. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
+7. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
    first, on free data (FX minute bars, Coinbase daily); trade a 2-sigma
    stretch back to the mean, judged only on years after the pair was
    picked. CME gold/silver later if one holds (cheap paid data).
-7. USD/JPY carry, held only while USD/JPY trends up (the user,
+8. USD/JPY carry, held only while USD/JPY trends up (the user,
    2026-12-10): earn the rate gap, step aside on a downtrend to dodge
    unwinds (2008, August 2024). Free data (HistData minute bars, FRED
    rates). Chosen after the FX test showed JPY as the one currency where
    trend worked (Sharpe 0.35, `fx-plan.md`), so a backtest is weak
    evidence: a pass leads to a forward record, never straight to money.
-8. Kalshi's Fed markets against CME fed funds futures. Likely watched
+9. Kalshi's Fed markets against CME fed funds futures. Likely watched
    closely by professionals, and may need cheap paid data (ask first).
    The same paper finds Kalshi right the day before every FOMC meeting,
    so where the two differ the futures are the likelier biased side.
    The raw FedWatch gap is mostly measurement (it prices the rate path,
    the venues one meeting): derive per-meeting odds from the futures.
-9. Kalshi perp against spot gaps (needs a keyed recorder and weeks of
+10. Kalshi perp against spot gaps (needs a keyed recorder and weeks of
    recording; our perp funding carry already failed).
 
 Dropped 2026-12-12: Kalshi daily highs against a weather-model forecast.
