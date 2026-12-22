@@ -60,7 +60,7 @@ the state changes: it is the first thing the next session reads.
 | "arbs and +EV prices across sportsbooks and prediction markets", "every arb the board finds" | "every sports arb", "all the major sportsbooks" | the board sees nine books and four exchanges |
 | "sportsbooks and prediction markets" (name venues if detail helps) | a count of venues | owner's rule |
 | "converted correctly, you profit whichever side wins" | "risk-free", "guaranteed", "free money", "easy money", "lock", "can't lose", "sure thing" | profit promises; also what ad review polices |
-| "turns sportsbooks' promotions into profit" (organic), "worth $X in cash" (figures and paid ads) | "into profit" in paid ad text | ad review flags outcome words |
+| "turns sportsbooks' promotions into profit" (organic), "worth $X profit" (site and organic figures), "worth $X in cash" (paid ads) | "into profit" in paid ad text | owner, 2026-12-22: what the reader keeps is "profit"; ad review flags outcome words, so paid text keeps "cash" until the owner says otherwise |
 | "+EV with quality flags" | "high-quality +EV", any +EV profit claim, any +EV past-results or backtest figure (e.g. "Kalshi +4.7%", "exchange picks lose ~3%") | owner, 2026-12-21: the backtest history is not a good enough read to show; the board dropped it in v64. Arb-log figures are fine |
 | a +EV bet's "EV +$Y" is "on average, over many bets like it" | "locked in", "guaranteed" for +EV | only an arb's profit is locked in (board v62) |
 | "rescanned every 2 minutes" | "about every 2 minutes" | owner, 2026-12-18: "about" reads as sloppy |
@@ -70,17 +70,17 @@ the state changes: it is the first thing the next session reads.
 
 More:
 - Novig is not free: it charges takers a fee before games start.
-- A bonus bet is worth "usually 60% to 75% of its face value in cash on a
+- A bonus bet is worth "usually 60% to 75% of its face value in profit on a
   game line at +200 to +500". Nothing past +500 is ever recommended: the
   hedge costs several times the bonus.
 - The calculator page's claim is "one bonus bet can pay for a month of Pro"
-  (owner, 2026-12-22): a $100 bonus bet is usually worth $60 to $75 in cash,
+  (owner, 2026-12-22): a $100 bonus bet is usually worth $60 to $75 profit,
   Pro is $39. "Can", never "will", with "converted correctly" beside it.
   Do not say Pro pays for itself in a day from ARBS without the bankroll:
   2026-12-13 to 12-21, the first ten arbs of a morning at $500 each made a
   median $41, cleared $39 on 4 of 8 days, with about $5,000 in play.
-- The calculator page says "profit", not "cash", for what the reader keeps
-  (owner, 2026-12-22), matching the X ad. Other pages still say "in cash".
+- Every page says "profit", not "cash", for what the reader keeps (owner,
+  2026-12-22). "Cash" is only the money the hedge needs.
 - The converter shows the best-priced lines, not "every line you can place
   a promo on".
 - 21+ only. Paid ads carry "21+" and the helpline, 1-800-MY-RESET
@@ -122,7 +122,7 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
 - **X**: line moves, slate facts, most-traded prediction markets, the
   Thursday bonus-bet figures. Short, one fact per post, link sparingly.
 - **Instagram**: Reels and carousels. The promo converter is the easiest
-  story for people who are not arbers: "your bonus bet is worth cash".
+  story for people who are not arbers: "turn your bonus bet into profit".
   Screens of the free calculator, never of a live Pro line or price.
 - **Threads**: the X posts, re-cut to 500 characters.
 - Keep a log here or in a sheet of what went out and how it did, so the
