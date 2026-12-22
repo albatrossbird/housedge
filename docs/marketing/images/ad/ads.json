@@ -113,6 +113,51 @@
    "title": "Sportsbook promo?\n**Turn it into profit.**",
    "sub": "A $100 bonus bet is $70 profit, win or lose.",
    "subSize": 45
+  },
+  {
+   "kicker": "Free bonus bet calculator",
+   "url": "marketslap.com/bonus-bet-calculator",
+   "pill": "Try it",
+   "cta": "See what yours is worth. Free.",
+   "legal": "21+. Gambling problem? Call 1-800-MY-RESET.",
+   "note": "On a game line at +200 to +500, converted correctly.",
+   "name": "profit-b2",
+   "size": 138,
+   "title": "Win or lose,\n**you profit.**",
+   "sub": "A $100 bonus bet is usually $60 to $75 profit.",
+   "subSize": 45
+  },
+  {
+   "kicker": "Free bonus bet calculator",
+   "url": "marketslap.com/bonus-bet-calculator",
+   "pill": "Try it",
+   "cta": "See what yours is worth. Free.",
+   "legal": "21+. Gambling problem? Call 1-800-MY-RESET.",
+   "note": "On a game line at +200 to +500, converted correctly.",
+   "name": "profit-c2",
+   "size": 104,
+   "title": "Don't gamble\nyour bonus bet.\n**Profit from it.**",
+   "from": [
+    "Bonus bet",
+    "$100"
+   ],
+   "to": [
+    "Profit, whichever side wins",
+    "$60 to $75"
+   ]
+  },
+  {
+   "kicker": "Free bonus bet calculator",
+   "url": "marketslap.com/bonus-bet-calculator",
+   "pill": "Try it",
+   "cta": "See what yours is worth. Free.",
+   "legal": "21+. Gambling problem? Call 1-800-MY-RESET.",
+   "note": "On a game line at +200 to +500, converted correctly.",
+   "name": "profit-d2",
+   "size": 106,
+   "title": "Sportsbook promo?\n**Turn it into profit.**",
+   "sub": "A $100 bonus bet is usually $60 to $75 profit.",
+   "subSize": 45
   }
  ]
 }
