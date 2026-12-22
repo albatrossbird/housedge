@@ -10,7 +10,7 @@
 import { useEffect, useState } from "react";
 import LegalPage, { h2, p, li } from "../components/LegalPage.js";
 import { T, card } from "../components/AccountShell.js";
-import { ConverterPitch } from "./bonus-bet-calculator.js";
+import PromoPitch from "../components/PromoPitch.js";
 import { bookName, slugOfVenue, bookBonusLine } from "../lib/promoPublic.js";
 
 // The one figure a page quotes per book. The scanner's (v59): dollars a $100
@@ -101,7 +101,7 @@ export default function Promos() {
         );
       })}
       <div style={{ height: 22 }} />
-      <ConverterPitch />
+      <PromoPitch />
       <h2 style={h2}>Before you convert</h2>
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
         <li style={li}>Read the promo's terms: minimum odds, eligible markets, expiry (bonus bets usually last about 7 days), and whether it is one per account.</li>

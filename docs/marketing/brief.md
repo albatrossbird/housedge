@@ -73,6 +73,14 @@ More:
 - A bonus bet is worth "usually 60% to 75% of its face value in cash on a
   game line at +200 to +500". Nothing past +500 is ever recommended: the
   hedge costs several times the bonus.
+- The calculator page's claim is "one bonus bet can pay for a month of Pro"
+  (owner, 2026-12-22): a $100 bonus bet is usually worth $60 to $75 in cash,
+  Pro is $39. "Can", never "will", with "converted correctly" beside it.
+  Do not say Pro pays for itself in a day from ARBS without the bankroll:
+  2026-12-13 to 12-21, the first ten arbs of a morning at $500 each made a
+  median $41, cleared $39 on 4 of 8 days, with about $5,000 in play.
+- The converter shows the best-priced lines, not "every line you can place
+  a promo on".
 - 21+ only. Paid ads carry "21+" and the helpline, 1-800-MY-RESET
   (not 1-800-GAMBLER). No "21+" badge on banner images.
 - MarketSlap is paid by no sportsbook and uses no sportsbook affiliate
