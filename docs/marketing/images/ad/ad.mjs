@@ -1,6 +1,7 @@
 // Renders a paid-ad image (1200x1200, 1:1, X and Instagram feed) in the site's dark theme.
 // Usage: node docs/marketing/images/ad/ad.mjs <ads.json> <out-dir>
 // ads.json: { "ads": [ { "name", "kicker", "title", "from", "to", "note", "cta", "url", "pill", "legal" } ] }
+// outs: [[label, value], [label, value]] draws two outcome tiles; sub: a line under the title.
 // Leave out from/to for a headline-only ad; **bold** in the title takes the logo gradient; size = title px.
 // A paid ad carries "21+" and the helpline; here it sits small at the bottom of the image,
 // so the post text can read like a normal post (owner, 2026-12-21).
@@ -35,6 +36,12 @@ body{width:1200px;height:1200px;background:#0a0c11;color:#f3f5f9;position:relati
 .side .val{font-size:74px;font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums}
 .side.to .val{${GRAD};-webkit-background-clip:text;background-clip:text;color:transparent}
 .arrow{font-size:60px;color:#5a6274}
+.sub{font-size:52px;font-weight:700;color:#d5dae6;margin-top:26px;letter-spacing:-.5px}
+.outs{margin-top:44px;display:flex;gap:24px}
+.out{flex:1;border:2px solid #232836;background:#10131b;border-radius:28px;padding:30px 36px}
+.out .lab{font-size:30px;color:#aab3c5;margin-bottom:6px}
+.out .val{font-size:84px;font-weight:800;letter-spacing:-2px;display:inline-block;${GRAD};-webkit-background-clip:text;background-clip:text;color:transparent}
+.outs+.note,.sub+.note{margin-top:26px}
 .note{font-size:28px;color:#8b93a7;margin-top:22px;line-height:1.4}
 .cta{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
 .cta .t{font-size:36px;font-weight:700}
@@ -49,6 +56,7 @@ body{width:1200px;height:1200px;background:#0a0c11;color:#f3f5f9;position:relati
 ${a.from ? `<div class="card"><div class="side"><div class="lab">${esc(a.from[0])}</div><div class="val">${esc(a.from[1])}</div></div>
 <div class="arrow">→</div>
 <div class="side to"><div class="lab">${esc(a.to[0])}</div><div class="val">${esc(a.to[1])}</div></div></div>` : ""}
+${a.sub ? `<div class="sub">${rich(a.sub)}</div>` : ""}${a.outs ? `<div class="outs">${a.outs.map(([l, v]) => `<div class="out"><div class="lab">${esc(l)}</div><div class="val">${esc(v)}</div></div>`).join("")}</div>` : ""}
 <div class="note">${rich(a.note)}</div>
 </div>
 <div class="cta"><div><div class="t">${esc(a.cta)}</div><div class="u">${esc(a.url)}</div></div><div class="pill">${esc(a.pill)}</div></div>

@@ -69,6 +69,68 @@
    "url": "marketslap.com/bonus-bet-calculator",
    "pill": "Try it",
    "legal": "21+. Gambling problem? Call 1-800-MY-RESET."
+  },
+  {
+   "kicker": "Free bonus bet calculator",
+   "url": "marketslap.com/bonus-bet-calculator",
+   "pill": "Try it",
+   "cta": "See what yours is worth. Free.",
+   "legal": "21+. Gambling problem? Call 1-800-MY-RESET.",
+   "note": "Usually $60 to $75 on a game line at +200 to +500, converted correctly.",
+   "name": "profit-a",
+   "size": 100,
+   "title": "Turn your $100\nbonus bet into\n**$70 profit.**",
+   "outs": [
+    [
+     "Your side wins",
+     "+$70"
+    ],
+    [
+     "Your side loses",
+     "+$70"
+    ]
+   ]
+  },
+  {
+   "kicker": "Free bonus bet calculator",
+   "url": "marketslap.com/bonus-bet-calculator",
+   "pill": "Try it",
+   "cta": "See what yours is worth. Free.",
+   "legal": "21+. Gambling problem? Call 1-800-MY-RESET.",
+   "note": "Usually $60 to $75 on a game line at +200 to +500, converted correctly.",
+   "name": "profit-b",
+   "size": 124,
+   "title": "Win or lose,\nyou profit **$70.**",
+   "sub": "From a $100 bonus bet.",
+   "outs": [
+    [
+     "Your side wins",
+     "+$70"
+    ],
+    [
+     "Your side loses",
+     "+$70"
+    ]
+   ]
+  },
+  {
+   "kicker": "Free bonus bet calculator",
+   "url": "marketslap.com/bonus-bet-calculator",
+   "pill": "Try it",
+   "cta": "See what yours is worth. Free.",
+   "legal": "21+. Gambling problem? Call 1-800-MY-RESET.",
+   "note": "Usually $60 to $75 on a game line at +200 to +500, converted correctly.",
+   "name": "profit-c",
+   "size": 104,
+   "title": "Don't gamble\nyour bonus bet.\n**Profit from it.**",
+   "from": [
+    "Bonus bet",
+    "$100"
+   ],
+   "to": [
+    "Profit, whichever side wins",
+    "$70"
+   ]
   }
  ]
 }
