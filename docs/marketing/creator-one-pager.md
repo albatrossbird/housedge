@@ -17,7 +17,7 @@ into profit when converted correctly. Pro is $39 a month.
 
 ## Good things to say
 
-- "Your bonus bet is worth real cash. Usually 60% to 75% of its face
+- "Turn your bonus bet into profit. Usually 60% to 75% of its face
   value on a game line at +200 to +500."
 - "Converted correctly, you profit whichever side wins."
 - "The bonus bet calculator is free, no account needed."
@@ -61,7 +61,7 @@ into profit when converted correctly. Pro is $39 a month.
 
 ## Ideas that work
 
-1. "I turned a $100 bonus bet into about $70 in cash. Here's how."
+1. "I turned my bonus bet into profit. Here's how."
 2. "Stop using bonus bets on long shots."
 3. "What your sportsbook promo is actually worth" (the free calculator).
 4. "Arb tools cost $80 or more a month. This one is $39."

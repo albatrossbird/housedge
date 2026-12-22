@@ -1,7 +1,7 @@
 { "slides": [
   { "title": "Extracting value from sportsbooks shouldn't cost $80+ a month.", "big": true, "body": "That's where most arb tools start.", "foot": "Swipe →" },
   { "kicker": "Arbs", "title": "Books and prediction markets disagree on prices every day.", "body": "That's where arbs come from. Priced **after fees**." },
-  { "kicker": "Promos", "title": "Your promos are worth real cash.", "body": "Usually **60–75%** of a bonus bet on a game line at +200 to +500, **converted correctly**." },
+  { "kicker": "Promos", "title": "Turn your promos into profit.", "body": "Usually **60–75%** of a bonus bet on a game line at +200 to +500, **converted correctly**." },
   { "kicker": "+EV", "title": "+EV with quality flags.", "body": "Every flag is **explained**." },
   { "kicker": "Pricing", "title": "Pro is $39 a month.", "body": "Or start free with the bonus bet calculator.", "foot": "Link in bio" }
 ] }
