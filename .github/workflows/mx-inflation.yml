@@ -1,0 +1,43 @@
+# Kalshi Mexico inflation from the first-half print: a FORWARD paper record
+# (docs/research/mx-inflation-plan.md, scripts/mx.py).
+#
+# Paper only: places no order and spends nothing. Reads public Kalshi books,
+# Banxico's half-month price index and INEGI's bulletin. Recorded Kalshi data
+# stays in the PRIVATE bucket (stream-archive/mx/) and is never committed.
+#
+# INEGI prints the first half at 12:00 UTC around the 22nd-24th and the full
+# month around the 7th-9th. Under a minute a run, ~30 runs a month.
+name: Mexico inflation (paper)
+
+on:
+  schedule:
+    - cron: "9 12 21-28 * *"
+    - cron: "39 13 21-28 * *"
+    - cron: "9 17 21-28 * *"
+    - cron: "9 17 6-12 * *"
+  workflow_dispatch:
+
+concurrency:
+  group: mx-inflation
+  cancel-in-progress: false
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+      - run: python3 scripts/mx.test.py
+      - name: Pull the record
+        run: python3 scripts/mx.py pull --state=mx-state
+      - name: Enter, watch, settle
+        run: python3 scripts/mx.py paper --state=mx-state
+      - name: Push the record
+        run: python3 scripts/mx.py push --state=mx-state
+      - name: Score so far
+        run: python3 scripts/mx.py score --state=mx-state

@@ -259,6 +259,16 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   average against the forecast's 4.8, so the market already knows more
   than the pump average. Gasoline CPI and the other CPI-component
   ladders are closed on this idea.
+- Mexico inflation (`mx-inflation-plan.md`, 2026-12-22): forward paper
+  record on Kalshi's full-month headline and core ladders, priced once
+  INEGI's first-half index is out (12:00 UTC, ~22nd-24th). Second half =
+  first half x the mean same-month change of the last five years; error
+  0.09 points headline, 0.05 core, on 179 months. `scripts/mx.py`,
+  `mx-inflation.yml`, record in the private `stream-archive/mx/`. Stop
+  check at 6 months, verdict at 12. Free sources, no key: Banxico table
+  CP155 by form post, INEGI bulletins at a predictable address. Kalshi
+  answers 429 even to a light reader on a shared address: `pdl.get` now
+  waits `x-ratelimit-reset`.
 - Home-value ladders (`home-values-plan.md`, 2026-12-14): forward paper
   record started, no verdict until ~May 2027. Kalshi's 50 state and US
   ladders settle on Zillow's single-family, mid-tier, seasonally
