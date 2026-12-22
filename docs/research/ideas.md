@@ -2277,3 +2277,224 @@ record; the next print is 12-23).
 One trading idea joined the Queue today, at rank 4: Kalshi player props
 on rungs the sharp book does not post, as a re-pricing of the public bet
 file at the ask with fees.
+
+## 2026-12-22 (scout)
+
+**Venues** (market facts read from the venues' public APIs and the
+CFTC's filings table, 12-22)
+- **Kalshi FX perpetuals** (`KXEURUSDPERP`, `KXUSDJPYPERP`,
+  `KXGBPUSDPERP`, `KXAUDUSDPERP`, first funding 12-03; `KXUSDCADPERP`
+  12-04; CHF, BRL, MXN and EUR/CHF certified, still inactive). No
+  expiry: marked to a Pyth spot feed, settled in dollars, a contract
+  ~$1 of notional, funding once a day at 11:00 ET from the per-second
+  premium (capped at 2%), Sunday 5pm to Friday 5pm ET; the filing says
+  retail accounts may trade. EUR/USD 1.0689 x 2,432 against 1.0690 x
+  50,000, $2.0M traded in 24 hours and $56.5M since listing, open
+  interest $0.62M; USD/JPY $0.63M in 24 hours. Funding over the first
+  19 days summed to +4.4bp on EUR/USD and -4.0bp on USD/JPY, zero on 10
+  of the days. If funding stays near zero while the two currencies'
+  short rates differ, the side that would pay carry on spot holds the
+  perp almost free, and the other side gives its carry up. Not checked:
+  the rate gaps, the fee (a third party says 12bp for takers, which
+  would swamp a one-tick spread), margin terms. A place to run the
+  Queue's USD/JPY ideas, and a worse place for the carry one if longs
+  are paid nothing. First check, free: the public funding history
+  against the overnight-rate gap, and the fee from Kalshi's own page.
+- **Kalshi energy perpetuals** (`KXDIESELFUTURE`, `KXRBOBFUTURE`, first
+  funding 12-10; `KXTTFFUTURE` certified 12-20, inactive). Marked to
+  Pyth's constant-maturity one-month index. Diesel $0.64M traded in 24
+  hours ($29.2M in all), RBOB $0.26M; one side of each touch is tiny
+  (diesel 3.3620 x 0.84 against 3.3631 x 2,974). Funding should follow
+  the curve's roll yield (an inference, untested): the older Henry Hub
+  one paid longs 785bp in 36 days, while diesel and RBOB sit at zero
+  most days with single -20bp days. Testable free: funding against the
+  slope of the settlement curve.
+- Kalshi Mexico, second batch (12-20/21): the average fixed mortgage
+  rate (`KXMXMORTGAGE`, Banxico; strikes 0.02 apart on a figure that
+  moves a few hundredths a month, so last month's value prices it;
+  51c x 200 against 61c x 200, no trades), December light-vehicle sales
+  (`KXMXAUTOSALES`, INEGI; 50 traded), consumer confidence, informal
+  employment, fixed investment, FDI, debt to GDP. Maker quotes 10c
+  wide; the listed source against Banxico's own figure is unchecked.
+- Kalshi year-ahead US ladders (opened 12-22): productivity and unit
+  labour cost for Q4 2027 and headline PCE for December 2027. Thirteen
+  months out, 10c wide, no trades: watch for nearer quarters.
+- Thin or empty: Los Angeles building permits and homeless count
+  (settle 2028-29), Mexico earthquakes and hurricane crossings, 13 new
+  city snowfall series with no events yet.
+- Filed at the CFTC, not listed yet (unverified beyond the filing):
+  Manhattan median asking price, rent and days on market from a listing
+  site (January 2027); weekly gross per Broadway show (the trade league
+  publishes grosses free each week); a weekly average of a West Texas
+  gas price index; at other exchanges, annual layoffs and a crude oil
+  strike contract.
+- Nothing new: Polymarket US (3,410 open events swept), CME, Coinbase
+  Derivatives (stock perps only, excluded), Kraken, Gemini.
+
+**Research**
+- **Kalshi game-winner takers, by price band** (an independent
+  researcher's write-up, 2026-12-14; project page read, long report
+  not): every Kalshi game-winner trade in 15 leagues, 2025-04 to
+  2026-12, 299M trades on 23,142 games, start times from a sports
+  site. Before the game, takers buying favourites at 50-80c lost 6.8%
+  per dollar in 2026 after fees (interval -10.2 to -3.5), of which 3.44
+  points is the favourite closing lower than it traded and the rest is
+  fee and half-spread. Underdogs at 20-50c made +6.4% before 2026 and
+  +1.5% in 2026 (interval -6.8 to +10.2). The closing premium is
+  dollar-weighted only (-0.9% per game, not significant) and sits in
+  the biggest games; both periods were explored before the plan; no
+  raw data. Same family as the 12-19 "fade NBA favourites" lead, much
+  larger, and no edge in 2026.
+- **A timing trap in "late in the game" tests** (same source): a 3%
+  late-game favourite edge was an artifact. Kalshi closes a game market
+  2-26 minutes after the final whistle and the delay depends on the
+  result, so "minutes before close" is not game time; on the real clock
+  the trade loses 1-2%. Check: our late-favourite and halftime tests
+  and the college basketball candidate must be timed on the game clock,
+  never back from `close_time`.
+- **Kalshi weekly post-count ladders against a running count** (same
+  source, 2026-12-14; paper page read, technical report not): markets
+  on how many posts a politician's account makes in a week. A running
+  count plus a negative-binomial projection, trained 2026-02..05 and
+  tested 06..12 on 25 events and 528 one-contract taker trades: +20.5%
+  per dollar risked (interval +7.7 to +35.5, clustered p 0.005, 0.019
+  after adjusting for 19 tests), fees inside a 3c entry threshold.
+  First half +38.5%, second half +8.4% with an interval through zero;
+  $55 in all; the plan was written after the test data; the author's
+  other public-number families showed nothing. Same shape as our
+  public-data ladder paper records. Checked on Kalshi's API 12-22:
+  `KXTRUTHSOCIAL`, seven bands a week (under 60 to 160+), taker fee
+  multiplier 1, this week's bands 1-2c wide with ~79,000 contracts
+  traded by day three, settled on a public count page. **Joins the
+  Queue** (below).
+- FX: currencies sorted on their exposure to Fed surprises, split into
+  policy and information shocks, ~5% a year out of sample 2009-2023 (a
+  journal article, one recap line read; costs and t not seen).
+  Cross-sectional FX, where our carry and trend tests failed.
+- Natural gas: futures bought 1-4 months ahead and held to expiry are
+  near unbiased, 1994-2024, but winter contracts earn 1.4-3.6 points
+  less than summer ones (arXiv 2612.23919, abstract only, no costs).
+  Small against gas volatility; one more reason to read the energy
+  perps' funding by season.
+- Low: daily headline sentiment per coin, long-short Sharpe 2.21 before
+  costs (SSRN 7669918, one recap line); needs a news feed and altcoin
+  shorts.
+- **Updates to logged items:**
+  - Gotobi and month-end FX (Queue 2, the Gotobi paper record): a study
+    that locked 179 public short-horizon rules before testing found 34%
+    positive after costs and four passes, each of which failed a later
+    check, Gotobi and month-end FX among them (SSRN 7773300, 12-10,
+    read secondhand). Weakens both; the Queue test keeps its bar.
+  - Favourites a week out (12-19): 400 simulated resting bids, +7.6%
+    after fees (interval 3.8-11.2), but 2024-25 alone +4.4% with an
+    interval through zero; fills simulated.
+  - Sports cross-venue gaps: Kalshi and the global Polymarket within 1c
+    in 90% of matched minutes on 631 games, over 3c in 0.09%.
+  - Multi-outcome sums (12-01): 43 gaps an hour on 577 Polymarket
+    events, 4.6 left after fees and depth, $3.18 an hour (a data
+    vendor's blog, via a digest).
+  - Perp rule mining: of 8.56bn backtests on 134 perps, the 57,836
+    rules that passed two periods made -0.010R on unseen 2025-26 (a
+    thread, read secondhand).
+
+**Traders** (leads to check, never trusted)
+- **Novig publishes every executed trade, free and without a key**
+  (verified from the venue's own data host, 12-22): a daily file of
+  trades with millisecond time, market and outcome ids, league, cost,
+  quantity, maker or taker, straight or combo, plus a markets file with
+  open interest and daily prices; the 12-20 file is 171MB. Fill
+  statistics for the arb bot without recording anything: how much
+  trades, at what size, and how fast, per league and market type.
+- **Novig, last hour before the start: rest a post-only bid 1c under
+  the sharp book's no-vig price, pull on a sharp move** (a public repo
+  with a pre-registration and a per-fill paper ledger). 3,994 paper
+  fills on 940 games, 11-13..12-19, 12% of quotes filled; claimed
+  +0.69c a contract against the sharp close. Settled: +$1,486 on $89k
+  (+1.66%), but clustered by game the t is 0.38 (recomputed from the
+  ledger by the scout), and with props it is -$124; totals -7.1%, props
+  -5.1%. Queue position is assumed from the trade tape; needs a live
+  sharp feed. Not a finding.
+- **Kalshi parlay RFQs, quote the NO side** (a public repo, notes
+  only): a replay of 533 quotes made +23.9c a contract assuming every
+  quote is taken; live with real money, 888 quotes in six hours drew no
+  acceptance and three days drew no fill. One operator only, but it
+  counts against the 12-14 and 12-19 parlay leads: a retail key can
+  quote, and nobody took the quotes.
+- **+EV picks whose best price is at Novig do worse** (same repo, own
+  models' picks, ledger not public): -1.40% on 4,951 against +2.90% on
+  6,662 elsewhere (gap interval -9.0 to +0.5); NHL shots on goal -9.9%
+  on 678 (t about -2.5). One census found Novig NBA prop books
+  two-sided 2-59% of the time with 15-43c median spreads. For the arb
+  bot: a prop arb whose outlier leg is Novig deserves a second read of
+  the book.
+- Venue facts for the arb bot, **read from the venues' own docs
+  12-22**: Novig takers pay 0.03 before the start and 0.06 live on
+  single-game markets in every league, "live" meaning the event is in
+  play or delayed at match time; makers pay nothing; limits are per
+  subaccount with `Retry-After`, and a per-IP filter answers 403 HTML.
+  ProphetX: a submitted order comes back "inactive" and activation can
+  take seconds in bursts; a fill-or-kill keeps partial fills and
+  cancels the rest ~2 seconds after the last activity, so poll until
+  open quantity is 0 before hedging; a resubmit is refused on
+  `external_id`; crossing your own order cancels both; batches cap at
+  20. **Unverified** (others' notes): Novig cancels resting pregame
+  orders at go-live and refuses VPNs; ProphetX login refused one
+  cloud's addresses; Kalshi player-prop series charge makers nothing
+  while game lines do; the Polymarket US socket sends a full snapshot
+  in every frame, 2,000 subscriptions a connection.
+- Nulls: following Kalshi price moves loses after the fee (-5.3% on 852
+  bets) despite positive closing-line value; Kalshi props against
+  sportsbook consensus -1.5 to -5.8c, and 0 flags on 204 exact-strike
+  NFL props (agrees with the 12-21 exact-line null); Coinbase spot
+  against CME micro bitcoin basis, a frozen forward run, negative;
+  weather brackets at 5c or less, buy NO, +0.74c on 3,536 taker trades
+  with depth unmeasured (the logged favourites family).
+- Still no published live ledger of a two-leg arb bot on the four
+  sports exchanges; one public Kalshi / Polymarket US book-walking
+  recorder has no report yet.
+
+**Ways to earn (not trading)** (none beats the 12-21 SNAP barcode file)
+- **Records-fee page and website check for medical and dental practices
+  (best today).** A privacy-rule change published 2026-11-19 adds 45 CFR
+  164.525: a practice that charges for copies of records must post a fee
+  schedule on its website; effective 2027-01-19, comply by 2027-07-19
+  (read in the rule text). The rule counts 575,275 covered firms,
+  556,246 of them small; how many charge is unknown. Sell through the
+  agencies that run practice websites: a form that writes the fee page
+  with each state's copy-fee cap, and a scanner naming client sites
+  without one. A comparable compliance tool lists $39 or $99 a month
+  per office and does not work out the fees. Weak point: HHS puts the
+  job at 15 minutes and will update its free model notice. Sell a
+  template, take no patient data. First test: scan 200 practice sites,
+  then offer 20 agencies a free report; kill if under half lack the
+  page or fewer than 3 of 20 would pay.
+- **Overtime figure for 2026 W-2s (January only).** Box 12 code TT must
+  show just the federal overtime premium; forms are due 2027-02-01 (IRS
+  instructions, read through a summary). A trade review found payroll
+  systems that leave out bonuses or need figures typed in for pay run
+  elsewhere. Build: hours and pay in, premium per worker out with the
+  working shown, all in the browser. No stand-alone price found. Weak
+  points: five weeks to the deadline, small errors escape penalty, and
+  the employer must decide which hours qualify. First test, first week
+  of January: a page plus 20 bookkeepers; kill under 3 of 20. Same
+  buyers and week as the 12-21 IRS converter, so one mailing tests both.
+- Weak: insurer-rate reports for independent practices (rate files are
+  restructured from 2027-03-06, but a rival sells lookups at $99 a
+  month and the data work is heavy); a SNAP stocking check (84 items;
+  trade press says enforcement from 2027-02-11), which USDA says it will
+  answer with a free calculator, so only an add-on to the barcode file.
+- Dropped: HHS web accessibility (small recipients reportedly moved to
+  2028). Seen, not checked: cosmetics ingredient bans, a Florida
+  contractor registry, telemedicine registration.
+
+**From the user (12-22)**
+- A founder they met sells an options-income tool: the wheel, covered
+  calls and long-dated call debit spreads on large technology stocks.
+  The site publishes no strike, expiry, exit or stock-picking rule and
+  no track record; ~2% a month is a stated target. Stock options are
+  outside our rules, so nothing is queued. Offered to the user: a free
+  check of Cboe's put-selling and covered-call indexes against holding
+  the index, by decade, and a list of what to ask the founder for.
+
+One trading idea joined the Queue today, at rank 3: Kalshi's weekly
+post-count ladders priced from a running count.
