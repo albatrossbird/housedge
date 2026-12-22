@@ -60,7 +60,7 @@ the state changes: it is the first thing the next session reads.
 | "arbs and +EV prices across sportsbooks and prediction markets", "every arb the board finds" | "every sports arb", "all the major sportsbooks" | the board sees nine books and four exchanges |
 | "sportsbooks and prediction markets" (name venues if detail helps) | a count of venues | owner's rule |
 | "converted correctly, you profit whichever side wins" | "risk-free", "guaranteed", "free money", "easy money", "lock", "can't lose", "sure thing" | profit promises; also what ad review polices |
-| "turns sportsbooks' promotions into profit" (organic), "worth $X profit" (site and organic figures), "worth $X in cash" (paid ads) | "into profit" in paid ad text | owner, 2026-12-22: what the reader keeps is "profit"; ad review flags outcome words, so paid text keeps "cash" until the owner says otherwise |
+| "turns sportsbooks' promotions into profit" (organic), "worth $X profit" (site, organic, and X ads), "worth $X in cash" (Google and Meta ads) | "into profit" in Google or Meta ad text | owner, 2026-12-22: what the reader keeps is "profit"; Google and Meta ad review flags outcome words |
 | "+EV with quality flags" | "high-quality +EV", any +EV profit claim, any +EV past-results or backtest figure (e.g. "Kalshi +4.7%", "exchange picks lose ~3%") | owner, 2026-12-21: the backtest history is not a good enough read to show; the board dropped it in v64. Arb-log figures are fine |
 | a +EV bet's "EV +$Y" is "on average, over many bets like it" | "locked in", "guaranteed" for +EV | only an arb's profit is locked in (board v62) |
 | "rescanned every 2 minutes" | "about every 2 minutes" | owner, 2026-12-18: "about" reads as sloppy |

@@ -39,6 +39,15 @@ const af = arbFacts(sum, "the last 24 hours");
 ok(af.length === 1 && /14 arbitrage pairs .* median return of 0\.6% after fees .* about 15 minutes open/.test(af[0].text), "arb summary");
 ok(!af.some(f => /Lakers|6\.2/.test(f.text)), "trends only: no fact names a single arb, its game or its profit");
 ok(/Trends and line movement only/.test(SYSTEM) && /never name a price to take/.test(SYSTEM), "the drafting rules carry the trends-only rule");
+{
+  const big = arbFacts({ ...sum, episodes: 25278 }, "the last 7 days");
+  ok(/found 25,278 arbitrage pairs/.test(big[0].text), "a count over 999 has its comma", big[0].text);
+  const post = t => checkDraft({ kind: "x", text: t, facts: [big[0].id] }, big);
+  ok(post("In the last 7 days: 25,278 arbitrage pairs.").length === 0, "a draft quoting it with the comma passes");
+  ok(post("In the last 7 days: 25,279 arbitrage pairs.").some(f => /25279/.test(f)), "a changed count is still flagged");
+  const m = moverFacts({ traded: { all: [{ ...shaped.traded.all[0], volumeUsd: 999700 }] } });
+  ok(/\$1\.0M traded/.test(m[0].text), "just under a million is $1.0M, not $1000k", m[0].text);
+}
 ok(arbFacts({ episodes: 0 }, "x").length === 0, "no arbs: no fact, not a zero post");
 ok(numbersIn("$1,250 and 0.6% at 15").join() === "1250,0.6,15", "numbers read as written");
 
@@ -155,7 +164,7 @@ console.log("the arb log is paged past PostgREST's 1000-row cap");
   globalThis.fetch = capped;
   const ga = await gatherFacts({ env: { ...env2, SPORTS_FACTS_URL: "" }, now: NOW, fetchImpl: capped });
   const week = ga.sections.sports.find(x => x.id === "arbs_thelast7days"), day = ga.sections.sports.find(x => x.id === "arbs_thelast24hours");
-  ok(week && /found 2500 arbitrage pairs/.test(week.text), "the week counts all 2,500 episodes, not the first 1000", JSON.stringify({ week, w: ga.warnings }));
+  ok(week && /found 2,500 arbitrage pairs/.test(week.text), "the week counts all 2,500 episodes, not the first 1000", JSON.stringify({ week, w: ga.warnings }));
   const dayN = eps.filter(e => Date.parse(e.first_seen) >= NOW - 86400e3).length;
   ok(day && new RegExp(`found ${dayN} arbitrage`).test(day.text), `the last 24 hours counts its ${dayN} episodes (the newest, which an oldest-first capped read cut)`, JSON.stringify(day));
 }
