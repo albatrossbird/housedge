@@ -223,6 +223,42 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   (t 0.81) once a one-sided book is no longer read as a favourite. The
   claimed +2.48c is the half-year we had already seen (+2.55c). Buying
   favourites on Kalshi's daily bitcoin markets is closed.
+- Bracket sums on Kalshi's daily temperature ladders
+  (`bracket-sums-plan.md`, 2026-12-16): FAIL. Six prices adding away
+  from $1 by 1c+ after fees, taken a minute later at 10 sets: 18 gaps in
+  719 events over 30 days, $0.09 a day locked against a $10 bar. Daily
+  lows $0.70 a day; the gas ladders never crossed. Bracket sums and
+  implication violations are closed.
+- Econ favourites with a nowcast (`econ-favourites-plan.md`,
+  2026-12-21): FAIL. Kalshi CPI, core CPI, PCE and GDP favourites at
+  80-99c a day before the release, bought only where the Cleveland Fed
+  or GDPNow nowcast put them 3c+ above the ask: +1.03c a contract,
+  t 0.30 on 90 trades in 41 release dates, first half -4.6c. The plain
+  band lost 2.70c at the ask. The nowcast forecasts worse than Kalshi's
+  mid (Brier 0.146 against 0.110), so it cannot pick the market's
+  mistakes. Closed. Kalshi candle requests cost 50 of a 600 budget
+  (about 30-40 a minute); wait `x-ratelimit-reset` on a 429.
+- Jobless claims (`jobless-claims-plan.md`, 2026-12-18): FAIL. NO on
+  the `KXJOBLESSCLAIMS` strike nearest 50c a day before the release:
+  +9.10c a contract, t 1.55 on 69 weeks, all of it in the first half
+  (+21.0c, then -2.4c). The print did come in below the median in 37 of
+  51 weeks, but on the 2021-22 markets the claim never saw the same trade
+  lost 6.3c. Closed, with continuing claims. Kalshi's historical archive
+  returns candle prices in dollars under `close`, not cents.
+- Exchange-only sports arbs (`sports-xarb-plan.md`, 2026-12-19): FAIL
+  for games before they start. From the arb log: 577 arbs seen on 2+
+  scans in 16 days, median 0.20% on $42 of depth, open a median 14
+  minutes; median day $2.74 at $100 per arb (bar $10). Mostly Novig +
+  ProphetX; Kalshi + Polymarket US crossed once. Size, not speed, is the
+  limit. In-play gaps are unmeasured (needs a live two-book recorder).
+- Gasoline CPI ladder (`gas-cpi-plan.md`, 2026-12-17): FAIL. A
+  forecast from EIA's weekly pump prices (fit 2000-2019, 1.39% error
+  out of sample) against Kalshi's `KXUSGASCPI` the day after the
+  month's last Monday: -4.01c a contract, t -0.53 on 31 trades in 9
+  events. Kalshi's own median missed the print by 1.6 index points on
+  average against the forecast's 4.8, so the market already knows more
+  than the pump average. Gasoline CPI and the other CPI-component
+  ladders are closed on this idea.
 - Home-value ladders (`home-values-plan.md`, 2026-12-14): forward paper
   record started, no verdict until ~May 2027. Kalshi's 50 state and US
   ladders settle on Zillow's single-family, mid-tier, seasonally
@@ -255,8 +291,9 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   record running weekly from 2026-11-18 (`sports-margin-plan.md`).
 - **Next tests, in order** (`scoreboard.md` Queue): Kalshi's hourly
   bitcoin markets against Deribit's options; a `dry` CME options data
-  quote; bracket sums; CME futures trend (no index futures); Kalshi Fed
-  markets against fed funds futures; Kalshi perp against spot gaps.
+  quote; CME futures trend (no index futures); Kalshi Fed markets
+  against fed funds futures; Kalshi perp against spot gaps. The ranked
+  list in `scoreboard.md` is the one to follow.
   Equity and index perps are dropped: no stock-market trading.
 - **Quoting a liquidity-reward market only until its outcome starts to
   arrive** (from the market-making study's FAIL): untested. Knowing

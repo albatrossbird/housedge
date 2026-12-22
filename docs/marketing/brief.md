@@ -65,7 +65,9 @@ the state changes: it is the first thing the next session reads.
 | "sportsbooks and prediction markets" (name venues if detail helps) | a count of venues | owner's rule |
 | "converted correctly, you profit whichever side wins" | "risk-free", "guaranteed", "free money", "easy money", "lock", "can't lose", "sure thing" | profit promises; also what ad review polices |
 | "turns sportsbooks' promotions into profit" (organic), "worth $X in cash" (figures; paid ads on Google and Meta) | "into profit" in Google or Meta ad text | ad review flags outcome words. **X ads may say "profit"** (owner, 2026-12-22: "cash" does not sell): "Win or lose, you profit $70", "$70 profit", with the usual range and "converted correctly" in the small line. If X rejects it, the "cash" image is the fallback. Still never "lock in", "guaranteed", or "risk-free"; and it is a SPORTSBOOK promo (prediction markets are where the hedge can go, not where the promo comes from) |
-| "+EV with quality flags and a public record, losses included" | "high-quality +EV", any +EV profit claim | our record shows exchange picks losing after fees |
+| "+EV with quality flags" | "high-quality +EV", any +EV profit claim, any +EV past-results or backtest figure (e.g. "Kalshi +4.7%", "exchange picks lose ~3%") | owner, 2026-12-21: the backtest history is not a good enough read to show; the board dropped it in v64. Arb-log figures are fine |
+| a +EV bet's "EV +$Y" is "on average, over many bets like it" | "locked in", "guaranteed" for +EV | only an arb's profit is locked in (board v62) |
+| nothing about scan pace in posts, carousels, Reels, or ads (owner, 2026-12-21); the SITE says "rescanned every 2 minutes" | "about every 2 minutes" anywhere | owner: do not shine a light on the pace; "about" reads as sloppy |
 | "$39 a month" | "from $39" | the yearly plan is cheaper per month |
 | "most arb tools charge $80 a month or more" | a competitor's name | owner's rule; re-check the figure before ads |
 | "A, B, and C" | "A, B and C" | Oxford comma everywhere |

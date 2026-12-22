@@ -1391,3 +1391,889 @@ favourites filtered by a free nowcast. Backtestable on free data (Kalshi
 history, Cleveland Fed and GDPNow archives) with a fast verdict; the
 favourite-longshot family alone failed here, so it is judged only on the
 filter's added value against the unfiltered band.
+
+## 2026-12-16 (scout)
+
+**Venues** (market facts read from the venues' public APIs, 12-16)
+- **Kalshi CPI-component index ladders** (`KXUSGASCPI`, `KXUSEDCARCPI`,
+  `KXAIRFARECPI`, `KXOER`, `KXSHELTERCPI`, `KXCPINDEX`, `KXPOWERKWH`;
+  first markets 2026-09-11, three settled months, never logged). The
+  gasoline CPI ladder has ~285k contracts traded. Gasoline CPI should
+  follow EIA's weekly pump prices closely, and the month's pump prices
+  are fully known about two weeks before the release; decades of BLS and
+  EIA history are free, so the forecast error can be measured and frozen
+  as for home values. The fit is not yet measured. **Promoted to the
+  Queue at rank 2.**
+- **Kalshi weekly max wave height at 11 NOAA buoys** (`KXWAVEWAIMEA`,
+  `KXWAVESFBAR`, `KXWAVENYHARBOR` and eight more; created 12-15, first
+  week Dec 21-27). Settles on the highest valid reading in NOAA buoy
+  data; Waimea has yearly files 2004-2025. Books are market-maker wide
+  (4c / 85c), 0-600 contracts. A climatology-plus-wave-forecast price
+  against the book, once books tighten.
+- **Polymarket US Zillow city home values** (8 cities, created 12-15,
+  settles ~2027-01-16 on the first print). The rules name the ALL-HOMES
+  mid-tier SA index, not the single-family one Kalshi uses. Books empty
+  (a 99c ask only). A second venue for the home-value forecast if books
+  appear; it needs its own sigma on the all-homes file.
+- **Kalshi busiest Christmas air-travel day** (`KXTSAXMASPEAKDAY`,
+  ~124k contracts; Dec 27 at 74c). One settlement a year: no backtest.
+- Low: Polymarket US ski-resort snowfall totals (68 events, settle on
+  each resort's own report, empty books). Out of scope: equity perps on
+  a US crypto derivatives venue. Not usable: a Kalshi gas-basis market
+  that settles on paid data.
+- Source worth a daily look: the CFTC's product-filings table.
+
+**Research**
+- **Kalshi beats the Fed nowcasts the day before a release** (a think
+  tank's study, 2026-12-02, PDF read; not peer reviewed). Mean absolute
+  error, Kalshi against the Cleveland Fed: headline CPI month-on-month
+  0.085 vs 0.122, core PCE 0.036 vs 0.077 (both significant), core CPI
+  0.076 vs 0.093. GDP against GDPNow is a tie (0.715 vs 0.722). So the
+  nowcast filter in the Queue's econ-favourites item should add little
+  outside GDP; noted on that item. Kalshi's weakest markets against
+  their own scale: weekly jobless claims (52 events) and payrolls (38).
+- **Weather, model blended with the price** (a public repo, README only).
+  The model alone lost in 2026 (-1.5c, t -4.1). A price-plus-model blend
+  on the 2026 holdout: evening highs +3.2c (t 4.3), evening lows +4.1c
+  (t 4.9); its 10-day paper run lost on highs and made on lows (32
+  trades) with 44% fills. Daily LOWS are the one untested piece of the
+  weather family here.
+- Midterms (an advocacy group's brief, PDF read): markets and a
+  six-model consensus tied on accuracy; Kalshi favourites at 65c or less
+  won 10 of 24. One night; next test 2027-28.
+- Nulls: seven AI forecasters all lose to Polymarket on 506 midterm
+  races (arXiv 2612.17741); the best public NBA model is worse than
+  Kalshi's close on 1,556 games; seven hourly-bitcoin procedures all
+  lose at 10bp (arXiv 2612.03609); crypto-ETF options flow does not
+  predict weekend bitcoin (arXiv 2612.02319).
+
+**Traders** (leads to check, never trusted)
+- **Kalshi weekly jobless claims (`KXJOBLESSCLAIMS`): the print came in
+  below the market's median, a day before the close, in 49 of 68 weeks**
+  (2025-06..2026-12, a research page). No rule, P&L or fees; one regime;
+  the median is interpolated from thin quotes; 8 settlements did not
+  match the first release. With the study above calling claims Kalshi's
+  weakest market, this is the next to promote: buy NO on the strike
+  nearest the median a day out, at the ask with fees, on free Kalshi
+  candles and first-release claims data.
+- **Kalshi daily national gas price (`KXAAAGASD`): resting offers to
+  sell YES in the last hours** (a public repo): +10.1c a contract on
+  14,213 SIMULATED maker fills over 67 days, the survivor of 85 ideas, in
+  a sample where gas mostly fell. A separate replication (258 events)
+  finds no directional bias. Our own maker tests lost on fills; only a
+  taker version (NO at the ask) would be worth scoring.
+- Kalshi daily rain, buy NO (a public repo): +6.8c on a holdout, then
+  its own pre-registered forward test lost 3.6c on 656 trades and was
+  stopped. A null in practice.
+- Low: Kalshi's weekly 30-year mortgage rate against a daily rate
+  tracker (the weekly figure averages Thursday-Wednesday quotes); no
+  rule or sample, and the study above finds that market tight.
+- Nulls: a public-data model lost to Kalshi's CPI prices over 63
+  releases; resting NO on Kalshi NBA props made +0.2c live against
+  +1.65..2.93c simulated; no taker edge on 17,726 `KXBTC15M` contracts
+  against a settlement-average fair value; Binance order-flow signals
+  earn 1-4bp against 10-20bp costs.
+
+**Ways to earn (not trading)**
+Only three new candidates survived, and none has a proven paying
+comparable for the exact product.
+- **Vape-directory SKU watch (best; demand unproven).** About 14 states
+  bar selling vapour products missing from a state directory. Online
+  retailers, distributors and convenience chains upload their product
+  list; we flag unlisted and newly removed items with the pull-by date.
+  Wisconsin fines $1,000 a day per device with 21 days to clear delisted
+  stock (revenue.wi.gov/Pages/FAQS/ise-vape-directory.aspx); Iowa's
+  penalties start 2026-12-17, Tennessee's 2027-01-01. No matching tool
+  found; a vendor blog describes it as manual. Data: state revenue
+  department directories (Iowa confirmed as a PDF, updated monthly or
+  more; Wisconsin nightly, format unchecked), one parser per state;
+  product-name matching is our matcher's job. Legal: state data terms
+  (not federal public domain), "the directory is the official notice",
+  CAN-SPAM, and check the payment processor accepts vape-adjacent
+  software. Risk: states email directory updates free. First test: parse
+  IA, WI and NC, a free catalogue audit for 20 retailers and
+  distributors, ask $49-99 a month.
+- **California appliance-listing check.** Regulated products (wine
+  coolers, ice makers, PCs and more) must be in the state Energy
+  Commission's database before sale; 2026 settlements ran $10,844 to
+  $497,325. No comparable product or price found. Bulk export is not
+  confirmed and the site carries "authorized users" wording: read its
+  terms first. An unsolicited "you are non-compliant" report can read as
+  a shakedown, so audits on request only. First test: one category, 20
+  sellers, a $299 audit or $99 a month.
+- **Snowfall totals for snow contractors' invoices** (NOAA's National
+  Snowfall Analysis, public domain, confirmed current). Per-inch snow
+  contracts need a third-party total per storm per site. Crowded by one
+  cheap, meteorologist-certified incumbent (from ~$200 a season), so
+  never "certified" without a meteorologist. First test this winter:
+  free storm reports for 20 small contractors in two metros, ask $99 a
+  season.
+- Dropped: NIH funded-lab leads ($1-6 per 1,000), HUD inspection-due
+  lists (stale data), drilling-permit alerts for mineral owners (served
+  at $29-129 a month), council-agenda alerts, unclaimed-property scans
+  (contingency incumbents, fee caps), bank sign-up affiliate pages,
+  nursing-home staffing leads (quarterly data), flood-zone leads (FEMA
+  gives agents kits free), hemp and kratom registries (an add-on to the
+  vape watch), construction weather-day reports (no US price found).
+- Set aside after talking with the user (12-15/16): anonymous
+  peer-to-peer money sending (unlicensed money transmission), bank-in
+  stablecoin-out transfers (licences, reversal fraud, crowded), dead-NFT
+  conversion (only the tax loss has value; served), creator metrics for
+  advertisers (public stats are free, demographics need the creator's
+  login, free verified media kits exist).
+
+One trading idea joined the Queue today, at rank 2: Kalshi's gasoline
+CPI ladder against a forecast from EIA pump prices.
+
+## 2026-12-17 (scout)
+
+**Venues** (market facts read from the venues' public APIs, 12-17)
+- **Kalshi Coin Race, 15 minutes** (`KXCRYPTOLEAD15M`, first window
+  2026-12-16 10:45 UTC). Five markets a window: which of BTC, ETH, SOL,
+  XRP or HYPE has the highest 15-minute return. ~700k contracts on its
+  first day, a median ~4,300 a window over 100 settled windows; touch
+  sizes are tens of contracts. Settles on a 60-second average of paid
+  index rates; free exchange minute bars are the proxy (HYPE's coverage
+  unchecked). Priceable from the five coins' joint volatility and
+  correlation, and our 15-minute recorders could carry it. No history
+  yet: a candidate for recording, not a test.
+- **Kalshi weekly SPR level** (`KXSPRLVL`, since 2026-10-07, 11 weeks
+  settled, ~60k contracts). Settles on the SPR row of EIA's weekly
+  petroleum report, free weekly from 1982. Next week's ladder centres
+  ~4M barrels below the last print. The Energy Department publishes its
+  sale and exchange delivery schedules, so the weekly change may be
+  close to known in advance (unchecked). The cheapest new item to check:
+  do the published schedules predict the weekly change, and does the
+  ladder already price it? Siblings: commercial crude stocks
+  (`KXEIACRUDEW`, ~166k contracts) and mortgage applications.
+- Polymarket US FAA ground-delay-program counts by airport and month
+  (certified 12-16, not listed); base rates from the FAA's public
+  advisories archive, depth unchecked.
+- Kalshi HKMA base rate (`KXHKBASE`, listed 12-17): set mechanically from
+  the Fed range, so a near-copy of the January Fed decision; priced in
+  line with it today. Nothing at the mid.
+- Polymarket US daily 10-year Treasury ladder (`TENYC`, created 12-11):
+  empty books. Low: LMArena score thresholds, peak El Niño index,
+  KenPom ratings, ForecastEx crypto prices (same shape as `KXBTCD`).
+
+**Research**
+- **Kalshi's econ ladders show no favourite-longshot bias** (Diercks,
+  Katz and Wright, revised 2026-09-20, ECB conference version; the
+  February FEDS version was logged earlier). Headline CPI, core CPI,
+  unemployment and the Fed rate, 1 and 28 days out: price bins are
+  calibrated (p 0.10-0.57). Buying YES loses ~8c on CPI and ~7c on
+  unemployment, neither significant clustered by event; fees likely
+  excluded. For the Queue's econ-favourites item: the plain band is
+  fair, so a profit must come from the filter alone. The same paper
+  finds Kalshi right the day before every FOMC meeting, so on the
+  Kalshi-vs-fed-funds-futures item the futures are the likelier biased
+  side.
+- Kalshi beat every poll-based forecast in its first month of 2024
+  election contracts; none would have made money against it (arXiv
+  2610.28277). A null for a poll model in 2027-28.
+- Polymarket's longshot bias flips sign with grouping: buys under 10c
+  lose 6.3c with contracts weighted equally but gain 4.1c grouped by
+  parent event; absent in Sports (arXiv 2609.12878, 588M trades). Group
+  by event in any favourite or longshot test.
+- LLM nowcasts of 16 US releases beat the consensus on housing and
+  activity data only; simulated bets paid only on GDP (arXiv
+  2608.30110). Housing releases are where a forecast might add.
+- Not found: any measured fit of gasoline CPI to EIA pump prices (only a
+  2013 BLS note), so today's sprint measures it.
+
+**Traders** (leads to check, never trusted)
+- **Buy the Kalshi weather favourite at the ask** (the mirror trade in
+  `wx-favourites-plan.md`, never planned): one public repo claims +2.2%
+  on stake over 1,179 out-of-sample trades at 15c-or-under and 85c-or-over
+  where the bias exceeds 2 points after fees, mostly weather; a second
+  finds the bias (16,350 bins, z 5.3) but smaller than half-spread plus
+  fee in 7 of 8 price buckets. Ours to settle with our own fixed plan,
+  scored only on dates after 2026-11-30.
+- CME 2-year Treasury futures timed by the yield's gap to a Taylor-rule
+  rate: Sharpe ~0.33 net against 0.36 for holding, 1987-2026, leaning on
+  2022, with the neutral rate picked after the fact. Weekly signal log
+  public. Below the CME trend item; worth scoring only on its forward log.
+- Kalshi Treasury-yield ladders missed by more than "yesterday's yield"
+  (median 4.0bp against 3.0bp, 77 days, a research page); the daily
+  10-year market stopped listing after 2026-07-01. Weak: few days, thin
+  books, no rule.
+- Low: BTC/ETH breakout past the previous day's range, +0.09R on ~650
+  trades with an interval touching zero; nothing on FX majors.
+- Nulls: Kalshi snow and ERCOT peak demand beat both public forecasts;
+  daily WTI thresholds negative against a calibrated forecast; Kalshi
+  CPI and GDP calibration correction failed out of sample on 181
+  releases; GFS-ensemble weather negative at every threshold on 10,817
+  signals. For the Polymarket US tornado item: 10 monthly counts would
+  have settled differently on preliminary than on final figures.
+
+**Ways to earn (not trading)**
+- **IRS disaster-deadline alerts matched to a tax firm's client ZIPs
+  (best; season fits).** Small CPA and enrolled-agent firms upload
+  client ZIPs plus their own client codes (never names); when the IRS
+  postpones deadlines for a county we email which clients are covered
+  and the new date. Demand: a tax-software user forum asked for exactly
+  this in 2025 with no product answer; a large tax suite has preparers
+  type relief dates by hand. No paid comparable, so price unproven
+  (~$99 a season). Data: IRS relief announcements (HTML, a few dozen a
+  year) plus FEMA's disaster declarations (CSV, refreshed every 20
+  minutes); public domain. "Not tax advice". First test: 20 firms in FL,
+  TX and CA, free January to April 15 2027, then ask for next season.
+- Heat and smoke alerts with a daily log for outdoor crews in CA, OR
+  and WA (weather.gov and AirNow, free). A small incumbent sells it at
+  ~$49 flat; never claim "compliant". First test May-June 2027.
+- Electronics brand-registration check for refurbished-electronics
+  sellers (~25 states bar selling unregistered brands): the vape
+  watch's matcher on brands. Only if the vape test works; demand weaker.
+- For the site session, small: an IBKR-owned event-contract exchange
+  with an affiliate program; payouts and data terms unchecked.
+- Dropped: ERCOT peak alerts (free from retailers), patent-lapse watch,
+  stormwater-permit leads, lightning-by-address (precise data is paid),
+  mine-safety citations, flood determinations; from memory and
+  unchecked: housing-subsidy expiry lists, DMCA agent expiry, new
+  candidate leads.
+
+One trading idea joined the Queue today, at rank 2 (now rank 1: today's
+sprint closed the gasoline CPI ladder): Kalshi weekly jobless claims, NO on the strike nearest the market's median a day out
+(flagged 12-16).
+
+## 2026-12-18 (scout)
+
+**Venues** (market facts read from the venues' public APIs, 12-18)
+- **Kalshi Arctic sea-ice winter maximum** (`KXARCTICICEMAX-27APR01`,
+  12 strikes, 12.4k contracts, books 1-4c wide). YES if NSIDC's daily
+  Arctic extent tops the strike on any day Dec 18 - Apr 1. NSIDC daily
+  extent is free from 1978. A rough read (not a model): extent on Dec 16
+  was 11.10M km², near a record low; adding each winter's Dec-16-to-max
+  rise (2006-25) gives ~60% for 14.0, ~15% for 14.2 and ~10% for 14.4,
+  against asks of 74c, 59c and 28c. One settlement a year, so a fixed
+  forecast and a single priced position, not a strategy with a verdict.
+  The 2026 rows come from a different satellite (check for a source
+  break). Sibling: the September minimum (`KXARCTICICEMIN`); Polymarket
+  US filed sea-ice contracts with the CFTC on 12-17.
+- Polymarket US filings of 12-17 (not listed yet): sea-ice extent,
+  accumulated cyclone energy, tropical cyclone counts, USGS earthquake
+  alert and shaking contracts, a Fed emergency-cut market. All settle on
+  free government data with long histories; watch for listing.
+- Kalshi Hong Kong ladders (12-15..17): private home resale index
+  (`KXHKHOMEPRICE`, first print, closes 12-28; a weekly private index
+  may nowcast it, fit unmeasured; no volume), CPI (`KXHKCPIYOY`, 3.3k
+  contracts), unemployment and GDP (no volume), Cathay and HK Express
+  load factors and MTR ridership (mostly 1c/99c). Too few settlements.
+- Low: a daily ladder on a polling average of presidential approval, a
+  New Jersey gas ladder, an Iowa bird-flu market, a 2-year Treasury
+  ladder, foreign GDP and unemployment ladders (all Polymarket US, empty
+  or one-sided books); AI-capability index markets (long-dated); thin
+  local snowfall and rain markets. Polymarket US 5-minute to hourly
+  up/down markets now cover gold, silver, WTI, natural gas and more
+  coins. No new non-equity CME, Coinbase or Kraken product.
+
+**Research**
+- **Kalshi's CPI ladders put too little weight on the outer strikes**
+  (two papers). A journal paper (Int. Rev. Econ. & Finance 110, 2026,
+  full text): on 45 headline-CPI releases 2022-26 the 10-90% band held
+  the print 66.7% of the time against 80% (p 0.025), with prints landing
+  above the median (mean PIT 0.60); mostly 2022-23, and since 2024 74%,
+  not significant. arXiv 2606.30040: one hour out, a bottom-third bin
+  priced at 0.000 happened 7.7% of the time, and Kalshi's core-CPI error
+  is no better than a 6-month moving average. No fee or trading test.
+  For the Queue's jobless-claims and econ-favourites tests: record where
+  the print lands in the whole ladder, not only against the median.
+- Polymarket's flu and measles markets lost to simple models (arXiv
+  2605.11220): a blend with the CDC's FluSight ensemble put zero weight
+  on the market; ARIMA beat measles every month; 7.8% of probability sat
+  on already-impossible bins two weeks out. Volume $15-25k a week.
+  Usable only if a US venue lists these.
+- The prediction-market vs FedWatch gap is mostly measurement: FedWatch
+  prices the rate path, the venues one meeting; three 2026 holds closed
+  within 1c the day before (a data blog, 2026-05-21). For the Fed Queue
+  item: derive per-meeting odds from the futures ourselves.
+- Crypto pairs: Sharpe 0.69 a pair out of sample on 229 cointegrated
+  pairs, 2021-24, thresholds tuned by a genetic algorithm, fees unclear
+  (Quantitative Finance 26(5), 2026). Weak support for ETH/BTC.
+- Nulls: copying profitable Polymarket wallets (arXiv 2610.34754; live
+  -$3.04 on 20 buys); eight LLMs lose to market prices on 4,865 rows
+  (arXiv 2612.19068); Polymarket's top markets miss by 0.03 a week out
+  (arXiv 2610.37669); linked-outcome arbitrage on the global venue was
+  $1.12M in total, taken by a conversion tool (arXiv 2608.00666); the
+  BTC/ETH implied-volatility premium fell to about zero in 2024-26 (a
+  personal research page), which keeps options selling closed.
+
+**Traders** (leads to check, never trusted)
+- **USD/JPY short after the 09:55 Tokyo fix** (a public repo): sell at
+  the fix, buy back by 10:25 or 11:00; +1.59 pips a trade net of broker
+  spread and slippage, t 2.77, 2016-2026-09. Red flags: ordinary days do
+  it too (t 3.41), it is one of 108 variants tried, and the exit was
+  picked after looking. It is the other half of our Gotobi record (long
+  03:00-09:55, which also works on ordinary days and has faded to about
+  zero in 2024-26); the repo's own Gotobi replication enters at 00:55.
+  Free on the minute bars we hold. **Promoted to the Queue at rank 3.**
+- Kalshi NFL player props, buy the under at the ask (a public repo):
+  +13.9% on 376 buys, rushing-yards unders +44% on 83. One half-season,
+  ~50 cuts before choosing, 3 games of paper trading, and the book filter
+  needs paid odds. A price-only version (NO on every rushing-yards prop
+  ~2 hours before kickoff) is testable on free Kalshi history.
+- Kalshi tennis, buy the late-match leader at 90c+ (a public repo): 136
+  paper trades at 94.9% against an 87.9% break-even after fees, 68 after
+  the rule was frozen; about 22 strategies ran in parallel, paper fills
+  only. Our late-favourite tests failed in other sports.
+- Kalshi mention markets, a per-word base rate against the first hour's
+  print: forward test running since 11-10; entry at a print, not the ask.
+  Watch their result; the family is logged as bias real, edge not.
+- Nulls: long-only crypto trend on Coinbase, pre-registered over 20
+  folds (best of 11 beat benchmarks in 35% of folds); a forward Kalshi
+  non-sports maker test (-0.57c inside the spread, +0.34c joining, t
+  1.06); Rotten Tomatoes markets against the live score (-7.3c on 152
+  films); G10 rate-differential signals were look-ahead (the author
+  says so); CME bitcoin weekend gaps stopped with 24/7 trading
+  (unchecked); a 15-minute crypto edge that was a 9-second-stale feed;
+  Polymarket insider-wallet scores (global venue); crypto pairs that
+  only work after dropping bad coins.
+
+**Ways to earn (not trading)**
+- **Recalled-product check for second-hand sellers (best).** eBay,
+  Mercari and Facebook sellers, bin and liquidation stores, and kids'
+  consignment shops upload or connect inventory; we flag items matching
+  a CPSC recall. Reselling a recalled product is illegal, and CPSC says
+  it sent its 100,000th takedown notice this year. Comparables: an
+  appliance-recall check for home inspectors at ~$7-10 a report with
+  3,600+ users (forum reports); a $19-a-month Shopify recall app whose
+  listing is now gone. CPSC recalls are public domain with a free API;
+  the matching is our matcher's job, 2-3 weeks. "Not a CPSC
+  determination", never look like a CPSC notice. First test: a free
+  stock check for 20 consignment or bin stores, then $19-29 a month or
+  $5 a check. (Vehicle-recall checks for car dealers were dropped 12-13;
+  this is consumer products.)
+- NLRB union-petition digest for management-side labour firms and
+  consultants: ~270 petitions a month, public domain, scraped (no
+  export); a large law firm runs a tracker in its client portal; no
+  priced digest found. 1-2 weeks; first test two weeks free to 20 firms
+  in 3 regions, then $99 a month.
+- Dropped: Global Entry slot alerts (crowded, ~$25), wage-determination
+  alerts (free from SAM.gov), FDA import alerts (free weekly email),
+  CFPB complaint benchmarking (commodity scrapers), pharmacy
+  reimbursement appeals (served; a solo attempt was archived), Schedule
+  A lawsuit alerts (free case search exists), Florida open-permit
+  searches (no bulk records), mining-claim alerts ($6 a month apps),
+  heating-oil degree-day planning (crowded), Florida condo-inspection
+  leads (engineers mine it already); from memory, unchecked: hunting
+  draw-odds tools.
+
+One trading idea joined the Queue today, at rank 3: USD/JPY short after
+the 09:55 Tokyo fix, on the minute bars we hold.
+
+## 2026-12-19 (scout)
+
+**Venues** (market facts read from the venues' public APIs, 12-19)
+- **Kalshi USD/ARS "CCL" rate at month-end** (`KXUSDARSCCL`, listed
+  12-18): settles on the AL30 bond's peso close over its dollar close
+  (the Buenos Aires exchange bulletin, then BYMA). Bonds, not stocks.
+  Three events (Dec 30, Jan 29, Feb 26), eight strikes each from 1,575
+  to 1,925, quotes of 100 lots 10-20c wide, no volume yet. Spot 1,748 on
+  12-18; the Jan 1,775 strike was 47/57c. A free daily CCL history from
+  2013 exists, but it may not be computed as the AL30 ratio (check
+  against BYMA closes). Three settlements, so a fitted drift and
+  volatility and a forward paper record, not a backtest verdict.
+- Kalshi Hong Kong home sale agreements (`KXHKHOMESALES-27FEB02`):
+  January's count of sale agreements lodged with the Land Registry; free
+  monthly history; 7 strikes, books 10c wide, no volume. Agencies
+  publish counts during the month, which may nowcast it (unchecked).
+  Monthly, so a forward record only.
+- Kalshi ski-resort closing dates (`KX*CLOSE`, ~18 resorts, 12 new
+  12-18): most of the price sits on the scheduled date (Alta before Apr
+  26 at 92/99c); the only edge is extensions, testable against past
+  closing dates and free SNOTEL snowpack. One settlement a resort a
+  year.
+- Kalshi Hong Kong Lunar New Year peak mainland arrivals
+  (`KXHKLNYVISITORPEAK`): YES above 212,292 (the 2026 peak) on any day
+  Feb 5-13, 74/84c, no volume; 2024 and 2025 peaks were ~186k, October
+  Golden Week peaks rose 19% in 2026. Free daily data from 2021. One
+  settlement: a single bet, not a strategy.
+- Watch: a CFTC filing for Kalshi Mexico cumulative sugar production
+  (12-18, not listed); the weekly harvest reports are free with years of
+  history, so a cumulative total is mostly known before close.
+- Low: Hong Kong negative-equity mortgages (settles once, books 20c
+  wide); Polymarket US filings for drought, drug-approval and vote-count
+  contracts; award-show and supercross series; assorted one-offs. 26
+  new Kalshi company revenue and earnings-date series and the week's
+  CME, Coinbase and Bitnomial stock perps and futures are excluded
+  (no stocks). Polymarket US's 831 new events are all new dates of
+  families it already lists.
+
+**Research**
+- **USD/JPY fade from the 09:55 Tokyo fix to 15:00, on settlement days
+  only** (a public repo, a different one from 12-18's; pre-registered
+  as 1 of 4 tests, but about 60 studies ran in two days): +0.148R net a
+  trade (~2.9 pips) on 771 trades, t 2.74, 2016-26, 8 of 11 years
+  positive; 2010-15 +0.131R, t 2.45. Ordinary days lose (-0.063R), which
+  contradicts the 12-18 repo. Breaks even at ~3.7 pips round trip. A
+  linked six-cross replication on 2005-09 fails at cost. **Folded into
+  Queue item 2** as its one extra pre-set exit (15:00), with settlement
+  days scored against ordinary days.
+- A strategy-research site, Gotobi long 03:00-09:55, 5-minute bars
+  2010-26: USD/JPY net 8.1 pips a trade in 2010-17 and 2.5 in 2018-26,
+  losing in 2023, 2024 and 2025; EUR/JPY 6.6 and 4.4. Ranks at the 100th
+  percentile against 400 random-day placebos in every cell. Fills five
+  minutes late cut USD/JPY 2018-26 to 0.25 pips. Its post-fix fade made
+  money but ranked only at the 79th percentile against random days. A
+  trading blog (tick data, optimised 2019-22, tested 2022-26): entering
+  9 hours before the fix held (profit factor 1.36, 283 trades), 4 hours
+  before failed (0.79). For our Gotobi forward record: a candidate
+  EUR/JPY leg and an earlier entry, to be pre-set before any reading,
+  and any live version needs a resting entry, not an alert.
+- The academic case for the fix pattern is Krohn, Mueller and Whelan
+  (Journal of Finance, 2024): the dollar rises into the Tokyo, ECB and
+  London fixes and falls back after them, 1999-2019. Nothing newer.
+- Moskowitz, Sabbatucci, Tamoni and Uhl, "Nonlinear Time Series
+  Momentum" (SSRN 5933974): S-shaped weights that damp extreme trend
+  signals beat linear ones (Sharpe 0.84 vs 0.70, 55 futures 1980-2024,
+  function fitted on data to 2000); 2015-24 not significant for either;
+  no modelled costs; rolled front-month prices. For Queue item 4: the
+  S-shaped weights as its one pre-set variant, on roll-free returns.
+- Bartlett and O'Hara (SSRN 6615739, 41.6M Kalshi trades 2021-26):
+  makers earn 1.91c a contract gross on single-name markets and 0.82c
+  on broad ones; takers buy YES 60% of the time while 31% of
+  single-name markets settle YES, but selling YES on all of them gives a
+  mean/SD of only 0.019 with large losses. No new trade for us: maker
+  approaches have failed here.
+- Nulls: funding-rate arbitrage across 26 venues (8 of 20 top gaps net
+  positive, 8 days); BTC funding carry negative in 2025 and 12-month
+  crypto momentum t 0.47 (arXiv 2510.14435). Both agree with our failed
+  tests and keep the perp-spot item low.
+
+**Traders** (leads to check, never trusted)
+- Kalshi favourites at 80c+ seven days before close (a public repo):
+  won 4.3 points more often than priced (interval 2.0-6.6) on 2,798
+  markets in 627 series, 2021-26; last-trade prices, no profit computed,
+  bounds added after the first look. *Known family*: favourite-longshot
+  closed on Kalshi 12-12 (our political favourites lost, t -6.14);
+  agrees with the weather finding that favourites won more than priced.
+  No action.
+- Bet against Kalshi NBA pregame favourites at 50-69c (a public repo):
+  +$4.15 per $100 at the ask after fees, interval -$3.71 to +$12.26, on
+  815 games; the band was formed after looking, p 0.83 after 41 tests,
+  and the author rejects it. Only a 2026-27 out-of-sample look would
+  count. Low.
+- BTC long 22:00-24:00 UTC (SSRN 4081000, via a strategy database):
+  ~+0.09% a day on 2015-21, hour picked in-sample, no costs, under a
+  retail round trip. A free 2022-26 out-of-sample check on Coinbase
+  hourly bars is cheap if a slot opens; low odds.
+- Kalshi parlays (`KXMVE*`), buy NO at the bid (a public repo): 122
+  trades, 85.2% won, +$497, self-reported, maker fills; YES under 10c
+  settled NO 99.15% of the time on 194,718 markets. Adds to the
+  12-03 parlay item; still needs a fill check on resting bids.
+- A weekly-refit picker over 24 rules on BTC/ETH 4-hour bars (Sharpe
+  1.20 ±0.64, settings chosen from 108, parameters withheld, perps):
+  not replicable; overlaps our crypto-trend record.
+- Watch: a Kalshi favourite-bid forward test (first readout unrun), a
+  Kalshi weather live-paper test (verdict due 12-27), the logged
+  eBasketball item (130 paper trades, +2.2c, interval -4.35 to +9.18).
+- Nulls: Kalshi earnings-mention markets (-2.4c out of sample, near
+  stocks anyway); a Kalshi macro "insurance premium" (+1.7c, not
+  significant); BTC funding carry (-1.52% after fees); futures
+  positioning on gold, oil, euro and bonds; Polymarket favourites (~-1%
+  after fees); an unverifiable Sharpe-3.8 commodity pairs claim; gold
+  session continuation.
+
+**Ways to earn (not trading)**
+- **FCC ID check for marketplaces and high-volume electronics sellers
+  (best; has deadlines).** An FCC order in force since 2026-10-13 makes
+  online marketplaces show a valid FCC ID on new listings of radio
+  devices, take "reasonable steps" to confirm it is in the FCC's
+  equipment database, and have third-party sellers certify it; deadlines
+  2027-03-01 (own stock) and 2027-06-01 (third-party); used devices and
+  small sellers exempt. A funded compliance company documents such an
+  API as "not yet available"; plain ID lookups are a commodity at
+  ~$0.50 per 1,000, so what sells is matching listings to grants
+  (our matcher's job) plus a Covered List flag and an audit trail.
+  Grantee data is free; a bulk file of all grants is unconfirmed. 3-4
+  weeks. "Not legal advice", never promise a liability shield. First
+  test: a free 1,000-listing audit for 20 mid-size marketplaces and 20
+  large-platform electronics sellers, then $199-499 a month.
+- Study leads for independent clinical-research sites: a weekly digest
+  of new industry Phase 2/3 US trials "not yet recruiting" or with few
+  US sites, with the sponsor or CRO contact, from the free
+  ClinicalTrials.gov API; a trials monitor sells for ~$1,000-1,300 a
+  year. 1-2 weeks. Risk: sites may be chosen before registration (ask
+  in the test). First test: 20 sites in two therapeutic areas, four
+  free digests, then $49-99 a month.
+- CARB parts check for performance-parts web stores: California fines
+  online sellers of emissions parts with no Executive Order (settlements
+  up to $1.7M, recent ones in 2026); match a catalogue to EOs and block
+  California checkout for flagged SKUs. No comparable found. EO part
+  numbers sit in PDFs, no bulk export (check the terms); 3-5 weeks. Say
+  "EO found / not found", never "compliant"; audits only on request.
+- Dropped: government surplus-auction alerts (cheap scrapers, ~$20
+  alert sites), FDA 510(k) alerts (commodity), data-breach notices for
+  plaintiff firms (served), insurance rate-filing alerts (licensed
+  data), public-sector accessibility deadlines (crowded monitoring),
+  March 1 telecom filings (overlaps the robocall watch), SNAP item flags
+  (paid barcode data), new TTB permit leads (overlaps the label watch).
+
+No trading idea joined the Queue today. Queue item 2 (USD/JPY after the
+Tokyo fix) gained one pre-set variant: a 15:00 exit, with settlement
+days scored against ordinary days.
+
+## 2026-12-20 (scout)
+
+**Venues** (market facts read from the venues' public APIs, 12-20)
+- **Kalshi Mexico inflation, full month** (`KXMXCPICOREYOY`, listed
+  12-19, volume 0; `KXMXCPIYOY`, logged 12-03, ~5,300 contracts, one
+  settled event). Settle on INEGI's full-month annual rate; December's
+  events close 2027-01-07, 8 strikes each (core 3.7% 43/53c, headline
+  4.2% 50/62c). INEGI publishes the FIRST HALF of the month about two
+  weeks earlier (December's on 12-23), free, with a long half-month
+  history; in November the first half read 3.96% headline and 3.68% core
+  against 3.88% and 3.65% for the month. Test: fit full month on first
+  half over the history, freeze the error spread, price both ladders
+  after each first-half print. 24 settlements a year, so a forward paper
+  record, not a backtest of prices. Check that the listed source's figure
+  equals INEGI's. **Promoted to the Queue at rank 2** (a day to build,
+  months to judge, and the next print is 12-23).
+- **Kalshi hourly bitcoin "how high / how low" touch ladders**
+  (`KXBTCMAXH`, `KXBTCMINH`, from 2026-12-15; ETH and SOL versions
+  empty). YES if any minute's trimmed mean of the index crosses the
+  strike within the hour; 8 strikes $100 apart; a median 1,200-1,800
+  contracts a window over ~108 settled windows a side. With no drift a
+  touch is worth about twice the same-strike terminal contract
+  (`KXBTCD`): 22-24c against a 12/35c quote in the hour read, so inside
+  the spread. Free: Kalshi candles on both ladders. A day's test of
+  touch quotes against twice the terminal mid; adjacent to the failed
+  ladder and tail tests, low odds. Not promoted today.
+- Kalshi Mexico activity ladders (nine series, 12-19, volume 0, 10-20c
+  wide): annual and quarterly GDP, industrial production, retail sales,
+  tourist arrivals, vehicle exports, remittances. All on first prints
+  from free INEGI and Banco de México series. The annual GDP figure has
+  three quarters known before it prints (from memory, unchecked). Too few
+  settlements each; candidates for the public-data ladders record.
+- Kalshi daily highs and lows for 10 foreign cities in °C (20 series,
+  from 12-16; London, Tokyo, Seoul, Hong Kong and others): books 30-98c
+  wide, ~1,400 contracts a day across all. Settles on a commercial
+  weather figure, not the airport report; the gap is unmeasured. Wait
+  for books to tighten.
+- Low: a bitcoin "$30,000 before $60,000" race (one settlement),
+  Charlotte monthly snowfall, French first-round department markets,
+  political one-offs; Polymarket US factoring, robotaxi-launch and
+  restaurant-list markets (empty books). 18 new Kalshi company series
+  and the week's stock perps and futures are excluded (no stocks). No new
+  non-equity CME, Coinbase, Kraken or Bitnomial contract.
+
+**Research** (sports exchanges, after the 12-19 exchange-arb result)
+- **Which side of a crossed market is right** (a betting-tool vendor's
+  study, not reviewed; NFL 120 games and college football 1,067 games,
+  2026 season, 12 books and exchanges; its price data is free to
+  download). When two venues' prices cross, the Kalshi or Polymarket
+  side beat the other venue's side against the closing price (NFL:
+  +2.2 points against ProphetX and Novig, +0.5 against the sharpest
+  book; no intervals, no fees taken out, exchange prices per whole
+  minute, and the page does not say which Polymarket). Thirty minutes
+  after a cross, the ProphetX offer was gone 35% of the time and Novig's
+  21%, against 3% for Kalshi and 6% for Polymarket. For a two-leg bot:
+  send the ProphetX or Novig leg first. A one-leg test (buy only the
+  Kalshi or .us side of a cross, scored against the close after fees)
+  is free on the published files.
+- In-game, Kalshi leads the global Polymarket on ~80% of large NFL
+  moves by a median ~7 seconds (a research club's summary of a fund's
+  report, 282 games, 2025 season); that venue delays marketable orders
+  ~3 seconds in live sports. Check whether Polymarket US does the same:
+  a delay removes a live two-leg trade. Our recorder's 1-second bar is
+  the floor.
+- Arbitrage inside the global Polymarket's NBA markets (arXiv
+  2605.00864, 173 games, one month, no fees then): 7 single-market
+  episodes (median 3.6s) and 290 moneyline-against-spread episodes
+  (median 16s in-game, 101bp); 77% could not place $100; $560 in the
+  month at a $100 cap. The same answer as ours: size is the limit.
+- Whelan, "Agreeing to Disagree" (2026, Betfair soccer 2022-24, 200,622
+  matches): takers lose 2.5% pre-play and makers earn 0.6% after
+  commission; late in matches takers on likely outcomes earn small
+  significant profits and longshot buyers lose ~70% (size of the profit
+  not read). The opposite sign to our two failed Kalshi late-favourite
+  tests; whether those covered soccer was not checked. Kalshi's
+  three-way soccer markets would be a fourth cut of a closed family.
+- How long Kalshi-Polymarket gaps last (four practitioner logs,
+  unreviewed, mostly the global venue, last prints): hours on
+  season-long outrights (385 gaps of 2c+, median 4.5 hours, on two
+  events), seconds on games (median ~9s; 96% closed within 30s; 3 of
+  254 games had a gap after Kalshi's fee, at most $42 on offer).
+  Outrights are the one part our 12-19 test did not cover besides
+  in-play; capital is locked for months.
+- Queue notes: Swanson, Wang and Wu (draft, 2026-10) find Kalshi's Fed
+  contracts and fed funds futures co-move closely, 1c spreads at the
+  money, no lead-lag test (item 7: no evidence of a gap). A frozen
+  gold/silver ETF pair made a net Sharpe of -0.60 over 2018-25 (item 5:
+  one more null). Nothing new on items 1-4, 6 or 8.
+- Nulls: a one-hour, 10-game NBA check across three venues (none under
+  $1 after fees); a ten-venue cross-listing paper that excludes sports
+  (arXiv 2601.01706); abstracts only: real-money AI agents mostly lost
+  on Kalshi (arXiv 2604.07355), learned market makers on Polymarket
+  (arXiv 2610.26789), no public-lean shading in MLB prices (arXiv
+  2609.06739).
+
+**Traders** (leads to check, never trusted)
+- **A live bot routing single +EV bets across Kalshi, Novig and
+  ProphetX against a sharp book's fair price** (a public repo, real
+  money at $10 an order since 12-04): closing-line value negative in
+  every edge bucket over 240 games (-0.59c ± 0.20 under 0.5c of edge),
+  best-venue replay -0.53c ± 0.25 on 177 games; paper P&L +$245 on 122
+  trades, which the author calls noise. One variant, taking the bet only
+  after the sharp book moved 2c+ toward the side in the last 3-15
+  minutes while the exchange did not: +0.39c ± 0.32 on 60 games, one of
+  eleven variants on eight days. Agrees with the board's own record that
+  exchange picks lose after fees. The "steam" variant is testable on the
+  sports scanner's saved scans (another repo's data; ask first).
+- In-play cross-venue gaps (three public monitors, detection only): 7
+  signals on one NFL Sunday at 2.6-18.6% after fees against the global
+  venue (one late in a fourth quarter, likely a stale book; 24 phantom
+  signals from one wrong pairing); on Polymarket US, 2 of 12,481 rows
+  under $1, each for one scan, gone within 25 seconds, 0.2-1.2c on
+  210-500 contracts. Nobody publishes fills. Our recorder
+  (`sports-xarb-plan.md`) is the test.
+- Polymarket US NFL long-shot props (safety, pick six, overtime and
+  the like), NO against a sportsbook price (a public repo): no ledger;
+  its resting-1c-bid side test filled 55 times in one game and lost all
+  55. Favourite-longshot family, closed. Low.
+- No published live ledger of a two-leg arb bot across Kalshi,
+  Polymarket US, Novig and ProphetX exists that we could find. Venue
+  notes from people trading them are in `sports-xarb-plan.md`.
+- Nulls: 65 days of hourly Kalshi-Polymarket books (median gap 0.5c
+  against ~2c to cross); 13 episodes in 69 hours on Fed pairs, none
+  executable from the US; $20 locked in across 25,228 contract groups;
+  40 of 4,391 sports pairs settled differently on the two venues in 7
+  days (one monitor's count); 113,916 evolved Kalshi sports rules, none
+  out of sample; real-money Kalshi ledgers (15 strategies, 6,849
+  trades, -$76; liquidity rewards $20 against $36 of losses); a .us
+  market-making paper lab (interval through zero); two FX repos and a
+  crypto perps repo with nothing out of sample.
+- Watch: the +EV bot's eleven variants; a Kalshi favourite-bid forward
+  test (readout overdue); the Kalshi weather live-paper verdict (12-27).
+
+**Ways to earn (not trading)**
+- **VIN check for the new car-loan interest form (best; deadlines in
+  weeks).** Lenders must file IRS Form 1098-VLI for every qualifying car
+  loan with $600+ of interest, starting with 2026 interest: borrower
+  statements by 2027-02-01, e-file by 2027-03-31, no transition relief.
+  The form has the lender affirm US final assembly, and the IRS lets
+  lenders rely on the VIN's plant of manufacture from NHTSA's free
+  decoder (no key, 50 VINs a call; one live call returned plant country,
+  weight class and body type). The credit unions' association told the
+  IRS small lenders lack this data; one core system defaults both boxes
+  to "yes"; filing vendors file the form but do no VIN check, and no
+  such product was found. Build, 1-2 weeks: upload loan id + VIN +
+  dates, get qualifies / does not / review with a dated decode per loan
+  as the audit record. No names or SSNs. "Not tax advice; the lender
+  decides." Risks: cores and filing vendors can add it cheaply, lenders
+  buy slowly, the deduction ends after tax year 2028 (three seasons),
+  and a VIN cannot show new against used. Price unproven (filing alone
+  runs ~$1-3 a form). First test, first two weeks of January: a free
+  file check for 20-30 credit unions under ~$500M (from free NCUA data)
+  and 10 community banks, then $199-499 a season or 10-25c a VIN; go if
+  5 send a file and 2 pay.
+- US importer-status file for small customs brokers: a CBP interim rule
+  effective 2027-01-05 (warnings only until 2027-05-05) makes every
+  entry declare whether the importer is a US importer of record, with
+  the broker verifying ownership (51% of 25%+ owners US persons) and
+  keeping records five years; ~3,100 brokers, 60,000+ foreign importers
+  affected. The brokers' association sued 12-11 to block it (response
+  due 01-04). Build 3-4 weeks; data only partly free (state registries);
+  holding identity documents is heavy for two people. Wait for the
+  court; if the rule stands, a free name-and-address pre-check for 20
+  small brokers, then $99-199 a month. Details from law-firm summaries,
+  not the rule text.
+- Weak: a banned-additive catalogue check for California food sellers
+  (AB 418 from 2027-01-01; small penalties, public prosecutors only, no
+  demand found).
+- Update to the vape-directory watch (12-16): Hawaii's directory from
+  2027-01-01, South Carolina's from 2027-02-01 (search summaries).
+- Dropped: drug-tracing checks for small pharmacies (exempt to
+  2027-11-27, served), CPSC certificate e-filing (served by test labs),
+  clean-truck checks for freight brokers, supplement age checks,
+  packaging-reporting apps ($15-19 a month exist), Texas food labels
+  (enjoined), CFPB small-business lending data (2028, lenders only),
+  beneficial-ownership filing (ended for US companies).
+
+One trading idea joined the Queue today, at rank 2: Mexico's full-month
+inflation ladders priced from the first-half print (a forward paper
+record; the next print is 12-23).
+
+## 2026-12-21 (scout)
+
+**Venues** (market facts read from the venues' public APIs, 12-21)
+- **Kalshi rainy weekdays and rainy weekend nights, by city**
+  (`KXPRECIPDAYSWEEKDAYS`, 33 cities; `KXPRECIPNIGHTSWEEKENDS`, 34;
+  opened 2026-11-26). One event each: the count of dates from
+  2026-12-01 to 2027-06-01 with more than 0.01 inch at the city's
+  airport, weekdays 9am-5pm or Friday-Sunday 5-10pm local. The payout
+  is linear between two counts (Atlanta weekdays: $0 at 12 days, $1 at
+  27), not yes/no. The deepest new books seen in weeks: 155,000 and
+  121,000 contracts traded; New York weekdays 52.4c x 876 against 53.4c
+  x 1,913, Cleveland 50.2c x 14,991 against 52.1c x 1,408. Source: a
+  commercial weather feed and the NWS (terms PDF not opened). Priceable
+  free: 20-30 years of hourly airport precipitation for the spread of
+  counts, plus the count so far. But 67 markets settle on one day in
+  June and weather markets here have beaten free forecasts
+  (`scoreboard.md`), so a forward paper record at most. First check:
+  does the settlement feed match the airport's hourly totals.
+- **Kalshi Hong Kong suite** (created 12-15..19): monthly home sales
+  (`KXHKHOMESALES`, Land Registry; 9,840 traded in a day), the HKMA base
+  rate after each Fed decision (`KXHKBASE`, 10,539 traded, 74c x 22
+  against 75c x 37), inflation (`KXHKCPIYOY`), unemployment, a home
+  price index, negative-equity mortgages, rail ridership. The base rate
+  is close to mechanical (it follows the fed funds target; formula to
+  be read on the HKMA's site), so it can be priced off Kalshi's own Fed
+  market. Thin so far.
+- **Kalshi ski-resort closing day** (~40 series, `KX<RESORT>CLOSE`,
+  12-17/18): the resort's last day of the 2026-27 season by its own
+  site, as a "before <date>" ladder. Stratton traded 91,301 in a day
+  ("before Apr 12" 58c x 2,498 against 59c x 2,665). Settles on a
+  company's decision, not a public figure: watch only.
+- Thin: `KXPAPER` (BLS paper price index, from 12-16; 984 traded,
+  100-lot bids against tiny asks) and `KXCPIELECYOY` (electricity CPI,
+  year on year, from 12-11; 144 traded, 10c wide), one more CPI
+  component ladder like the gasoline one that failed 12-17.
+- Polymarket US: new families with no real book (resort snowfall
+  totals, snow days, daily peak wind at three airports, 2- and 10-year
+  Treasury yield ladders, Canada GDP, Mexico and Japan unemployment).
+- News only: a natural-gas perpetual at Coinbase Derivatives (US access
+  unconfirmed); CME carbon-offset futures from 01-25. Nothing new at
+  Kraken, Crypto.com, Gemini or ForecastEx.
+
+**Research**
+- **Crypto returns are right-skewed after strong uptrends** (SSRN
+  7699882, 2026-11-19, abstract only): ten large coins, one-minute data,
+  2017-2026; after an uptrend (signal-to-noise of the last 45 daily
+  returns) the next 15-24 hours pay out-of-the-money calls about twice
+  what they pay after a downtrend. Significant alone, only at 10% after
+  the multiple-test adjustment, and the 24-hour effect is near zero or
+  negative since late 2024. A companion (SSRN 7619639) finds rises lift
+  bitcoin implied vol in uptrends. The US-tradable form would be Kalshi
+  BTC ladders after uptrends; too weak to queue.
+- **Who moves when football prices disagree before kickoff** (SSRN
+  7804442, 2026-12-19, abstract only): ~1,000 top-five European league
+  matches. Retail books close their opening gap to the sharp book by
+  moving themselves; against Polymarket (global) and Betfair the sharp
+  book does the moving. Closing accuracy is the same within 0.001.
+  Polymarket moves ~2.4 points in its last 48 hours, less than its
+  half-spread. No returns reported. Context for the exchange arbs: the
+  exchange side of a pregame gap is not the stale one by default.
+- **Updates to logged items** (each from an abstract, 2026-10..12):
+  - Short before token unlocks (logged 12-01): a pre-registered study of
+    30 retail perp rules for a tiny account finds it the only one that
+    passes, +213bp a trade net on 486 trades, but 5 of the last 7 months
+    lost and a placebo explains over half; the venue is closed to US
+    accounts and US perps do not list the unlocking coins (SSRN 7745838).
+    The other 28, including weekend gaps, liquidation cascades and
+    wallet copying, show nothing after costs.
+  - Low-volatility coins (12-14): funding costs the trade 0.24-0.32
+    points a week and liquidations erase the rest (SSRN 7736138). Closed.
+  - Kalshi CPI and GDP bucket biases (12-02, 12-18): four correction
+    methods all fail out of sample on 181 releases (SSRN 7771381). Used
+    in today's sprint plan.
+  - Mention markets (12-10): YES sits 6.6c above the realised rate, but
+    selling it at bid-side prices earned 0.11c after fees, interval
+    through zero (SSRN 7746178).
+  - Maker backtests on short BTC windows: on 12,777 five-minute markets
+    a resting bid is reached within a minute 83% of the time, 2.335c
+    through it on average; a directionless null gives 2.279c. The honest
+    excess is 0.056c (SSRN 7602563). Fits our failed maker tests.
+  - Order imbalance in perps (12-02): real (t 21) but smaller than the
+    spread (SSRN 7780918).
+  - Bitcoin digitals against the options smile (12-03, 12-14): gaps sit
+    inside model error (SSRN 7682794).
+- Nulls: Kalshi's weekly gasoline ladder beats the best pass-through
+  model (median miss 2.5c against 4.5c on 571 snapshots, SSRN 7805402),
+  agreeing with our gasoline CPI fail; the CME bitcoin weekend gap went
+  away with 24/7 trading (SSRN 7546659). Nothing new in FX, rates or
+  commodities.
+
+**Traders** (leads to check, never trusted)
+- **Kalshi player props on rungs the sharp book does not post** (a
+  public repo with a public bet file). A paper scanner buys a Kalshi
+  prop below a fair value taken from the sharp book. Where the sharp
+  book posts that exact line it finds nothing (57 NBA bets, closing-line
+  value +0.03c, -9.2 units). Where Kalshi lists a rung the sharp book
+  does not, and the fair value comes from a count model fitted to the
+  posted line, it claims +2.42c of closing-line value (t 5.4) and +43.4
+  units (t 2.2) on 135 NBA bets to 2026-11-17, with the latest week
+  weaker (+1.07c on 21). Earlier MLB paper record: 364 bets, +0.077
+  units a bet, t 1.52, with one losing market dropped afterwards. Value
+  is measured mid to mid, fees are not stated, and the author names
+  picking the best-looking rung per player as the untested risk. The
+  bet file plus Kalshi's public candles allow a free re-pricing at the
+  ask with fees. **Joins the Queue** (below).
+- **Kalshi NFL prop ladders are close to fair at kickoff** (two public
+  repos and a picks site). Slope 0.958 (0.917-0.999) on 88,439
+  contracts in 107 games; a recalibration traded walk-forward lost
+  15.7% after spread and fee; selling cheap rungs lost 4-7c a contract;
+  a published picks record is -2.9c a contract on 390 after fees. Two
+  traps for any prop test: Kalshi's `occurrence_datetime` is kickoff
+  plus 180 minutes (74% of one author's "pre-kickoff" quotes were
+  mid-game), and filtering on final volume leaks the outcome.
+- **A running paper ledger of Kalshi-Polymarket sports arbs** (a public
+  repo): 338 crossings in 3.5 months at a mean +1.05%, $155 in all, 1-3
+  contracts each, scans up to a minute stale and second-leg moves not
+  modelled. Same size of prize as our log found. A separate
+  pre-registered check found 0 of 74 Kalshi / Polymarket US moneyline
+  pairs settle identically: a postponed game settles at a fair price
+  after 48 hours on Kalshi, while .us waits two weeks. A rule for the
+  arb bot (no pairs on games at risk of postponement), sent to the
+  trader notes.
+- In-play, Kalshi reprices an NBA basket ~3 seconds before Polymarket
+  (59 games, last trades not quotes, tradability untested): more of the
+  12-20 lead-lag evidence. A two-run paper test of quoting for Kalshi's
+  liquidity rewards came out inconclusive then failing (net a quarter
+  of the rewards), as our `mm-plan.md` found. Women's college
+  basketball favourites at 80-90% did not replicate on 4,596 games.
+- Still no published live ledger of a two-leg arb bot on the four
+  sports exchanges.
+
+**Ways to earn (not trading)**
+- **SNAP restricted-item file for small grocers and convenience stores
+  (best).** USDA has approved state waivers barring SNAP purchases of
+  soda, candy and similar items; every SNAP retailer in those states
+  must block them at the till and each state defines them differently.
+  Live in 12 states; ahead: Nebraska 2027-01-01, Wyoming 02-01, Kansas
+  and Missouri 02-15, Hawaii and Ohio 04-01. Most states publish no
+  usable barcode list; the trade group counts 650,000+ products, and one
+  chain reported 500 hours on one state's drink rules. The incumbent
+  list costs a small retailer $100-400 a store a year ($1,000-4,000
+  flat), read from its price sheet. Build: per-state rules over USDA's
+  free branded-foods file (CC0, bulk, ~2 releases a year) giving
+  "restricted in state X, and why" per barcode, as a file shaped for
+  common tills, with diffs; ~$15 a store a month or a dealer licence.
+  Never copy the incumbent's or a state's password-protected list.
+  Disclaim: a good-faith classification, approved by nobody. Risks: a
+  court vacated five states' waivers in June and the appeal is open;
+  wholesalers or till vendors may push flags free. First test, 1-2
+  days: classify from the free file and score against Arkansas's public
+  list (kill under ~60% coverage); then a free sample file to 20
+  independent grocers and 10 till dealers in KS, MO, WY, NE, OH.
+- **Converter from the old IRS upload format to the new system
+  (January-March window).** The IRS closed FIRE on 2026-11-19; from
+  2027-01-01 IRIS is the only electronic route for 1099s and the like,
+  no grace period, and the old fixed-width format is obsolete. Anyone
+  whose accounting system still writes the old file is stuck this
+  season (1099-NEC due end of January). One vendor charges from $249 a
+  filing plus 28c a recipient; no stand-alone converter with a public
+  price was found. Build: in the browser, old file in, IRIS portal CSVs
+  out, split at the row cap, with an error report; nothing stored (the
+  files hold SSNs). The customer uploads with their own IRS code, so we
+  need none. $79-199 a file or season. First test, first week of
+  January: a landing page plus 20 emails to small banks, credit unions,
+  local-government finance offices and property managers; kill if fewer
+  than 3 of 20 still have an old-format file and no plan.
+- Certification-status watch for highway contractors: US DOT's rule
+  (effective 2026-09-25) makes every state re-evaluate every certified
+  disadvantaged business by 2026-12-24; one state's list fell 66%. Primes
+  must check subcontractors against ~53 separate state directories; a
+  comparable tool lists $199 a month. Weak points: state sites' terms,
+  a free nationwide list exists, and goals are being cut. Test: 20
+  estimators at mid-size primes, $99 a month.
+- Weak: a foreign-content ratio calculator for solar and storage tax
+  credits (a six-figure tax position; buyers will want a law firm).
+- Dropped: CPSC certificate e-filing again (free government tool),
+  pharmacy drug tracing (extended), Texas food labels (enjoined), hemp
+  rules (unsettled), pesticide bulletins (the agency now emails them),
+  tariff refunds (brokers serve it).
+
+One trading idea joined the Queue today, at rank 4: Kalshi player props
+on rungs the sharp book does not post, as a re-pricing of the public bet
+file at the ask with fees.

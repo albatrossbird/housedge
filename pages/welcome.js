@@ -31,7 +31,7 @@ const VALUE = [
   ["A fraction of the price.", `Pro is ${dollars(CATALOG.pro.amount)} a month, where most arb tools charge $80 or more. Start free, or try Pro for ${dollars(CATALOG.trial.amount)}.`],
   ["Prediction markets built in.", "Kalshi, Polymarket US, Novig, and ProphetX priced beside the sportsbooks, with every venue's fees taken off."],
   ["Simple to use.", "Every arb and +EV price shows what to stake and links straight to the bet, and a tracker keeps your record."],
-  ["Honest about results.", "+EV prices carry quality flags and a public track record, losses included. No promises of profit."],
+  ["Honest about results.", "+EV prices carry quality flags, and their edge is an average over many bets, never a sure thing. No promises of profit."],
 ];
 
 // Shapes only: generic names, so nothing here reads as a real quote.
@@ -148,7 +148,7 @@ export default function Welcome() {
         <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(260px, 100%), 1fr))", gap: 12, marginBottom: 28 }}>
           {[
             ["Arbitrage", "Two sides of one line priced on different venues so that, after fees, backing both returns more than you stake. Each one shows the stake for each side and the return."],
-            ["+EV prices", "Prices better than the fair price, worked out from the sportsbooks with their margin removed. The record is published on the board, losses included: exchange picks have lost after fees."],
+            ["+EV prices", "Prices better than the fair price, worked out from the sportsbooks with their margin removed. Any single bet can lose; the edge only shows over many bets."],
             ["Tracker", "Track a bet in one tap. Results fill in from the final box score, and your record follows your account to any device."],
           ].map(([h, t]) => (
             <div key={h} style={{ ...card, padding: "16px 18px" }}>

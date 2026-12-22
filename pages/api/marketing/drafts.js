@@ -21,11 +21,12 @@ import { cronAuthorized } from "../../../lib/cronAuth.js";
 import { authHeaders } from "../../../lib/supabaseHeaders.js";
 import { shapeMovers } from "../../../lib/movers.js";
 import { summarize } from "../../../lib/arbLog.js";
-import { moverFacts, arbFacts, sportsFacts } from "../../../lib/marketing/facts.js";
+import { moverFacts, arbFacts, sportsFacts, freshMoverRows } from "../../../lib/marketing/facts.js";
 import { draftPosts, draftsEmail, SECTIONS } from "../../../lib/marketing/drafts.js";
 import { sendEmail } from "../../../lib/billing/notice.js";
 import { LEGAL } from "../../../lib/legal.js";
 import { db } from "../../../lib/serviceDb.js";
+import { pageAll } from "../../../lib/restPage.js";
 
 export const config = { maxDuration: 300 };
 
@@ -37,7 +38,9 @@ export async function gatherFacts({ env = process.env, now = Date.now(), fetchIm
   try {
     const r = await fetchImpl(`${env.SUPABASE_URL}/rest/v1/movers?select=*&limit=5000`, { headers: authHeaders(env.SUPABASE_ANON_KEY), signal: AbortSignal.timeout(10000) });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    prediction.push(...moverFacts(shapeMovers(await r.json(), now)));
+    const { rows, staleVenues } = freshMoverRows(await r.json(), now);
+    for (const s of staleVenues) warnings.push(`movers: ${s.venue} last written ${s.hours}h ago, left out (the movers job on the box may have stopped)`);
+    prediction.push(...moverFacts(shapeMovers(rows, now)));
   } catch (e) { warnings.push(`movers: ${e.message}`); }
   if (env.SPORTS_FACTS_URL) {
     try {
@@ -52,7 +55,15 @@ export async function gatherFacts({ env = process.env, now = Date.now(), fetchIm
   }
   try {
     const since = new Date(now - 7 * DAY).toISOString();
-    const eps = await db(`/arb_episodes?first_seen=gte.${encodeURIComponent(since)}&select=first_seen,last_seen,ret_max,max_profit,max_stake,venues,sport,game&order=first_seen&limit=20000`, { env });
+    // PAGED: PostgREST caps a response at 1000 rows whatever `limit` asks
+    // for, and this read is ordered oldest first, so the old `limit=20000`
+    // returned the week's OLDEST 1000 episodes: the 7-day count read exactly
+    // "1000" (drafts of 2026-12-19) and the 24-hour figure was built from
+    // whatever of the last day fell inside them. Keyed on first_seen (its
+    // index), deduped on id because one scan opens many episodes at once.
+    const eps = await pageAll(q => db(`/${q}`, { env }), "arb_episodes",
+      "id,first_seen,last_seen,ret_max,max_profit,max_stake,venues,sport,game",
+      `first_seen=gte.${encodeURIComponent(since)}`, { key: "first_seen", dedupeOn: "id" });
     const scans = await db(`/arb_scans?scanned_at=gte.${encodeURIComponent(since)}&select=scanned_at&order=scanned_at&limit=1`, { env });
     const to = new Date(now).toISOString();
     sports.push(...arbFacts(summarize(eps, { from: new Date(now - DAY).toISOString(), to }), "the last 24 hours"));

@@ -369,9 +369,12 @@ minutes as `{ scannedAt, rows, arbs }`.
 - **Dropped on purpose:** the scanner's bankroll `stake`, its research
   `lead` tag, its `source`, and any non-https link.
 - **A body that is not a board is a 502,** never an empty board.
-- **The app's Learn tab states the measured record**: exchange picks lose
-  after fees, and the leads are labelled promising, not proven. It explains
-  every flag, and goes amber when the scan is over 10 minutes old (two
+- **No +EV past results anywhere (board v64, 2026-12-21).** The Learn tab
+  dropped "What the history says", the "Leads only" chip, the lead tags and
+  the backtest figures under the flags (owner: the history is not a good
+  enough read to show), and the site's pages took their copies down. Rows
+  still carry `lead`; the whitelist never passes it. Learn explains
+  every flag, says how each sport settles, and goes amber when the scan is over 10 minutes old (two
   failed scans in a row at the 3-minute pace; artifact v40, 2026-12-07).
   A leg is marked stale at 5 minutes (`STALE_S`), not tighter, because
   bet365's prices are already 2-3 minutes old when the feed delivers them.
@@ -403,11 +406,12 @@ minutes as `{ scannedAt, rows, arbs }`.
     0037, via `/api/tracker`, `lib/tracker.js`); signed out it stays in the
     browser (`ms-tracker`), and a browser's bets move into the account once
     on sign-in, never overwriting one already there. Results:
-    `/api/tracker-settle` (daily cron) grades pending bets from the
+    `/api/tracker-settle` (cron) grades pending bets from the
     scanner's results feed, `SPORTS_RESULTS_URL`
     (`https://board.marketslap.com/results.json`, live 2026-12-03, same
     token as the board, rebuilt every 30 min, a line graded 3.5h after its
-    game began; run every 3 hours here), keyed EXACTLY as the board keys a line
+    game began; run every 15 minutes here since 2026-12-20, was 3 hours,
+    which left a 1 PM game's bets pending past 5 PM), keyed EXACTLY as the board keys a line
     (`event|market|subject|point|side`). Inert until that variable is set;
     `/api/me` reports `features.trackerResults` so the Learn text only
     promises automatic results once they exist. A voided Novig leg is left
@@ -475,6 +479,32 @@ minutes as `{ scannedAt, rows, arbs }`.
     minutes", and `summarize()` counts a one-scan arb as open up to 2
     minutes, so older durations read short, never long. An ended arb leaves
     data.json up to a minute sooner, so arb-log gaps only get shorter.
+  - **Board v60-v62 and `evEnded` (scanner, 2026-12-17)**: v60 adds a Learn
+    section ("The fair price, and what 'power' means"); v61 opens a +EV card
+    (or its "Details" button) on a sheet like the arb sheet (EV ring,
+    editable price and stake, Kelly's stake, fair chance, books in the fair
+    price, flags, full-width "Track this bet" saving the typed price and
+    stake); v62 shows "Pays $X" (stake included) and "EV +$Y" on cards, the
+    sheet and tracked +EV bets. data.json's `evEnded` (at most 2,000): +EV
+    prices from the last 60 minutes that left the board, priced (a row plus
+    `ended: true`, EV the latest) or `gone` (identity only:
+    `EV_GONE_FIELDS`). `sanitizeBoard` passes it capped (`MAX_EV_ENDED`,
+    1MB, `evEndedTruncated`); `limitBoard` sends it only to readers with
+    +EV, as `ended` goes only to readers with arbs, so a free reader's open
+    sheet says "Not in the latest scan". NEVER counted: not +EV prices on
+    the landing, the locked counts, or any log. **A +EV bet's dollar EV is
+    an average over many bets like it, never "locked in"; only an arb's
+    profit is.**
+  - **Cadence (scanner, 2026-12-17)**: a scan uses about half the CPU it did;
+    the cycle holds 2 minutes while CPU allows and stretches on a heavy
+    slate (about 2.5 minutes, at most 6). Public copy keeps "every 2
+    minutes" (owner, 2026-12-18: "about" reads as sloppy; share card
+    `og-2026-12-18b.png`). The arb log already keys on
+    `scannedAt`; `summarize()`'s fixed 2-minute pad reads short, never long,
+    on a stretched scan. SportsGameOdds is gone from the scanner (it
+    restored some Fanatics, BetMGM, Caesars and bet365 prices the outlier
+    check hides), so a few fewer arbs and +EV rows at those four books. No
+    field changes.
   - **Novig charges takers pregame (scanner, board v53, 2026-12-12)**:
     0.03 x P x (1 - P) a contract (Novig's catalog `fee.preGame.coefficient`;
     its app shows 45.0% as "45.7% after fees"), netted into every Novig
@@ -703,8 +733,21 @@ Two Vercel crons (`vercel.json`; Vercel Pro allows minute schedules).
   banned profit-promise phrases, X length, and arb figures not framed as
   past. Flags are shown, never silently fixed. Weekly arb figures wait
   until the log covers 7 days.
+- **Stale movers are left out of the drafts (2026-12-18)**: a venue whose
+  newest `movers` row is over 6 hours old is dropped before shaping
+  (`freshMoverRows`) and named in the email. The recorder box went silent
+  on 2026-12-13 ~00:20 UTC and the drafts quoted the same "over about a
+  day" moves for four mornings; the watchdog had been red every run and
+  nobody saw it. The watchdog now names `movers` too (1-hour budget).
 - **The drafts route refuses to run without `CRON_SECRET`** (503), unlike
   the permissive job routes: it spends API credits per call.
+- **Both arb log reads are paged (2026-12-19)** through `lib/restPage.js`.
+  The drafts' 7-day read asked `limit=20000`, which PostgREST's 1000-row cap
+  ignores, oldest first: the week read exactly "1000 arbitrage pairs" (true:
+  27,393 on 2026-12-19) and the 24-hour figure came from whatever of the last day fell
+  inside the oldest 1000. The recorder's open-episode read had the same
+  `limit=5000`. The Arb days workflow prints the drafts' own figure for its
+  window, so a drafted count can be checked against the log.
 - `scripts/arb-log.test.mjs` and `scripts/marketing-drafts.test.mjs`.
 
 ### Accounts (stage 1: sign-in, plans, referrals; `ACCOUNTS_MODE`)
@@ -841,8 +884,8 @@ migration is `0034` (`payments`). Billing needs accounts on as well, so in
     Stripe's card fingerprint is the next step if that is abused. AVO is $88 a month with
   near-instant odds and many more books, so the price sits well under it.
   - **+EV is not sold on its own.** Its backtests lose after fees on the
-    exchanges, so it rides inside Pro as a tool with a published record,
-    never a profit claim. The `ev` plan stays in `CATALOG` with
+    exchanges, so it rides inside Pro as a tool with quality flags, never a
+    profit claim, and no +EV past-results figure is published (2026-12-21). The `ev` plan stays in `CATALOG` with
     `offered: false` (checkout refuses it) so a profile holding it still
     reads.
   - **Pro is sold on pregame arbs**, which stay open minutes to hours and
@@ -1005,6 +1048,17 @@ Rules live in `lib/movers.js`, pinned by `scripts/movers.test.mjs`.
   like the category tabs. A move reads "4% -> 94%", not "+90 PTS".
 - A venue whose read did not complete keeps its previous rows and fails
   the unit.
+- **A game's twin is turned to the lead's team (2026-12-20)**
+  (`orientCounterpart`). A Kalshi game market is ONE team's side, while
+  .com's price is its first outcome and the .us list's bid/ask quote the
+  long side, both the slug's FIRST team. Unturned, Green Bay at 89% on
+  Kalshi rode beside Miami at 12% on Polymarket US, and the drafts posted it
+  as "a 77-point gap". Same slug lookup as `/api/markets`
+  (`polyOutcomeIndex`); a game it cannot orient is left off. The site's card
+  for that game was right all along (91% on .us, read from `marketSides` in
+  slug order). The view (`shapeMovers`) and the drafts' gap fact also drop
+  any twin over `IMPLAUSIBLE_SPREAD_PTS` (15, now in `lib/fees.js`, shared
+  with `/api/markets`).
 - **Memory: the venues are read ONE AFTER ANOTHER, under a 160MB heap
   cap.** The first box run read all three at once and was OOM-killed at
   the unit's 400MB `MemoryMax` 3s in: the .us event-slug lookup alone
@@ -2496,6 +2550,12 @@ The facts that shape it:
 
 ### Public wording: what the board covers (2026-12-09)
 
+**"Every 2 minutes"**, never "about every 2 minutes" (owner, 2026-12-18:
+"about" reads as sloppy), though heavy slates stretch a scan to ~2.5
+minutes. **A +EV bet's "EV +$Y" is an
+average over many bets like it**, never "locked in"; only an arb's profit
+is locked in.
+
 **"Pregame" is not public wording (owner, 2026-12-15).** A pitch says
 "limit-friendly" (pricing's "Every limit-friendly arb the board finds",
 the headline, bios); a statement of coverage says "games before they
@@ -2504,9 +2564,9 @@ on the board (FAQ, the landing's coverage line). The promo converter
 "turns sportsbooks' promotions into profit" (was "into cash"), next to
 "converted correctly" where there is room; "cash" stays where it is the
 measured figure ("worth $71 in cash", "60% to 75% of its face value in
-cash"), and paid ad text keeps "cash". The board app's own Promos hint
-("Turn a sportsbook promo into cash") and Learn tab ("pregame") are
-inplay-lab's copy, asked to change. `lib/coverage.js` has the rules.
+cash"), and paid ad text keeps "cash". The board app's own copy follows
+both since board v63 (2026-12-18): its Promos hint says "into profit" and
+"pregame" appears nowhere on it. `lib/coverage.js` has the rules.
 
 **Never "every sports arb".** The board sees 9 US sportsbooks and 4
 exchanges, pregame, every 3 minutes, so arbs on other books, live, or
@@ -2524,9 +2584,8 @@ order: lower limit risk, a fraction of the price, prediction markets built
 in, simple to use, honest about results.
 **The three value points** (owner, 2026-12-10), each with the line it must
 not cross, are written in `lib/coverage.js`: pregame arbs carry LOWER limit
-risk than live ones (never "no limits"); +EV comes "with receipts" (flags
-and a public record, never "high-quality", since the record shows exchange
-picks losing after fees); after fees, at the Pro price (never "from"), "most arb tools
+risk than live ones (never "no limits"); +EV comes with quality flags (never "high-quality", never a past-results
+figure: owner, 2026-12-21); after fees, at the Pro price (never "from"), "most arb tools
 charge $80 a month or more" (no competitor named; re-check before ads).
 **The promo converter's line** (owner, 2026-12-12): a promo "converted correctly" profits "whichever side wins"; keep "correctly" in it, and still never "risk-free" or "guaranteed".
 **Oxford comma** in every list of three or more (owner, 2026-12-11): "A, B, and C", on the site, in bios and posts; `list()` in `lib/coverage.js` does it for the venue lists. The board app's own copy is inplay-lab's.

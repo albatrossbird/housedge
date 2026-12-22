@@ -1,0 +1,271 @@
+# Exchange-to-exchange sports arbs: how much is there? (plan, 2026-12-19)
+
+The user asked (2026-12-19) to look again at trading the arbs between the
+sports prediction exchanges: small amounts on both legs, depth read first,
+many trades a day. This plan answers the first question that decides
+whether it is worth building: **how many such arbs appear, how big, and
+how long they stay open**. It is a measurement of the opportunity, not a
+backtest of fills.
+
+Written and committed before any data is read.
+
+## Data
+
+The site's arb log (`arb_episodes`, migration 0036): every arb the sports
+board reported since late November, as episodes, from scans every 2-3
+minutes (every 2 since 2026-12-13). Each episode has its legs' venues, the
+return when first and last seen (after the venues' taker fees as the
+scanner prices them), how many scans it was seen on, and the most stake the
+quoted depth allowed (`max_stake`, both legs together). Read-only, with the
+service role, through the existing `Arb days` workflow. Only totals are
+printed: no game, line or price.
+
+**Exchange-only** means every leg is at Kalshi, Polymarket US, Novig or
+ProphetX (`EXCHANGE_VENUES` in `lib/sportsBoard.js`). These are the venues
+a bot can trade by API without account limits. Arbs with a sportsbook leg
+are left out: sportsbooks limit winning accounts and cannot be automated.
+
+## What is computed (the existing `arbDays` rules, unchanged)
+
+- Episodes over a 10% return are left out (stale legs).
+- Only episodes seen on 2+ scans count; a one-scan arb may have gone
+  before both orders could be placed.
+- Each arb earns the WORSE of its first and last return.
+- The stake is capped at the depth the scanner saw (`max_stake`).
+- Capital is held from first sight until 4 hours after the game starts.
+
+Reported for exchange-only episodes, over the last 21 days, and split by
+venue pair: arbs a day, median return, median minutes open, median
+`max_stake`, and daily profit at $50, $100 and $250 per arb. The same
+figures for one-scan episodes are reported separately, as the upper bound a
+faster scanner could add.
+
+## Bar (decided now)
+
+Worth building the next step if, over full days, exchange-only arbs seen on
+2+ scans pay a **median of at least $10 a day at $100 per arb**, and the
+**median arb stays open at least 4 minutes**.
+
+The next step is NOT trading. It is a recorder that reads both venues'
+books for the paired games every few seconds, so we can count arbs that
+open and close between the board's scans and price them at real depth. A
+bot follows only if that recorder confirms the size.
+
+**Stop rule:** under $10 a day median at $100 per arb, the exchange-only
+arb is too small at our size to justify a bot; record it and stop.
+
+## Known limits
+
+- The board scans every 2 minutes, so any arb that lives under 2 minutes is
+  invisible here. That is why one-scan episodes are reported separately.
+- `max_stake` is depth at one moment and may overstate later depth.
+- The scanner reads Kalshi through its odds feed and re-reads Polymarket US
+  and Novig books directly; a stale Kalshi price could fake an arb. Episodes
+  seen on 2+ scans are less exposed to this.
+- Settlement differences: Novig settles a void at fair value, and the
+  venues may grade some edge cases differently. Not measured here.
+
+## Result (2026-12-19): FAIL for games before they start
+
+Run: `Arb days`, 21 days back (log starts 2026-11-28), stakes $50/$100/$250,
+every leg at Kalshi, Polymarket (either venue), Novig or ProphetX, Novig legs
+first seen before 2026-12-12 re-priced with its pregame fee.
+
+- 2,477 of 59,382 logged episodes were exchange-only; Novig's fee turned
+  1,446 of those into losses, leaving 1,031.
+- **Seen on 2+ scans: 577 episodes, median return 0.20%, median depth
+  $42 for both legs together, median open 14 minutes** (97% open 4+
+  minutes).
+- By venue pair (2+ scans): Novig + ProphetX 446 (0.20%, $75 of depth);
+  Kalshi + ProphetX 76 (0.13%, $10); Kalshi + Novig 49 (0.24%, $25);
+  anything with Polymarket US 6; **Kalshi + Polymarket US: one episode in
+  three weeks, seen once, $1 of depth.**
+- **Median full day at $100 per arb: $2.74** (bar $10); $1.37 at $50,
+  $5.86 at $250. One day of eleven reached $39 (12-12: 314 arbs, $83). That
+  day is likely overstated: Novig's fee was counted by the scanner from
+  partway through 12-12, and arbs earlier that day were not re-priced.
+- Since 2026-12-13, when the scanner began re-reading Novig's own book and
+  filtering stale copies, exchange-only arbs seen on 2+ scans run 0-5 a
+  day.
+- One-scan episodes, the upper bound a faster scanner could add: 451 in 16
+  days, median 0.36% on $57 of depth. Taking every one would add about $5
+  a day.
+
+**Reading.** Time is not the constraint: the exchange-only arbs the board
+sees stay open a median 14 minutes, ample for a bot. **Size is.** The
+quoted depth is tens of dollars and the edge a fifth of a percent, so a bot
+taking every one would have made a few dollars a day, before the arbs that
+had already gone by the time it reached them. Kalshi and Polymarket US,
+the two venues with the deepest books and full APIs, almost never cross
+each other before a game, which fits two exchanges priced off the same
+sharp lines. The stop rule applies: record and stop for games before they
+start.
+
+**What this does not cover: games in progress.** The board is pregame only,
+so in-play gaps between Kalshi and Polymarket US, where speed would
+matter, have never been measured. Both venues charge takers about 1.7c a
+contract each at 50c (less on Kalshi series with a 0.5 multiplier), so an
+in-play cross needs the two prices to sum below about 96.5c, at depth,
+before faster bots take it. Measuring it needs a recorder reading both
+books for paired live games every second or two: free, and the next step
+if the user wants it.
+
+## Player props vs game lines (2026-12-19, same run, split asked by the user)
+
+Same filters, seen on 2+ scans:
+
+| | arbs a day | median return | median depth (both legs) | median open |
+|---|---|---|---|---|
+| player props | 25.8 | 0.20% | $22 | 17.5 min |
+| game lines | 10.3 | 0.19% | $235 | 11 min |
+
+Props are where most exchange-only arbs are (412 of 577; touchdowns,
+points, rushing yards, assists and shots lead), almost all at Novig or
+ProphetX (Kalshi in 110, Polymarket US in 4). They are more frequent and
+last longer, but the depth is smaller: a median prop arb pays about 4c at
+the size the books show (0.20% of $22), so all of them together come to
+about $1 a day. Game lines have ten times the depth but a third of the
+count. Neither changes the result.
+
+Limit: this is what the board's scanner reads. If it misses prop markets
+an exchange lists, those arbs are not here.
+
+## Live books: Kalshi vs Polymarket US, during games (plan, 2026-12-19)
+
+The user asked to go further (2026-12-19), "even if it's a dollar a day".
+The board cannot answer this: it scans every 2 minutes and only before
+games start. Written and committed before any recording exists.
+
+**What is recorded.** Every Kalshi game market listed on both venues
+(paired moneylines in `pairs`, .us slugs dated today or yesterday UTC,
+`lib/xsport.js`), from the morning of the game through the end:
+- Kalshi: every book change and trade from its socket, on Kalshi's clock
+  (`scripts/xsport-kalshi-stream.mjs`, `xsport-kalshi/` in the private
+  bucket).
+- Polymarket US: every whole book and trade from its socket, on the .us
+  exchange's clock, riding on the existing .us recorder because the box's
+  .us key holds one socket (`scripts/pmus15-stream.mjs` with
+  `PMUS_SPORTS=1`, `xsport-us/`).
+Re-selected every 10 minutes. Private, like every recording.
+
+**How it is scored** (after 14 days of recording):
+- Which .us outcome a book quotes is PROVEN per market against Kalshi's
+  book for each team (as `usPolyOffers` does on the site); a market whose
+  side cannot be proven is left out, never guessed.
+- At every Kalshi book change, pair it with the .us book current at that
+  instant on the venues' own timestamps, and walk both directions (team A
+  on one venue plus team B on the other) to the most profitable size, with
+  each venue's taker fee as charged: Kalshi 0.07 x the series multiplier x
+  C x p(1-p) rounded up to the cent per order, .us 0.0695 x C x p(1-p)
+  rounded half-even per fill.
+- Consecutive crossing samples are one EPISODE, worth its best moment, never
+  a sum. Report episodes a day, median life, median and total dollars, by
+  sport and before/during the game.
+- Then the same episodes with each leg sent at the price seen and filled
+  against the book +250ms and +1s later.
+
+**Bar.** Worth a paper bot if the best-moment total is a median of at
+least **$1 a day** over full days, AND it is still at least $1 a day when
+both legs fill against the book 1 second later. The 1-second figure is the
+one that counts: a bot on this box reads books about a second apart.
+
+**Stop rule.** Under $1 a day at +1s: record and stop. Under $1 a day even
+at +0ms: the venues do not cross at any speed we could reach.
+
+**Upper bounds, said now.** Both legs at the same instant, as a taker,
+with no latency in the +0ms row; .us depth from its whole book; Kalshi
+depth from its socket. No settlement-rule check (the user ruled that out
+as a concern; moneylines on both venues settle on the official result).
+
+**Not covered here: player props.** Polymarket US lists almost none, and
+the prop arbs the board sees are mostly Novig and ProphetX, whose market
+data needs keys: Novig's API key comes from an account's settings,
+ProphetX's market-data key by request. With those keys the same recorder
+shape covers props.
+
+## Venue notes for a four-exchange bot (2026-12-20)
+
+The user wants a live two-leg bot on the trader box across Kalshi,
+Polymarket US, Novig and ProphetX, small size, no months of recording
+(2026-12-19). The trader session builds it; this section is what research
+knows. **From other traders' published notes and vendor docs; unverified
+unless marked.** Check each against the venue before relying on it.
+
+**Leg order.** In one vendor's study of crossed prices (NFL and college
+football, 2026), the ProphetX offer was gone 30 minutes later 35% of the
+time and Novig's 21%, against 3% for Kalshi and 6% for Polymarket. Send
+the ProphetX or Novig leg first.
+
+**ProphetX**
+- Fee: 2% of net winnings per market, charged at settlement, nothing on a
+  loss (one trader, on their own fills).
+- Self-serve keys: 1 request a second across all endpoints (measured by
+  that trader); 10 a second after 500+ sandbox orders and a review.
+- Its terms of use reportedly bar building a database of its prices: do
+  not record ProphetX on the recorder box before reading them.
+- Size an order from `value`, not the legacy `quantity`. The socket sends
+  no snapshot on subscribe. `get_order` can 404 for a few seconds after an
+  order is accepted. `strike_id` is the tradeable id. An NFL tie voids the
+  moneyline. Prices are moving from American odds to probabilities.
+
+**Novig** (docs.novig.com read 2026-12-19)
+- Key scopes: `trading` places orders, `trading::read` cannot; the
+  management key never goes on a box.
+- Taker fee 0.03 x P x (1-P) pregame on game lines, 0.06 live; read
+  `market.fee.preGame` per market (docs). One repo reports the pregame fee
+  began 2026-12-01 per Novig's changelog (unverified; the site's
+  `NOVIG_FEE_BEFORE` treats the date as unknown).
+- Books are bids only: the ask on one outcome is 1 minus the bid on the
+  other. Match outcomes by `outcomeId`; they have no fixed order.
+- A replayed POST places a second order (`clientId` is not an idempotency
+  key). Orders are refused (HTTP 451) if the key holder's phone has not
+  shared its location within 3 days. A void settles at fair value, a tie
+  at $0.50. The trading key cannot read a balance.
+
+**Polymarket US**
+- API orders pay the 0.0695 coefficient; app and web takers under $10,000
+  of 30-day volume pay 0.11 (fee page, read 2026-12-20). The API taker
+  rebate ends 12-31.
+- `price.value` is always the YES price, even when buying NO; the NO
+  price does not error, it buys at the wrong price. Without
+  `synchronousExecution: true` the response carries no fills. The account
+  activity endpoint, not the private stream, is the record of fills.
+- Whether .us delays marketable orders in live sports (the global venue
+  does, ~3 seconds) is unchecked; a delay removes a live two-leg trade.
+
+**Kalshi**
+- New API keys are Ed25519 by default. Balances sit per exchange shard,
+  so an unfunded shard rejects orders.
+
+**Nobody has published fills from a two-leg bot across these four.** The
+bot's own log (every opportunity, order, fill, fee and one-sided close)
+is the first measurement.
+
+- **Postponed games settle differently (a public pre-registered check,
+  logged 2026-12-21, unverified):** on 74 Kalshi / Polymarket US
+  moneyline pairs, none had identical settlement terms. Kalshi settles a
+  postponed game at a fair price after 48 hours; Polymarket US waits two
+  weeks. So a pair on a game at risk of postponement (weather, MLB
+  above all) is not a locked profit: skip it, or read both rule texts.
+
+## In-play rules for the bot (2026-12-20, the trader asked)
+
+**The board log has no in-play arbs.** Checked 2026-12-20: of 2,506
+exchange-only episodes with a start time, none was first seen after the
+start and none was last seen after it. The scanner stops at the start, so
+this research has NO measurement of live gaps, their life or their depth.
+
+What others report (unverified, mostly the global Polymarket): live gaps
+close in seconds (median ~9s, 96% within 30s in one log; ~4s median with
+24% lasting 10s+ in another; on Polymarket US, 2 of 12,481 rows, gone
+within 25s); Kalshi leads on ~80% of large in-game moves by ~7s; one
+analyst puts in-game depth 76% below pregame.
+
+So the in-play numbers sent to the trader are judgment, not findings, and
+the bot's log is the measurement: both legs at once as immediate-or-cancel
+(no thin-leg-first wait), an unmatched fill closed at once with a
+1-second limit, one-sided for at most 3 seconds, a 1c minimum edge after
+live fees, books from sockets under 500ms old, no trade while either
+market is paused or within 5 seconds of a 3c+ move on either book, and a
+smaller cap with its own loss stop. Review in-play separately after 50
+completed arbs.

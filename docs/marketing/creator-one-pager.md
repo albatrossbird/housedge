@@ -23,7 +23,7 @@ into profit when converted correctly. Pro is $39 a month.
 - "The bonus bet calculator is free, no account needed."
 - "Limit-friendly: games before they start, no live betting, so arbs stay
   open longer and limit risk is lower."
-- "+EV comes with a public record, losses included."
+- "+EV bets come with quality flags, and every flag is explained."
 - "Pro is $39 a month. Most arb tools charge $80 or more."
 
 ## Never say
@@ -34,7 +34,7 @@ into profit when converted correctly. Pro is $39 a month.
 | "you'll make $X" or any promise of earnings | Nobody can promise that |
 | "no limits", "you won't get limited" | Any winning account can be limited |
 | "every arb", "all the sportsbooks" | MarketSlap covers the major US books and exchanges, not all of them |
-| "+EV picks win" or any +EV profit claim | Our own record shows exchange picks losing after fees |
+| "+EV picks win" or any +EV profit claim | Any single bet can lose. The edge is an average over many bets |
 | A competitor's name | Compare on price: "most arb tools charge $80 or more" |
 | Longer odds are better for bonus bets | Past +500 the hedge costs several times the bonus |
 

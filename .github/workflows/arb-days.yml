@@ -23,6 +23,10 @@ on:
         description: "Leave out episodes with a leg at this venue (e.g. fanatics)"
         default: ""
         required: false
+      only_venues:
+        description: "Keep only episodes with every leg at these venues (e.g. kalshi,polymarket_us,novig,prophetx)"
+        default: ""
+        required: false
 
 jobs:
   report:
@@ -40,4 +44,5 @@ jobs:
           DAYS: ${{ github.event.inputs.days || '14' }}
           EXCLUDE_VENUE: ${{ github.event.inputs.exclude_venue || '' }}
           NOVIG_FEE_BEFORE: ${{ github.event.inputs.novig_fee_before || '' }}
+          ONLY_VENUES: ${{ github.event.inputs.only_venues || '' }}
         run: node scripts/arb-days.mjs

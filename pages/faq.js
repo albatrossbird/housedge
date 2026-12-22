@@ -24,7 +24,7 @@ const qa = sports => [
   ["What is an arb?",
     "Both sides of the same line priced on two venues so that, after fees, backing both returns more than you stake in total, whichever side wins. The board works out each side's stake for the amount you enter. Most arbs are small, often under 1%, and they close as prices move."],
   ["What is +EV?",
-    "A price better than the fair price, which we work out from the sportsbooks with their margin removed. It is a long-run idea, not a sure thing: any single bet can lose, and our own published record shows exchange picks losing after fees. The board's Learn tab has the full history."],
+    "A price better than the fair price, which we work out from the sportsbooks with their margin removed. It is a long-run idea, not a sure thing: any single bet can lose, and the fair price is an estimate that can be wrong."],
   ["Which venues do you cover?",
     `US sportsbooks (${list(SPORTSBOOKS)}) and prediction markets (${list(EXCHANGES)}), on games before they start; no live betting. Sports right now: ${sportsLine(sports)}. Turn on only the books you have accounts with.`],
   ["Why only games before they start, and why every 2 minutes?",

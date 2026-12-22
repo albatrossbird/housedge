@@ -62,6 +62,13 @@ const CHECKS = [
   // Setting it there would break them the same way.
   { table: "markets", column: "updated_at", budget: 60 * 48,
     nullsLast: true, note: "market discovery / price refresh" },
+  // The movers job on the box, every 15 minutes (marketslap-movers.timer).
+  // Named on its own (2026-12-18): when the box went silent on 12-13 the
+  // daily post drafts quoted the same stale moves for four mornings, and
+  // nothing here said which feature that silence had stopped. A small
+  // table, so the sort needs no index.
+  { table: "movers", column: "updated_at", budget: 60,
+    note: "movers job (daily drafts' prediction-market facts)" },
   // THE BOX ITSELF, reporting every 5 minutes. Fifteen is three
   // intervals: long enough that one missed run is not an alarm, short
   // enough that a host which has stopped is obvious on the next check.

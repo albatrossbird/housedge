@@ -2,7 +2,7 @@
 // a row wrong against the live venues, 2026-11-26.
 import {
   mid, kalshiRow, comRow, usRow, rankVenue, appendHistory, fromHistory, usVisitPlan,
-  indexPairs, counterpartIds, storedRow, shapeMovers, kalshiCategory, comCategory, usCategory,
+  indexPairs, counterpartIds, orientCounterpart, storedRow, shapeMovers, kalshiCategory, comCategory, usCategory,
   kalshiMarketUrl, DAY_MS, HISTORY_STEP, snapshotOf, dayAgoSnapshot,
 } from "../lib/movers.js";
 
@@ -119,7 +119,7 @@ ok(near(shaped.moves.all[0].also[0].change, 0.16), "the other venue's move rides
 ok(shaped.venues.kalshi.ageSeconds === 300, "age per venue");
 // The US view: polymarket.com rows and .com counterparts are left out.
 const s3 = storedRow({ venue: "polymarket", market_id: "123", event_id: "g", category: "culture", title: "Global only", price: 0.94, prev: 0.04, volume_usd: 8000 }, "moves", [], at);
-const s4 = storedRow({ ...rows[0], market_id: "KX-B", event_id: "b", title: "B", url: "u" }, "moves",
+const s4 = storedRow({ ...rows[0], market_id: "KX-B", event_id: "b", title: "B", url: "u", price: 0.45, prev: 0.3 }, "moves",
   [{ venue: "polymarket", market_id: "456", price: 0.4, prev: 0.3, url: "w" }, { venue: "polymarket_us", market_id: "us-b", price: 0.41, prev: 0.3, url: "x" }], at);
 const both = shapeMovers([s1, s2, s3, s4], NOW);
 ok(both.moves.all.some(r => r.venue === "polymarket"), "all venues keeps polymarket.com");
@@ -131,6 +131,31 @@ ok(!both.us.moves.culture.length && both.moves.culture.length === 1, "a category
 console.log("links");
 ok(kalshiMarketUrl("KXFED-26DEC-T4.00", "KXFED-26DEC", "fed-funds-rate") === "https://kalshi.com/markets/kxfed/fed-funds-rate/kxfed-26dec", "three-segment Kalshi url");
 ok(kalshiMarketUrl("KXFED-26DEC-T4.00", "KXFED-26DEC", null) === null, "no slug -> no constructed url");
+
+console.log("a game's counterpart is turned to the lead's team (2026-12-20)");
+{
+  // The live case: Kalshi's Green Bay side at 89%; the .us list quotes the
+  // long side, Miami, at ~12%; .com's first outcome is Miami too.
+  const gb = { venue: "kalshi", market_id: "KXNFLGAME-26DEC20MIAGB-GB", price: 0.89, prev: 0.85 };
+  const mia = { venue: "kalshi", market_id: "KXNFLGAME-26DEC20MIAGB-MIA", price: 0.11, prev: 0.15 };
+  const us = { venue: "polymarket_us", market_id: "aec-nfl-mia-gb-2026-12-20", event_id: "aec-nfl-mia-gb-2026-12-20", price: 0.12, prev: 0.14 };
+  const com = { venue: "polymarket", market_id: "123", event_id: "nfl-mia-gb-2026-12-20", price: 0.115, prev: null };
+  const a = orientCounterpart(gb, us);
+  ok(near(a.price, 0.88) && near(a.prev, 0.86), "Kalshi Green Bay lead: the .us Miami price becomes Green Bay's (88%, not 12%)");
+  ok(near(orientCounterpart(gb, com).price, 0.885) && orientCounterpart(gb, com).prev === null, ".com is turned the same way, and a missing day-ago price stays missing");
+  ok(orientCounterpart(mia, us) === us, "Kalshi Miami lead: the .us price is already Miami's, left as it is");
+  ok(near(orientCounterpart(us, gb).price, 0.11), ".us Miami lead with Kalshi's Green Bay market as the twin: Kalshi is turned to Miami");
+  ok(orientCounterpart(us, com) === com, "two Polymarket venues quote the same first team: left as they are");
+  const cfb = { venue: "kalshi", market_id: "KXNCAAFGAME-26DEC20ABCXYZ-ABC", price: 0.6 };
+  ok(orientCounterpart(cfb, { venue: "polymarket_us", market_id: "aec-cfb-lcdbfc25-nwst-2026-12-20", price: 0.4 }) === null, "a game that cannot be oriented is left off, never shown as the other team's price");
+  const fed = { venue: "kalshi", market_id: "KXFED-26DEC-T4.00", price: 0.3 };
+  const fedUs = { venue: "polymarket_us", market_id: "fed-dec", price: 0.32 };
+  ok(orientCounterpart(fed, fedUs) === fedUs, "not a game: returned as it is");
+  const view = shapeMovers([{ venue: "kalshi", market_id: gb.market_id, list: "traded", title: "Miami vs Green Bay", category: "sports", price: 0.89, prev: null, volume_usd: 50000, updated_at: new Date(NOW).toISOString(),
+    also: [{ venue: "polymarket_us", market_id: us.market_id, price: 0.12, prev: null }, { venue: "polymarket", market_id: "123", price: 0.885, prev: null }] }], NOW);
+  const row = view.traded.all[0];
+  ok(row.also.length === 1 && row.also[0].venue === "polymarket", "the view drops a twin over 15 points away (a row stored before the fix) and keeps the real one");
+}
 
 if (bad) { console.error(`\n${bad} failed`); process.exit(1); }
 console.log("\nall passed");

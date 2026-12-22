@@ -1,3 +1,4 @@
+import fs from "node:fs";
 // lib/tracker.js and /api/tracker-settle — tracked bets in the account, and
 // results from the scanner's feed. A fake PostgREST stands in for Supabase.
 import { handleTracker, checkDoc, gradeBet, indexResults, lineKey, profitOf, TrackerError, MAX_BETS } from "../lib/tracker.js";
@@ -119,6 +120,36 @@ out = await settle({ env: { SPORTS_RESULTS_URL: "https://board/results.json" }, 
 ok(out.status === 502 && /401/.test(out.body.error), "a feed that cannot be read is a 502");
 out = await settle({ env: { SPORTS_RESULTS_URL: "https://board/results.json" }, now: NOW, fetchImpl: async () => new Response("{}", { status: 200 }), dbImpl: sdb });
 ok(out.status === 502, "a body that is not a results feed is a 502, not 'nothing to settle'");
+
+console.log("settle: every 15 minutes, 3-hour gate, paged read (2026-12-20)");
+const vercel = JSON.parse(fs.readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+ok(vercel.crons.find(c => c.path === "/api/tracker-settle")?.schedule === "*/15 * * * *", "the cron reads the results feed every 15 minutes");
+const gdb = fakeDb();
+gdb.rows.push({ profile_id: P, id: "ev-g1", doc: evDoc({ commence: "2026-12-07T06:30:00Z" }), status: "pending", commence: "2026-12-07T06:30:00.000Z" });
+out = await settle({ env: { SPORTS_RESULTS_URL: "https://board/results.json" }, now: NOW, fetchImpl: feedOk, dbImpl: gdb });
+ok(out.body.settled === 1, "a game that began 3.5 hours ago settles as soon as the feed grades it", JSON.stringify(out.body));
+// A database that caps every read at 1000 rows, as PostgREST does, and
+// honours order/limit/lt/gte on commence the way pageAll asks.
+const capped = fakeDb();
+const capDb = async (path, opts = {}) => {
+  if ((opts.method || "GET") !== "GET") return capped(path, opts);
+  const u = new URL(`http://x${path}`);
+  let rs = capped.rows.filter(r => r.status === "pending");
+  for (const v of u.searchParams.getAll("commence")) {
+    const [op, x] = [v.slice(0, v.indexOf(".")), v.slice(v.indexOf(".") + 1)];
+    rs = rs.filter(r => op === "lt" ? r.commence < x : op === "gte" ? r.commence >= x : op === "gt" ? r.commence > x : true);
+  }
+  rs.sort((a, b) => a.commence < b.commence ? -1 : a.commence > b.commence ? 1 : 0);
+  return rs.slice(0, Math.min(1000, Number(u.searchParams.get("limit") || 1000))).map(r => ({ ...r }));
+};
+for (let i = 0; i < 1500; i++) {
+  const c = new Date(Date.parse("2026-11-01T00:00:00Z") + Math.floor(i / 3) * 3600e3).toISOString();
+  capped.rows.push({ profile_id: P, id: `ev-old${i}`, doc: evDoc({ point: 9.5, commence: c, why: "No result found for this line: mark it yourself." }), status: "pending", commence: c });
+}
+capped.rows.push({ profile_id: Q, id: "ev-new", doc: evDoc(), status: "pending", commence: "2026-12-06T18:00:00.000Z" });
+out = await settle({ env: { SPORTS_RESULTS_URL: "https://board/results.json" }, now: NOW, fetchImpl: feedOk, dbImpl: capDb });
+ok(out.body.pending === 1501 && out.body.settled === 1, "past 1000 old pending bets, the newest game is still read and settled", JSON.stringify(out.body));
+ok(capped.rows.find(r => r.id === "ev-new").status === "settled", "...and written");
 
 if (failed) { console.error(`\n${failed} failed`); process.exit(1); }
 console.log("\nall passed");
