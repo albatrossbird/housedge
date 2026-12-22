@@ -14,8 +14,9 @@
 // search ("how much is a bonus bet worth"). ?amount=150 prefills the amount
 // (the /promos page links an offer's bonus amount in).
 //
-// NO LINK STRAIGHT TO A SPORTSBOOK on this page or anything it renders: X ads
-// land here, and X's approval forbids it (scripts/ad-landing.test.mjs).
+// NO SPORTSBOOK LINKS on this page or anything it renders: X ads land here,
+// and X allows no way to place a bet on a landing page. Our rule is stricter
+// than X's on purpose (scripts/ad-landing.test.mjs; CLAUDE.md).
 import { useRouter } from "next/router";
 import LegalPage, { h2, p } from "../components/LegalPage.js";
 import JsonLd, { faqPage } from "../components/JsonLd.js";
