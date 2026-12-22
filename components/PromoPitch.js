@@ -3,7 +3,7 @@
 //
 // The claim is "one bonus bet can pay for a month of Pro", because it holds
 // for the reader these pages are for: a $100 bonus bet is usually worth $60 to
-// $75 in cash and Pro is $39. The arb version of "pays for itself in a day" is
+// $75 profit and Pro is $39. The arb version of "pays for itself in a day" is
 // NOT used here: over 2026-12-13..21 the first ten arbs of a morning at $500
 // each made a median $41, cleared $39 on 4 of 8 days, and needed about $5,000
 // in play, which is not this reader. Wording rules: lib/coverage.js. "Can",
@@ -76,7 +76,7 @@ export default function PromoPitch({ book = null }) {
         The free calculator tells you what a bonus bet is worth once you have both prices. Pro finds the prices.
       </p>
       <div style={{ ...card, boxShadow: "none", borderRadius: 16, padding: "4px 14px" }}>
-        <div style={row()}><span>A ${TYPICAL.amount} bonus bet, converted correctly</span><span className="num" style={num}>${TYPICAL.low} to ${TYPICAL.high}</span></div>
+        <div style={row()}><span>A ${TYPICAL.amount} bonus bet, converted correctly</span><span className="num" style={num}>${TYPICAL.low} to ${TYPICAL.high} profit</span></div>
         <div style={row()}><span>A month of Pro</span><span className="num" style={num}>{dollars(CATALOG.pro.amount)}</span></div>
         <div style={row(true)}><b>Left over from the first one</b><span className="num" style={{ ...num, color: T.yes }}>${TYPICAL.low - month} to ${TYPICAL.high - month}</span></div>
       </div>

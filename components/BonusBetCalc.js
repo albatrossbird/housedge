@@ -36,7 +36,7 @@ export default function BonusBetCalc({ initial = {}, style = {} }) {
   const S = Number(amount) || 0;
   const good = m && m.profit > 0;
   const headline = !m ? null
-    : type === "bonus" ? `Your ${money(S)} bonus bet is worth ${money(m.profit)} in cash (${pct(m.rate)}).`
+    : type === "bonus" ? `Your ${money(S)} bonus bet is worth ${money(m.profit)} profit, win or lose (${pct(m.rate)}).`
     : type === "nosweat" ? `This no-sweat bet locks in ${money(m.profit)} whichever side wins.`
     : type === "boost" ? `This boost ${good ? "locks in" : "comes to"} ${money(m.profit)} whichever side wins.`
     : `Playing this through costs ${money(-m.profit)} whichever side wins.`;

@@ -2487,6 +2487,8 @@ of a $100 bonus bet stops covering Pro. The arb version of "pays for itself
 in a day" is not used: Dec 13-21, the first ten arbs of a morning at $500
 each made a median $41, cleared $39 on 4 of 8 days, with ~$5,000 in play.
 Never "every line you can place a promo on": promo.json is a selection.
+The calculator page says "profit" for what the reader keeps, not "cash"
+(owner, 2026-12-22, to match the X ad); the other promo pages still say "in cash".
 
 **`/promos` and `/convert/<book>` (2026-12-14)** are the public pages
 around it: the books' own public offers ("Running now", from promo.json's
