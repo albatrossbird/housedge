@@ -2478,6 +2478,16 @@ weekly promos), under the wording rules: "converted correctly, you profit
 whichever side wins", never "risk-free". FAQPage structured data from the
 same Q&A the page renders.
 
+**The Pro pitch on these pages is `components/PromoPitch.js` (2026-12-22)**:
+"One bonus bet can pay for a month of Pro", every dollar computed from
+`lib/billing/plans.js` and `lib/promoMath.js`, plus `ResultNudge` under the
+calculator's result, which says what the READER's own result covers (a month,
+a day pass, or nothing). `scripts/promo-pitch.test.mjs` fails if the low end
+of a $100 bonus bet stops covering Pro. The arb version of "pays for itself
+in a day" is not used: Dec 13-21, the first ten arbs of a morning at $500
+each made a median $41, cleared $39 on 4 of 8 days, with ~$5,000 in play.
+Never "every line you can place a promo on": promo.json is a selection.
+
 **`/promos` and `/convert/<book>` (2026-12-14)** are the public pages
 around it: the books' own public offers ("Running now", from promo.json's
 `offers`) and one guide per bettable sportsbook (`BOOK_SLUGS` in

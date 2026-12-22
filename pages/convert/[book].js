@@ -9,7 +9,7 @@ import LegalPage, { h2, p, li } from "../../components/LegalPage.js";
 import JsonLd, { faqPage } from "../../components/JsonLd.js";
 import { T } from "../../components/AccountShell.js";
 import BonusBetCalc from "../../components/BonusBetCalc.js";
-import { ConverterPitch } from "../bonus-bet-calculator.js";
+import PromoPitch from "../../components/PromoPitch.js";
 import { OfferCard, useOffers, isLive, bonusLineText } from "../promos.js";
 import { BOOK_SLUGS, bookName, bookBonusLine } from "../../lib/promoPublic.js";
 import { EXCHANGES, list } from "../../lib/coverage.js";
@@ -62,7 +62,7 @@ export default function ConvertBook({ slug, venue, name }) {
         ? <div style={{ display: "grid", gap: 10, margin: "0 0 18px" }}>{offers.map(o => <OfferCard key={o.id || o.title} o={o} />)}</div>
         : <p style={{ ...p, color: T.muted }}>No public {name} offer on the last scan. Your account's own bonus bets, no-sweats, and boosts still convert; see <a href="/promos" style={a}>every book's offers</a>.</p>}
 
-      <ConverterPitch book={name} />
+      <PromoPitch book={name} />
       {QA.map(([q, ans]) => <section key={q}><h2 style={h2}>{q}</h2><p style={p}>{ans}</p></section>)}
       <p style={{ ...p, fontSize: 13, color: T.muted }}>
         MarketSlap is not affiliated with {name} and is not paid by any sportsbook. Offers are the book's own and change often; the
