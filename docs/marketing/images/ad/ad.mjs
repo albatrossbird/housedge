@@ -36,7 +36,7 @@ body{width:1200px;height:1200px;background:#0a0c11;color:#f3f5f9;position:relati
 .side .val{font-size:74px;font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums}
 .side.to .val{${GRAD};-webkit-background-clip:text;background-clip:text;color:transparent}
 .arrow{font-size:60px;color:#5a6274}
-.sub{font-size:52px;font-weight:700;color:#d5dae6;margin-top:26px;letter-spacing:-.5px}
+.sub{font-size:${a.subSize || 52}px;font-weight:700;color:#d5dae6;margin-top:26px;letter-spacing:-.5px}
 .outs{margin-top:44px;display:flex;gap:24px}
 .out{flex:1;border:2px solid #232836;background:#10131b;border-radius:28px;padding:30px 36px}
 .out .lab{font-size:30px;color:#aab3c5;margin-bottom:6px}
