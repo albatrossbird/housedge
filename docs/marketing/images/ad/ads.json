@@ -165,10 +165,38 @@
    "pill": "See Pro",
    "legal": "21+. Gambling problem? Call 1-800-MY-RESET.",
    "cta": "Try it 3 days for $1, then $39 a month.",
-   "name": "pro-a",
-   "size": 108,
-   "title": "Arb tools usually\nrun $80+ a month.\n**Ours is $39.**",
-   "note": "Limit-friendly arbs, +EV bets with quality flags, and a promo converter."
+   "note": "Plus +EV bets with quality flags. Sportsbooks and prediction markets.",
+   "name": "math-1",
+   "size": 150,
+   "title": "Don't gamble.\n**Do the math.**",
+   "sub": "Lock in profit from sportsbooks\nwith arbs and promos.",
+   "subSize": 50
+  },
+  {
+   "kicker": "MarketSlap Pro",
+   "url": "marketslap.com/pricing",
+   "pill": "See Pro",
+   "legal": "21+. Gambling problem? Call 1-800-MY-RESET.",
+   "cta": "Try it 3 days for $1, then $39 a month.",
+   "note": "Plus +EV bets with quality flags. Sportsbooks and prediction markets.",
+   "name": "math-2",
+   "size": 112,
+   "title": "Stop losing to\nsportsbooks.\n**Use math to profit.**",
+   "sub": "Lock in profit with arbs and promos.",
+   "subSize": 50
+  },
+  {
+   "kicker": "MarketSlap Pro",
+   "url": "marketslap.com/pricing",
+   "pill": "See Pro",
+   "legal": "21+. Gambling problem? Call 1-800-MY-RESET.",
+   "cta": "Try it 3 days for $1, then $39 a month.",
+   "note": "Plus +EV bets with quality flags. Sportsbooks and prediction markets.",
+   "name": "math-3",
+   "size": 104,
+   "title": "Sportsbooks use\nmath against you.\n**Use it on them.**",
+   "sub": "Lock in profit with arbs and promos.",
+   "subSize": 50
   }
  ]
 }
