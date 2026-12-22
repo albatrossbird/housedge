@@ -34,6 +34,7 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 | Gotobi USD/JPY (long 03:00-09:55 Tokyo on settlement days) | spot FX (OANDA US) | passed 2026-12-03, weakening; forward record from 2026-12-04, scored monthly | +3.20 pips a trade after 1 pip, t 3.89 on 1,261; vs ordinary days +4.49 (t 4.56); 2016-26 +1.86 (t 1.59), 2024-26 about zero | `gotobi-plan.md` |
 | Kalshi public-data ladders vs a free-data forecast | Kalshi WA used-car titles (Toyota, Ford, Honda), turkey slaughter | forward paper record from 2026-12-10, daily; scored at 12 events | forecast error on the source data: 5.6-7.0% (titles), 4.7% (turkeys), one month ahead | `public-data-ladders-plan.md` |
 | Kalshi home-value ladders vs a Zillow momentum forecast | Kalshi `KX<ST>STATEHOME` (50 states) and `KXUSAHOME`, Zillow single-family mid-tier SA index | forward paper record from 2026-12-14, daily; entered one month ahead; first settlements ~2027-01-20; bar at 4 target months, 100 trades, positive in 3 of 4 months; stop at 2 months if the mean is not above zero | forecast error on Zillow's file: 0.133% one month ahead (median per-state sigma frozen at 0.24%) | `home-values-plan.md` |
+| Kalshi Mexico full-month inflation vs INEGI's first-half print | `KXMXCPIYOY`, `KXMXCPICOREYOY` | forward paper record from 2026-12-22, two events a month, entered at the first-half print (first: 2026-12-23); bar at 12 months, 40 trades, t 2, both ladders positive; stop at 6 months if the mean is not above zero | forecast error on Banxico's index, 179 months: 0.09 points headline, 0.05 core, against strikes 0.1 apart | `mx-inflation-plan.md` |
 
 ## Failed and stopped
 
@@ -71,16 +72,7 @@ trade it at our size on a US account, and how fast a verdict comes;
 something that takes a day to build but months to judge goes early, so
 its clock starts. New items join at their rank, not at the end.
 
-1. Mexico's full-month inflation ladders (`KXMXCPIYOY`, `KXMXCPICOREYOY`)
-   priced from INEGI's first-half-of-month print, which comes about two
-   weeks before the full month the markets settle on (`ideas.md`,
-   2026-12-20). Fit full month on first half over INEGI's free
-   half-month history, freeze the error spread, and price both ladders
-   after each first-half print: a forward paper record, 24 settlements a
-   year. A day to build and months to judge, so it goes early; the next
-   print is 2026-12-23. Thin books (one traded event so far), so size is
-   the likely limit; check the listed source's figure equals INEGI's.
-2. USD/JPY short after the 09:55 Tokyo fix, back by 10:25 or 11:00
+1. USD/JPY short after the 09:55 Tokyo fix, back by 10:25 or 11:00
    (`ideas.md`, 2026-12-18, a public repo: +1.59 pips a trade net,
    t 2.77, 2016-26; one of 108 variants, exit picked after looking). The
    other half of our Gotobi record. Free on the minute bars we hold, so
@@ -90,6 +82,17 @@ its clock starts. New items join at their rank, not at the end.
    repo, logged 2026-12-19: +2.9 pips a trade on settlement days, t
    2.74, 2016-26, while ordinary days lost), with settlement days scored
    against ordinary days.
+2. Kalshi's weekly post-count ladders (`KXTRUTHSOCIAL`) priced from the
+   running count (`ideas.md`, 2026-12-22, an independent write-up:
+   +20.5% per dollar risked at taker prices with fees, clustered p
+   0.005, on 25 weeks and 528 trades, but +8.4% with an interval
+   through zero in the second half, and the plan came after the data).
+   Free: the settlement page's post history plus Kalshi candles. Freeze
+   our own count model, replay every past week, report 2026-06..12 as
+   already seen by its author, and let only a forward record decide.
+   Bands are 1-2c wide with ~100,000 contracts a week. First check:
+   whether the public count carries timestamps and what it counts
+   (reposts, deletions).
 3. Kalshi player props on rungs the sharp book does not post
    (`ideas.md`, 2026-12-21, a public repo with a public bet file: +2.42c
    of closing-line value, t 5.4, and +43.4 units, t 2.2, on 135 NBA

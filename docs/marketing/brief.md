@@ -64,7 +64,7 @@ the state changes: it is the first thing the next session reads.
 | "arbs and +EV prices across sportsbooks and prediction markets", "every arb the board finds" | "every sports arb", "all the major sportsbooks" | the board sees nine books and four exchanges |
 | "sportsbooks and prediction markets" (name venues if detail helps) | a count of venues | owner's rule |
 | "converted correctly, you profit whichever side wins" | "risk-free", "guaranteed", "free money", "easy money", "lock", "can't lose", "sure thing" | profit promises; also what ad review polices |
-| "turns sportsbooks' promotions into profit" (organic), "worth $X in cash" (figures; paid ads on Google and Meta) | "into profit" in Google or Meta ad text | ad review flags outcome words. **X ads may say "profit"** (owner, 2026-12-22: "cash" does not sell): "Win or lose, you profit $70", "$70 profit", with the usual range and "converted correctly" in the small line. If X rejects it, the "cash" image is the fallback. Still never "lock in", "guaranteed", or "risk-free"; and it is a SPORTSBOOK promo (prediction markets are where the hedge can go, not where the promo comes from) |
+| "turns sportsbooks' promotions into profit" (organic), "worth $X profit" (site, organic, and X ads), "worth $X in cash" (Google and Meta ads) | "into profit" in Google or Meta ad text; a flat "$70" anywhere | owner, 2026-12-22: what the reader keeps is "profit"; Google and Meta ad review flags outcome words. A headline carries no number: give "usually $60 to $75 profit" on the second line, with "On a game line at +200 to +500, converted correctly." under it (a flat $70 was above every book's typical figure that day, $63 to $69). If X rejects "profit", fall back to "cash". It is a SPORTSBOOK promo: prediction markets are where the hedge can go |
 | "+EV with quality flags" | "high-quality +EV", any +EV profit claim, any +EV past-results or backtest figure (e.g. "Kalshi +4.7%", "exchange picks lose ~3%") | owner, 2026-12-21: the backtest history is not a good enough read to show; the board dropped it in v64. Arb-log figures are fine |
 | a +EV bet's "EV +$Y" is "on average, over many bets like it" | "locked in", "guaranteed" for +EV | only an arb's profit is locked in (board v62) |
 | nothing about scan pace in posts, carousels, Reels, or ads (owner, 2026-12-21); the SITE says "rescanned every 2 minutes" | "about every 2 minutes" anywhere | owner: do not shine a light on the pace; "about" reads as sloppy |
@@ -74,9 +74,19 @@ the state changes: it is the first thing the next session reads.
 
 More:
 - Novig is not free: it charges takers a fee before games start.
-- A bonus bet is worth "usually 60% to 75% of its face value in cash on a
+- A bonus bet is worth "usually 60% to 75% of its face value in profit on a
   game line at +200 to +500". Nothing past +500 is ever recommended: the
   hedge costs several times the bonus.
+- The calculator page's claim is "one bonus bet can pay for a month of Pro"
+  (owner, 2026-12-22): a $100 bonus bet is usually worth $60 to $75 profit,
+  Pro is $39. "Can", never "will", with "converted correctly" beside it.
+  Do not say Pro pays for itself in a day from ARBS without the bankroll:
+  2026-12-13 to 12-21, the first ten arbs of a morning at $500 each made a
+  median $41, cleared $39 on 4 of 8 days, with about $5,000 in play.
+- Every page says "profit", not "cash", for what the reader keeps (owner,
+  2026-12-22). "Cash" is only the money the hedge needs.
+- The converter shows the best-priced lines, not "every line you can place
+  a promo on".
 - 21+ only. Paid ads carry "21+" and the helpline, 1-800-MY-RESET
   (not 1-800-GAMBLER). No "21+" badge on banner images.
 - MarketSlap is paid by no sportsbook and uses no sportsbook affiliate
@@ -132,7 +142,7 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
 - **X**: line moves, slate facts, most-traded prediction markets, the
   Thursday bonus-bet figures. Short, one fact per post, link sparingly.
 - **Instagram**: Reels and carousels. The promo converter is the easiest
-  story for people who are not arbers: "your bonus bet is worth cash".
+  story for people who are not arbers: "turn your bonus bet into profit".
   Screens of the free calculator, never of a live Pro line or price.
 - **Threads**: the X posts, re-cut to 500 characters.
 - Keep a log here or in a sheet of what went out and how it did, so the
@@ -218,7 +228,7 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   ad nor the page it opens links straight to a sportsbook or takes a bet.
   The calculator runs first because a free tool is the cheapest click,
   not because of scope. Ad headlines carry no hedge word ("about", "up
-  to"): one typical figure, with the usual range in the small line under it.
+  to") and no flat dollar figure: the usual range goes on the line under it.
 - **X bars paid partnerships for gambling (reported 2026-02-13; found
   2026-12-21)**: X's Paid Partnerships policy lists gambling, "sports
   betting, and other gambling-related content" as a prohibited industry,

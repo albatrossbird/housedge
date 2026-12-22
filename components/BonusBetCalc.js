@@ -6,10 +6,11 @@
 import { useMemo, useState } from "react";
 import { T, card, input } from "./AccountShell.js";
 import { p } from "./LegalPage.js";
+import { ResultNudge } from "./PromoPitch.js";
 import { promoMath, americanToDecimal, PROMO_TYPES, PROMO_HEDGE_WARN } from "../lib/promoMath.js";
 
 const TYPE_NAMES = { bonus: "Bonus bet (stake not returned)", nosweat: "No-sweat bet (losing stake refunded as a bonus bet)", boost: "Profit boost", cash: "Cash bet (a playthrough)" };
-const AMOUNT_LABEL = { bonus: "Bonus bet amount", nosweat: "No-sweat bet amount", boost: "Bet amount", cash: "Bet amount" };
+const AMOUNT_LABEL = { bonus: "Bonus bet", nosweat: "No-sweat bet", boost: "Bet", cash: "Bet" };
 
 // "$100" for a whole amount, "$66.67" otherwise.
 export const money = x => { const a = Math.abs(x); return (x < 0 ? "-" : "") + "$" + (Number.isInteger(Math.round(a * 100) / 100) ? a.toFixed(0) : a.toFixed(2)); };
@@ -23,7 +24,7 @@ const fmtDec = d => (d >= 2 ? `+${Math.round((d - 1) * 100)}` : `${-Math.round(1
 export default function BonusBetCalc({ initial = {}, style = {} }) {
   const [type, setType] = useState(initial.type || "bonus");
   const [amount, setAmount] = useState(String(initial.amount ?? "100"));
-  const [promoAm, setPromoAm] = useState(String(initial.promoAm ?? "300"));
+  const [promoAm, setPromoAm] = useState(String(initial.promoAm ?? "+300"));
   const [hedgeAm, setHedgeAm] = useState(String(initial.hedgeAm ?? "-350"));
   const [boost, setBoost] = useState("50");
   const [refund, setRefund] = useState("70");
@@ -35,7 +36,7 @@ export default function BonusBetCalc({ initial = {}, style = {} }) {
   const S = Number(amount) || 0;
   const good = m && m.profit > 0;
   const headline = !m ? null
-    : type === "bonus" ? `Your ${money(S)} bonus bet is worth ${money(m.profit)} in cash (${pct(m.rate)}).`
+    : type === "bonus" ? `Your ${money(S)} bonus bet is worth ${money(m.profit)} profit, win or lose (${pct(m.rate)}).`
     : type === "nosweat" ? `This no-sweat bet locks in ${money(m.profit)} whichever side wins.`
     : type === "boost" ? `This boost ${good ? "locks in" : "comes to"} ${money(m.profit)} whichever side wins.`
     : `Playing this through costs ${money(-m.profit)} whichever side wins.`;
@@ -58,7 +59,7 @@ export default function BonusBetCalc({ initial = {}, style = {} }) {
           <input id="pam" style={input} inputMode="numeric" placeholder="+300" value={promoAm} onChange={e => setPromoAm(e.target.value)} />
         </div>
         <div style={field}>
-          <label style={lab} htmlFor="ham">Hedge odds (other side)</label>
+          <label style={lab} htmlFor="ham">Other side's odds</label>
           <input id="ham" style={input} inputMode="numeric" placeholder="-350" value={hedgeAm} onChange={e => setHedgeAm(e.target.value)} />
         </div>
         {type === "boost" && <div style={field}>
@@ -91,6 +92,7 @@ export default function BonusBetCalc({ initial = {}, style = {} }) {
       ) : (
         <p data-result style={{ ...p, margin: 0, color: T.muted }}>Enter American odds on both sides (like +300 and -350) and an amount.</p>
       )}
+      {m && <ResultNudge type={type} profit={m.profit} />}
     </section>
   );
 }

@@ -78,7 +78,7 @@ export default function ResponsibleGambling() {
 
       <h2 style={h2}>What we do</h2>
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
-        <li style={li}>We never promise profits, and we publish what our picks have actually done, losses included.</li>
+        <li style={li}>We never promise profits. Any single bet can lose.</li>
         <li style={li}>MarketSlap is for people {HELP.minAge} and over, and our ads are aimed only at adults {HELP.minAge} and over.</li>
         <li style={li}>We don't take bets, hold money, or get paid by any sportsbook.</li>
       </ul>

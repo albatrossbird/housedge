@@ -33,15 +33,25 @@ MON = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT N
 MONTHS = "January February March April May June July August September October November December".split()
 
 
-def get(url, tries=4):
-    for i in range(tries):
+def get(url, tries=4, throttled=25):
+    i = 0
+    while True:
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
                 return r.read()
-        except Exception as e:  # 429s and blips: back off, then give up loudly
+        except Exception as e:  # blips: back off, then give up loudly
+            if getattr(e, "code", None) == 429 and throttled > 0:   # the budget is per address: wait as told
+                throttled -= 1
+                try:
+                    wait = float(e.headers.get("x-ratelimit-reset") or e.headers.get("retry-after") or 1)
+                except ValueError:
+                    wait = 1
+                time.sleep(min(max(wait, 0.2), 10) + 0.1)
+                continue
             if i == tries - 1:
                 raise RuntimeError(f"GET {url}: {e}")
             time.sleep(2 * 2 ** i)
+            i += 1
 
 
 def jget(url):

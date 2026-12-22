@@ -668,7 +668,7 @@ minutes as `{ scannedAt, rows, arbs }`.
     book, weighting by that day's games, null under the bar; the whole
     field is null if a build did not run. `sanitizeBonusValue` passes it,
     `/api/promo-offers` carries it, and `bookBonusLine` makes the pages
-    quote it ("a $100 bonus bet converts to about $71 in cash there, the
+    quote it ("a $100 bonus bet converts to about $71 profit there, the
     typical across 18 games") over our computed `typicalBonus`, which stays
     as the fallback until the field is live.
 
@@ -2478,6 +2478,18 @@ weekly promos), under the wording rules: "converted correctly, you profit
 whichever side wins", never "risk-free". FAQPage structured data from the
 same Q&A the page renders.
 
+**The Pro pitch on these pages is `components/PromoPitch.js` (2026-12-22)**:
+"One bonus bet can pay for a month of Pro", every dollar computed from
+`lib/billing/plans.js` and `lib/promoMath.js`, plus `ResultNudge` under the
+calculator's result, which says what the READER's own result covers (a month,
+a day pass, or nothing). `scripts/promo-pitch.test.mjs` fails if the low end
+of a $100 bonus bet stops covering Pro. The arb version of "pays for itself
+in a day" is not used: Dec 13-21, the first ten arbs of a morning at $500
+each made a median $41, cleared $39 on 4 of 8 days, with ~$5,000 in play.
+Never "every line you can place a promo on": promo.json is a selection.
+Every page says "profit" for what the reader keeps, not "cash" (owner,
+2026-12-22); "cash" is only the money the hedge needs, or a withdrawal.
+
 **`/promos` and `/convert/<book>` (2026-12-14)** are the public pages
 around it: the books' own public offers ("Running now", from promo.json's
 `offers`) and one guide per bettable sportsbook (`BOOK_SLUGS` in
@@ -2562,10 +2574,10 @@ the headline, bios); a statement of coverage says "games before they
 start" or "no live betting", so the reader still learns live arbs are not
 on the board (FAQ, the landing's coverage line). The promo converter
 "turns sportsbooks' promotions into profit" (was "into cash"), next to
-"converted correctly" where there is room; "cash" stays where it is the
-measured figure ("worth $71 in cash", "60% to 75% of its face value in
-cash"), and paid ad text keeps "cash". The board app's own copy follows
-both since board v63 (2026-12-18): its Promos hint says "into profit" and
+"converted correctly" where there is room; what the reader keeps is
+"profit" in figures too since 2026-12-22 ("60% to 75% of its face value in
+profit"), "cash" is only the hedge money, and Google and Meta ad text keeps "cash"
+(X ads say "profit"; owner, 2026-12-22). The board app's own copy follows both since board v63 (2026-12-18): its Promos hint says "into profit" and
 "pregame" appears nowhere on it. `lib/coverage.js` has the rules.
 
 **Never "every sports arb".** The board sees 9 US sportsbooks and 4

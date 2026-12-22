@@ -10,7 +10,7 @@
 import { useEffect, useState } from "react";
 import LegalPage, { h2, p, li } from "../components/LegalPage.js";
 import { T, card } from "../components/AccountShell.js";
-import { ConverterPitch } from "./bonus-bet-calculator.js";
+import PromoPitch from "../components/PromoPitch.js";
 import { bookName, slugOfVenue, bookBonusLine } from "../lib/promoPublic.js";
 
 // The one figure a page quotes per book. The scanner's (v59): dollars a $100
@@ -18,7 +18,7 @@ import { bookName, slugOfVenue, bookBonusLine } from "../lib/promoPublic.js";
 // days' game lines at +200 to +500. Ours, until it lands: the same idea from
 // the converter's own lines. Never the best line.
 export const bonusLineText = bl => !bl ? ""
-  : bl.kind === "scanner" ? `; a $${bl.amount} bonus bet converts to about $${bl.cash} in cash there right now, the typical across ${bl.games} game${bl.games === 1 ? "" : "s"} at +200 to +500`
+  : bl.kind === "scanner" ? `; a $${bl.amount} bonus bet converts to about $${bl.cash} profit there right now, the typical across ${bl.games} game${bl.games === 1 ? "" : "s"} at +200 to +500`
   : `; on a typical game, the best bonus-bet conversion there at +200 to +500 keeps ${pct(bl.kept)} right now`;
 import { CATALOG, dollars } from "../lib/billing/plans.js";
 
@@ -72,11 +72,11 @@ export default function Promos() {
   const books = Object.keys({ ...byBook, ...(data?.converter?.byBook || {}) }).sort((x, y) => bookName(x).localeCompare(bookName(y)));
   return (
     <LegalPage title="Sportsbook promos running now" active={null} effective={false}
-      metaTitle="Sportsbook promos running now, and what each is worth in cash · MarketSlap"
-      description="The bonus bets, boosts, and no-sweat offers US sportsbooks are running now, with a free calculator for what each is worth in cash and a converter that finds the best hedge.">
+      metaTitle="Sportsbook promos running now, and how much profit each is worth · MarketSlap"
+      description="The bonus bets, boosts, and no-sweat offers US sportsbooks are running now, with a free calculator for how much profit each is worth and a converter that finds the best hedge.">
       <p style={p}>
         What the sportsbooks are showing right now, as they show it to anyone. A bonus bet is worth 60% to 75% of its face value in
-        cash on a game line at +200 to +500 when you hedge the other side; the <a href="/bonus-bet-calculator" style={a}>free calculator</a> works out how much, and the
+        profit on a game line at +200 to +500 when you hedge the other side; the <a href="/bonus-bet-calculator" style={a}>free calculator</a> works out how much, and the
         Pro converter finds the best hedge across the books and exchanges. Your own bonus bets, no-sweats, and boost tokens are in
         your account at each book: bring those too.
       </p>
@@ -101,7 +101,7 @@ export default function Promos() {
         );
       })}
       <div style={{ height: 22 }} />
-      <ConverterPitch />
+      <PromoPitch />
       <h2 style={h2}>Before you convert</h2>
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
         <li style={li}>Read the promo's terms: minimum odds, eligible markets, expiry (bonus bets usually last about 7 days), and whether it is one per account.</li>
