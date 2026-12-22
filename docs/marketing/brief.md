@@ -232,6 +232,13 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   "There cannot be any ability to place a bet in either the ad text or on
   the landing page", plus a US-based advertiser and "appropriate
   disclaimers". The lists are "not limited to" these.
+  **Which page an ad opens (site session, 2026-12-22):** the calculator
+  is the safest: it has no sportsbook links, and a test keeps it that way.
+  `/promos` and the `/convert` guides are allowed, but they show the books'
+  own offer links, which change at any time, and nothing blocks a bet-slip
+  link automatically. TELL THE SITE SESSION BEFORE running an ad to either,
+  so it can check the links and add a filter. Every page's footer carries
+  21+, the helpline, and the no-sportsbook-pays-us statement.
   The calculator runs first because a free tool is the cheapest click,
   not because of scope. Ad headlines carry no hedge word ("about", "up
   to") and no flat dollar figure: the usual range goes on the line under it.
