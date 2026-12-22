@@ -227,9 +227,11 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   still binds every ad: the 24 states, 21+, and X's aggregator rule:
   the ad cannot link straight to a sportsbook, and nobody can place a bet
   in the ad or on the page it opens. The rule as we have it does NOT bar
-  sportsbook links on the landing page (corrected 2026-12-22). It comes
-  from search summaries and a law firm's older write-up, since X's policy
-  page blocks automated reads; the owner has not read the page yet.
+  sportsbook links on the landing page. Read by the owner on X's page
+  2026-12-22: "Ads must not directly link to gambling operator sites" and
+  "There cannot be any ability to place a bet in either the ad text or on
+  the landing page", plus a US-based advertiser and "appropriate
+  disclaimers". The lists are "not limited to" these.
   The calculator runs first because a free tool is the cheapest click,
   not because of scope. Ad headlines carry no hedge word ("about", "up
   to") and no flat dollar figure: the usual range goes on the line under it.
