@@ -2478,6 +2478,16 @@ weekly promos), under the wording rules: "converted correctly, you profit
 whichever side wins", never "risk-free". FAQPage structured data from the
 same Q&A the page renders.
 
+**X ads land here, so it must never link straight to a sportsbook.** X
+approved the account for "Gambling Content - Aggregators & Affiliates" in
+the US on 2026-12-21 (case POLICY-33263, reported by marketing): ads only
+to the 24 states on the form and ages 21+, and neither the ad nor its
+landing page links straight to a sportsbook. `scripts/ad-landing.test.mjs`
+reads the page and every component it renders and fails on a link that
+leaves the site; run it after any change to the page, the header, or the
+footer. **`/promos` and `/convert/<book>` DO link to sportsbooks** (each
+book's own offer), so they cannot be ad landing pages as they are.
+
 **The Pro pitch on these pages is `components/PromoPitch.js` (2026-12-22)**:
 "One bonus bet can pay for a month of Pro", every dollar computed from
 `lib/billing/plans.js` and `lib/promoMath.js`, plus `ResultNudge` under the

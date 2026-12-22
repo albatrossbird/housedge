@@ -13,6 +13,9 @@
 // helpline are in the footer. In sitemap.xml: it is meant to be found from
 // search ("how much is a bonus bet worth"). ?amount=150 prefills the amount
 // (the /promos page links an offer's bonus amount in).
+//
+// NO LINK STRAIGHT TO A SPORTSBOOK on this page or anything it renders: X ads
+// land here, and X's approval forbids it (scripts/ad-landing.test.mjs).
 import { useRouter } from "next/router";
 import LegalPage, { h2, p } from "../components/LegalPage.js";
 import JsonLd, { faqPage } from "../components/JsonLd.js";
