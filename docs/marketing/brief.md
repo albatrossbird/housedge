@@ -224,8 +224,12 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   **The approval is for the account and the category, not one page**
   (owner, 2026-12-22: do not limit our own scope, and do not ask X to
   narrow it). Ads may sell the calculator, the promo pages, and Pro. What
-  still binds every ad: the 24 states, 21+, and X's rule that neither the
-  ad nor the page it opens links straight to a sportsbook or takes a bet.
+  still binds every ad: the 24 states, 21+, and X's aggregator rule:
+  the ad cannot link straight to a sportsbook, and nobody can place a bet
+  in the ad or on the page it opens. The rule as we have it does NOT bar
+  sportsbook links on the landing page (corrected 2026-12-22). It comes
+  from search summaries and a law firm's older write-up, since X's policy
+  page blocks automated reads; the owner has not read the page yet.
   The calculator runs first because a free tool is the cheapest click,
   not because of scope. Ad headlines carry no hedge word ("about", "up
   to") and no flat dollar figure: the usual range goes on the line under it.
