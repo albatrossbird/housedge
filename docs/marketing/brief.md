@@ -79,6 +79,8 @@ More:
   Do not say Pro pays for itself in a day from ARBS without the bankroll:
   2026-12-13 to 12-21, the first ten arbs of a morning at $500 each made a
   median $41, cleared $39 on 4 of 8 days, with about $5,000 in play.
+- The calculator page says "profit", not "cash", for what the reader keeps
+  (owner, 2026-12-22), matching the X ad. Other pages still say "in cash".
 - The converter shows the best-priced lines, not "every line you can place
   a promo on".
 - 21+ only. Paid ads carry "21+" and the helpline, 1-800-MY-RESET
