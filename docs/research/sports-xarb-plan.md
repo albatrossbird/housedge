@@ -279,6 +279,13 @@ season.
 
 - Every Novig "void" pays its fair value (a 30-minute average of outside
   prices and its own midpoint), not the stake.
+- **Novig may follow a postponed game to its new date instead**, in both
+  leagues: its void rule does not apply where "the Exchange has updated
+  <date> to a new scheduled calendar day" (NBA) or "has formally rescheduled
+  <game> and updated <date>" (NFL). Then that leg stays open after the
+  Kalshi or Polymarket US leg has paid its fair price.
+- ProphetX props: "If it is postponed, suspended, or rescheduled, the
+  Expiration Date and Time will be adjusted accordingly", with no limit.
 - ProphetX's notice covers NFL, NBA, WNBA, NHL, MLB, college football and
   basketball, and soccer: moneylines, spreads, totals, team totals, halves,
   quarters. No player prop type is on the list.
