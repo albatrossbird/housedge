@@ -24,7 +24,11 @@ tool. No trick turned up, and no page we could read says whether they hold
 a platform's permission.
 
 - AVO: 50% of what each referred subscriber pays, for as long as they stay
-  (read). ProfitDuel: 50%, ongoing (read). OddsJam: 50% (reported).
+  (read). ProfitDuel: 50%, ongoing (read). Unjuiced: 50% for the
+  customer's lifetime (read). RebelBetting: up to 50% (read). OddsJam: 50%
+  (reported).
+- Below that: SharpCapper 25% (read), Trademate 30% (reported). Software in
+  general pays about 20% to 30% (reported).
 - OddsJam's affiliate page names TikTok and Instagram among the places its
   best affiliates post (reported; the page refuses us).
 - On TikTok: in August 2024 Front Office Sports reported a bettor there with
@@ -34,7 +38,8 @@ a platform's permission.
   shows whether TikTok approved any of it, and its current rules are newer.
 - We pay 30%. At $39 that is $11.70 a month per member, against $19.50 at
   50%. **OWNER DECISION: go to 50%.** Ten members would then pay a creator
-  $195 a month.
+  $195 a month. Even at 50% we pay less per member than AVO, about $44 a
+  month on its $88 plan.
 
 ## Why Instagram can start now
 

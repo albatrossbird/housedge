@@ -393,6 +393,10 @@ partners@marketslap.com
 from five research reports (reviews, Reddit, site pages, YouTube, press,
 creators), the BetSmart pitch, and what to skip.
 
+[`reddit-plan-2026-12-23.md`](reddit-plan-2026-12-23.md): where to post on
+Reddit, what to say, and what gets an account banned. The owner posts, in
+their own words.
+
 ## Paid ads (state, 2026-12-15)
 
 - **Google**: certification prepared, not filed

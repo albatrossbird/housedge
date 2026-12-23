@@ -19,7 +19,7 @@ has been posted, submitted, or sent.
 | # | Do | Owner's time | Cost |
 |---|---|---|---|
 | 1 | Submit to BetSmart, then apply to the BettingStartups podcast | 45 min once | none seen |
-| 2 | r/sportsbook: answer promo questions, no links for two weeks | 15 min a day | $0 |
+| 2 | r/sportsbook: answer promo questions, no links for the first 20 comments ([plan](reddit-plan-2026-12-23.md)) | 15 min a day | $0 |
 | 3 | Site: make the nine guides different, add a weekly value page | none (site session) | $0 |
 | 4 | YouTube: one calculator screen recording a week | 30 min a week | $0 |
 | 5 | Pitch the bonus bet data to Lineups, then Legal Sports Report | 30 min each | $0 |
@@ -56,40 +56,14 @@ MarketSlap
 
 ## 2. Reddit
 
-- **r/sportsbook (616K, reported)**: archived rule text (January 2025) bars
-  posts "with only self promotion" and allows a plug at the END of content
-  that is complete on Reddit. Standalone threads are reportedly removed, so
-  use the daily and promo threads. Read the live sidebar first.
-- **Ask the mods before any post**: r/EVbetting, r/algobetting,
-  r/PredictionMarkets.
-- **Help only, never mention us**: r/arbitragebetting (reportedly bans
-  every outside tool), r/sportsbetting.
+**The plan is [`reddit-plan-2026-12-23.md`](reddit-plan-2026-12-23.md):**
+where to post, what to say, the first comment with the calculator, and what
+gets an account banned.
+
+- Home base is r/sportsbook's daily promo thread. Twenty helpful comments
+  first, with no links, then one with the calculator at the end.
 - **Skip**: SBR forum (links are an infraction), Reddit Ads (needs approval
   through a sales rep), our own subreddit or Discord.
-
-Weeks 1 and 2: one account, "I run MarketSlap" in the profile, two answers a
-day, no links. Week 3: one post in the right thread, calculator link last,
-with the disclosure. Keep about nine unlinked comments for each linked one.
-Stop posting if anything is removed; keep going if there are 30 calculator
-visits or 5 sign-ups by the end of the month.
-
-The owner writes the comments in their own words: pasted AI text gets
-called out there. Affiliates and the recruiter do not post.
-
-Numbers for the first post (worked by hand, example odds, a $100 bonus bet):
-
-| Bonus bet at | Hedge at | Cash hedge | Profit either way |
-|---|---|---|---|
-| +100 | -110 | $52.38 | $47.62 |
-| +200 | -220 | $137.50 | $62.50 |
-| +300 | -350 | $233.33 | $66.67 |
-| +500 | -650 | $433.33 | $66.67 |
-
-The point: +300 to +500 adds nothing and nearly doubles the cash.
-
-```
-Disclosure: I own MarketSlap. This calculator is free, no account needed. There's a paid product on the same site.
-```
 
 ## 4. YouTube
 
