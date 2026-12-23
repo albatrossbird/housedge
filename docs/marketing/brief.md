@@ -263,10 +263,12 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
     without it is removed). Meta's creator rule asks for permission from
     "Real money gambling" partners; we sell a subscription. That is our
     reading, not Meta's answer.
-  - **X: now, with the "Paid Partnership" label.** X barred paid gambling
-    posts in February 2026 and lifted that outside Europe about March 1
-    (two news reports). X's own page refuses us, so the owner opens it once
-    before the first creator posts.
+  - **X: once the owner has checked X's rule page, with the "Paid
+    Partnership" label.** X barred paid gambling posts in February 2026 and
+    lifted that outside Europe about March 1 (two news reports), but a
+    December search result still showed the ban. X's own page refuses us, so
+    the owner opens it before we message any X creator. The list is in
+    [`creator-targets-2026-12-23.md`](creator-targets-2026-12-23.md).
   - **YouTube: once Google certifies us.** Creators must check that a
     gambling-related brand is certified (read).
   - **TikTok: once TikTok approves us.** It puts betting "insights, stats,

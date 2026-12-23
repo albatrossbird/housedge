@@ -9,7 +9,7 @@ site or a search summary. Nothing here has been sent or submitted.
 | Platform | Start | What it takes |
 |---|---|---|
 | Instagram | Now | Paid partnership label, minimum age 21, about the calculator or the tool |
-| X | Now | "Paid Partnership" label. Owner opens X's policy page once first |
+| X | Once the owner has checked X's rule page | "Paid Partnership" label. X banned paid gambling posts in February 2026, and two news sites say it lifted that about March 1 |
 | Podcasts, newsletters, Discord | Now | Say it's paid |
 | YouTube | Once Google certifies us | The application is written: `docs/google-ads-certification.md` |
 | TikTok | Once TikTok approves us | Business verification, written permission, then invites through TikTok One |
@@ -116,7 +116,9 @@ side at -350, $66.67 profit either way.
 The two screenshots, both pages our tools can't read:
 
 - X: https://help.x.com/en/rules-and-policies/paid-partnerships-policy
-  (the banned industries list, and the United States part if there is one)
+  (the banned industries list, and the United States part if there is one).
+  **This comes before messaging any X creator**: a December search result
+  still showed gambling on the list, which may be an old copy.
 - TikTok: https://ads.tiktok.com/help/article/tiktok-ads-policy-gambling-and-games
   (the United States entry)
 
@@ -201,7 +203,8 @@ not anything the creator can fix.
   TikToks stay normal: no mention of us, and no link to us in the bio. Their
   Instagram has almost no followers (owner), so it isn't worth a deal.
 - Don't sign a deal that depends on TikTok before TikTok answers.
-- Look for creators who are big on Instagram or X at the same time.
+- Look for creators who are big on Instagram or X at the same time:
+  [`creator-targets-2026-12-23.md`](creator-targets-2026-12-23.md).
 
 Send this once the business verification has been started, so it is true:
 
