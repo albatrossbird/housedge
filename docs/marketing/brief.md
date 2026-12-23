@@ -251,11 +251,26 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   paid partnerships. So a creator posting a MarketSlap referral link ON X
   may break X's rules, disclosed or not. One March 2026 report says X
   lifted it under a labeling policy; other reports do not. UNRESOLVED:
-  the owner reads X's current Paid Partnerships policy before any creator
-  posts a referral link on X. Until then, creators promote on Instagram,
-  TikTok, and YouTube, and X outreach is for finding them, not for where
-  they post. Instagram's own branded-content rule for gambling tools is
-  not checked yet either. X Ads (pre-authorization) is a separate policy.
+  the owner reads X's current Paid Partnerships policy
+  (help.x.com/en/rules-and-policies/paid-partnerships-policy) before any
+  creator posts a referral link on X.
+- **Where a creator may post a MarketSlap referral link (researched
+  2026-12-23): NOWHERE YET without a check.** This replaces the old line
+  here that Instagram, TikTok, and YouTube were fine.
+  - Instagram and Facebook: NO until Meta gives written gambling permission
+    to BOTH the business and the creator (search summaries; Meta's pages
+    block automated reads). Commission needs the paid partnership label.
+    Threads: treat as Instagram.
+  - TikTok: NO until TikTok approves the brand, with a verified Business
+    Account (read on TikTok's own policy page).
+  - YouTube: UNKNOWN, hold. Branded content follows Google Ads policy, which
+    wants the certification we have prepared and not filed. Paid promotion
+    box required.
+  - X: PROBABLY YES with the label. One report (Social Media Today,
+    2026-03-02) says gambling left the general banned list and stayed banned
+    only in the UK, Europe, and Australia. The owner's screenshot settles it.
+  - A creator's own newsletter, blog, or Discord is not under these rules.
+    FTC disclosure applies everywhere.
 - **The drafts email**: the repo's `/api/marketing/drafts` writes it daily
   at 7:07 ET. This session reads it through the owner's Gmail connector
   once connected; otherwise the owner pastes it. Never ask for
@@ -345,6 +360,12 @@ partners@marketslap.com
   marketslap.com address: sign-in and renewal emails go out from that
   domain, and spam complaints against it would land them in spam.
 - Keep a shared sheet of who was contacted, when, and the outcome.
+
+## Growth plan
+
+[`growth-plan-2026-12-23.md`](growth-plan-2026-12-23.md): the ranked plan
+from five research reports (reviews, Reddit, site pages, YouTube, press,
+creators), the BetSmart pitch, and what to skip.
 
 ## Paid ads (state, 2026-12-15)
 
