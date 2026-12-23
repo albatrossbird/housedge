@@ -159,3 +159,60 @@ this is the kindest case. It is not the bar.
 cut off twice (a server reset at 2026-02-10, then a restart of this
 machine), so the period is 2023-01..2026-01, 37 months, not 47. The
 missing months stay unread and can serve as a later check.
+
+## Part B result (2026-12-23): FAIL. Nothing beat holding by the bar
+
+Judged once on 2023-01..2026-01 (`options-income-judged.txt`). A pass
+needed more money than holding AND t of 2 on the difference.
+
+| Rule (setting chosen on the fit) | Judged | Holding | t | Whole 2019-03..2026-01 | Holding | Worst drawdown |
+|---|---|---|---|---|---|---|
+| 100 stocks: wheel 0.15/45d, trend | 10.8% | 18.0% | -1.56 | 7.9% | 14.8% | -17% |
+| 100 stocks: puts 0.45/28d | 9.9% | 18.0% | -2.09 | 5.5% | 14.8% | -20% |
+| 100 stocks: calls 0.15/28d | 15.4% | 18.0% | -2.58 | 12.2% | 14.8% | -24% |
+| 100 stocks: put spreads 0.15/45d | 4.7% | 18.0% | -2.89 | -0.3% | 14.8% | -22% |
+| SPY: wheel 0.30/14d | 17.0% | 22.8% | -1.10 | 12.5% | 15.8% | -19% |
+| SPY: puts 0.45/14d | 15.7% | 22.8% | -1.46 | 11.8% | 15.8% | -20% |
+| SPY: calls 0.15/45d | 22.3% | 22.8% | -0.38 | 16.8% | 15.8% | -23% |
+| SPY: put spreads 0.30/14d | 46.3% | 22.8% | +1.56 | 26.6% | 15.8% | -76% |
+
+Holding's worst drawdown was -23% (stocks) and -24% (SPY).
+
+- **The SPY put spread is borrowed exposure, not an edge.** Its beta is
+  2.2 and its alpha t 0.51 (judged) and 0.25 (whole). Holding 2.2 times
+  SPY with money borrowed at bills plus 1% made 27.4% with a 49%
+  drawdown, against the spread's 26.6% and 76%. (Comparison added after
+  the scores.)
+- **The lesser bar, "less risk for its return", was met once:** SPY puts
+  at 0.15 delta, 28 days, closed at half the credit or half the time,
+  alpha t 5.66 judged, 0.96 in the fit, 2.16 over the whole. It made
+  10.9% against 22.8%, and 7.5% against 15.8% over the whole. The judged
+  years hold no crash, which is when such a rule looks its best. Not
+  more money, so not a yes.
+- **Midpoint fills** (kinder than real): stock wheel 14.9%, puts 14.7%,
+  calls 17.6%, all still behind 18.0%. Stock put spreads at 0.45 delta
+  made 34.8% (t 2.16) with a beta of 1.93 and alpha t 0.92: borrowed
+  exposure again, and at real quotes the family lost money. On single
+  stocks the spread between bid and ask is most of the story.
+- **Limits:** closing quotes, early assignment ignored, calls sold
+  whatever the cost basis, one position a name at a time, seven mostly
+  rising years. Holding wins big in such years; in 2000-09 the S&P
+  indexes of part A did beat holding.
+
+**Not tested:** long-dated call debit spreads (no free quotes past two
+months). Scripts: `options-index.py`, `options-sim.py` (+ test).
+
+## Live records looked for (2026-12-23)
+
+- Funds, dividends included, from launch to 2026-12-21, recomputed here
+  from public adjusted prices against SPY on the same dates: put writing
+  7.9% against 14.8%; a wheel fund 9.9% against 14.7% (since 2024-05);
+  S&P covered calls 8.1% against 14.0%; Nasdaq covered calls 8.1%
+  against 13.4%; and eight more, all behind. A wider search found 24 of
+  24 behind.
+- People: no audited or broker-verified record of several years was
+  found that beat holding. The best documented one, by its author's own
+  table, trailed the index slightly with a smaller drawdown.
+- Studies read by the search: the index premium has been near zero for
+  about 15 years (a Federal Reserve bank paper, 2025); single stocks have
+  shown little premium to collect in the first place.
