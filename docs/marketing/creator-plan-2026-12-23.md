@@ -117,22 +117,24 @@ The two screenshots, both pages our tools can't read:
 
 ## The approvals
 
-**A gaming lawyer's written answer comes first.** It settles the Instagram
-reading, Meta's declaration, and Google's licence question in one go.
+**A gaming lawyer's written answer comes first.** It covers the Instagram
+reading, Meta's declaration, and Google's license question in one go. The
+platforms still decide.
 
 - Meta accepts proof that the activity is licensed "or otherwise
   established as lawful" (read). Three gaming lawyers' pages say that a
-  company with no gambling licence shows this with a legal opinion (read).
+  company with no gambling license shows this with a legal opinion (read).
 - One of them publishes prices and names products like ours: "Picks,
   analytics, odds-comparison and expected-value subscription products that
   link to operators" (https://terms.law/services/meta-gaming-ads-legal-opinion/,
   read). $300 for a written consultation, credited toward the opinion;
   $2,500 for one state, $5,000 for four.
-- Not vetted. He lists California Bar #279869: check it on the State Bar's
-  site. His page promises no particular conclusion, and that opinions for
-  other states are limited work under those states' rules. Others who write
-  about this: Ifrah Law, Artaev at Law.
-- Start with the $300. Buy the opinion only if his answer says it would
+- Not vetted. The lawyer, Sergei Tokmakov, lists California Bar #279869:
+  check it on the State Bar's site. The page promises no particular
+  conclusion, and says opinions for other states are limited work under
+  those states' rules. Others who write about this: Ifrah Law, Artaev at
+  Law.
+- Start with the $300. Buy the opinion only if the answer says it would
   help and creators are bringing in members.
 
 **Google, for YouTube.** YouTube lets creators promote gambling-related
@@ -149,9 +151,9 @@ creator's account at risk, so wait for it.
 
 - Verify: Settings and privacy, Account, Business verification. Needs a
   valid business document. Usually 1 to 5 business days (read).
-- Then permission, through a TikTok sales representative. For the US the
-  page lists viewers 25 and older (read). Whether it approves tools like
-  ours is not something we could read.
+- Then permission, through a TikTok sales representative. The page says
+  "licensed users" and, for the US, viewers 25 and older (read). We hold no
+  gambling license, so this approval is not assured.
 
 **Meta ads, later.** With Meta's approval we could boost creators' posts,
 and creators would only be tagged. The form makes us declare that "each
