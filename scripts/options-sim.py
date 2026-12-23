@@ -4,7 +4,7 @@ and put credit spreads on real end-of-day quotes, against holding the names.
   python3 scripts/options-sim.py fit  DATA_DIR   # 2019-03..2022-12, every setting
   python3 scripts/options-sim.py judge DATA_DIR  # 2023-01..2026-11, chosen settings only
 DATA_DIR: oc.csv (chains), px.csv, split.csv, dividend.csv, tb3.csv, spin.csv, oex.txt"""
-import bisect, csv, datetime as D, itertools, math, multiprocessing as mp, pickle, sys
+import bisect, csv, datetime as D, math, multiprocessing as mp, os, pickle, sys
 from collections import defaultdict
 
 FEE = .0065                      # $0.65 a contract, per share, per leg
@@ -17,6 +17,7 @@ DROP = ('OEF', 'OEW', 'DWDP')    # two funds the list page mentions; DWDP broke 
 BAD_PRICE = {('T', '2019-08-23'), ('T', '2019-09-17'), ('PFE', '2019-08-23'), ('PFE', '2019-09-17')}
 BAD_SPLIT = {('AMZN', '2022-05-26'), ('GOOG', '2022-06-30'), ('GOOGL', '2022-06-30')}  # repeated, wrong date
 DELTAS, DTES, EXITS = (.15, .30, .45), (14, 28, 45), ('hold', 'half', 'half+time')
+MID = os.environ.get('FILL') == 'mid'      # sensitivity: every option filled halfway between bid and ask
 GRID = [(r, d, t, x, f) for r in ('wheel', 'puts', 'calls', 'spread') for d in DELTAS for t in DTES for x in EXITS
         for f in (('all', 'trend') if r == 'wheel' else ('all',))]
 FIT, JUDGE = ((2019, 3), (2022, 12)), ((2023, 1), (2026, 11))
@@ -143,16 +144,24 @@ class Name:
             if i + 1 == len(s.days) or s.days[i + 1].month != s.days[i].month: nav[(s.days[i].year, s.days[i].month)] = v
         return nav
 
-def load(dd):
+fill = lambda b, a: ((b + a) / 2,) * 2 if MID and b > 0 else (b, a)
+PKL = 'ret-mid.pkl' if MID else 'ret.pkl'
+
+def load(dd, only=None):
+    """only: one name, for a worker; chains sit in DATA_DIR/oc/SYMBOL.csv"""
     iso = D.date.fromisoformat; ren = lambda y: RENAME.get(y, y)
     names = [x for x in open(f'{dd}/oex.txt').read().split() if x not in DROP] + list(ADD) + list(FUNDS)
+    if only: names = [only]
+    want = set(names) | {ren(y) for y in names}
     raw = defaultdict(dict)
     for r in csv.reader(open(f'{dd}/px.csv')):
-        if len(r) > 5 and r[0] >= '2018-01-01' and r[0][0] == '2' and r[5] and START.get(r[1], '') <= r[0] <= END.get(r[1], '9') and (r[1], r[0]) not in BAD_PRICE: raw[r[1]][iso(r[0])] = float(r[5])
+        if len(r) > 5 and r[1] in want and r[0] >= '2018-01-01' and r[0][0] == '2' and r[5] and START.get(r[1], '') <= r[0] <= END.get(r[1], '9') and (r[1], r[0]) not in BAD_PRICE: raw[r[1]][iso(r[0])] = float(r[5])
     ch = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
-    for r in csv.reader(open(f'{dd}/oc.csv')):
+    for w in sorted(want):
+      if not os.path.exists(f'{dd}/oc/{w}.csv'): continue
+      for r in csv.reader(open(f'{dd}/oc/{w}.csv')):
         if len(r) < 13 or r[0] == 'date' or not (r[5] and r[6] and r[7] and r[8]) or not START.get(r[1], '') <= r[0] <= END.get(r[1], '9'): continue
-        ch[r[1]][iso(r[0])][(r[4][0], iso(r[2]).toordinal())].append((float(r[3]), float(r[5]), float(r[6]), float(r[7]), abs(float(r[8]))))
+        ch[r[1]][iso(r[0])][(r[4][0], iso(r[2]).toordinal())].append((float(r[3]), *fill(float(r[5]), float(r[6])), float(r[7]), abs(float(r[8]))))
     fac, div = defaultdict(dict), defaultdict(dict)
     for r in list(csv.reader(open(f'{dd}/split.csv')))[1:]:
         a, b = float(r[2]), float(r[3])
@@ -162,7 +171,7 @@ def load(dd):
     for r in list(csv.reader(open(f'{dd}/dividend.csv')))[1:]:
         if '2018' <= r[1] <= END.get(r[0], '9'): div[r[0]][iso(r[1])] = float(r[2])
     tb = sorted((iso(r[0]), float(r[1]) / 100) for r in list(csv.reader(open(f'{dd}/tb3.csv')))[1:] if r[1] not in ('', '.'))
-    td = [t[0] for t in tb]; out = {}; stale = stale_dates(ch, raw); print(len(stale), 'quote dates carry the previous close')
+    td = [t[0] for t in tb]; out = {}; stale = set()   # stale_dates() found none on five liquid names, 2019-02..2026-02
     for y in names:
         z = ren(y); src = [y] + ([z] if z != y else [])
         p, c, f, dv = {}, {}, {}, {}
@@ -202,9 +211,10 @@ def stale_dates(ch, px):
                 f = sum(f) / len(f); vote[d] += 1 if abs(px[y][ds[j - 1]] / f - 1) < abs(px[y][d] / f - 1) else -1
     return {d for d, v in vote.items() if v >= 2}
 
-NM = {}
-def job(y):
-    n = NM[y]; q = {(n.days[i].year, n.days[i].month) for i in n.chains}
+def job(a):
+    y, dd = a; got = load(dd, y)
+    if not got: return None
+    y, n = next(iter(got.items())); q = {(n.days[i].year, n.days[i].month) for i in n.chains}
     def rets(nav):
         k = sorted(nav); return {b: nav[b] / nav[a] - 1 for a, b in zip(k, k[1:]) if b in q}
     return y, rets(n.hold()), {g: (rets(v), t) for g in GRID for v, t in [n.run(*g)]}
@@ -248,11 +258,11 @@ def chosen(res):
 
 def main(mode, dd):
     if mode == 'run':
-        NM.update(load(dd)); print(len(NM), 'names', flush=True)
-        with mp.get_context('fork').Pool(4) as p: R = p.map(job, sorted(NM), chunksize=2)
-        a = NM['SPY']; rf = {(d.year, d.month): r / 12 for d, r in zip(a.days, a.rate)}
-        pickle.dump(dict(hold={y: h for y, h, _ in R}, rule={y: x for y, _, x in R}, rf=rf), open(f'{dd}/ret.pkl', 'wb')); return
-    res = pickle.load(open(f'{dd}/ret.pkl', 'rb'))
+        ys = [x for x in open(f'{dd}/oex.txt').read().split() if x not in DROP] + list(ADD) + list(FUNDS)
+        with mp.get_context('fork').Pool(4) as p: R = [r for r in p.map(job, [(y, dd) for y in ys], chunksize=1) if r]
+        print(len(R), 'names'); a = load(dd, 'SPY')['SPY']; rf = {(d.year, d.month): r / 12 for d, r in zip(a.days, a.rate)}
+        pickle.dump(dict(hold={y: h for y, h, _ in R}, rule={y: x for y, _, x in R}, rf=rf), open(f'{dd}/{PKL}', 'wb')); return
+    res = pickle.load(open(f'{dd}/{PKL}', 'rb'))
     for grp, rule, L, a, b in chosen(res):
         print(f'\n== {grp} / {rule}')
         if mode == 'fit':

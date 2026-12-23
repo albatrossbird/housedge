@@ -125,3 +125,32 @@ an account; paid ones need the user's OK on a price.
   except AT&T (8% low, missing dividends, which slightly favours puts).
 - Early assignment is ignored, and so is any call assigned just before a
   dividend: both flatter the rules a little.
+
+## Part B, fit period (2019-03..2022-12, 46 months), written before the judged period
+
+Every setting is in `options-income-fit.txt`. Yearly return after costs:
+
+| | Settings | Beat holding | Best | Median | Worst | Holding |
+|---|---|---|---|---|---|---|
+| 100 stocks: wheel | 54 | 0 | 5.6% | 1.9% | -14.0% | 12.3% |
+| 100 stocks: puts | 27 | 0 | 2.1% | -1.2% | -13.7% | 12.3% |
+| 100 stocks: covered calls | 27 | 0 | 9.7% | 3.4% | -11.8% | 12.3% |
+| 100 stocks: put spreads | 27 | 0 | -4.1% | -21.1% | -89.0% | 12.3% |
+| SPY: wheel | 54 | 0 | 9.1% | 3.5% | 0.5% | 10.5% |
+| SPY: puts | 27 | 0 | 8.8% | 3.8% | -1.7% | 10.5% |
+| SPY: covered calls | 27 | 1 | 12.5% | 6.7% | 3.3% | 10.5% |
+| SPY: put spreads | 27 | 1 | 12.7% | 0.1% | -45.0% | 10.5% |
+
+The put spread that beat holding on SPY fell 76% on the way.
+
+**Going forward** (best return; best alpha t where different):
+stocks: wheel 0.15/45d/hold/trend; puts 0.45/28d/hold and 0.15/28d/hold;
+calls 0.15/28d/hold and 0.45/45d/hold; spread 0.15/45d/hold and
+0.45/45d/hold. SPY: wheel 0.30/14d/hold/all and 0.15/28d/half+time/all;
+puts 0.45/14d/hold and 0.15/28d/half+time; calls 0.15/45d/hold; spread
+0.30/14d/hold.
+
+**A sensitivity added here, before the judged period:** the same
+settings with every option filled halfway between bid and ask. Closing
+quotes on single stocks can be wider than what a patient order gets, so
+this is the kindest case. It is not the bar.
