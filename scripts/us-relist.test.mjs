@@ -29,7 +29,7 @@ globalThis.fetch = async url => {
 
 const { fetchUsGameMarket, fetchUsBbo, fetchUsBook, usTouch, usSlugCodes } = await import("../lib/polymarketUs.js");
 const { usRefreshUpdate } = await import("../lib/refreshPrices.js");
-const { matchSportsMarkets } = await import("../lib/discover.js");
+const { matchSportsMarkets, fetchPolymarketUsGames } = await import("../lib/discover.js");
 const { polyGameKey, polyGameDate, polyOutcomeIndex, listingVersion } = await import("../lib/sportsKeys.js");
 const { sizesForOutcome } = await import("../lib/polymarketClob.js");
 const { bestArb } = await import("../lib/fees.js");
@@ -115,6 +115,20 @@ for (const rows of [[us(""), us("-v2")], [us("-v2"), us("")]]) {
 assert.equal(matchSportsMarkets(kal, [us("")], "nba").newPairs.length, 1, "an old name on its own still pairs");
 // The version never outranks the market type.
 assert.equal(matchSportsMarkets(kal, [us(""), { ...us("-v2"), title: "Rockets vs. Lakers: O/U 220.5" }], "nba").newPairs[0].polymarket_id, us("").id);
+
+// ── a prime-time NFL game: .com dates it a day later, .us does not ──
+{
+  const next = new Date(Date.parse(day) + 86400000).toISOString().slice(0, 10);
+  const k = t => [{ id: `${t}-${day.slice(2, 4)}${MON}${day.slice(8)}JACDAL-DAL`, side_label: "Dallas" }];
+  const com = lg => [{ slug: `${lg}-jax-dal-${next}`, platform: "polymarket" }];
+  const usName = `aec-nfl-jax-dal-${day}-v2`;
+  world = { [usName]: { market: market({ question: "Jaguars vs. Cowboys" }), ...book } };
+  const got = await fetchPolymarketUsGames(k("KXNFLGAME"), com("nfl"), "nfl");
+  assert.deepEqual(got.markets.map(m => m.id), [usName]);
+  assert.deepEqual(got.diagnostics, { requested: 1, listed: 1, relisted: 1, notListed: 0 });
+  // NBA teams can meet on consecutive days, so it never borrows a day.
+  assert.equal((await fetchPolymarketUsGames(k("KXNBAGAME"), com("nba"), "nba")).diagnostics.requested, 0);
+}
 
 // ── reading the name ──
 assert.equal(listingVersion(OLD), 1); assert.equal(listingVersion(NEW), 2); assert.equal(listingVersion(null), 1);
