@@ -11,7 +11,9 @@ import { useEffect, useState } from "react";
 import LegalPage, { h2, p, li } from "../components/LegalPage.js";
 import { T, card } from "../components/AccountShell.js";
 import PromoPitch from "../components/PromoPitch.js";
-import { bookName, slugOfVenue, bookBonusLine } from "../lib/promoPublic.js";
+import GuideLinks from "../components/GuideLinks.js";
+import { bookName, slugOfVenue, bookBonusLine, etTime, etDay } from "../lib/promoPublic.js";
+import { promoProps } from "../lib/promoServer.js";
 
 // The one figure a page quotes per book. The scanner's (v59): dollars a $100
 // bonus bet converts to, the typical across that book's games on the next 5
@@ -25,19 +27,14 @@ import { CATALOG, dollars } from "../lib/billing/plans.js";
 const pct = x => `${Math.round(x * 1000) / 10}%`;
 const a = { color: "var(--accent)" };
 const btn = { display: "inline-block", border: `1px solid ${T.border}`, borderRadius: 999, padding: "7px 13px", fontSize: 13.5, fontWeight: 650, textDecoration: "none", color: T.text, background: T.raised };
-const when = s => { const d = Date.parse(s); return Number.isFinite(d) ? new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : null; };
 // The feed's type keys ("odds_boost", "bonus") as words.
 const typeName = t => String(t || "").replace(/_/g, " ").replace(/^\w/, c => c.toUpperCase());
-// An offer whose end has passed is not "running now".
+// An offer whose end has passed is not "running now". Judged at the moment the
+// data was read, so the server's page and the browser's agree.
 export const isLive = (o, now = Date.now()) => !(o.ends && Number.isFinite(Date.parse(o.ends)) && Date.parse(o.ends) < now);
-// "seen 3 hours ago": when the book's page last showed the offer (v57).
-export const ago = (s, now = Date.now()) => {
-  const d = Date.parse(s); if (!Number.isFinite(d)) return null;
-  const m = Math.max(0, Math.round((now - d) / 60000));
-  return m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} hour${Math.round(m / 60) === 1 ? "" : "s"} ago` : `${Math.round(m / 1440)} days ago`;
-};
+export const liveOffers = data => (data?.offers || []).filter(o => isLive(o, Date.parse(data.scannedAt)));
 
-export function OfferCard({ o }) {
+export function OfferCard({ o, at = null }) {
   const bonus = o.convert?.type === "bonus" && o.convert.amount > 0 ? o.convert.amount : null;
   const boosted = o.boost ? `boosted to ${o.boost.price > 0 ? "+" : ""}${o.boost.price}${o.boost.was != null ? ` from ${o.boost.was > 0 ? "+" : ""}${o.boost.was}` : ""}` : null;
   return (
@@ -48,31 +45,34 @@ export function OfferCard({ o }) {
       </div>
       {o.detail && <p style={{ ...p, margin: 0, fontSize: 14, color: T.muted }}>{o.detail}</p>}
       <p style={{ ...p, margin: 0, fontSize: 13, color: T.muted }}>
-        {[boosted, o.starts && Date.parse(o.starts) > Date.now() && when(o.starts) ? `starts ${when(o.starts)}` : null, o.ends && when(o.ends) ? `ends ${when(o.ends)}` : null, o.seen && ago(o.seen) ? `seen ${ago(o.seen)}` : null, o.states?.length ? o.states.map(s => s.toUpperCase()).join(", ") : null, o.targeted ? "targeted: may not show in your account" : null].filter(Boolean).join(" · ")}
+        {[boosted, o.starts && Date.parse(o.starts) > Date.parse(at) ? `starts ${etDay(o.starts)}` : null, etDay(o.ends) ? `ends ${etDay(o.ends)}` : null, etTime(o.seen) ? `seen ${etTime(o.seen)}` : null, o.states?.length ? o.states.map(s => s.toUpperCase()).join(", ") : null, o.targeted ? "targeted: may not show in your account" : null].filter(Boolean).join(" · ")}
       </p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 4 }}>
         {bonus && <a href={`/bonus-bet-calculator?amount=${bonus}`} style={btn}>What's ${bonus} in bonus bets worth?</a>}
-        <a href="/pricing" style={{ ...btn, background: "var(--accent)", color: T.onAccent, borderColor: "transparent" }}>Convert it</a>
+        {/* A fixed boosted line cannot be converted; the feed says which offers can. */}
+        {o.convert && <a href="/pricing" style={{ ...btn, background: "var(--accent)", color: T.onAccent, borderColor: "transparent" }}>Convert it</a>}
         {o.link && <a href={o.link} rel="nofollow noopener" target="_blank" style={btn}>At {bookName(o.book)}</a>}
       </div>
     </div>
   );
 }
 
-export function useOffers() {
-  const [d, setD] = useState(null), [err, setErr] = useState(null);
+// Starts from the server's copy, then replaces it with a fresh one, so a page
+// served from the cache never leaves a reader on old offers.
+export function useOffers(initial = null) {
+  const [d, setD] = useState(initial), [err, setErr] = useState(null);
   useEffect(() => { fetch("/api/promo-offers").then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))).then(setD).catch(e => setErr(e.message)); }, []);
   return { data: d, err };
 }
 
-export default function Promos() {
-  const { data, err } = useOffers();
+export default function Promos({ initial }) {
+  const { data, err } = useOffers(initial);
   const byBook = {};
-  for (const o of (data?.offers || []).filter(o => isLive(o))) (byBook[o.book] ||= []).push(o);
+  for (const o of liveOffers(data)) (byBook[o.book] ||= []).push(o);
   const books = Object.keys({ ...byBook, ...(data?.converter?.byBook || {}) }).sort((x, y) => bookName(x).localeCompare(bookName(y)));
   return (
     <LegalPage title="Sportsbook promos running now" active={null} effective={false}
-      metaTitle="Sportsbook promos running now, and how much profit each is worth · MarketSlap"
+      metaTitle="Sportsbook Promos Today and What They're Worth · MarketSlap"
       description="The bonus bets, boosts, and no-sweat offers US sportsbooks are running now, with a free calculator for how much profit each is worth and a converter that finds the best hedge.">
       <p style={p}>
         What the sportsbooks are showing right now, as they show it to anyone. A bonus bet is worth 60% to 75% of its face value in
@@ -80,9 +80,9 @@ export default function Promos() {
         Pro converter finds the best hedge across the books and exchanges. Your own bonus bets, no-sweats, and boost tokens are in
         your account at each book: bring those too.
       </p>
-      {err && <p style={{ ...p, color: T.muted }}>The promo list is not available right now ({err}). The calculator and guides below still work.</p>}
+      {err && !data && <p style={{ ...p, color: T.muted }}>The promo list is not available right now ({err}). The calculator and guides below still work.</p>}
       {data && !books.length && <p style={{ ...p, color: T.muted }}>No public offers on the last scan. Check back on a game day.</p>}
-      {data?.offersAt && ago(data.offersAt) && <p style={{ ...p, fontSize: 13, color: T.muted }}>Offers read from the books' pages {ago(data.offersAt)}; converter lines from the last scan, {Math.max(1, Math.round((data.ageSeconds || 0) / 60))} min ago.</p>}
+      {etTime(data?.offersAt) && <p style={{ ...p, fontSize: 13, color: T.muted }}>Offers read from the books' pages {etTime(data.offersAt)}; converter lines from the scan at {etTime(data.scannedAt)}.</p>}
       {books.map(b => {
         const c = data?.converter?.byBook?.[b], slug = slugOfVenue(b), bl = bookBonusLine(data, b);
         return (
@@ -95,16 +95,17 @@ export default function Promos() {
               In the converter now: {c.lines} {bookName(b)} promo line{c.lines === 1 ? "" : "s"} with a hedge elsewhere
               {bonusLineText(bl)}. Pro and day-pass members see them.
             </p>}
-            <div style={{ display: "grid", gap: 10 }}>{(byBook[b] || []).map(o => <OfferCard key={o.id || o.title} o={o} />)}</div>
+            <div style={{ display: "grid", gap: 10 }}>{(byBook[b] || []).map(o => <OfferCard key={o.id || o.title} o={o} at={data.scannedAt} />)}</div>
             {!(byBook[b] || []).length && <p style={{ ...p, fontSize: 13.5, color: T.muted }}>No public offer listed for {bookName(b)} on the last scan; your account's own promos still convert.</p>}
           </section>
         );
       })}
       <div style={{ height: 22 }} />
       <PromoPitch />
+      <GuideLinks title="Guides for each sportsbook" />
       <h2 style={h2}>Before you convert</h2>
       <ul style={{ paddingLeft: 20, margin: "0 0 10px" }}>
-        <li style={li}>Read the promo's terms: minimum odds, eligible markets, expiry (bonus bets usually last about 7 days), and whether it is one per account.</li>
+        <li style={li}>Read the promo's terms: minimum odds, eligible markets, expiry (usually 7 days; each guide has its book's own rule), and whether it is one per account.</li>
         <li style={li}>Place the hedge first where you can, check it filled, then place the promo bet. Prices move.</li>
         <li style={li}>Books can trim the promos they offer an account that only bets promos. Nothing here is a sure thing, and you must be 21 or older and in a state where the book is licensed.</li>
         <li style={li}>These are the books' own public offers, listed for information. MarketSlap is not paid by any sportsbook and gets nothing if you sign up with one.</li>
@@ -113,3 +114,5 @@ export default function Promos() {
     </LegalPage>
   );
 }
+
+export const getStaticProps = () => promoProps();
