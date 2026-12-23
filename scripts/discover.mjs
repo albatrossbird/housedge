@@ -55,6 +55,8 @@ for (const cat of CATEGORIES) {
     }
 
     console.log(`${cat} fetch: embedded=${n(f.embedded)} remaining=${n(f.embedRemaining)} marketsUpserted=${n(f.writes?.marketsUpserted)}`);
+    const usg = f.polyUsDiagnostics;
+    if (usg?.requested != null) console.log(`  polymarket US games: asked ${usg.requested}, open ${n(usg.listed)} (${n(usg.relisted)} re-listed as -v2), not open ${n(usg.notListed)}`);
     const t = f.timingsMs || {};
     if (Object.keys(t).length) {
       console.log(`  timings: ${Object.entries(t).map(([k, v]) => `${k}=${v}ms`).join(" ")}`);
@@ -154,6 +156,8 @@ for (const cat of CATEGORIES) {
     if (n(d.kalshiKeyed) > 0 && n(d.polyKeyed) > 0 && n(d.joined) === 0) {
       fail(`${cat}: both venues keyed games and ZERO joined — kalshiKeyed=${d.kalshiKeyed} polyKeyed=${d.polyKeyed}; the team-code vocabularies disagree or an identifier format changed`);
     }
+    // Per venue, or a venue whose names changed hides behind the other one.
+    if (d.joinedByVenue) console.log(`  joined by venue: ${Object.entries(d.joinedByVenue).map(([k, v]) => `${k}=${v}`).join(" ") || "none"}`);
     if (n(d.joinedNextDay) > 0) {
       console.log(`  joined via next-day retry: ${d.joinedNextDay} (Kalshi dates in ET, Polymarket in UTC)`);
     }

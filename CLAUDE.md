@@ -2046,7 +2046,9 @@ rather than a config one.
   `-v2`; both rows can be stored, and the join takes the higher
   `listingVersion`. A refresh of an expired name empties its prices, or the
   page fell back to the last one. **Links drop `-v2` from the path and keep
-  it in `marketSlug`.** Any new regex on a .us slug must allow `-v\d+` after
+  it in `marketSlug`.** .us dates a game in Eastern time, as Kalshi does, so
+  a prime-time NFL game sits a day later on .com only: the US lookup borrows
+  the .com slug's team order across that day (11 NFL games had none). Any new regex on a .us slug must allow `-v\d+` after
   the date. `scripts/us-relist.test.mjs`.
 - **`/v1/markets/<slug>/book` publishes the FULL LADDER**, and this file
   said for a long time that it did not. Probed 2026-09-18 against a live
