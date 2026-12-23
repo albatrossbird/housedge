@@ -42,7 +42,7 @@ export default function BonusBetCalculator() {
   const initial = isReady && Number.isFinite(amt) && amt > 0 ? { amount: Math.round(amt) } : {};
   return (
     <LegalPage title="Bonus bet calculator" active={null} effective={false}
-      metaTitle="Bonus bet calculator: turn your bonus bet into profit · MarketSlap"
+      metaTitle="Bonus Bet Calculator and Free Bet Converter · MarketSlap"
       description="Free calculator: type in your bonus bet, no-sweat bet, or profit boost and the odds, and see how much to hedge and how much you profit whichever side wins."
       head={<JsonLd data={faqPage(QA)} />}>
       <p style={p}>
@@ -52,7 +52,7 @@ export default function BonusBetCalculator() {
       {/* Always rendered, so it is in the served HTML; the key remounts it when ?amount= is read. */}
       <BonusBetCalc key={initial.amount || "d"} initial={initial} style={{ margin: "18px 0" }} />
       <PromoPitch />
-      <p style={{ ...p, fontSize: 14 }}>See what each book is running now on the <a href="/promos" style={{ color: "var(--accent)" }}>promos page</a>, or the guide for your book: {Object.entries(GUIDES).map(([slug, name], i) => <span key={slug}>{i ? ", " : ""}<a href={`/convert/${slug}`} style={{ color: "var(--accent)" }}>{name}</a></span>)}.</p>
+      <p style={{ ...p, fontSize: 14 }}>See <a href="/bonus-bet-value" style={{ color: "var(--accent)" }}>what a $100 bonus bet is worth at each sportsbook</a>, what each book is running now on the <a href="/promos" style={{ color: "var(--accent)" }}>promos page</a>, or the guide for your book: {Object.entries(GUIDES).map(([slug, name], i) => <span key={slug}>{i ? ", " : ""}<a href={`/convert/${slug}`} style={{ color: "var(--accent)" }}>{name}</a></span>)}.</p>
       {QA.map(([q, a]) => <section key={q}><h2 style={h2}>{q}</h2><p style={p}>{a}</p></section>)}
       <h2 style={h2}>How the math works</h2>
       <p style={p}>

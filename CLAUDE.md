@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Housedge is a prediction-market odds comparison dashboard: it pulls live markets from Kalshi and Polymarket, matches equivalent markets across the two platforms, and displays side-by-side odds with arbitrage alerts.
 
-- **Live site**: https://housedge.vercel.app
+- **Live site**: https://marketslap.com (housedge.vercel.app redirects there)
 - **Supabase project**: smoewpcbpjfcqpyswyli.supabase.co
 - Deployment is automatic on every push to `main` (Vercel). There is no separate staging environment.
 
@@ -2521,11 +2521,40 @@ written into the guides: offers come from the feed and change weekly. The
 pages say MarketSlap is paid by no sportsbook (no affiliate links: most
 states license sportsbook affiliates).
 
+**Server-rendered and book-specific (2026-12-23, marketing's ask).** The
+guides were one text with the name swapped, filled in by the browser.
+- `/promos`, `/convert` (the hub), `/convert/<book>`, and `/bonus-bet-value`
+  are ISR pages (`lib/promoServer.js`, rebuilt at most every 15 minutes, one
+  promo.json read shared), then refreshed in the browser from
+  `/api/promo-offers`. A failed rebuild THROWS so the last good page stays; a
+  failed read at build time builds the page empty and retries in a minute.
+  Times are spelled out in Eastern, never "2 min ago".
+- `/bonus-bet-value` is the scanner's `bonusValue` as a table (`bonusTable`):
+  anything under the minimum is left out, never zero.
+- **Text that is the same at every book lives once**, on `/convert` or the
+  calculator, and guides carry `<PromoPitch short />`. Guides shared every
+  five-word phrase before, 65% to 73% after (the calculator, links, and
+  disclaimer are the rest). Do not add shared paragraphs to `[book].js`.
+- **Each book's expiry and minimum odds are in `lib/bookTerms.js`**, from the
+  book's OWN terms, linked and dated (`CHECKED`), never a review site: they
+  disagreed on most. Two kinds of minimum are kept apart: on the bonus bet
+  itself (only BetRivers' was found: longer than -200) and on the cash bet that
+  earns it. BetRivers' last 30 days, the rest 7. bet365 refuses automated
+  reads, so its lines are from search results and need a check by hand.
+- **DraftKings' terms name "betting both sides of a game or matchup to complete
+  play-through or promotion requirements"** as abuse it may withhold rewards
+  for. Its guide quotes that; do not remove it.
+- "Convert it" shows only on an offer with `convert`: a fixed boost has none.
+- `housedge.vercel.app` pages 308 to marketslap.com (`next.config.mjs`);
+  `/api/` there does not. The `www` redirect is a Vercel domain setting.
+- `scripts/promo-pages.test.mjs`.
+
 ### Search engines and AI search (2026-12-09)
 
 - **What crawlers can read is the signed-out site**: `/` (the landing,
   `/welcome` rewritten there), Pricing, FAQ, About, Responsible gambling,
-  Contact, Terms and Privacy. `public/sitemap.xml` lists exactly those; add a
+  Contact, Terms and Privacy, and the promo pages (calculator, `/bonus-bet-value`,
+  `/promos`, `/convert` and its guides). `public/sitemap.xml` lists exactly those; add a
   page there when one becomes public. The board, markets and fees are walled.
 - **`public/robots.txt`** lets every crawler in (search and AI search alike)
   except `/api/`, `/account` and `/auth/`, with `/api/board-summary` allowed
