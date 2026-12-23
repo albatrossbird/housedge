@@ -22,8 +22,10 @@ quickly, so everything goes in that one.
 
 ## Set up (10 minutes)
 
-1. One account, a normal username, not the brand name. It can't be changed
-   later.
+1. One account for posting, with a normal username, not MarketSlap: a brand
+   name on every comment reads as an ad. It can't be changed later.
+   Also register MarketSlap so nobody else takes it, then never comment or
+   vote with it.
 2. Put the bio below in the profile and add the calculator as the link.
 3. Open r/sportsbook and r/EVbetting, read the rules, and send me a
    screenshot of each.
