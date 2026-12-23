@@ -156,12 +156,19 @@ creator's account at risk, so wait for it.
 
 - **Our account (owner is making it, 2026-12-23).** Verify: Settings and
   privacy, Account, Business verification. Usually 1 to 5 business days
-  (read). The legal name and ID must match the document exactly, and the
-  document can't expire within 30 days (read). The list of accepted US
-  documents doesn't load for our tools. TikTok's developer page accepts a
-  "certificate of incorporation or registration" or tax registration proof
-  (read), so try the Virginia certificate of organization first, then the
-  IRS EIN letter.
+  (read). What the app asks a US company for (owner's screenshots):
+  - The company's address, an optional website, and an "industry with
+    audience restrictions". Gambling isn't on that list (alcohol, OTC,
+    dating app, financial services), so the answer is "Not applicable".
+  - One document: an IRS one showing the EIN (CP 575, 147C, or a tax
+    notice). JPEG or PNG only, up to 11 MB, every page, all edges showing.
+    It doesn't take a state certificate or a PDF.
+  - The name, address, and number must match that document (read), so use
+    the address on the EIN letter, and the EIN as the ID.
+  - The EIN letter's address is private: never write it here or in a post.
+    TikTok's pages have it showing publicly only if we add it to a Business
+    Page (Business Suite, Business Page), so leave it off, and check the
+    profile after approval.
 - Post nothing about MarketSlap on it, and leave the website link off, until
   TikTok answers: its guidelines count links as marketing, and a removal on
   a new account would hurt the request.
