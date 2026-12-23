@@ -199,8 +199,7 @@ Holding's worst drawdown was -23% (stocks) and -24% (SPY).
   rising years. Holding wins big in such years; in 2000-09 the S&P
   indexes of part A did beat holding.
 
-**Not tested:** long-dated call debit spreads (no free quotes past two
-months). Scripts: `options-index.py`, `options-sim.py` (+ test).
+**Not tested here:** call debit spreads (part C, below). Scripts: `options-index.py`, `options-sim.py` (+ test).
 
 ## Live records looked for (2026-12-23)
 
@@ -216,3 +215,95 @@ months). Scripts: `options-index.py`, `options-sim.py` (+ test).
 - Studies read by the search: the index premium has been near zero for
   about 15 years (a Federal Reserve bank paper, 2025); single stocks have
   shown little premium to collect in the first place.
+
+## Part C: call debit spreads, up to nine weeks (plan, 2026-12-23, before any result)
+
+The user asked why the site's strategies were not being tested. The wheel,
+puts, covered calls and credit spreads were (above). Debit spreads were
+not, because the site describes long-dated ones and the free quotes stop
+at about nine weeks. This tests the ones the quotes allow.
+
+- **Rule.** Buy a call, sell a higher call of the same expiry. 10% of the
+  account is paid for each new spread (the most it can lose), the rest
+  sits in bills. One spread a name at a time, a new one on the next quote
+  date after the last ends.
+- **Grid, all 48 reported for each group:** long delta **0.50 / 0.70**;
+  short delta **0.15 / 0.30**; days to expiry **28 / 60**; exit **hold /
+  take half of the most it can make / that, or close with half the time
+  gone**; **every date / only above the 200-day average**.
+- **Names, quotes, fills, costs, periods, benchmark:** as in part B (buy
+  at the ask, sell at the bid, $0.65 a contract a leg). Early assignment
+  of the short call before a dividend is ignored, which flatters it a
+  little.
+- **Choice:** best yearly return over holding in the fit years, and best
+  alpha t. Judged once on 2023-01..2026-01.
+- **Bar.** A debit spread is a bet on rising prices with built-in
+  borrowing, and the judged years are known to have risen 18.0% (stocks)
+  and 22.8% (SPY) a year. More money than holding would only show that. So
+  a pass needs all three: more money than holding, t of 2 or more on the
+  monthly difference, AND alpha t of 2 or more against the same names.
+  Midpoint fills are shown as the kindest case and are not the bar.
+- **Expected:** fail on alpha. Both legs are priced off the same
+  volatility, so there is little premium either way, and two spreads are
+  paid on each round trip.
+
+**Also shown, never a pass: three of the site's own example stocks**
+(NVDA, ORCL, GOOG; the other three have no quotes here). Every strategy at
+the settings already chosen on the 100 stocks, against holding the same
+three and against SPY, 2019-03..2026-01. These names are known winners, so
+this only answers "how can someone say the wheel beat the market?".
+
+### Part C, fit period (2019-03..2022-12), written before the judged period
+
+All 48 settings are in `options-debit-fit.txt`. Yearly return after costs:
+
+| | Settings | Beat holding | Best | Median | Worst | Holding |
+|---|---|---|---|---|---|---|
+| 100 stocks | 48 | 0 | 6.1% | -6.1% | -50.1% | 12.3% |
+| SPY | 48 | 37 | 38.7% | 13.6% | 1.4% | 10.5% |
+
+No setting had an alpha t of 2; the best was 1.60, on SPY. Filled halfway
+between bid and ask, 14 of the 48 stock settings beat holding (median
+9.9%) and 39 on SPY; still none with an alpha t of 2.
+
+**Going forward.** Stocks: long 0.50 / short 0.15, 60 days, hold, every
+date (best return); long 0.70 / short 0.15, 60 days, hold, above the
+200-day average (best alpha t). SPY: long 0.50 / short 0.15, 60 days,
+close at half of the most it can make, every date (best on both).
+
+## Part C result (2026-12-23): FAIL
+
+Judged once on 2023-01..2026-01, real quotes:
+
+| Setting | Judged | Holding | t | Alpha t | Beta | Holding, same swing* |
+|---|---|---|---|---|---|---|
+| Stocks: 0.50/0.15, 60d, hold | 10.5% | 18.0% | -2.97 | -3.35 | 1.08 | 19.0% |
+| Stocks: 0.70/0.15, 60d, hold, trend | 6.8% | 18.0% | -3.46 | -3.28 | 0.60 | 12.7% |
+| SPY: 0.50/0.15, 60d, half | 29.0% | 22.8% | +0.78 | -1.71 | 2.27 | 45.2% |
+
+*The same names held at that beta, the extra borrowed at bills plus 1%.
+
+- **SPY made more money and still fails**: it swung 2.3 times as hard as
+  SPY, and plain borrowing at that size made 45.2% with a smaller drawdown
+  (-20% against -28%). Over 2019-03..2026-01 it made 34.3% against 15.8%
+  with alpha t 1.42, but it was picked as the best of 48 on the first four
+  of those years, so that figure flatters it.
+- **Midpoint fills:** the stock setting chosen that way made 33.9% against
+  18.0% (t 2.09, alpha t 1.02, beta 1.70), so even the kindest case misses
+  the bar; SPY 30.2% (alpha t -1.61). On single stocks the bid-ask spread
+  is again the difference between making and losing money.
+- **Not tested: long-dated spreads (6 months and more), which is what the
+  site describes.** Free quote-only checks (2026-12-23) of daily settlement
+  prices plus contract lists for all S&P 500 futures options: $2.58 for
+  2012, $5.23 for 2024, $2.95 for June to November 2026. One day a month is enough, so
+  2010-2026 would cost under $5. Not bought; the user is asked.
+
+**The site's example stocks** (NVDA, ORCL, GOOG, 2019-03..2026-01, yearly):
+holding the three 43.7%, SPY 15.8%. At the settings chosen on the 100
+stocks: debit spreads 38.5%, covered calls 33.1%, puts 17.3%, wheel 8.3%,
+put spreads 5.3%. Added afterwards: over every setting of every rule (183),
+one beat holding the three, and 68 beat SPY; the best of the 54 wheels made
+21.2%. So "I beat the market with the wheel" can be true and come entirely
+from the stocks.
+
+Scripts: `options-debit.py` (+ test).

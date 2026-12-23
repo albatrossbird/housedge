@@ -13,7 +13,13 @@ The measurements behind everything here are in `docs/research/m15.md`.
 
 - **The user** owns MarketSlap and relays messages between this session
   and the trader. Keep answers concise. They are on Windows (no Mac
-  steps), and they are careful with money.
+  steps), and they are careful with money. Put anything they relay in a
+  fenced code block, so it copies with one button.
+- **The user's Kalshi account is DIRECT with Kalshi**, not through a
+  broker (measured on its fills 2026-10-14, confirmed by the user
+  2026-12-23). Never ask again. Event-contract fees round up to $0.0001.
+  Perpetuals (currencies, crypto) are separate: retail needs an invest
+  account at Kalshi's own broker, Kalshi Prime LLC.
 - **The trader** runs the live bots on a separate box. We have no access
   to that box. Messages arrive pasted as `TRADER → RESEARCH: ...` and
   go back as a paste-ready block headed
@@ -78,9 +84,11 @@ On KXBTC15M only. Gold, the other coins and the shadow rules are retired.
   2026-12-04: FAIL (`spx-options-plan.md`).
   **A second, for the wheel, covered calls, cash-backed puts and credit
   or debit spreads** (the user, 2026-12-23): FAIL
-  (`options-income-plan.md`); long-dated call spreads untested, no free
-  quotes. Nothing else
-  on stocks is opened, and nothing trades without the user's OK.
+  (`options-income-plan.md`, debit spreads up to nine weeks included).
+  Long-dated call spreads are untested; the data would cost under $5
+  (one day a month of S&P futures options since 2010), asked 2026-12-23.
+  Nothing else on stocks is opened, and nothing trades without the
+  user's OK.
 
 **Data and secrets**
 - Recorded and downloaded Kalshi data is private. Never make the

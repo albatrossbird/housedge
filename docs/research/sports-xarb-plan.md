@@ -205,8 +205,7 @@ the ProphetX or Novig leg first.
   not record ProphetX on the recorder box before reading them.
 - Size an order from `value`, not the legacy `quantity`. The socket sends
   no snapshot on subscribe. `get_order` can 404 for a few seconds after an
-  order is accepted. `strike_id` is the tradeable id. An NFL tie voids the
-  moneyline. Prices are moving from American odds to probabilities.
+  order is accepted. `strike_id` is the tradeable id. Prices are moving from American odds to probabilities.
 
 **Novig** (docs.novig.com read 2026-12-19)
 - Key scopes: `trading` places orders, `trading::read` cannot; the
@@ -219,13 +218,26 @@ the ProphetX or Novig leg first.
   other. Match outcomes by `outcomeId`; they have no fixed order.
 - A replayed POST places a second order (`clientId` is not an idempotency
   key). Orders are refused (HTTP 451) if the key holder's phone has not
-  shared its location within 3 days. A void settles at fair value, a tie
-  at $0.50. The trading key cannot read a balance.
+  shared its location within 3 days. The trading key cannot read a balance.
 
 **Polymarket US**
 - API orders pay the 0.0695 coefficient; app and web takers under $10,000
   of 30-day volume pay 0.11 (fee page, read 2026-12-20). The API taker
-  rebate ends 12-31.
+  rebate ends 12-31. The market's `feeCoefficient` now reads 0.11, the
+  app rate: never use it as an API order's fee.
+- **Game winners are being re-listed as `aec-<league>-<away>-<home>-
+  <date>-v2`**, in 0.1c steps (were 1c on NBA and NHL, 0.25c on NFL).
+  Measured 2026-12-23 14:30 UTC on every open Kalshi game that .us lists:
+  NBA, tonight's 10 on the old name, all 13 from 12-25 on only as `-v2`;
+  NFL, 26 with the old name expired and the `-v2` halted, waiting to open
+  (only 12-24 still on the old name; later that day the trader found 27 of
+  28 `-v2` winners open); NHL, all 13 on the old name. A
+  halted `-v2` reads `closed: true`. Look up both names and use the open
+  one.
+- Size at the best price is the first level of `/book` and nothing else.
+  `/bbo`'s `bidDepth`/`askDepth` count price levels and
+  `bidShares`/`askShares` sum the whole book. 40 `/book` reads back to
+  back drew no 429, and its best price matched `/bbo` on 40 of 40 sides.
 - `price.value` is always the YES price, even when buying NO; the NO
   price does not error, it buys at the wrong price. Without
   `synchronousExecution: true` the response carries no fills. The account
@@ -241,12 +253,76 @@ the ProphetX or Novig leg first.
 bot's own log (every opportunity, order, fill, fee and one-sided close)
 is the first measurement.
 
-- **Postponed games settle differently (a public pre-registered check,
-  logged 2026-12-21, unverified):** on 74 Kalshi / Polymarket US
-  moneyline pairs, none had identical settlement terms. Kalshi settles a
-  postponed game at a fair price after 48 hours; Polymarket US waits two
-  weeks. So a pair on a game at risk of postponement (weather, MLB
-  above all) is not a locked profit: skip it, or read both rule texts.
+- **Settlement terms: see the next section** (a public check logged
+  2026-12-21 said Polymarket US waits two weeks on a postponed game; that
+  line is in its general player and stat terms, and every NBA and NFL market
+  read says 48 hours instead).
+
+## How each exchange settles a postponed game and an absent player (2026-12-23)
+
+The trader asked. Read at source: market texts on Polymarket US (1,316
+markets on DEN-LAL and HOU-PHI) and Kalshi, contract filings at the CFTC for
+Novig (Ludlow Exchange) and ProphetX, ProphetX's rulebook v5.0 and its
+designation notice of 2026-12-14, Novig's API docs. NBA and NFL, regular
+season.
+
+| | Not played in time | Starts, never finishes | Player never plays | Plays first half only |
+|---|---|---|---|---|
+| **Polymarket US**, `astatc-` props and game lines | over 48 hours: last fair price | same | last fair price | the player's stats |
+| **Polymarket US**, names starting `stcnbap-`, `stcnflp-` or `stcnflpr-` | same | same | last fair price | **pregame fair price**, unless the number was already reached |
+| **Kalshi**, ordinary | over 48 hours: fair price | last fair price, unless 48 (NBA) or 55 (NFL) minutes were played or the league calls it final | fair price (NFL: the price before kickoff) | the player's stats |
+| **Kalshi**, series ending `PROT` | same | same | fair price | **pregame fair price**, unless the number was already reached |
+| **Novig**, ordinary | NBA over 48 hours, **NFL not in its Thursday-Wednesday week**: fair value | fair value unless it resumes within 48 hours | fair value | the player's stats |
+| **Novig**, type ending `_PROTECTED` | same | same | fair value | **pregame fair value**, unless the number was already reached |
+| **ProphetX** game lines first listed from 2026-12-16 | "fair market value", no time limit stated | same | n/a | n/a |
+| **ProphetX** player props, and older game lines | stays open, no limit stated | NFL under 55 minutes and not finished in its week: **stake returned** | **stake returned** | the player's stats |
+
+- Every Novig "void" pays its fair value (a 30-minute average of outside
+  prices and its own midpoint), not the stake.
+- ProphetX's notice covers NFL, NBA, WNBA, NHL, MLB, college football and
+  basketball, and soccer: moneylines, spreads, totals, team totals, halves,
+  quarters. No player prop type is on the list.
+- **Ties and exact lines.** NFL tie: 50c at Polymarket US, Kalshi, Novig and
+  new ProphetX lines; older ProphetX lines return the stake. Exactly on a
+  whole-number line: Novig fair value, new ProphetX lines 50c.
+- Playoffs: Novig's window is 45 days.
+
+**What it means for an arb, both legs ordinary.** Two exchanges that both
+pay a fair price roughly cancel: about $1 in, a few cents either way. Two
+cases do not cancel:
+- **One side returns the stake** (ProphetX props and older game lines): the
+  result is however far the other side's price moved since entry. Small
+  when a player is ruled out before the game; large if a game is stopped
+  midway with one side far ahead.
+- **One side stays open** (Novig all NFL week, ProphetX with no stated
+  limit) after the other has settled: what is left is a one-sided position
+  to sell.
+
+**The real trap is pairing a protected prop with an ordinary one.** If the
+player leaves before halftime short of the number, the ordinary market
+settles on the stats and the protected one pays its pregame price:
+- ordinary Over + protected Under pays 0 + about 50c, against ~97c paid;
+- ordinary Under + protected Over pays $1 + about 50c, and about $1 in
+  every other case. That direction is a real arb with a bonus.
+Kalshi's protected series are live next to the ordinary ones
+(`KXNBAPTSPROT` beside `KXNBAPTS`; 15 such series open today). Novig's docs say
+`_PROTECTED` types are in its test system with no production date set.
+Polymarket US offers protection as a parlay leg on Yes sides: 240 of 712
+markets on one NBA game carry `protectedMarketAvailable: true`, which says a
+twin exists, not that the market itself is protected. The twins
+(`stcnbap-den-lal-...` for `astatc-nba-den-lal-...`) answer on `/book` with
+an empty book and are not in the event's list. Its protected rule is read
+from the withdrawn NFL filing of 2026-12-02 and its site's text.
+ProphetX has no protected filing. So: match ordinary with ordinary only.
+
+Sources: cftc.gov/filings `ptc10232635939` (Novig NBA prop),
+`ptc10132632890` (Novig NFL prop), `ptc10292637921` (Novig NFL protected),
+`ptc09292630399` (Novig NBA winner), `ptc07232611458` (Novig NFL winner),
+`rules08042613795`, `ptc0710269365`, `ptc0710269372`, `ptc07142610188`
+(ProphetX), `ptc12092667238`, `ptc12092667223`, `ptc12022661552` (Polymarket
+US, exchange code QCEX); Kalshi contract terms BASKETBALLGAMEWIN, FOOTBALLGAMEWIN,
+BASKETBALLSPREADS, FOOTBALLSPREAD, NBAPLAYERSTAT, NBAPLAYERSTATCOVERED,
+FOOTBALLENTITYSTAT.
 
 ## In-play rules for the bot (2026-12-20, the trader asked)
 
