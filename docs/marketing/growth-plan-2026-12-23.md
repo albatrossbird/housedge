@@ -23,7 +23,7 @@ has been posted, submitted, or sent.
 | 3 | Site: make the nine guides different, add a weekly value page | none (site session) | $0 |
 | 4 | YouTube: one calculator screen recording a week | 30 min a week | $0 |
 | 5 | Pitch the bonus bet data to Lineups, then Legal Sports Report | 30 min each | $0 |
-| 6 | Creators, once a platform is cleared | later | commission |
+| 2b | Creators: Instagram first, then TikTok | 1 hour to set up | commission |
 
 X ads run alongside once X fixes the ads account.
 
@@ -119,8 +119,9 @@ Refresh it the day it is sent.
 
 ## 6. Creators
 
-- **No paid or referral posts yet** on Instagram, TikTok, YouTube, or X:
-  see "Where a creator may post" in `brief.md`.
+- **Instagram first, with the free calculator, labelled as paid; TikTok
+  second** (owner, 2026-12-23). Apply to Meta at the same time. See
+  "Creators on Instagram and TikTok" in `brief.md`.
 - **Our rate is low.** AVO and ProfitDuel both pay 50% for as long as the
   member stays (read 2026-12-23). At $39 that is $19.50 a month against our
   $11.70. OWNER DECISION: raise the first tier or keep it.

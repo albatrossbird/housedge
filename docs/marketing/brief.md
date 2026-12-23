@@ -254,23 +254,28 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   the owner reads X's current Paid Partnerships policy
   (help.x.com/en/rules-and-policies/paid-partnerships-policy) before any
   creator posts a referral link on X.
-- **Where a creator may post a MarketSlap referral link (researched
-  2026-12-23): NOWHERE YET without a check.** This replaces the old line
-  here that Instagram, TikTok, and YouTube were fine.
-  - Instagram and Facebook: NO until Meta gives written gambling permission
-    to BOTH the business and the creator (search summaries; Meta's pages
-    block automated reads). Commission needs the paid partnership label.
-    Threads: treat as Instagram.
-  - TikTok: NO until TikTok approves the brand, with a verified Business
-    Account (read on TikTok's own policy page).
-  - YouTube: UNKNOWN, hold. Branded content follows Google Ads policy, which
-    wants the certification we have prepared and not filed. Paid promotion
-    box required.
-  - X: PROBABLY YES with the label. One report (Social Media Today,
-    2026-03-02) says gambling left the general banned list and stayed banned
-    only in the UK, Europe, and Australia. The owner's screenshot settles it.
-  - A creator's own newsletter, blog, or Discord is not under these rules.
-    FTC disclosure applies everywhere.
+- **Creators on Instagram and TikTok (owner, 2026-12-23): this has to
+  happen; do not treat platform approval as a reason to wait.** The owner
+  decides platform risk. What the rules say, so the risk is stated once and
+  plainly:
+  - A creator who earns a commission is making branded content, not an
+    ordinary post. TikTok says so by name ("via an affiliate link or
+    promotional code", read 2026-12-23). A genuine unpaid post is ordinary.
+  - Instagram: Meta requires authorization to advertise gambling,
+    "aggregator or affiliate sites" included (read, ads policy). Its creator
+    rule is on a page that blocks automated reads, and nothing found says
+    whether an odds TOOL counts. Start here, with the free calculator (no
+    sportsbook links on it), labelled as a paid partnership, and apply to
+    Meta at the same time.
+  - TikTok: gambling is restricted, not banned; the US is a listed market;
+    the brand needs TikTok's permission and a verified Business Account
+    (read). Clearer rule than Meta's, so second.
+  - YouTube: unclear, follows Google Ads policy. X: probably allowed with
+    the label; the owner's screenshot of the policy settles it.
+  - The likely cost of posting early is a removed post or a strike on the
+    CREATOR's account, so tell the creator before they agree.
+  - Never negotiable: the paid relationship is disclosed in every post. That
+    is FTC law, not platform policy. Never suggest hiding it.
 - **The drafts email**: the repo's `/api/marketing/drafts` writes it daily
   at 7:07 ET. This session reads it through the owner's Gmail connector
   once connected; otherwise the owner pastes it. Never ask for

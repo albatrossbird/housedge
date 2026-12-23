@@ -13,8 +13,8 @@ into profit when converted correctly. Pro is $39 a month.
   partnership", or "MarketSlap pays me a commission if you sign up". Use
   the platform's paid-partnership label too. The FTC requires it.
 - **21+ only.** Make content for adults.
-- **Check with us before your first post on any platform.** Instagram,
-  TikTok, and others need approval first for paid betting content.
+- **Send us your first post before it goes up.** We check it for wording.
+  Platforms have their own rules on betting content, so follow those too.
 - **Use your own link and code** so your sign-ups are counted.
 
 ## Good things to say
