@@ -2034,10 +2034,14 @@ rather than a config one.
   so every .us `maxContracts` and `edgeDollars` was wrong in both
   directions. Prices and sizes now come from `/book` (`fetchUsBook` +
   `usTouch`), in discovery and the refresh; `fetchUsBbo` no longer returns
-  them. `/book` allows ~10 reads a second one at a time (110 in a row, no
-  429); a burst drew 429s after 5. The refresh reads the ~1,350 paired US
-  books WHILE it reads Kalshi: one after the other took 293s, past the box's
-  240s kill, and nothing is written until every read is in. A failed read writes null
+  them. The refresh reads the ~1,370 paired US books one at a time (25s, none
+  failed) WHILE it reads Kalshi. Kalshi is the slow part: 244s on a runner
+  with 429 back-off, and nothing is written until every read is in; the log
+  prints `timings`. **The box was not finishing it (2026-12-23)**: no box
+  write for 14 minutes on a 5-minute timer, and the watchdog's own log shows
+  prices 10-20 minutes old most of the time since at least Dec 16. Probably
+  the unit's 240s limit (not confirmed: the box's log was not read). The
+  Vercel cron is what keeps prices moving, in ~4 minutes of its 5. A failed read writes null
   sizes. The stored sizes are the slug's FIRST team's: a Kalshi side on the
   second team takes the other queue (`sizesForOutcome`). A US pair can
   report `depthKnown: true`; `polymarket.com`'s market list has no depth.
