@@ -70,6 +70,7 @@ the state changes: it is the first thing the next session reads.
 | "lock in profit with arbs and promos" (owner, 2026-12-22) | "lock in" for +EV, for Pro as a whole, or "a lock" | true of an arb or a promo converted correctly, never of a +EV bet. +EV gets its own line beside it: "Get the odds on your side with +EV" |
 | sell Pro as "use math to profit from sportsbooks" (owner, 2026-12-22) | leading with "arb tools" or only the price | arbs are one part of what Pro does |
 | nothing about scan pace in posts, carousels, Reels, or ads (owner, 2026-12-21); the SITE says "rescanned every 2 minutes" | "about every 2 minutes" anywhere | owner: do not shine a light on the pace; "about" reads as sloppy |
+| nothing about whether a sportsbook allows converting (site, 2026-12-23) | "DraftKings lets you convert", ads aimed at DraftKings promos | DraftKings' terms let it withhold bonus rewards for "betting both sides of a game or matchup to complete play-through or promotion requirements". Leave DraftKings out of by-book value posts unless the owner says otherwise |
 | "$39 a month" | "from $39" | the yearly plan is cheaper per month |
 | "most arb tools charge $80 a month or more" | a competitor's name | owner's rule; re-check the figure before ads |
 | "A, B, and C" | "A, B and C" | Oxford comma everywhere |
@@ -121,6 +122,11 @@ More:
   movers share the 15-point rule, so a gap over 15 points is never
   drafted. Don't use a gap fact from an email dated Dec 20 or earlier.
   Single-game gaps stay out of posts regardless.
+- **Bonus bet terms (site, 2026-12-23)**: BetRivers bonus bets generally
+  last 30 days and must go on odds longer than -200. The others last 7 days
+  by default, and some Caesars offers give 14 or 30. Don't quote bet365's
+  terms yet. The minimum odds review sites quote are often for the cash bet
+  that earns the bonus, not the bonus bet itself.
 - X posts are 280 characters. Threads posts are 500.
 
 ## Where the facts come from
@@ -132,8 +138,10 @@ More:
 - **Thursdays from 2026-12-17**: `promo_value` facts, what a $100 bonus
   bet converts to in cash at each sportsbook. Good weekly content; it
   links the free calculator.
-- **The public pages**: `/promos` (offers running now, with read times),
-  the landing's live counts, the FAQ.
+- **The public pages**: `/bonus-bet-value` (what a $100 bonus bet is worth
+  at each sportsbook), `/promos` (offers running now, with read times),
+  `/convert` and its nine sportsbook guides, the landing's live counts, the
+  FAQ.
 - Ask the engineering session for any figure not in those. Do not compute
   one from a screenshot.
 
@@ -239,41 +247,34 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   `/promos` and the `/convert` guides are allowed, but they show the books'
   own offer links, which change at any time, and nothing blocks a bet-slip
   link automatically. TELL THE SITE SESSION BEFORE running an ad to either,
-  so it can check the links and add a filter. Every page's footer carries
+  so it can check the links and add a filter. The guides also link to each
+  book's terms, and some of those pages carry a sign-up offer. Every page's footer carries
   21+, the helpline, and the no-sportsbook-pays-us statement.
   The calculator runs first because a free tool is the cheapest click,
   not because of scope. Ad headlines carry no hedge word ("about", "up
   to") and no flat dollar figure: the usual range goes on the line under it.
-- **X bars paid partnerships for gambling (reported 2026-02-13; found
-  2026-12-21)**: X's Paid Partnerships policy lists gambling, "sports
-  betting, and other gambling-related content" as a prohibited industry,
-  and counts affiliate commissions, revenue share, and referral codes as
-  paid partnerships. So a creator posting a MarketSlap referral link ON X
-  may break X's rules, disclosed or not. One March 2026 report says X
-  lifted it under a labeling policy; other reports do not. UNRESOLVED:
-  the owner reads X's current Paid Partnerships policy
-  (help.x.com/en/rules-and-policies/paid-partnerships-policy) before any
-  creator posts a referral link on X.
-- **Creators on Instagram and TikTok (owner, 2026-12-23): this has to
-  happen; do not treat platform approval as a reason to wait.** The owner
-  decides platform risk. What the rules say, so the risk is stated once and
-  plainly:
-  - A creator who earns a commission is making branded content, not an
-    ordinary post. TikTok says so by name ("via an affiliate link or
-    promotional code", read 2026-12-23). A genuine unpaid post is ordinary.
-  - Instagram: Meta requires authorization to advertise gambling,
-    "aggregator or affiliate sites" included (read, ads policy). Its creator
-    rule is on a page that blocks automated reads, and nothing found says
-    whether an odds TOOL counts. Start here, with the free calculator (no
-    sportsbook links on it), labelled as a paid partnership. (Applying to Meta was
-    already tried: see Paid ads.)
-  - TikTok: gambling is restricted, not banned; the US is a listed market;
-    the brand needs TikTok's permission and a verified Business Account
-    (read). Clearer rule than Meta's, so second.
-  - YouTube: unclear, follows Google Ads policy. X: probably allowed with
-    the label; the owner's screenshot of the policy settles it.
-  - The likely cost of posting early is a removed post or a strike on the
+- **Creators on every platform (owner, 2026-12-23): this has to happen;
+  do not treat platform approval as a reason to wait.** The owner decides
+  platform risk. The plan, posting steps, first script, and paste-ready
+  messages are in [`creator-plan-2026-12-23.md`](creator-plan-2026-12-23.md).
+  In short:
+  - **Instagram: now.** Paid partnership label, @marketslapcom tagged, and
+    minimum age 21 set before posting (it can't be added later, and a post
+    without it is removed). Meta's creator rule asks for permission from
+    "Real money gambling" partners; we sell a subscription. That is our
+    reading, not Meta's answer.
+  - **X: now, with the "Paid Partnership" label.** X barred paid gambling
+    posts in February 2026 and lifted that outside Europe about March 1
+    (two news reports). X's own page refuses us, so the owner opens it once
+    before the first creator posts.
+  - **YouTube: once Google certifies us.** Creators must check that a
+    gambling-related brand is certified (read).
+  - **TikTok: once TikTok approves us.** It names affiliate links and codes
+    as branded content and wants its own permission first (read).
+  - The likely cost of a wrong call is a removed post or a strike on the
     CREATOR's account, so tell the creator before they agree.
+  - A creator can't be paid to post content they had no part in making
+    (Meta, read). Don't hand them our images to post.
   - Never negotiable: the paid relationship is disclosed in every post. That
     is FTC law, not platform policy. Never suggest hiding it.
 - **The drafts email**: the repo's `/api/marketing/drafts` writes it daily
@@ -327,7 +328,7 @@ Possible on all three. Not set up. The owner posts by hand today.
   other figure, including any share for the recruiter.
 - Creators must disclose the paid relationship in every post about us
   (FTC), may not make profit claims, and follow the wording table above.
-  The one-page note for creators is not written yet (see Open tasks).
+  The one-page note for creators is `creator-one-pager.pdf`.
 - Approach only creators whose content is for adults. No scraped lists.
 
 ### The outreach email (current wording, 2026-12-15)
@@ -357,8 +358,8 @@ Affiliate, MarketSlap
 partners@marketslap.com
 ```
 
-- The email promises two things that do not exist yet: the one-page note
-  and the full terms (Open tasks 2 and 3). Write both before it is sent.
+- The email promises the one-page note (`creator-one-pager.pdf`) and the
+  full terms (`affiliate-agreement.md`, blanks still to fill).
 - "[specific video or post]" must be real and recent. An email that could
   have gone to anyone reads as spam and gets his account flagged.
 - Low volume, by hand. No mail-merge tool, no sending from a
@@ -378,11 +379,20 @@ creators), the BetSmart pitch, and what to skip.
   (`docs/google-ads-certification.md`). Ads may sell only the
   sportsbook-promo pages (calculator, `/promos`, the guides). Google's
   Prediction Markets policy bars us from advertising that half at all.
-- **Meta**: gambling ads need Meta's written permission first. Do not
-  tick the partnership declaration. **We already tried to apply, before
-  this session existed, and it was a long process (owner, 2026-12-23).
-  Never tell the owner to "apply to Meta" as if it were new.** Details
-  asked of the site session 2026-12-23; write them here when they arrive.
+- **Meta**: gambling ads need Meta's written permission first, and we
+  already tried (owner, 2026-12-23). **Never tell the owner to "apply to
+  Meta" as if it were new.**
+  - The form stops at a box: "Partnership declaration: I acknowledge that
+    each independent gambling operator is aware of and agrees to Meta's
+    online gambling and gaming ads addendum." Next stays grey until it is
+    ticked. We have no contract with any operator, so do not tick it.
+  - The site session holds no record of the application, and the connected
+    inbox has no message from Meta about one (searched 2026-12-22). It
+    probably stopped at the box and was never submitted.
+  - The way forward is a gaming lawyer's written answer, $300 to start. See
+    the creator plan.
+  - What approval would add: boosting creators' posts. It is not needed for
+    a creator to post.
 - A landing page without sportsbook links is not a way round either
   policy: both judge the whole site and business.
 - Ad direction is still the owner's open decision.
@@ -403,7 +413,7 @@ creators), the BetSmart pitch, and what to skip.
    drafts email; the next calendar is due before Dec 31.
 2. ~~The one-page wording and disclosure note for creators.~~ Drafted
    2026-12-20: `creator-one-pager.md` and `.pdf` (rebuild with
-   `md-to-pdf.mjs ... --scale=0.94 --margin=0.5in --compact`). Awaiting
+   `md-to-pdf.mjs ... --scale=0.88 --margin=0.4in --compact`). Awaiting
    the owner's read.
 3. The written affiliate terms: template drafted 2026-12-20 in
    `affiliate-agreement.md`, owner decisions and a lawyer read still open

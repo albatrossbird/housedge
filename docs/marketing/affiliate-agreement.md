@@ -92,7 +92,14 @@ is in effect, for their own use.
 - **No Pro data.** Affiliate may show the product in use but does not
   publish or pass on the board's lines, prices, or arbs as a feed, list,
   or alert service.
-- Affiliate follows the rules of each platform they post on.
+- **Platform rules.** Affiliate follows the rules of each platform they
+  post on: its paid-content label on every post, and a minimum age of 21
+  wherever the platform offers one. Affiliate posts about MarketSlap on
+  YouTube or TikTok only after MarketSlap confirms it is approved there.
+  Platforms may remove betting content or restrict an account, and
+  Affiliate accepts that risk. If a post is removed, Affiliate tells
+  MarketSlap and does not repost it.
+- Affiliate sends their first post to MarketSlap before it goes up.
 
 MarketSlap may ask Affiliate to correct or take down a post that breaks
 these rules, and Affiliate does so within [48 hours].

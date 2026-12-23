@@ -23,7 +23,7 @@ has been posted, submitted, or sent.
 | 3 | Site: make the nine guides different, add a weekly value page | none (site session) | $0 |
 | 4 | YouTube: one calculator screen recording a week | 30 min a week | $0 |
 | 5 | Pitch the bonus bet data to Lineups, then Legal Sports Report | 30 min each | $0 |
-| 2b | Creators: Instagram first, then TikTok | 1 hour to set up | commission |
+| 2b | Creators: Instagram and X now, YouTube and TikTok after approval ([plan](creator-plan-2026-12-23.md)) | 1 hour to set up | commission, $300 for a lawyer |
 
 X ads run alongside once X fixes the ads account.
 
@@ -106,7 +106,7 @@ eight if they send almost no calculator visits.
 4. "What is a 50% profit boost actually worth?"
 5. "Kalshi says 45 cents. Your sportsbook says +120. Same thing?"
 
-Skip TikTok (gambling promotion is kept off the For You feed) and a Facebook
+Our own TikTok waits for the approval in the creator plan. Skip a Facebook
 page.
 
 ## 5. Data story
@@ -115,13 +115,12 @@ page.
 exists. On 2026-12-23: FanDuel and Hard Rock $69, DraftKings $68, Bally Bet
 and BetRivers $67, BetMGM and Fanatics $66, Caesars $64, the typical across
 49 games in the next five days (`/api/promo-offers`, `bonusValue.overall`).
-Refresh it the day it is sent.
+Refresh it the day it is sent. Leave DraftKings out, or quote its clause on
+betting both sides: see the wording table in `brief.md`.
 
 ## 6. Creators
 
-- **Instagram first, with the free calculator, labelled as paid; TikTok
-  second** (owner, 2026-12-23). Applying to Meta was already tried. See
-  "Creators on Instagram and TikTok" in `brief.md`.
+- **The plan is [`creator-plan-2026-12-23.md`](creator-plan-2026-12-23.md).**
 - **Our rate is low.** AVO and ProfitDuel both pay 50% for as long as the
   member stays (read 2026-12-23). At $39 that is $19.50 a month against our
   $11.70. OWNER DECISION: raise the first tier or keep it.

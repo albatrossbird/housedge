@@ -13,8 +13,13 @@ into profit when converted correctly. Pro is $39 a month.
   partnership", or "MarketSlap pays me a commission if you sign up". Use
   the platform's paid-partnership label too. The FTC requires it.
 - **21+ only.** Make content for adults.
-- **Send us your first post before it goes up.** We check it for wording.
-  Platforms have their own rules on betting content, so follow those too.
+- **Make the post yourself, and send us the first one to check.**
+- **Instagram:** add the paid partnership label, tag @marketslapcom, and
+  set the minimum age to 21 before you post. You can't add it later.
+- **X:** turn on the Paid Partnership label. **YouTube and TikTok:** not
+  yet. We'll tell you when we're approved there.
+- **If a platform takes a post down,** tell us and don't repost it. They
+  are strict about betting content.
 - **Use your own link and code** so your sign-ups are counted.
 
 ## Good things to say
@@ -38,6 +43,7 @@ into profit when converted correctly. Pro is $39 a month.
 | "every arb", "all the sportsbooks" | MarketSlap covers the major US books and exchanges, not all of them |
 | "+EV picks win" or any +EV profit claim | Any single bet can lose. The edge is an average over many bets |
 | A competitor's name | Compare on price: "most arb tools charge $80 or more" |
+| That a sportsbook allows converting | Some books' terms let them withhold a bonus for betting both sides |
 | Longer odds are better for bonus bets | Past +500 the hedge costs several times the bonus |
 
 ## Facts you can use
@@ -53,8 +59,7 @@ into profit when converted correctly. Pro is $39 a month.
 
 ## Showing it in use
 
-- Show yourself using the tool: converting a bonus bet, checking the
-  calculator, finding an arb. Real use beats a pitch.
+- Show yourself using the tool. Real use beats a pitch.
 - Your own results are fine if they are real, with the stake and the
   dates, and you don't call them typical.
 - Say prices move: what's on screen was the price at that moment.
@@ -66,6 +71,5 @@ into profit when converted correctly. Pro is $39 a month.
 1. "I turned my bonus bet into profit. Here's how."
 2. "Stop using bonus bets on long shots."
 3. "What your sportsbook promo is actually worth" (the free calculator).
-4. "Arb tools cost $80 or more a month. This one is $39."
 
 Not sure about a line? Ask before you post: support@marketslap.com
