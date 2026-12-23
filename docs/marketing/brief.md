@@ -265,8 +265,8 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
     "aggregator or affiliate sites" included (read, ads policy). Its creator
     rule is on a page that blocks automated reads, and nothing found says
     whether an odds TOOL counts. Start here, with the free calculator (no
-    sportsbook links on it), labelled as a paid partnership, and apply to
-    Meta at the same time.
+    sportsbook links on it), labelled as a paid partnership. (Applying to Meta was
+    already tried: see Paid ads.)
   - TikTok: gambling is restricted, not banned; the US is a listed market;
     the brand needs TikTok's permission and a verified Business Account
     (read). Clearer rule than Meta's, so second.
@@ -379,7 +379,10 @@ creators), the BetSmart pitch, and what to skip.
   sportsbook-promo pages (calculator, `/promos`, the guides). Google's
   Prediction Markets policy bars us from advertising that half at all.
 - **Meta**: gambling ads need Meta's written permission first. Do not
-  tick the partnership declaration.
+  tick the partnership declaration. **We already tried to apply, before
+  this session existed, and it was a long process (owner, 2026-12-23).
+  Never tell the owner to "apply to Meta" as if it were new.** Details
+  asked of the site session 2026-12-23; write them here when they arrive.
 - A landing page without sportsbook links is not a way round either
   policy: both judge the whole site and business.
 - Ad direction is still the owner's open decision.

@@ -120,7 +120,7 @@ Refresh it the day it is sent.
 ## 6. Creators
 
 - **Instagram first, with the free calculator, labelled as paid; TikTok
-  second** (owner, 2026-12-23). Apply to Meta at the same time. See
+  second** (owner, 2026-12-23). Applying to Meta was already tried. See
   "Creators on Instagram and TikTok" in `brief.md`.
 - **Our rate is low.** AVO and ProfitDuel both pay 50% for as long as the
   member stays (read 2026-12-23). At $39 that is $19.50 a month against our
