@@ -135,6 +135,11 @@ More:
   sections, Sports and Prediction markets, each draft listing the facts it
   used and a CHECK line when a number or phrase fails. Fix or skip
   anything with a CHECK. It posts nothing.
+- **Two fact changes (site, 2026-12-23), from the Dec 24 email on**: arb facts
+  give the count and the time open, no return. Most-traded facts leave out any
+  market that ends within a day, so 15-minute markets are gone. Tonight's game
+  can still appear: its price is from when the email was built, so check it
+  before posting on game day.
 - **Thursdays from 2026-12-17**: `promo_value` facts, what a $100 bonus
   bet converts to in cash at each sportsbook. Good weekly content; it
   links the free calculator.
@@ -231,6 +236,12 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   and helpline line goes in the IMAGE, small at the bottom, not in the
   post text** (owner, 2026-12-21: typed out it "doesn't look authentic").
   `images/ad/ad.mjs` draws the ad image (1200x1200) from `images/ad/ads.json`.
+  **New ads account (2026-12-23)**: X created the first one with the wrong
+  country, which is why it refused the card. Country, time zone, and currency
+  can't be changed later, so the owner is making a new one. The approval form
+  names one ads account, so apply again for the new one and cite
+  POLICY-33263. Campaigns don't carry over, and X says a new account's policy
+  review can take up to 2 weeks (both from search copies of X's help pages).
   **The approval is for the account and the category, not one page**
   (owner, 2026-12-22: do not limit our own scope, and do not ask X to
   narrow it). Ads may sell the calculator, the promo pages, and Pro. What
