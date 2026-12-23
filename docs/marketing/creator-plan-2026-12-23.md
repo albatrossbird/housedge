@@ -154,8 +154,17 @@ verified Business Account, and creators must be invited through TikTok One
 or betting strategies", which is us. A paid post before approval puts the
 creator's account at risk, so wait for it.
 
-- Verify: Settings and privacy, Account, Business verification. Needs a
-  valid business document. Usually 1 to 5 business days (read).
+- **Our account (owner is making it, 2026-12-23).** Verify: Settings and
+  privacy, Account, Business verification. Usually 1 to 5 business days
+  (read). The legal name and ID must match the document exactly, and the
+  document can't expire within 30 days (read). The list of accepted US
+  documents doesn't load for our tools. TikTok's developer page accepts a
+  "certificate of incorporation or registration" or tax registration proof
+  (read), so try the Virginia certificate of organization first, then the
+  IRS EIN letter.
+- Post nothing about MarketSlap on it, and leave the website link off, until
+  TikTok answers: its guidelines count links as marketing, and a removal on
+  a new account would hurt the request.
 - Then permission, through a TikTok sales representative. The page says
   "licensed users" and, for the US, viewers 25 and older (read). We hold no
   gambling license, so this approval is not assured.
@@ -177,13 +186,11 @@ not anything the creator can fix.
   don't ask them to risk it.
 - **A commission alone won't pay them.** With no link on TikTok there is
   nothing to earn on. Lead with a flat fee.
-- **What they can do now:**
-  1. Post about us on their Instagram, X, or Discord, on the 50% deal if
-     the owner approves it. Their TikToks stay normal: no mention of us, and
-     no link to us in the bio.
-  2. Film short videos for a flat fee. We post them on our own accounts and
-     can run them as X ads. Pricing guides put this at $150 to $200 a video,
-     more for ad use (hoo.be, 2026, read).
+- **What they can do now:** film short videos for a flat fee. We post them
+  on our own accounts and can run them as X ads. Pricing guides put this at
+  $150 to $200 a video, more for ad use (hoo.be, 2026, read). Their own
+  TikToks stay normal: no mention of us, and no link to us in the bio. Their
+  Instagram has almost no followers (owner), so it isn't worth a deal.
 - Don't sign a deal that depends on TikTok before TikTok answers.
 - Look for creators who are big on Instagram or X at the same time.
 
@@ -192,12 +199,9 @@ Send this once the business verification has been started, so it is true:
 ```
 Quick update on TikTok. They only allow paid posts about betting products once TikTok has approved the brand, so we're applying. I don't want to put your account at risk before then.
 
-Two ways to start now:
+We can still start now. What would you charge to film three short videos for us? You wouldn't post them on your TikTok. We'd post them on our own accounts and may run them as ads.
 
-1. Do you have an Instagram, X, or Discord? You can post about us there and earn on every member who signs up through your link.
-2. What would you charge to film three short videos for us? We'd post them on our own accounts and may run them as ads.
-
-If TikTok approves us, we'll add TikTok to the deal.
+If TikTok approves us, we'll pay you to post there too, plus a share of what every member you bring in pays.
 ```
 
 **Meta ads, later.** With Meta's approval we could boost creators' posts,
