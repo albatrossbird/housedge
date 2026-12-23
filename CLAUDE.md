@@ -1025,8 +1025,7 @@ Rules live in `lib/movers.js`, pinned by `scripts/movers.test.mjs`.
   60 reads two at a time drew 48 HTTP 429s, Retry-After 8-10s — so each
   run reads at most 60 (120 took 346s on the box, ~2.9s a read), paced at 1.1s (this run's biggest .us moves, last
   run's most traded, the paired legs) into `mover_history`. The price
-  refresh on the same box also reads /bbo; do not raise the budget
-  without measuring both.
+  refresh reads /book since 2026-12-23, not /bbo.
 - **The day-ago price is the day-ago MIDPOINT**, not `previous_price`: a
   market with no trade a day ago reads 0 there, and the first cut was all
   "0 -> 99" rows that were markets settling.
@@ -2029,10 +2028,26 @@ rather than a config one.
   "Seattle Mariners vs. Boston Red Sox" once and a bare "Polymarket" the
   next time. Grep the body for a `page-not-found` marker AND for content
   that only the right page has, against a deliberately-wrong control.
-- **`/v1/markets/<slug>/bbo` publishes `bidDepth`/`askDepth`.**
-  `polymarket.com` publishes no depth at all, so a US pair is the only
-  one that can report `depthKnown: true` instead of an upper bound taken
-  from the Kalshi leg alone.
+- **`/bbo`'s `bidDepth`/`askDepth` count PRICE LEVELS, not contracts**
+  (found 2026-12-23, checked on 52 games: `bidDepth: 20` on a book with
+  56,276 contracts at the best bid). They were stored as sizes for months,
+  so every .us `maxContracts` and `edgeDollars` was wrong in both
+  directions. Prices and sizes now come from `/book` (`fetchUsBook` +
+  `usTouch`), in discovery and the refresh; `fetchUsBbo` no longer returns
+  them. 110 `/book` reads in a row drew no 429. A failed read writes null
+  sizes. The stored sizes are the slug's FIRST team's: a Kalshi side on the
+  second team takes the other queue (`sizesForOutcome`). A US pair can
+  report `depthKnown: true`; `polymarket.com`'s market list has no depth.
+- **A game winner can be re-listed as `<slug>-v2`** (2026-12-23: every NBA
+  and NFL game from Dec 25 on; NHL and college still plain). The old name
+  leaves `/markets` but answers 200 on `/bbo` and `/book`, empty, with
+  `MARKET_STATE_EXPIRED`. A `-v2` waiting to open reads `closed: true`, so
+  discovery asks again daily. `fetchUsGameMarket` tries the plain name, then
+  `-v2`; both rows can be stored, and the join takes the higher
+  `listingVersion`. A refresh of an expired name empties its prices, or the
+  page fell back to the last one. **Links drop `-v2` from the path and keep
+  it in `marketSlug`.** Any new regex on a .us slug must allow `-v\d+` after
+  the date. `scripts/us-relist.test.mjs`.
 - **`/v1/markets/<slug>/book` publishes the FULL LADDER**, and this file
   said for a long time that it did not. Probed 2026-09-18 against a live
   MLB market: 200, with **21 bid levels and 23 offer levels**, sizes
@@ -2052,10 +2067,11 @@ rather than a config one.
   a ladder for the wrong outcome is worse than no ladder, because it is
   confident. `scripts/us-book-side.test.mjs` pins all four cases.
 - **Fees differ per venue.** US prices its taker fee off
-  `feeCoefficient` against `.com`'s `feeSchedule.rate` of 0.05. It was
-  0.06 on the MLB game first checked and **0.0695 on all 200 open .us
-  markets on 2026-10-15** — the published standard rate (Table Tennis is
-  0.10). .us rounds each FILL's fee to the cent, half to even. Read it
+  `feeCoefficient` against `.com`'s `feeSchedule.rate` of 0.05. It is
+  **0.11 on every open .us market since 2026-12-23** (2.75c at 50c; it was
+  0.0695, 1.74c): the rate for app and website traders under $10,000 over
+  30 days, then 0.10, 0.09 at $50,000, and 0.0695 at $250,000. **API orders
+  still pay 0.0695**, so the research code keeps it. .us rounds each FILL's fee to the cent, half to even. Read it
   per market; never assume the two charge alike.
 - `outcomes`/`outcomePrices` are misaligned here too — a market with
   `outcomes ["No","Yes"]` returned `["0.0400","0.97"]` where 0.04 is the
