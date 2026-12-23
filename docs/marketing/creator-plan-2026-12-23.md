@@ -106,7 +106,7 @@ side at -350, $66.67 profit either way.
 
 | When | Owner | Marketing session |
 |---|---|---|
-| Dec 23 to 24 | Decide on 50%. Email the lawyer. Start TikTok business verification. Two screenshots (below) | Update the agreement, one-pager, and offer |
+| Dec 23 to 24 | Decide on 50%. Email the lawyer. ~~Start TikTok business verification~~ (submitted Dec 22). Two screenshots (below) | Update the agreement, one-pager, and offer |
 | Dec 26 to 31 | Send the first creator their agreement, then offers to ten more | Check the first post's wording |
 | By Jan 2 | | First creator live on Instagram and X |
 | Week of Jan 4 | File with Google once the lawyer answers. Ask TikTok for permission | Fill in both applications |
@@ -154,9 +154,11 @@ verified Business Account, and creators must be invited through TikTok One
 or betting strategies", which is us. A paid post before approval puts the
 creator's account at risk, so wait for it.
 
-- **Our account (owner is making it, 2026-12-23).** Verify: Settings and
-  privacy, Account, Business verification. Usually 1 to 5 business days
-  (read). What the app asks a US company for (owner's screenshots):
+- **Our account: made, and verification submitted late on Dec 22 ET
+  (owner).** The answer comes in the app and by email, usually within 1 to 5
+  business days (read), so by about Dec 30. Once approved, send the
+  permission request below through TikTok's contact form. What the app asks
+  a US company for (owner's screenshots):
   - The company's address, an optional website, and an "industry with
     audience restrictions". Gambling isn't on that list (alcohol, OTC,
     dating app, financial services), so the answer is "Not applicable".
