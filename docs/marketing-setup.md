@@ -38,7 +38,7 @@ Two Vercel cron jobs (`vercel.json`):
 
 Trends and line movement only: never a specific arb or +EV bet, and never a
 price to take (the owner's rule, 2026-12-04). The drafting instructions say
-so, the arb facts carry counts and medians only, and the scanner's facts
+so, the arb facts carry the count and the median time open, never the return, and the scanner's facts
 reach a draft only if their kind is on the list in `lib/marketing/facts.js`.
 
 ## Reading the email
