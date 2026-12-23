@@ -253,3 +253,22 @@ at about nine weeks. This tests the ones the quotes allow.
 the settings already chosen on the 100 stocks, against holding the same
 three and against SPY, 2019-03..2026-01. These names are known winners, so
 this only answers "how can someone say the wheel beat the market?".
+
+### Part C, fit period (2019-03..2022-12), written before the judged period
+
+All 48 settings are in `options-debit-fit.txt`. Yearly return after costs:
+
+| | Settings | Beat holding | Best | Median | Worst | Holding |
+|---|---|---|---|---|---|---|
+| 100 stocks | 48 | 0 | 6.1% | -6.1% | -50.1% | 12.3% |
+| SPY | 48 | 37 | 38.7% | 13.6% | 1.4% | 10.5% |
+
+No setting had an alpha t of 2; the best was 1.60, on SPY. Filled halfway
+between bid and ask, 14 of the 48 stock settings beat holding (median
+9.9%) and 39 on SPY; still none with an alpha t of 2.
+
+**Going forward.** Stocks: long 0.50 / short 0.15, 60 days, hold, every
+date (best return); long 0.70 / short 0.15, 60 days, hold, above the
+200-day average (best alpha t). SPY: long 0.50 / short 0.15, 60 days,
+close at half of the most it can make, every date (best on both).
+
