@@ -2,7 +2,7 @@
 and put credit spreads on real end-of-day quotes, against holding the names.
   python3 scripts/options-sim.py run  DATA_DIR   # writes DATA_DIR/ret.pkl
   python3 scripts/options-sim.py fit  DATA_DIR   # 2019-03..2022-12, every setting
-  python3 scripts/options-sim.py judge DATA_DIR  # 2023-01..2026-11, chosen settings only
+  python3 scripts/options-sim.py judge DATA_DIR  # 2023-01..2026-01, chosen settings only
 DATA_DIR: oc.csv (chains), px.csv, split.csv, dividend.csv, tb3.csv, spin.csv, oex.txt"""
 import bisect, csv, datetime as D, math, multiprocessing as mp, os, pickle, sys
 from collections import defaultdict
@@ -20,7 +20,7 @@ DELTAS, DTES, EXITS = (.15, .30, .45), (14, 28, 45), ('hold', 'half', 'half+time
 MID = os.environ.get('FILL') == 'mid'      # sensitivity: every option filled halfway between bid and ask
 GRID = [(r, d, t, x, f) for r in ('wheel', 'puts', 'calls', 'spread') for d in DELTAS for t in DTES for x in EXITS
         for f in (('all', 'trend') if r == 'wheel' else ('all',))]
-FIT, JUDGE = ((2019, 3), (2022, 12)), ((2023, 1), (2026, 11))
+FIT, JUDGE = ((2019, 3), (2022, 12)), ((2023, 1), (2026, 1))   # the plan said 2026-11: see its note on the cut-off download
 
 N = lambda x: .5 * math.erfc(-x / 1.4142135623730951)
 

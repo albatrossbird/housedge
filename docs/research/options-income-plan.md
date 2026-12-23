@@ -154,3 +154,8 @@ puts 0.45/14d/hold and 0.15/28d/half+time; calls 0.15/45d/hold; spread
 settings with every option filled halfway between bid and ask. Closing
 quotes on single stocks can be wider than what a patient order gets, so
 this is the kindest case. It is not the bar.
+
+**Judged period shortened before it was scored:** the bulk quote file was
+cut off twice (a server reset at 2026-02-10, then a restart of this
+machine), so the period is 2023-01..2026-01, 37 months, not 47. The
+missing months stay unread and can serve as a later check.
