@@ -88,6 +88,8 @@ for (const w of (r.warnings || [])) console.log(`::warning::${w}`);
 for (const s of (r.polyShortfall || [])) console.log(`::warning::polymarket shortfall: ${s}`);
 for (const e of (r.polyFetchErrors || []).slice(0, 3)) console.log(`::warning::polymarket: ${e}`);
 for (const e of (r.polyUsErrors || []).slice(0, 3)) console.log(`::warning::polymarket US: ${e}`);
+if (n(r.polyUsFailed)) console.log(`::warning::polymarket US: ${r.polyUsFailed} of ${n(r.polyUsRequested)} book reads failed`);
+console.log(`timings: ${Object.entries(r.timingsMs || {}).map(([k, v]) => `${k}=${Math.round(v / 1000)}s`).join(" ")}`);
 // Expired names lose their price here; discovery pairs the re-listed "-v2".
 if ((r.polyUsExpired || []).length) console.log(`polymarket US expired names: ${r.polyUsExpired.join(", ")}`);
 

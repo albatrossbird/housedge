@@ -2034,7 +2034,10 @@ rather than a config one.
   so every .us `maxContracts` and `edgeDollars` was wrong in both
   directions. Prices and sizes now come from `/book` (`fetchUsBook` +
   `usTouch`), in discovery and the refresh; `fetchUsBbo` no longer returns
-  them. 110 `/book` reads in a row drew no 429. A failed read writes null
+  them. `/book` allows ~10 reads a second one at a time (110 in a row, no
+  429); a burst drew 429s after 5. The refresh reads the ~1,350 paired US
+  books WHILE it reads Kalshi: one after the other took 293s, past the box's
+  240s kill, and nothing is written until every read is in. A failed read writes null
   sizes. The stored sizes are the slug's FIRST team's: a Kalshi side on the
   second team takes the other queue (`sizesForOutcome`). A US pair can
   report `depthKnown: true`; `polymarket.com`'s market list has no depth.
