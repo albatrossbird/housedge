@@ -40,6 +40,7 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 | strategy | market | result | doc |
 |---|---|---|---|
+| USD/JPY short after the 09:55 Tokyo fix, out 10:25 | spot FX, 2006-2026 | +0.11 pips a trade after 1 pip, t 0.34 on 1,480 settlement days; +0.50 over ordinary days, t 1.33. Holding to 15:00 (reference) +2.63, t 2.92, but already published on this data, t 1.49 since 2016, and worth ~$120 a year on $10,000. Closed | `tokyo-fix-plan.md` |
 | options income: wheel, covered calls, cash-backed puts, put credit spreads | S&P 100 stocks and SPY, real quotes 2019-02..2026-01; Cboe's 12 option-writing indexes since 2010 | nothing passed. 0 of 12 indexes beat holding since 2010; 135 settings on 100 stocks, 0 beat holding in the fit and every chosen one trailed in 2023-26 (4.7-15.4% a year against 18.0%). A SPY put spread made more (46% against 23%, t 1.56) as 2x borrowed exposure, with a 76% drawdown in 2020. Long-dated call spreads untested (no free quotes) | `options-income-plan.md` |
 | selling weekly bitcoin options (iron condor) | CME micro bitcoin options | -$338.81 per bitcoin a week, t -2.80 on 125 weeks; loses at mid prices too; the bid-ask is ~99% of the credit. Options selling closed | `cme-condor-plan.md`, `vrp-plan.md` |
 | selling S&P 500 iron condors (defined risk) | Cboe CNDR index, 1986-2026 | +0.194% a month over cash, t 2.13, but -0.031% since 2006 and negative every decade since 2010, at Cboe's prices with no spread; worst month erases 54 average months. Closed | `spx-options-plan.md` |
@@ -73,16 +74,17 @@ trade it at our size on a US account, and how fast a verdict comes;
 something that takes a day to build but months to judge goes early, so
 its clock starts. New items join at their rank, not at the end.
 
-1. USD/JPY short after the 09:55 Tokyo fix, back by 10:25 or 11:00
-   (`ideas.md`, 2026-12-18, a public repo: +1.59 pips a trade net,
-   t 2.77, 2016-26; one of 108 variants, exit picked after looking). The
-   other half of our Gotobi record. Free on the minute bars we hold, so
-   a verdict in a day; the repo's sample covers ours, so a pass leads to
-   a forward record, never to money. Score all days and settlement days
-   separately. One extra pre-set exit at 15:00 Tokyo (a second public
-   repo, logged 2026-12-19: +2.9 pips a trade on settlement days, t
-   2.74, 2016-26, while ordinary days lost), with settlement days scored
-   against ordinary days.
+1. Kalshi's currency perpetuals against CME futures (`ideas.md`,
+   2026-12-23). The perps charge far less than the interest-rate gap a
+   future carries: USD/BRL 0 on its first payment against ~2bp a day,
+   USD/CHF 0 against ~1.25bp, USD/JPY 0.19bp against ~0.8bp over 20
+   payments. Hold the undercharged side and hedge with the future. Free:
+   public funding history and futures settlements. First: which fee a
+   direct account pays, and depth. Score the futures-implied carry minus
+   funding, by pair, over at least 20 more payments, net of entry
+   premium, spreads, fees and the capital both accounts tie up (the
+   bitcoin perp carry failed on that: 1.21% a year, below cash). Dead if
+   BRL and CHF funding moves to fair.
 2. Kalshi's weekly post-count ladders (`KXTRUTHSOCIAL`) priced from the
    running count (`ideas.md`, 2026-12-22, an independent write-up:
    +20.5% per dollar risked at taker prices with fees, clustered p
@@ -91,9 +93,10 @@ its clock starts. New items join at their rank, not at the end.
    Free: the settlement page's post history plus Kalshi candles. Freeze
    our own count model, replay every past week, report 2026-06..12 as
    already seen by its author, and let only a forward record decide.
-   Bands are 1-2c wide with ~100,000 contracts a week. First check:
-   whether the public count carries timestamps and what it counts
-   (reposts, deletions).
+   Bands are 1-2c wide with ~100,000 contracts a week. First check
+   mostly answered 12-23: a public mirror has times, but re-posts carry
+   the original's time; deleted posts do not count. Score YES and NO
+   apart.
 3. Kalshi player props on rungs the sharp book does not post
    (`ideas.md`, 2026-12-21, a public repo with a public bet file: +2.42c
    of closing-line value, t 5.4, and +43.4 units, t 2.2, on 135 NBA

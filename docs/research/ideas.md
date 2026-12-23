@@ -2498,3 +2498,139 @@ CFTC's filings table, 12-22)
 
 One trading idea joined the Queue today, at rank 3: Kalshi's weekly
 post-count ladders priced from a running count.
+
+## 2026-12-23 (scout)
+
+**Venues** (market facts read from the venues' public APIs, 12-23)
+- **Kalshi's currency perpetuals barely charge the interest-rate gap**
+  (`KXUSDBRLPERP`, `KXUSDMXNPERP`, `KXUSDCHFPERP` live since 12-22; six
+  older pairs since 12-03). The CHF filing says fair funding is the rate
+  gap plus a small variance term, which a dated CME future already
+  carries. Funding read by us 12-23: BRL, CHF and MXN 0 on their one
+  payment; USD/JPY -3.8bp over 20 payments, of which -4.4bp was one day;
+  EUR/USD +4.7bp; USD/CAD -5.9bp over 19; GBP and AUD about 0. Fair from
+  futures (the scout's sums on last trades, secondhand prices): BRL
+  longs pay ~2.0bp a day (~7% a year), CHF shorts ~1.25bp, JPY shorts
+  ~0.8bp, EUR longs ~0.4bp, CAD shorts ~0.47bp. The trade is hedged, not
+  a currency bet: hold the side the perp undercharges and offset it with
+  the CME future. One 6L contract (~$17,600) at 7% is ~$1,200 a year
+  before costs, only if funding stays near zero. **Fee, correcting
+  12-22:** the filing gives FX perps 0.56bp taker and 0.28bp maker for
+  self-clearing members, 1.68bp and 0.28bp through a broker (scout's
+  reading of the fee tables); which one a direct retail account gets is
+  unchecked. Weak: one payment on the new pairs, market makers have
+  mostly priced CAD in, BRL's open interest was $5,600 and its best bid
+  25 units, two margin accounts, no BRL micro known. **Joins the Queue.**
+- **US measles cases in 2026** (`KXMEASLES-26`, also on Polymarket US):
+  above 10,000 at 85/87c, above 11,000 at 17/19c. The CDC had 9,210 on
+  12-17; its last three updates added 904, 885 and 1,382 (secondhand);
+  one release is left, 12-29. A university's free county file summed to
+  9,663 through 12-18 and has run 162-296 above the CDC. Last year
+  settled on the last count of the year. The scout guesses low-to-mid
+  90s for 10,000, a guess and not a model. One settlement, a few cents:
+  not queued.
+- Kalshi Philippines inflation (`KXPHCPIYOY-27JAN04`): the central bank
+  publishes its own range days before the print, as in our Mexico
+  record, but the range is 0.8-1.0 points wide on strikes 0.2 apart and
+  the books are 10c wide. Forward record only, if ever.
+- Kalshi European gas perpetual (`KXTTFFUTURE`, live 12-22): first
+  funding -4.9bp. Joins the 12-22 funding-against-curve check.
+- Filed 12-22, not listed: share of a state in drought (settled on the
+  North American monitor, which draws on the weekly US map) and Mexico
+  City reservoir storage (a daily official report).
+- **Two CFTC final rules** (read in the Federal Register text, not every
+  page). *Public interest determinations*, effective 2027-02-08: factors
+  for blocking an event contract. In favour of listing: game results,
+  point differentials, season and individual game statistics. Against:
+  injuries, referee calls, single plays or pitches, fights, games below
+  college level. Not retroactive to contracts already listed. The
+  Commission restates that federal law preempts state law on its
+  exchanges; courts are still split. *Data reporting*, effective
+  2027-01-29: the exchange reports for retail traders who clear in their
+  own name. Nothing here stops game-line or season-stat arbs.
+
+**Research** (no candidate strong enough to queue)
+- Currencies sorted on Fed-surprise exposure (journal version of the
+  12-22 item): 5% a year, Sharpe 0.59, 2009-2023, concentrated on
+  meeting days; costs unknown, abstract only.
+- FX carry sorted on the trend in 10-year yields: Sharpe 0.25 net,
+  1992-2023. Below our bar and a cousin of the failed carry test.
+- Natural gas storage rule: net Sharpe 0.46, t 2.40, 2000-2026, but the
+  combined book lost in 2024, 2025 and 2026, and deferred prices are not
+  free.
+- Kalshi calibration: one paper (arXiv 2612.37000) finds errors growing
+  with horizon on 183 markets; a larger public study of 10,477 Kalshi
+  contracts finds almost no bias and none by horizon. It warns that
+  counting back from the actual close, or keeping only high-volume
+  markets, creates false bias.
+- **Updates to the Queue:** futures trend: long-short trend has decayed
+  toward zero while long-or-flat holds up better (recaps), so write a
+  long-or-flat version down beside it. ETH/BTC pair: two thirds of
+  crypto cointegration findings fail a multiple-testing correction.
+  Player props: closing-line value of +4.9% came with -4.9% realised in
+  a football study (recap), so judge on settled results. Kalshi crypto
+  perps: 39-48% of notional was fixed-size zero-fee volume (recap).
+
+**Traders** (leads to check, never trusted)
+- **USD/JPY after the Tokyo fix, two more public backtests** (Queue 1).
+  One, on 689 settlement days 2010-2026: +2.74 pips a trade after the
+  spread. From its yearly table the scout gets settlement days ahead of
+  other weekdays by 2.46 pips, t 3.9, ahead in 15 of 17 years, but only
+  +0.70 in 2010-15. The other: 704 trades, 2016-26, profit factor 1.81,
+  with ordinary days losing. The 12-18 repo said ordinary days worked
+  too, so settlement minus ordinary days is the figure to test.
+- **Post-count ladders** (Queue): the first check is mostly answered.
+  The week runs Sunday to Saturday, ET; replies count if the source page
+  captured them; posts deleted by midnight do not (Kalshi's rules). A
+  public mirror carries a time per post, but files re-posts under the
+  original's time. The best of ~20 count models beats a plain average by
+  only 2.3%. A sister rule on the global Polymarket made money buying NO
+  and lost buying YES: score the sides apart.
+- **15-minute coins, resting a bid on the 95c+ side** (a public repo,
+  self-reported real fills): 4,458 fills 11-23 to 12-22, +$57.68 in all;
+  losses rose from 5 in 2,112 to 16 in 2,346 in the second half, close
+  to break-even. ~105 variants tried. Not queued.
+- 15-minute bitcoin momentum taker (self-reported real money): 349
+  trades, about +1.6c a contract, t about 1.1. A cousin of sharp-move.
+- Real-money nulls: a +EV Kalshi system, -$2,004 on 1,983 trades and
+  still negative without fees; 15-minute favourites at 90-93c, -$240 on
+  993 trades; resting bids on 15-minute coins, -5.79c a contract on 207.
+  Paper: a pre-registered NBA prop model lost to Kalshi's own prices
+  (counts against the player-prop item).
+- **Venue facts for the arb bot.** Polymarket US `bidDepth`/`askDepth`
+  count price LEVELS, not contracts (its docs, and 9 of 9 books read by
+  us 12-23); size at the best price comes only from `/book`. Its API
+  taker rebate is stated through 12-31, so price .us legs at the full
+  0.0695 from 01-01; retries need the `Idempotency-Key` header; prices
+  with too many decimals are rejected. ProphetX's market-maker programme
+  changes 01-05, so expect its depth to move. Unverified: Novig has a
+  paper exchange on the same API with play money.
+
+**Ways to earn (not trading)** (none clearly beats the 12-21 SNAP
+barcode file)
+- **Yearly water-quality reports for small private water systems
+  (closest).** Revised federal rules apply from 2027-01-01, reports due
+  2027-07-01 with a new summary page and wording (read in the rule).
+  EPA's data: 49,342 active community systems, 22,496 private, 3,240
+  records of undelivered reports, with contacts. Comparable services
+  charge $299-1,499 a report, a state association $325-625. Build: public
+  record plus lab sheet in, finished report and certificate out, ~$199.
+  Weak: EPA's own report writer is free. First test: check whether that
+  tool makes the new format in under an hour (if so, stop), then 3
+  samples and 20 systems; kill under 3 commitments.
+- **Quarterly document packets for HUD grant recipients.** From
+  2027-02-01 covered recipients upload invoices, proof of payment and
+  payroll backup for each draw (read in HUD's notices; HUD estimates
+  30,000 respondents). No product found for it. Weak: HUD's own estimate
+  is 16 hours a year, less than a yearly subscription. First test after
+  02-01: ask 20 recipients how long it took; kill under 10 hours a
+  quarter.
+- Voucher inspection app for small housing authorities (new standard due
+  2027-02-01; crowded, free checklist) and a wage-level check for
+  immigration law firms (rule effective 2027-02-09; most of the value
+  ends that day): weak.
+- Dropped: PFAS labels, state leave laws, AI-decision notices, 401(k)
+  auto-enrolment, EEO-1, telemedicine registration.
+
+One trading idea joined the Queue today, at rank 2: Kalshi's currency
+perpetuals against CME futures.
