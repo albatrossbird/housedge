@@ -739,6 +739,12 @@ Two Vercel crons (`vercel.json`; Vercel Pro allows minute schedules).
   on 2026-12-13 ~00:20 UTC and the drafts quoted the same "over about a
   day" moves for four mornings; the watchdog had been red every run and
   nobody saw it. The watchdog now names `movers` too (1-hour budget).
+- **No return in the arb facts, and no most-traded market that is about to
+  end (2026-12-23)**: the arb fact is the count and the median minutes open
+  (owner, 2026-12-21). `postableRows` drops most-traded rows ending within a
+  day before shaping ("BTC 15 min" was `traded1`), except games not yet over.
+  Rows store no opening time, so it reads the end. The site's own list keeps
+  them.
 - **The drafts route refuses to run without `CRON_SECRET`** (503), unlike
   the permissive job routes: it spends API credits per call.
 - **Both arb log reads are paged (2026-12-19)** through `lib/restPage.js`.
