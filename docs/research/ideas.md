@@ -2515,10 +2515,12 @@ post-count ladders priced from a running count.
   a currency bet: hold the side the perp undercharges and offset it with
   the CME future. One 6L contract (~$17,600) at 7% is ~$1,200 a year
   before costs, only if funding stays near zero. **Fee, correcting
-  12-22:** the filing gives FX perps 0.56bp taker and 0.28bp maker for
-  self-clearing members, 1.68bp and 0.28bp through a broker (scout's
-  reading of the fee tables); which one a direct retail account gets is
-  unchecked. Weak: one payment on the new pairs, market makers have
+  12-22:** the filing (read by us) gives FX perps 0.56bp taker and 0.28bp
+  maker for members who clear for themselves, which are institutions, and
+  1.68bp and 0.28bp through a broker. Retail needs a separate invest
+  account at Kalshi's own broker, Kalshi Prime LLC (help pages, 12-23), so
+  the broker rate applies even though the user's account for ordinary
+  contracts is direct. Weak: one payment on the new pairs, market makers have
   mostly priced CAD in, BRL's open interest was $5,600 and its best bid
   25 units, two margin accounts, no BRL micro known. **Joins the Queue.**
 - **US measles cases in 2026** (`KXMEASLES-26`, also on Polymarket US):
@@ -2601,8 +2603,10 @@ post-count ladders priced from a running count.
   count price LEVELS, not contracts (its docs, and 9 of 9 books read by
   us 12-23); size at the best price comes only from `/book`. Its API
   taker rebate is stated through 12-31, so price .us legs at the full
-  0.0695 from 01-01; retries need the `Idempotency-Key` header; prices
-  with too many decimals are rejected. ProphetX's market-maker programme
+  0.0695 from 01-01; an `Idempotency-Key` header on `/v2/orders` stops a
+  retry placing a second order (best effort, its words); prices with too
+  many decimals are rejected. **Game winners are being re-listed under
+  names ending in `-v2`** (details in `sports-xarb-plan.md`). ProphetX's market-maker programme
   changes 01-05, so expect its depth to move. Unverified: Novig has a
   paper exchange on the same API with play money.
 

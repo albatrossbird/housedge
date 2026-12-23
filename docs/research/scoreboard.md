@@ -79,8 +79,12 @@ its clock starts. New items join at their rank, not at the end.
    future carries: USD/BRL 0 on its first payment against ~2bp a day,
    USD/CHF 0 against ~1.25bp, USD/JPY 0.19bp against ~0.8bp over 20
    payments. Hold the undercharged side and hedge with the future. Free:
-   public funding history and futures settlements. First: which fee a
-   direct account pays, and depth. Score the futures-implied carry minus
+   public funding history and futures settlements. Fee: retail trades
+   these in an invest account at Kalshi's own broker (Kalshi Prime LLC),
+   so use the broker rate, 1.68bp to take and 0.28bp to post, not the
+   0.56bp of members who clear for themselves (institutions). That is
+   what the exchange charges a broker; the broker's own price list
+   refuses automated reads. First: depth. Score the futures-implied carry minus
    funding, by pair, over at least 20 more payments, net of entry
    premium, spreads, fees and the capital both accounts tie up (the
    bitcoin perp carry failed on that: 1.21% a year, below cash). Dead if

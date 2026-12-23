@@ -225,7 +225,20 @@ the ProphetX or Novig leg first.
 **Polymarket US**
 - API orders pay the 0.0695 coefficient; app and web takers under $10,000
   of 30-day volume pay 0.11 (fee page, read 2026-12-20). The API taker
-  rebate ends 12-31.
+  rebate ends 12-31. The market's `feeCoefficient` now reads 0.11, the
+  app rate: never use it as an API order's fee.
+- **Game winners are being re-listed as `aec-<league>-<away>-<home>-
+  <date>-v2`**, in 0.1c steps (were 1c on NBA and NHL, 0.25c on NFL).
+  Measured 2026-12-23 14:30 UTC on every open Kalshi game that .us lists:
+  NBA, tonight's 10 on the old name, all 13 from 12-25 on only as `-v2`;
+  NFL, 26 with the old name expired and the `-v2` halted, waiting to open
+  (only 12-24 still on the old name); NHL, all 13 on the old name. A
+  halted `-v2` reads `closed: true`. Look up both names and use the open
+  one.
+- Size at the best price is the first level of `/book` and nothing else.
+  `/bbo`'s `bidDepth`/`askDepth` count price levels and
+  `bidShares`/`askShares` sum the whole book. 40 `/book` reads back to
+  back drew no 429, and its best price matched `/bbo` on 40 of 40 sides.
 - `price.value` is always the YES price, even when buying NO; the NO
   price does not error, it buys at the wrong price. Without
   `synchronousExecution: true` the response carries no fills. The account
@@ -245,7 +258,9 @@ is the first measurement.
   logged 2026-12-21, unverified):** on 74 Kalshi / Polymarket US
   moneyline pairs, none had identical settlement terms. Kalshi settles a
   postponed game at a fair price after 48 hours; Polymarket US waits two
-  weeks. So a pair on a game at risk of postponement (weather, MLB
+  weeks. (Read at source 2026-12-23: .us NFL, NBA and NHL winners also
+  settle at the last fair price after 48 hours, old and new names alike;
+  the two weeks was not seen.) So a pair on a game at risk of postponement (weather, MLB
   above all) is not a locked profit: skip it, or read both rule texts.
 
 ## In-play rules for the bot (2026-12-20, the trader asked)
