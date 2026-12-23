@@ -75,7 +75,11 @@ On KXBTC15M only. Gold, the other coins and the shadow rules are retired.
   perps or stock-index products, as research targets or trades.
   **One exception, for testing only** (the user, 2026-12-03): S&P 500
   options (SPX/XSP), to test selling defined-risk options. Tested
-  2026-12-04: FAIL (`spx-options-plan.md`). Nothing else
+  2026-12-04: FAIL (`spx-options-plan.md`).
+  **A second, for the wheel, covered calls, cash-backed puts and credit
+  or debit spreads** (the user, 2026-12-23): FAIL
+  (`options-income-plan.md`); long-dated call spreads untested, no free
+  quotes. Nothing else
   on stocks is opened, and nothing trades without the user's OK.
 
 **Data and secrets**
