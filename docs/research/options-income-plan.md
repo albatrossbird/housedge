@@ -109,3 +109,19 @@ paper record, not a finding.
 **Not tested here:** long-dated call debit spreads. The free quotes stop
 at about two months. Free archives that go further need the user to open
 an account; paid ones need the user's OK on a price.
+
+### Data notes, written before the first result
+
+- The database has no QQQ or IWM quotes. The fund group is SPY alone.
+- Quotes match the same day's close by put-call parity (no date carried
+  the day before's).
+- Fixed: three repeated or misdated 20-for-1 splits; four bad prints in
+  AT&T and Pfizer; 13 spin-off dates the split file lacks, taken as a
+  split of equal value from the public adjusted series; the old Facebook
+  ticker, reused by a fund in 2025. United Technologies and Raytheon
+  Technologies are scored as two names; DowDuPont is left out and DuPont
+  starts after its break-up. After the fixes every stock's holding return
+  is within 4% of the public adjusted series over the whole period,
+  except AT&T (8% low, missing dividends, which slightly favours puts).
+- Early assignment is ignored, and so is any call assigned just before a
+  dividend: both flatter the rules a little.

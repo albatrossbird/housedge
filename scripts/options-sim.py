@@ -9,8 +9,13 @@ from collections import defaultdict
 
 FEE = .0065                      # $0.65 a contract, per share, per leg
 FUNDS = ('SPY', 'QQQ', 'IWM')
-RENAME = {'FB': 'META', 'UTX': 'RTX', 'DWDP': 'DD'}
-DROP = ('OEF', 'OEW')            # funds the list page mentions, not members
+RENAME = {'FB': 'META'}
+ADD = ('RTX', 'DD')              # what UTX and DWDP became: scored apart, from after their break-ups
+START = {'RTX': '2020-04-06', 'DD': '2019-06-03', 'FOX': '2019-03-20', 'FOXA': '2019-03-20', 'META': '2022-06-09'}
+END = {'FB': '2022-06-08'}       # the ticker was reused by a fund in 2025
+DROP = ('OEF', 'OEW', 'DWDP')    # two funds the list page mentions; DWDP broke up twice in its 4 months
+BAD_PRICE = {('T', '2019-08-23'), ('T', '2019-09-17'), ('PFE', '2019-08-23'), ('PFE', '2019-09-17')}
+BAD_SPLIT = {('AMZN', '2022-05-26'), ('GOOG', '2022-06-30'), ('GOOGL', '2022-06-30')}  # repeated, wrong date
 DELTAS, DTES, EXITS = (.15, .30, .45), (14, 28, 45), ('hold', 'half', 'half+time')
 GRID = [(r, d, t, x, f) for r in ('wheel', 'puts', 'calls', 'spread') for d in DELTAS for t in DTES for x in EXITS
         for f in (('all', 'trend') if r == 'wheel' else ('all',))]
@@ -140,24 +145,24 @@ class Name:
 
 def load(dd):
     iso = D.date.fromisoformat; ren = lambda y: RENAME.get(y, y)
-    names = [x for x in open(f'{dd}/oex.txt').read().split() if x not in DROP] + list(FUNDS)
+    names = [x for x in open(f'{dd}/oex.txt').read().split() if x not in DROP] + list(ADD) + list(FUNDS)
     raw = defaultdict(dict)
     for r in csv.reader(open(f'{dd}/px.csv')):
-        if len(r) > 5 and r[0] >= '2018-01-01' and r[0][0] == '2' and r[5]: raw[r[1]][iso(r[0])] = float(r[5])
+        if len(r) > 5 and r[0] >= '2018-01-01' and r[0][0] == '2' and r[5] and START.get(r[1], '') <= r[0] <= END.get(r[1], '9') and (r[1], r[0]) not in BAD_PRICE: raw[r[1]][iso(r[0])] = float(r[5])
     ch = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     for r in csv.reader(open(f'{dd}/oc.csv')):
-        if len(r) < 13 or r[0] == 'date' or not (r[5] and r[6] and r[7] and r[8]): continue
+        if len(r) < 13 or r[0] == 'date' or not (r[5] and r[6] and r[7] and r[8]) or not START.get(r[1], '') <= r[0] <= END.get(r[1], '9'): continue
         ch[r[1]][iso(r[0])][(r[4][0], iso(r[2]).toordinal())].append((float(r[3]), float(r[5]), float(r[6]), float(r[7]), abs(float(r[8]))))
     fac, div = defaultdict(dict), defaultdict(dict)
     for r in list(csv.reader(open(f'{dd}/split.csv')))[1:]:
         a, b = float(r[2]), float(r[3])
-        if a > 0 and b > 0: fac[r[0]][iso(r[1])] = a / b
+        if a > 0 and b > 0 and (r[0], r[1]) not in BAD_SPLIT: fac[r[0]][iso(r[1])] = a / b
     for r in csv.reader(open(f'{dd}/spin.csv')):   # date, name, factor (spin-offs as a split of equal value)
         fac[r[1]][iso(r[0])] = float(r[2])
     for r in list(csv.reader(open(f'{dd}/dividend.csv')))[1:]:
-        if r[1] >= '2018': div[r[0]][iso(r[1])] = float(r[2])
+        if '2018' <= r[1] <= END.get(r[0], '9'): div[r[0]][iso(r[1])] = float(r[2])
     tb = sorted((iso(r[0]), float(r[1]) / 100) for r in list(csv.reader(open(f'{dd}/tb3.csv')))[1:] if r[1] not in ('', '.'))
-    td = [t[0] for t in tb]; out = {}
+    td = [t[0] for t in tb]; out = {}; stale = stale_dates(ch, raw); print(len(stale), 'quote dates carry the previous close')
     for y in names:
         z = ren(y); src = [y] + ([z] if z != y else [])
         p, c, f, dv = {}, {}, {}, {}
@@ -170,11 +175,32 @@ def load(dd):
         if not days or not c: print('no data', y); continue
         chains = {}
         for d, v in c.items():
-            i = bisect.bisect_right(days, d) - 1
+            i = bisect.bisect_right(days, d) - 1 - (d in stale and d in p)
             if i >= 0 and (d - days[i]).days <= 3: chains[i] = {k: sorted(x) for k, x in v.items()}
         rate = [tb[max(0, bisect.bisect_right(td, d) - 1)][1] for d in days]
-        out[z] = Name(days, [p[d] for d in days], [f.get(d, 1.) for d in days], [dv.get(d, 0.) for d in days], rate, chains)
+        F, V = [1.] * len(days), [0.] * len(days)       # an event on a day with no price lands on the next one
+        for d, x in f.items():
+            i = bisect.bisect_left(days, d)
+            if 0 < i < len(days): F[i] *= x
+        for d, x in dv.items():
+            i = bisect.bisect_left(days, d)
+            if 0 < i < len(days) and (days[i] - d).days < 5: V[i] += x
+        out[z] = Name(days, [p[d] for d in days], F, V, rate, chains)
     return out
+
+def stale_dates(ch, px):
+    """Quote dates whose chains fit the PREVIOUS close, by put-call parity on liquid names."""
+    vote = defaultdict(int)
+    for y in ('SPY', 'AAPL', 'JPM', 'MSFT', 'XOM'):
+        ds = sorted(px[y])
+        for d, c in ch[y].items():
+            if d not in px[y] or not c: continue
+            e = min(x for _, x in c); C = {r[0]: (r[1] + r[2]) / 2 for r in c.get(('C', e), ())}
+            f = [K + C[K] - (b + a) / 2 for K, b, a, *_ in c.get(('P', e), ()) if K in C and abs(C[K] - (b + a) / 2) < .04 * K]
+            j = bisect.bisect_left(ds, d)
+            if f and j:
+                f = sum(f) / len(f); vote[d] += 1 if abs(px[y][ds[j - 1]] / f - 1) < abs(px[y][d] / f - 1) else -1
+    return {d for d, v in vote.items() if v >= 2}
 
 NM = {}
 def job(y):
