@@ -199,8 +199,7 @@ Holding's worst drawdown was -23% (stocks) and -24% (SPY).
   rising years. Holding wins big in such years; in 2000-09 the S&P
   indexes of part A did beat holding.
 
-**Not tested:** long-dated call debit spreads (no free quotes past two
-months). Scripts: `options-index.py`, `options-sim.py` (+ test).
+**Not tested here:** call debit spreads (part C, below). Scripts: `options-index.py`, `options-sim.py` (+ test).
 
 ## Live records looked for (2026-12-23)
 
@@ -272,3 +271,39 @@ date (best return); long 0.70 / short 0.15, 60 days, hold, above the
 200-day average (best alpha t). SPY: long 0.50 / short 0.15, 60 days,
 close at half of the most it can make, every date (best on both).
 
+## Part C result (2026-12-23): FAIL
+
+Judged once on 2023-01..2026-01, real quotes:
+
+| Setting | Judged | Holding | t | Alpha t | Beta | Holding, same swing* |
+|---|---|---|---|---|---|---|
+| Stocks: 0.50/0.15, 60d, hold | 10.5% | 18.0% | -2.97 | -3.35 | 1.08 | 19.0% |
+| Stocks: 0.70/0.15, 60d, hold, trend | 6.8% | 18.0% | -3.46 | -3.28 | 0.60 | 12.7% |
+| SPY: 0.50/0.15, 60d, half | 29.0% | 22.8% | +0.78 | -1.71 | 2.27 | 45.2% |
+
+*The same names held at that beta, the extra borrowed at bills plus 1%.
+
+- **SPY made more money and still fails**: it swung 2.3 times as hard as
+  SPY, and plain borrowing at that size made 45.2% with a smaller drawdown
+  (-20% against -28%). Over 2019-03..2026-01 it made 34.3% against 15.8%
+  with alpha t 1.42, but it was picked as the best of 48 on the first four
+  of those years, so that figure flatters it.
+- **Midpoint fills:** the stock setting chosen that way made 33.9% against
+  18.0% (t 2.09, alpha t 1.02, beta 1.70), so even the kindest case misses
+  the bar; SPY 30.2% (alpha t -1.61). On single stocks the bid-ask spread
+  is again the difference between making and losing money.
+- **Not tested: long-dated spreads (6 months and more), which is what the
+  site describes.** Free quote-only checks (2026-12-23) of daily settlement
+  prices plus contract lists for all S&P 500 futures options: $5.23 for
+  2024, $2.95 for June to November 2026. One day a month is enough, so
+  2010-2026 would cost under $5. Not bought; the user is asked.
+
+**The site's example stocks** (NVDA, ORCL, GOOG, 2019-03..2026-01, yearly):
+holding the three 43.7%, SPY 15.8%. At the settings chosen on the 100
+stocks: debit spreads 38.5%, covered calls 33.1%, puts 17.3%, wheel 8.3%,
+put spreads 5.3%. Added afterwards: over every setting of every rule (183),
+one beat holding the three, and 68 beat SPY; the best of the 54 wheels made
+21.2%. So "I beat the market with the wheel" can be true and come entirely
+from the stocks.
+
+Scripts: `options-debit.py` (+ test).

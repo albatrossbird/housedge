@@ -84,9 +84,11 @@ On KXBTC15M only. Gold, the other coins and the shadow rules are retired.
   2026-12-04: FAIL (`spx-options-plan.md`).
   **A second, for the wheel, covered calls, cash-backed puts and credit
   or debit spreads** (the user, 2026-12-23): FAIL
-  (`options-income-plan.md`); long-dated call spreads untested, no free
-  quotes. Nothing else
-  on stocks is opened, and nothing trades without the user's OK.
+  (`options-income-plan.md`, debit spreads up to nine weeks included).
+  Long-dated call spreads are untested; the data would cost under $5
+  (one day a month of S&P futures options since 2010), asked 2026-12-23.
+  Nothing else on stocks is opened, and nothing trades without the
+  user's OK.
 
 **Data and secrets**
 - Recorded and downloaded Kalshi data is private. Never make the
