@@ -4,6 +4,7 @@ import { usSlugDate, heldDates, selectXsportPairs } from "../lib/xsport.js";
 
 assert.equal(usSlugDate("aec-nba-lal-bos-2026-12-19"), "2026-12-19");
 assert.equal(usSlugDate("aec-cfb-lcdbfc25-nwst-2026-08-27"), "2026-08-27");   // digits in a college code
+assert.equal(usSlugDate("aec-nba-hou-lal-2026-12-29-v2"), "2026-12-29");   // re-listed
 assert.equal(usSlugDate("aec-nba-lal-bos"), null);
 assert.equal(usSlugDate(null), null);
 
@@ -19,7 +20,7 @@ const calls = [];
 const rest = async path => {
   calls.push(path);
   if (path.startsWith("/markets?")) {
-    assert.match(decodeURIComponent(path), /slug\.like\.\*-2026-12-18,slug\.like\.\*-2026-12-19/);
+    assert.match(decodeURIComponent(path), /slug\.like\.\*-2026-12-18,slug\.like\.\*-2026-12-18-v\*,slug\.like\.\*-2026-12-19,slug\.like\.\*-2026-12-19-v\*/);
     return us;
   }
   if (path.startsWith("/pairs?")) {

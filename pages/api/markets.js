@@ -192,8 +192,8 @@ async function verifyKalshiDepth(pairs) {
 // than one because the token id is not stored; both are batched, and
 // the whole thing runs concurrently with the Kalshi check.
 //
-// polymarket.us is NOT handled here — it publishes bidDepth/askDepth on
-// its own /bbo endpoint and already arrives with real sizes.
+// polymarket.us is NOT handled here — the refresh job reads its /book, so
+// those rows already arrive with real sizes.
 
 // ── How much money is on the table, not how good the first contract is ──
 //
@@ -937,6 +937,13 @@ export default async function handler(req, res) {
           ? rawPolyBook
           : complementBook(rawPolyBook.bid, rawPolyBook.ask);
 
+        // The sizes turn with the book. They were passed as stored, so a
+        // Kalshi side on the slug's SECOND team was sized from the wrong
+        // queue: its ask is the first team's bid. .com publishes no size.
+        const polySizes = isPolyUs
+          ? sizesForOutcome({ bidSize: row.p_bid_size, askSize: row.p_ask_size }, idx)
+          : { yesAskSize: null, yesBidSize: null };
+
         // Display the mid of the book this leg actually trades on.
         // polyBook is already index-aware, so this cannot quote the
         // opponent's side the way the raw book would.
@@ -975,8 +982,7 @@ export default async function handler(req, res) {
             yesAsk: polyBook.ask,
             // The other side of a binary CLOB: buying the complement.
             noAsk:  polyOtherBook.ask,
-            yesAskSize: isPolyUs ? row.p_ask_size : null,
-            yesBidSize: isPolyUs ? row.p_bid_size : null,
+            ...polySizes,
             feeSchedule: row.p_fee_schedule || null,
           }
         );
@@ -1131,8 +1137,7 @@ export default async function handler(req, res) {
               },
               poly: {
                 yesAsk: polyBook.ask, noAsk: polyOtherBook.ask,
-                yesAskSize: isPolyUs ? row.p_ask_size : null,
-                yesBidSize: isPolyUs ? row.p_bid_size : null,
+                ...polySizes,
                 feeSchedule: row.p_fee_schedule || null,
               },
             },
