@@ -27,6 +27,11 @@ a platform's permission.
   (read). ProfitDuel: 50%, ongoing (read). OddsJam: 50% (reported).
 - OddsJam's affiliate page names TikTok and Instagram among the places its
   best affiliates post (reported; the page refuses us).
+- On TikTok: in August 2024 Front Office Sports reported a bettor there with
+  50,000+ followers had deals with OddsJam and Pikkit, often four videos for
+  $2,500 plus $50 per new customer (read). Both tools have live TikTok
+  accounts, and Pikkit's bio links to its app (checked 2026-12-23). Nothing
+  shows whether TikTok approved any of it, and its current rules are newer.
 - We pay 30%. At $39 that is $11.70 a month per member, against $19.50 at
   50%. **OWNER DECISION: go to 50%.** Ten members would then pay a creator
   $195 a month.
@@ -154,6 +159,46 @@ creator's account at risk, so wait for it.
 - Then permission, through a TikTok sales representative. The page says
   "licensed users" and, for the US, viewers 25 and older (read). We hold no
   gambling license, so this approval is not assured.
+- No rep yet: start with TikTok's contact form,
+  https://ads.tiktok.com/business/en-US/contact. It asks for the company,
+  website, industry, and monthly ad budget, and promises no reply (read).
+
+### A creator who is only big on TikTok
+
+The first creator is one (owner, 2026-12-23). The barrier is our approval,
+not anything the creator can fix.
+
+- **Any TikTok that features us counts as paid** once a deal exists, even
+  one we didn't pay for. TikTok's definition covers any brand the creator
+  has "or have had a commercial relationship with" (read).
+- **If they post anyway:** on a clean account the first removal is a
+  warning. Each one after that is a strike, strikes last 90 days, and
+  enough of them is a permanent ban (read). TikTok is all they have, so we
+  don't ask them to risk it.
+- **A commission alone won't pay them.** With no link on TikTok there is
+  nothing to earn on. Lead with a flat fee.
+- **What they can do now:**
+  1. Post about us on their Instagram, X, or Discord, on the 50% deal if
+     the owner approves it. Their TikToks stay normal: no mention of us, and
+     no link to us in the bio.
+  2. Film short videos for a flat fee. We post them on our own accounts and
+     can run them as X ads. Pricing guides put this at $150 to $200 a video,
+     more for ad use (hoo.be, 2026, read).
+- Don't sign a deal that depends on TikTok before TikTok answers.
+- Look for creators who are big on Instagram or X at the same time.
+
+Send this once the business verification has been started, so it is true:
+
+```
+Quick update on TikTok. They only allow paid posts about betting products once TikTok has approved the brand, so we're applying. I don't want to put your account at risk before then.
+
+Two ways to start now:
+
+1. Do you have an Instagram, X, or Discord? You can post about us there and earn on every member who signs up through your link.
+2. What would you charge to film three short videos for us? We'd post them on our own accounts and may run them as ads.
+
+If TikTok approves us, we'll add TikTok to the deal.
+```
 
 **Meta ads, later.** With Meta's approval we could boost creators' posts,
 and creators would only be tagged. The form makes us declare that "each

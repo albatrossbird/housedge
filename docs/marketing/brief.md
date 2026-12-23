@@ -269,8 +269,13 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
     before the first creator posts.
   - **YouTube: once Google certifies us.** Creators must check that a
     gambling-related brand is certified (read).
-  - **TikTok: once TikTok approves us.** It names affiliate links and codes
-    as branded content and wants its own permission first (read).
+  - **TikTok: once TikTok approves us.** It puts betting "insights, stats,
+    or betting strategies" in its gambling category, and a creator may be
+    paid to promote that only when an approved brand invites them through
+    TikTok One (read). **The first creator is only big on TikTok (owner,
+    2026-12-23)**: until TikTok answers, they post about us elsewhere or
+    film for a flat fee. See "A creator who is only big on TikTok" in the
+    plan.
   - The likely cost of a wrong call is a removed post or a strike on the
     CREATOR's account, so tell the creator before they agree.
   - A creator can't be paid to post content they had no part in making
