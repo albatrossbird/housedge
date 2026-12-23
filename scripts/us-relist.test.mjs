@@ -130,6 +130,20 @@ assert.equal(matchSportsMarkets(kal, [us(""), { ...us("-v2"), title: "Rockets vs
   assert.equal((await fetchPolymarketUsGames(k("KXNBAGAME"), com("nba"), "nba")).diagnostics.requested, 0);
 }
 
+// ── college football keys on the SCHOOL, not the longest name offered ──
+{
+  const usName = `aec-cfb-tx-wake-${day}`;
+  const side = (abbreviation, safeName, description, price) => ({ price, description, team: { abbreviation, safeName } });
+  world = { [usName]: { market: market({ marketSides: [side("tx", "Texas", "Longhorns", "0.61"), side("wake", "Wake Forest", "Demon Deacons", "0.395")] }), ...book } };
+  const ev = `KXNCAAFGAME-${day.slice(2, 4)}${MON}${day.slice(8)}TEXWAKE`;
+  const kc = [{ id: `${ev}-TEX`, side_label: "Texas", title: "Texas wins" }, { id: `${ev}-WAKE`, side_label: "Wake Forest", title: "Wake Forest wins" }];
+  const com = [{ slug: `cfb-tx-wake-${day}`, platform: "polymarket", outcomes: '["Texas","Wake Forest"]' }];
+  const { markets } = await fetchPolymarketUsGames(kc, com, "ncaaf");
+  assert.deepEqual(JSON.parse(markets[0].outcomes), ["Texas", "Wake Forest"]);
+  assert.deepEqual(JSON.parse(markets[0].outcome_prices), ["0.61", "0.395"], "prices stay with their team");
+  assert.equal(matchSportsMarkets(kc, markets, "ncaaf").newPairs.length, 1, "and the game joins");
+}
+
 // ── reading the name ──
 assert.equal(listingVersion(OLD), 1); assert.equal(listingVersion(NEW), 2); assert.equal(listingVersion(null), 1);
 assert.deepEqual(usSlugCodes(NEW), ["hou", "lal"]);

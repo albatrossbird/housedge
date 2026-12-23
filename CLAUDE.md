@@ -2048,7 +2048,10 @@ rather than a config one.
   page fell back to the last one. **Links drop `-v2` from the path and keep
   it in `marketSlug`.** .us dates a game in Eastern time, as Kalshi does, so
   a prime-time NFL game sits a day later on .com only: the US lookup borrows
-  the .com slug's team order across that day (11 NFL games had none). Any new regex on a .us slug must allow `-v\d+` after
+  the .com slug's team order across that day (11 NFL games had none).
+  College rows take the side name that agrees with .com's school name; the
+  longest one is often the mascot, which cost 18 of 29 bowl games their US
+  leg. Any new regex on a .us slug must allow `-v\d+` after
   the date. `scripts/us-relist.test.mjs`.
 - **`/v1/markets/<slug>/book` publishes the FULL LADDER**, and this file
   said for a long time that it did not. Probed 2026-09-18 against a live
