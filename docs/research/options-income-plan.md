@@ -216,3 +216,40 @@ months). Scripts: `options-index.py`, `options-sim.py` (+ test).
 - Studies read by the search: the index premium has been near zero for
   about 15 years (a Federal Reserve bank paper, 2025); single stocks have
   shown little premium to collect in the first place.
+
+## Part C: call debit spreads, up to nine weeks (plan, 2026-12-23, before any result)
+
+The user asked why the site's strategies were not being tested. The wheel,
+puts, covered calls and credit spreads were (above). Debit spreads were
+not, because the site describes long-dated ones and the free quotes stop
+at about nine weeks. This tests the ones the quotes allow.
+
+- **Rule.** Buy a call, sell a higher call of the same expiry. 10% of the
+  account is paid for each new spread (the most it can lose), the rest
+  sits in bills. One spread a name at a time, a new one on the next quote
+  date after the last ends.
+- **Grid, all 48 reported for each group:** long delta **0.50 / 0.70**;
+  short delta **0.15 / 0.30**; days to expiry **28 / 60**; exit **hold /
+  take half of the most it can make / that, or close with half the time
+  gone**; **every date / only above the 200-day average**.
+- **Names, quotes, fills, costs, periods, benchmark:** as in part B (buy
+  at the ask, sell at the bid, $0.65 a contract a leg). Early assignment
+  of the short call before a dividend is ignored, which flatters it a
+  little.
+- **Choice:** best yearly return over holding in the fit years, and best
+  alpha t. Judged once on 2023-01..2026-01.
+- **Bar.** A debit spread is a bet on rising prices with built-in
+  borrowing, and the judged years are known to have risen 18.0% (stocks)
+  and 22.8% (SPY) a year. More money than holding would only show that. So
+  a pass needs all three: more money than holding, t of 2 or more on the
+  monthly difference, AND alpha t of 2 or more against the same names.
+  Midpoint fills are shown as the kindest case and are not the bar.
+- **Expected:** fail on alpha. Both legs are priced off the same
+  volatility, so there is little premium either way, and two spreads are
+  paid on each round trip.
+
+**Also shown, never a pass: three of the site's own example stocks**
+(NVDA, ORCL, GOOG; the other three have no quotes here). Every strategy at
+the settings already chosen on the 100 stocks, against holding the same
+three and against SPY, 2019-03..2026-01. These names are known winners, so
+this only answers "how can someone say the wheel beat the market?".
