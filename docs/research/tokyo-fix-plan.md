@@ -58,3 +58,37 @@ without the user.
 
 That OANDA's quote is 1 pip wide in the minutes after the fix, or that the
 move has not been traded away since the posts.
+
+## Result, 2026-12-23: FAIL
+
+`python3 -I scripts/tokyo-fix.py --score`, once. 5,343 weekdays priced
+(1,480 settlement, 3,863 ordinary), 2006-01-03..2026-11-13; the files stop
+at 11-13 and 2023 has its known gap.
+
+| short from 09:55 Tokyo, 1 pip round trip | trades | pips a trade | t |
+|---|---|---|---|
+| **settlement days, out 10:25** | 1,480 | **+0.11** | **0.34** |
+| 2006-2015 | 713 | -0.19 | -0.39 |
+| 2016-2026 | 767 | +0.39 | 0.87 |
+| 2021 on | 408 | +0.79 | 1.14 |
+| ordinary days, out 10:25 | 3,863 | -0.39 | -2.08 |
+
+Settlement minus ordinary, before costs: +0.50 pips, t 1.33. Points 1, 2
+and 3 of the bar fail. A dip of about one pip is there, and one pip is
+the cost; entering a minute later loses (-0.36). The published figures
+for the 10:20-10:25 exits do not hold on these files at this cost.
+
+**Reference: out at 15:00** made +2.63 pips on settlement days (t 2.92)
+and +2.53 more than ordinary days (t 2.48), over the 2.4 set in advance,
+so it may be called a candidate. It is not taken further:
+
+- The stop rule closes the post-fix short on every exit.
+- It is not fresh evidence: the author published this exit on data that
+  overlaps ours. 2016-2026 alone is t 1.49 and 2021 on t 1.40.
+- A forward record could not settle it. At this size and spread of
+  results, ~71 trades a year need about ten years to reach t 2.
+- On $10,000 of USD/JPY, 2.63 pips is about $1.70 a trade, ~$120 a year.
+
+The same arithmetic applies to the Gotobi forward record: read it as a
+watch for collapse, not as a test that will pass soon. The 11:00 exit:
++0.32 pips, t 0.74.

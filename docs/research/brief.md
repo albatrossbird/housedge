@@ -291,6 +291,10 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   after a 1-pip cost, t 3.89 on 1,261; ordinary days -1.29; the
   difference +4.49 pips, t 4.56. But 2016-26 is +1.86 (t 1.59) and
   2024-26 about zero. Forward record from 2026-12-04, scored monthly.
+- USD/JPY short after the Tokyo fix (`tokyo-fix-plan.md`, 2026-12-23):
+  FAIL. Out at 10:25 on settlement days +0.11 pips after 1 pip (t 0.34 on
+  1,480). The 15:00 exit was better (t 2.92) but is published on the same
+  data, weaker since 2016, and too small to settle forward. Closed.
 - Selling S&P 500 options, the gate (`spx-options-plan.md`, 2026-12-04):
   FAIL. Cboe's iron condor index over cash: +0.194% a month (t 2.13) over
   1986-2026, but -0.031% since 2006 and negative in 2010-19 and 2020-26,
