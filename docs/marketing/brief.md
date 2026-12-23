@@ -239,9 +239,11 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   **New ads account (2026-12-23)**: X created the first one with the wrong
   country, which is why it refused the card. Country, time zone, and currency
   can't be changed later, so the owner is making a new one. The approval form
-  names one ads account, so apply again for the new one and cite
-  POLICY-33263. Campaigns don't carry over, and X says a new account's policy
-  review can take up to 2 weeks (both from search copies of X's help pages).
+  names one ads account, so the owner APPLIED AGAIN the same day for the new
+  one (calculator and pricing page as URLs, citing POLICY-33263). Waiting.
+  Campaigns don't carry over, and X says a new account's policy review can
+  take up to 2 weeks (both from search copies of X's help pages). Every
+  setting to rebuild the campaign is in [`x-ad-setup.md`](x-ad-setup.md).
   **The approval is for the account and the category, not one page**
   (owner, 2026-12-22: do not limit our own scope, and do not ask X to
   narrow it). Ads may sell the calculator, the promo pages, and Pro. What
