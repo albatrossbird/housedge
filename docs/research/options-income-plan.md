@@ -294,8 +294,8 @@ Judged once on 2023-01..2026-01, real quotes:
   is again the difference between making and losing money.
 - **Not tested: long-dated spreads (6 months and more), which is what the
   site describes.** Free quote-only checks (2026-12-23) of daily settlement
-  prices plus contract lists for all S&P 500 futures options: $5.23 for
-  2024, $2.95 for June to November 2026. One day a month is enough, so
+  prices plus contract lists for all S&P 500 futures options: $2.58 for
+  2012, $5.23 for 2024, $2.95 for June to November 2026. One day a month is enough, so
   2010-2026 would cost under $5. Not bought; the user is asked.
 
 **The site's example stocks** (NVDA, ORCL, GOOG, 2019-03..2026-01, yearly):
