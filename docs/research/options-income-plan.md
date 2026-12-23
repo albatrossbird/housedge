@@ -44,3 +44,68 @@ computed when this was committed.
 
 Part B (the rules on real quotes, stocks included) is written into this
 file, and committed, before any of its results are seen.
+
+## Part A result (2026-12-23): 0 of 12 pass
+
+Since 2010, after cost, against 13.85% a year for holding: PUT 7.47%,
+PUTY 5.71%, WPUT 3.49%, BXM 6.56%, BXY 8.96%, BXMD 9.37%, BXMW 6.37%
+(14.43% on its dates), BXMC 8.31%, CMBO 7.57%, CLL 7.83%, CNDR -0.79%,
+BFLY -4.49%. Alpha is negative in all 12; WPUT, BXMW and BFLY are
+clearly negative (t -3.54, -2.50, -2.05). Risk was lower (vol 6-12%
+against 14%), worst drawdown was not much lower (17-28%, against 24%;
+BFLY 60%). They did beat holding in 2000-09, when holding lost money.
+Weekly selling is worst, and iron condors made nothing even before cost.
+`scripts/options-index.py`.
+
+An index says nothing about single stocks, so part B runs all the same.
+
+## Part B: the rules on real quotes (committed before any result)
+
+- **Quotes:** a free public database of end-of-day bids and asks,
+  2019-02 on, taken one to three times a week, three expiries a date
+  (about 2, 4 and 7 weeks), strikes from about 5 to 95 delta. Prices,
+  dividends and splits from the same publisher. Looked at so far: dates,
+  expiries and deltas only.
+- **Names, fixed by rule:** the S&P 100 as listed on 2019-01-13 (so later
+  winners are not picked), followed through renames, dropped when the
+  data ends; and SPY, QQQ, IWM apart. Reported separately: the 100
+  stocks, and the three funds.
+- **Benchmark:** the same names, equal weight, rebalanced monthly, with
+  dividends, over the same months. A stock that has no quotes in a month
+  leaves both sides.
+- **Fit 2019-02..2022-12, judge 2023-01..2026-11.** The later period is
+  scored once, after the fit table is written into this file.
+- **Fills:** sell at the bid, buy at the ask, $0.65 a contract each way
+  (none on an expiry worthless), $0 on shares. No quote or a zero bid
+  means no trade.
+- **Cash** behind puts earns 3-month bills. No margin.
+- **Between quotes** an open option is marked from the implied
+  volatilities quoted that day; only the monthly marks and the
+  profit-taking exits lean on that. Expiry is settled on the close.
+
+| Rule | What it does |
+|---|---|
+| Wheel | sell a cash-backed put; if assigned, keep the shares and sell calls until called away, then puts again |
+| Puts | the same put; shares sold at the expiry close |
+| Covered calls | always own the shares; sell calls; if called, buy back at that close |
+| Put credit spread | sell the put, buy the listed put nearest half its delta; cash equal to the full width less the credit held behind it, a quarter of the account at risk at a time, the rest in bills |
+
+Grid, the same for all: short delta **0.15 / 0.30 / 0.45**; days to
+expiry **about 14 / 28 / 45**; exit **hold to expiry / take 50% of the
+credit / take 50% or, with half the time gone, close and sell the next
+one**. The wheel also with **every stock / only stocks above their
+200-day average when a put is sold**. 54 + 27 + 27 + 27 = 135 settings,
+all reported, for each of the two name groups.
+
+**Choice and bar.** For each rule and group, the setting with the best
+yearly return less benchmark in the fit period goes forward, plus the
+one with the best alpha t. In the judged period one passes only if it
+(1) returned more than the benchmark after costs, and (2) has a monthly
+difference with t of 2 or more. If only its alpha has t of 2 or more it
+is reported as "less risk for its return, not more money". Eight or so
+rule-group pairs are judged, so a single t just over 2 is a lead for a
+paper record, not a finding.
+
+**Not tested here:** long-dated call debit spreads. The free quotes stop
+at about two months. Free archives that go further need the user to open
+an account; paid ones need the user's OK on a price.
