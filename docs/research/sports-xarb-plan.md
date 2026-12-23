@@ -268,7 +268,8 @@ season.
 
 | | Not played in time | Starts, never finishes | Player never plays | Plays first half only |
 |---|---|---|---|---|
-| **Polymarket US** | over 48 hours: last fair price | same | last fair price | the player's stats |
+| **Polymarket US**, `astatc-` props and game lines | over 48 hours: last fair price | same | last fair price | the player's stats |
+| **Polymarket US**, names starting `stcnbap-`, `stcnflp-` or `stcnflpr-` | same | same | last fair price | **pregame fair price**, unless the number was already reached |
 | **Kalshi**, ordinary | over 48 hours: fair price | last fair price, unless 48 (NBA) or 55 (NFL) minutes were played or the league calls it final | fair price (NFL: the price before kickoff) | the player's stats |
 | **Kalshi**, series ending `PROT` | same | same | fair price | **pregame fair price**, unless the number was already reached |
 | **Novig**, ordinary | NBA over 48 hours, **NFL not in its Thursday-Wednesday week**: fair value | fair value unless it resumes within 48 hours | fair value | the player's stats |
@@ -306,12 +307,20 @@ settles on the stats and the protected one pays its pregame price:
 Kalshi's protected series are live next to the ordinary ones
 (`KXNBAPTSPROT` beside `KXNBAPTS`; 15 such series open today). Novig's docs say
 `_PROTECTED` types are in its test system with no production date set.
+Polymarket US offers protection as a parlay leg on Yes sides: 240 of 712
+markets on one NBA game carry `protectedMarketAvailable: true`, which says a
+twin exists, not that the market itself is protected. The twins
+(`stcnbap-den-lal-...` for `astatc-nba-den-lal-...`) answer on `/book` with
+an empty book and are not in the event's list. Its protected rule is read
+from the withdrawn NFL filing of 2026-12-02 and its site's text.
+ProphetX has no protected filing. So: match ordinary with ordinary only.
 
 Sources: cftc.gov/filings `ptc10232635939` (Novig NBA prop),
 `ptc10132632890` (Novig NFL prop), `ptc10292637921` (Novig NFL protected),
 `ptc09292630399` (Novig NBA winner), `ptc07232611458` (Novig NFL winner),
 `rules08042613795`, `ptc0710269365`, `ptc0710269372`, `ptc07142610188`
-(ProphetX); Kalshi contract terms BASKETBALLGAMEWIN, FOOTBALLGAMEWIN,
+(ProphetX), `ptc12092667238`, `ptc12092667223`, `ptc12022661552` (Polymarket
+US, exchange code QCEX); Kalshi contract terms BASKETBALLGAMEWIN, FOOTBALLGAMEWIN,
 BASKETBALLSPREADS, FOOTBALLSPREAD, NBAPLAYERSTAT, NBAPLAYERSTATCOVERED,
 FOOTBALLENTITYSTAT.
 
