@@ -43,10 +43,11 @@ From the Gambling and games policy, United States specifics:
    CFTC-designated contract markets (table below), which is a federal
    authorization, not a state gambling licence, and their sports contracts
    are contested in some states (a New York court sided with the state
-   against Novig in November 2026; Novig is blocked in AZ, MI, NV, and AZ
-   and MI are both on Google's list). So the footer statement is written as
-   what is true, naming the two regulators, and never claims authorization
-   in the reader's own state.
+   against Novig in November 2026). Novig's own help page says it is not
+   available in AZ, MI, NV, or UT (updated 2026-12-03; an older page of
+   theirs adds LA), and AZ and MI are both on Google's list. So the footer
+   statement is written as what is true, naming the two regulators, and
+   never claims authorization in the reader's own state.
    - **polymarket.com is named and never linked** (since 2026-12-24). It is
      a separate exchange from Polymarket US, US accounts cannot trade it,
      and it is neither state-licensed nor CFTC-designated. The markets page,
@@ -98,6 +99,7 @@ memory, so the site and the form agree.
 | Country | United States (one application; no other country) |
 | Category | Online gambling-promoting content (aggregator / comparison site) |
 | Operator? | No. MarketSlap offers no gambling and owns no venue. |
+| Outbound links | The footer's sentence, word for word. Do **not** say every venue is licensed in the states listed: the board links all of them whatever state the reader is in, and Novig does not serve AZ or MI. |
 | Licence | None held and none required: MarketSlap is not paid by any sportsbook or exchange, so it is not an operator-paid affiliate. Attach the relationship letter (below). |
 | What the site does | Compares published sportsbook odds and promotions and shows what a bonus bet is worth in cash; information only, no bets placed on the site, no affiliate links. |
 | Business contact | support@marketslap.com |
@@ -139,7 +141,7 @@ application.
 - **`/bonus-bet-calculator` links to no other site**, so all 11 are open.
 - **`/promos` links to the books' own offers, and all 15 were Bally Bet's on
   2026-12-24.** Bally Bet's site says it runs in AZ, CO, IL, IA, IN, MA, MD,
-  NJ, NY, OH, TN, and VA. So for `/promos` and `/convert/ballybet`, leave out
+  NJ, NY, OH, TN, and VA. So for `/promos` and `/convert/bally-bet`, leave out
   **Louisiana, Michigan, Pennsylvania, and West Virginia**. DraftKings'
   offers appear there too on some days; look again before a campaign.
 - Each `/convert/<book>` guide links to that book's own terms and offers, so
@@ -217,6 +219,11 @@ pages already live in `lib/promoMath.js`, `lib/promoPublic.js`, and the
 three page files, so that is a deploy of existing code under a second
 domain, not a rebuild. Decide that only on a refusal that names it.
 
+If the reason is that a venue is linked in a state it does not serve, the
+smaller fix is for the board to drop that venue's link when the reader's
+state is not one of its own. That needs each venue's state list and a change
+to the board app.
+
 ## Sources
 
 - Gambling and games policy: https://support.google.com/adspolicy/answer/15132179
@@ -227,4 +234,5 @@ domain, not a rebuild. Decide that only on a refusal that names it.
 - Prediction Markets policy: https://support.google.com/adspolicy/answer/16757872
 - CFTC list of designated contract markets: https://www.cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizations
 - Bally Bet's states: https://www.ballybet.com/terms
+- Novig's states: https://support.novig.com/en/articles/16194031-eligibility-legality
 - Prediction Markets updates: Connecticut (October 2026) https://support.google.com/adspolicy/answer/18712810 and Utah (December 2026) https://support.google.com/adspolicy/answer/19017372
