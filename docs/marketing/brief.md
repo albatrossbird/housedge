@@ -411,8 +411,8 @@ Reddit, what to say, and what gets an account banned. The owner posts, in
 their own words.
 
 [`google-bing-reddit-plan-2026-12-24.md`](google-bing-reddit-plan-2026-12-24.md):
-Search Console, Bing, the Google Ads application with its answers and
-letter, and the Reddit Ads message.
+Search Console and Bing (both set up 2026-12-24), the Google Ads
+application with its answers and letter, and the Reddit Ads message.
 
 ## Paid ads (state, 2026-12-24)
 

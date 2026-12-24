@@ -10,7 +10,12 @@
 | 6 | Reddit Ads form | 5 min | A yes or no on Reddit ads |
 | - | Bing Ads | Skip | See below |
 
-Do 2, 3, and 5 on a computer. Do 2 before 3, and 1 before 5.
+Do 5 on a computer, and only after 1.
+
+**Done (Dec 24, about noon ET):** steps 2 and 3. Search Console is verified
+through Cloudflare, the sitemap is in, and the site is imported into Bing.
+Look at both on Mon Dec 28: which pages Google has indexed, and whether the
+sitemap still says "Couldn't fetch".
 
 ## 1. Site block
 
