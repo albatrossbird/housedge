@@ -74,6 +74,13 @@ No result from 2019-11 on is printed until all three hold:
    three-day window is positive and within two standard errors of the
    paper's figure at the fund's duration (~+0.19%).
 
+**A fix to check 1, 2026-12-24, before the score.** It first read 0.0120%
+on one day in 2003, over the 0.01% line. The fault was in the check: the
+file adjusts for a dividend by dividing by (previous close - dividend), and
+we compared that with adding the dividend. By the file's own formula the
+worst day is 0.0002%. The score still adds the dividend, which is what a
+holder gets.
+
 ## Stop rule
 
 - **FAIL:** closed. No other window, maturity, month filter or entry time
