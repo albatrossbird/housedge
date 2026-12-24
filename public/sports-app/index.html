@@ -314,7 +314,7 @@ button.tile[aria-pressed="true"] { border: 2px solid var(--vc); padding: 10px 12
 .sh { font: 750 18px/1.2 var(--display); margin: 4px 0 0; }
 .oc { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
 .oc.win { background: var(--good-soft); color: var(--good); } .oc.loss { background: var(--bad-soft); color: var(--bad); }
-.oc.push, .oc.void { background: var(--raised); color: var(--muted); }
+.oc.push, .oc.void, .oc.tie { background: var(--raised); color: var(--muted); }
 .why { margin: 0; color: var(--warn); font-size: 13px; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -589,7 +589,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         <li><b>Track</b> saves the bet with the stakes on the card when you tapped it. If you bet a different amount, change the stake on the pending card.</li>
         <li><b>Details</b>: tap a +EV card to open it on its own. Type the price you got and your stake, and Track saves those. While it is open it takes each new scan, and says so when the price is no longer +EV or the book has pulled it.</li>
         <li id="trkhow"><b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. Mark each result yourself once the game is over, and undo it if you need to.</li>
-        <li><b>Profit is after fees</b>: a won leg pays stake × (decimal − 1), less ProphetX's 2% of winnings; a push or void gives the stake back. Novig settles a voided market at fair value, so mark those by hand.</li>
+        <li><b>Profit is after fees</b>: a won leg pays stake × (decimal − 1), less ProphetX's 2% of winnings; a push or void gives the stake back. When an NFL game ends in a tie, a sportsbook refunds a moneyline bet, but Kalshi, Polymarket US, and Novig pay 50¢ a contract, so an arb between the two is not flat. Novig settles a voided market at fair value, so mark those by hand.</li>
         <li><b>Expected</b>: an arb's is the profit it locks in at its smaller payout; a +EV bet's is its stake × EV, an average over many such bets, not a locked-in amount: each +EV bet wins (and pays the "Pays" figure, stake included) or loses its stake.</li>
       </ul></div></details>
         </div>
@@ -720,7 +720,7 @@ const appLink = function appLink(u, st) {
 };
 const isSlip = u => /[?&]outcomes=|addToBetslip|sportsbookredirect\?(?:.*&)?bs=[^&]*~|addtobetslip|[?&]coupon=single(?:\||%7C)|%2Fautofill%2F|\/autofill\/|betslip|betmgm\.com\/[a-z]{2}\/(sportsapp\/)?sports\?options=/i.test(u ?? "");
 const trackProfit = function trackProfit(legs, outcomes) {
-  const p = legs.reduce((s, l, i) => s + (outcomes[i] === "win" ? l.stake * (l.decNet - 1) : outcomes[i] === "loss" ? (l.free ? 0 : -l.stake * (1 - (l.refund || 0))) : 0), 0);
+  const p = legs.reduce((s, l, i) => s + (outcomes[i] === "win" ? l.stake * (l.decNet - 1) : outcomes[i] === "loss" ? (l.free ? 0 : -l.stake * (1 - (l.refund || 0))) : outcomes[i] === "tie" ? l.stake * (l.decNet / 2 - 1) : 0), 0);
   return Math.round(p * 100) / 100;
 };
 const promoMath = function promoMath(type, d1, d2, { amount = 100, boost = 0, refund = 0.7 } = {}) {
@@ -1649,7 +1649,8 @@ const staked = d => d.legs.reduce((s, l) => s + (l.free ? 0 : Number(l.stake) ||
 const outsOf = d => d.results?.map(r => r.outcome) ?? [];
 const expected = d => d.kind === "arb" ? Math.min(...d.legs.map(l => l.stake * l.decNet)) - staked(d)
   : d.kind === "promo" ? Math.min(trackProfit(d.legs, ["win", "loss"]), trackProfit(d.legs, ["loss", "win"])) : d.legs[0].stake * (d.evNet ?? 0);
-const OC = { win: "Won", loss: "Lost", push: "Push", void: "Void" };
+const OC = { win: "Won", loss: "Lost", push: "Push", void: "Void", tie: "Tie, 50¢" };
+const TIE_HALF = new Set(["kalshi", "polymarket", "novig"]), canTie = d => d.market === "h2h" && d.legs.some(l => TIE_HALF.has(l.venue));
 // A two-sided bet's profit if each leg wins, from the stakes and prices it was TRACKED with
 // (not the sheet's live ones). "Locked in" is the smaller: whichever side wins pays at least that.
 const ifWins = d => d.kind === "promo" ? [trackProfit(d.legs, ["win", "loss"]), trackProfit(d.legs, ["loss", "win"])]
@@ -1680,7 +1681,7 @@ function trackCard(id, d) {
   const acts = done ? `<button type="button" class="btn quiet" data-res="${esc(id)}|undo">Undo result</button>`
     : (d.legs.length > 1 ? d.legs.map((l, i) => `<button type="button" class="btn" data-res="${esc(id)}|w${i}">${esc(VNAME[l.venue] || l.venue)} side won</button>`).join("")
       : `<button type="button" class="btn" data-res="${esc(id)}|w0">Won</button><button type="button" class="btn" data-res="${esc(id)}|l0">Lost</button>`)
-      + `<button type="button" class="btn" data-res="${esc(id)}|p">Push / void</button><button type="button" class="btn quiet" data-res="${esc(id)}|rm">Remove</button>`;
+      + (canTie(d) ? `<button type="button" class="btn" data-res="${esc(id)}|t">Tie</button>` : "") + `<button type="button" class="btn" data-res="${esc(id)}|p">Push / void</button><button type="button" class="btn quiet" data-res="${esc(id)}|rm">Remove</button>`;
   return `<article class="card">
     <div class="ctop"><span class="meta">${metaLine(d)}</span>${done ? `<span class="pill ${profit >= 0 ? "good" : "bad"} num">${smoney(profit)}</span>` : `<span class="pill kind">${head}</span>`}</div>
     ${matchup(d)}
@@ -1704,7 +1705,7 @@ function renderTrack() {
   const tile = (v, big, sub, cls = "") => `<div class="tile"><span class="lab">${v}</span><span class="big ${cls} num">${big}</span><span class="s2">${sub}</span></div>`;
   $("tstrip").innerHTML = tile("Pending", pend.length, `${money(sPend)} staked · expect ${smoney(sum(pend, expected))}`)
     + tile("Profit", smoney(prof), `${done.length} settled · ${sDone ? pct(prof / sDone) : "—"} on ${money(sDone)}`, done.length ? (prof >= 0 ? "good" : "bad") : "")
-    + tile("+EV record", `${rec("win")}–${rec("loss")}${rec("push") + rec("void") ? `–${rec("push") + rec("void")}` : ""}`, `won–lost · ${smoney(sum(evDone, pl))}`);
+    + tile("+EV record", `${rec("win")}–${rec("loss")}${rec("push") + rec("void") + rec("tie") ? `–${rec("push") + rec("void") + rec("tie")}` : ""}`, `won–lost · ${smoney(sum(evDone, pl))}`);
   $("tpend").innerHTML = pend.map(([id, d]) => trackCard(id, d)).join(""); $("tpempty").hidden = pend.length > 0;
   $("tdone").innerHTML = done.map(([id, d]) => trackCard(id, d)).join(""); $("tdempty").hidden = done.length > 0;
 }
@@ -1714,7 +1715,7 @@ $("v-track").addEventListener("click", e => {
   const [id, what] = b.dataset.res.split("|"), d = st.bets.get(id); if (!d) return;
   if (what === "rm") return write(id, r => r.delete());
   if (what === "undo") return write(id, r => r.update({ status: "pending", results: null, profit: null, settledBy: null, settledAt: null }));
-  const n = d.legs.length, outs = what === "p" ? Array(n).fill("push") : d.legs.map((_, i) => (what === `w${i}` ? "win" : what === `l${i}` ? "loss" : n > 1 ? "loss" : "win"));
+  const n = d.legs.length, outs = what === "p" ? Array(n).fill("push") : what === "t" ? d.legs.map(l => TIE_HALF.has(l.venue) ? "tie" : "push") : d.legs.map((_, i) => (what === `w${i}` ? "win" : what === `l${i}` ? "loss" : n > 1 ? "loss" : "win"));
   write(id, r => r.update({ status: "settled", results: outs.map(o => ({ outcome: o, why: null })), profit: trackProfit(d.legs, outs), settledBy: "manual", settledAt: new Date().toISOString(), why: null }));
 });
 $("v-track").addEventListener("change", e => {

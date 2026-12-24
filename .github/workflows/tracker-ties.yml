@@ -1,0 +1,39 @@
+# Tracked moneylines on a tied game: how each was graded, and (only with
+# write on) a correction for any booked as a refund at an exchange that paid
+# 50c a contract. By hand only. Prints counts, no member details.
+name: Tracker ties
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "Kickoff from (ISO)"
+        default: "2026-12-20T00:00:00Z"
+      to:
+        description: "Kickoff before (ISO)"
+        default: "2026-12-21T12:00:00Z"
+      game:
+        description: "Text in the game's name (regex)"
+        default: "ravens|steelers|baltimore|pittsburgh"
+      write:
+        description: "Correct them"
+        type: boolean
+        default: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+          GAME: ${{ inputs.game }}
+          WRITE: ${{ inputs.write && '1' || '' }}
+        run: node scripts/tracker-ties.mjs
