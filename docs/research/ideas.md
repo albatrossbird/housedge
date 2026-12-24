@@ -117,6 +117,8 @@ Status: **new** (logged), **queued** (in the scoreboard Queue), **known**
   t 4.6, net of a tick. *New*. Windows chosen on the same data, no
   holdout. Daily settlements are cheap on Databento. Pairs with the
   auction idea above (the post finds its auction trade is mostly this).
+  Tested 2026-12-24 on the 10-year: FAIL by 0.03 of t; the 5-year row,
+  read after the score, was better (`month-end-plan.md`).
 - **ENSO signals for soft commodities** (SSRN 6789516, single author):
   monthly ridge regression on NOAA ENSO data for cocoa, coffee, sugar,
   cotton; walk-forward Sharpe 1.05 after costs. *New*, low for us: one
@@ -2698,7 +2700,8 @@ perpetuals against CME futures.
   before in this file as a practitioner's post, never tested. Weak:
   public for years, small, and one trade a month judges slowly. **Joins
   the Queue at rank 1,** partly because its next trade opens at this
-  month-end.
+  month-end. **Tested the same day: FAIL,** t 1.97 against a bar of 2
+  (`month-end-plan.md`).
 - Follow the day's direction after extreme negative funding on crypto
   perpetuals (ssrn 7520320): +1.88% over 24 hours after up days, -1.74%
   after down days, 274 events. No costs, no holdout, and the signal may

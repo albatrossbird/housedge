@@ -98,3 +98,58 @@ holder gets.
 That the future gains as much as the fund at 4 p.m. (checked next, on
 futures prices), what happens on days the bond market closes early
 (2026-12-31 may be one), or that the effect outlives more money chasing it.
+
+## Result, 2026-12-24: FAIL, by 0.03 of t
+
+| after 0.025% a trade | mean | t | won | n |
+|---|---|---|---|---|
+| **last three trading days, 2019-11..2026-11** | **+0.143%** | **1.97** | 56% | 85 |
+| 2019-11..2023-04 | +0.174% | 1.51 | 55% | 42 |
+| 2023-05..2026-11 | +0.113% | 1.24 | 58% | 43 |
+| 2025-01 on | +0.081% | 0.71 | 57% | 23 |
+
+Point 1 needed t 2 and fails. Points 2 to 4 pass: the rest of the month
+lost 0.059% per three days, so the windows beat it by 0.227% (t 2.80); both
+halves and 2025 on are positive; all 85 months scored. By the stop rule it
+is closed.
+
+**The number is right.** Separate code gives +0.1434% and t 1.969; log
+returns give 1.94, and bills at their true yield 1.96. The windows move with
+the 7- and 10-year yields at a correlation of -0.98, with no bad print. No
+second price source answered from here.
+
+**How to read it.** Before costs the gain is +0.168%, close to the ~0.19%
+the paper implies, so there is no sign it went away when it was published.
+The plan said a real edge of that size would pass only about half the time.
+So this is unproven, not disproved. It is weakest lately: 2026 is down
+0.84% over 11 trades, and 2020 and 2022 made 7.6 of the 12.2 points.
+
+**In dollars** (one 10-year future at today's price, moving 0.79 times the
+fund, $20 a trade): about +$121 a month, give or take $562 in any month;
+$10,277 over the 85 trades, worst losing run $2,218. An upper bound.
+
+### Reference rows (not a second chance)
+
+| after costs unless said | mean | t | n |
+|---|---|---|---|
+| last 1 / 2 / 5 days | +0.038% / +0.084% / +0.180% | 0.87 / 1.39 / 2.08 | 85 |
+| next month's first three days, no cost | -0.040% | -0.42 | 85 |
+| 3-7 year fund, no cost | +0.130% | 3.02 | 85 |
+| 20+ year fund, no cost | +0.136% | 0.94 | 85 |
+| to 2020-12 / from 2021-01 (index at 4 p.m.) | +0.230% / +0.126% | 1.38 / 1.56 | 14 / 71 |
+| quarter-ends / other months | +0.149% / +0.141% | 1.19 / 1.56 | 28 / 57 |
+| refunding months / other months | +0.232% / +0.098% | 1.82 / 1.10 | 29 / 56 |
+| cost 0 / 0.01% / 0.05% | +0.168% / +0.158% / +0.118% | 2.31 / 2.17 / 1.63 | 85 |
+| without the best month | +0.125% | 1.75 | 84 |
+| from 2019-01 | +0.165% | 2.44 | 95 |
+
+The 10-year yield fell 1.72bp over the window (t -1.88; the paper ~2.5bp).
+By year: 2020 +3.74%, 2021 +0.44%, 2022 +3.84%, 2023 +0.44%, 2024 +2.38%,
+2025 +2.71%, 2026 -0.84% (11 trades).
+
+**Seen after the fact, so a candidate at most:** the 5-year note. On the
+3-7 year fund it is steadier (t 3.02 before costs, about 2.5 after $20 a
+contract), and the paper also rates the 2- and 5-year best for their risk.
+We read that row after the score, and the stop rule bars a second maturity
+on these months. Only months from 2026-12 on could count, and at 12 a year
+that takes four to five years.

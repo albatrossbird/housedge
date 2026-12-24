@@ -312,6 +312,14 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   weekday sprint of each month with Gotobi's, judged at 36 and 72 trades.
   Trading it needs a forex or futures account; Kalshi's own USD/JPY
   market costs more than the move.
+- Month-end Treasuries (`month-end-plan.md`, 2026-12-24): FAIL by a hair.
+  Long the 7-10 year Treasury fund (standing in for 10-year futures) over
+  the last three trading days of the month, 2019-11..2026-11: +0.143% a
+  trade after costs, t 1.97 against a bar of 2. It beat the rest of the
+  month (t 2.80) and both halves were positive, so it is unproven rather
+  than disproved; the plan had put a real edge's odds of passing at about
+  half. Closed all the same: 12 trades a year cannot settle it forward. The
+  5-year note looked better, read only after the score.
 - Selling S&P 500 options, the gate (`spx-options-plan.md`, 2026-12-04):
   FAIL. Cboe's iron condor index over cash: +0.194% a month (t 2.13) over
   1986-2026, but -0.031% since 2006 and negative in 2010-19 and 2020-26,
@@ -324,11 +332,10 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   events after 2026-11-28 (`digital-vs-options-plan.md`).
 - **College basketball, 1:00 left, lead >= 6, 50-95c**: forward
   record running weekly from 2026-11-18 (`sports-margin-plan.md`).
-- **Next tests, in order** (`scoreboard.md` Queue): Kalshi's hourly
-  bitcoin markets against Deribit's options; a `dry` CME options data
-  quote; CME futures trend (no index futures); Kalshi Fed markets
-  against fed funds futures; Kalshi perp against spot gaps. The ranked
-  list in `scoreboard.md` is the one to follow.
+- **Next tests, in order**: the ranked Queue in `scoreboard.md`. On
+  2026-12-24 its top three are Kalshi's currency perpetuals against CME
+  futures, Kalshi's weekly post-count ladders, and buying near 50c on
+  15-minute bitcoin to sell at +x.
   Equity and index perps are dropped: no stock-market trading.
 - **Quoting a liquidity-reward market only until its outcome starts to
   arrive** (from the market-making study's FAIL): untested. Knowing
