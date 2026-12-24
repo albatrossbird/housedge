@@ -12,6 +12,7 @@ import { FREE_EV_CAP, FREE_ARB_CAP } from "../lib/entitlements.js";
 import { useRouter } from "next/router";
 import AccountShell, { ACCENT, T, input, primary, secondary } from "../components/AccountShell.js";
 import { safeNext } from "../lib/auth/config.js";
+import { afterSignIn } from "../lib/analytics.js";
 
 const ERRORS = { agree: "You must be 21 or older to use MarketSlap." };
 
@@ -62,7 +63,7 @@ export default function SignUp() {
   async function verify(e) {
     e.preventDefault();
     setBusy(true); setError(null);
-    try { await post("/api/auth/verify", { email: sentTo, code }); window.location.assign(next); return; }
+    try { const j = await post("/api/auth/verify", { email: sentTo, code }); window.location.assign(afterSignIn(j.created, next)); return; }
     catch (err) { setError(err.message); }
     setBusy(false);
   }

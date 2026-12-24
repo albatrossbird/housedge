@@ -10,7 +10,7 @@ const ul = { paddingLeft: 20, margin: "0 0 10px" };
 export default function Privacy() {
   const E = LEGAL.entity;
   return (
-    <LegalPage title="Privacy Policy">
+    <LegalPage title="Privacy Policy" effective={LEGAL.privacyEffective}>
       <p style={p}>
         This policy explains what {E} ("MarketSlap", "we", "us"), the data controller for {LEGAL.site}, collects when you use the site, why, and the choices
         you have. We collect as little as we need to run the Service, and we do not sell your personal information.
@@ -23,6 +23,7 @@ export default function Privacy() {
         <li style={li}><b>Plan and billing status:</b> which plan you hold, until when, an identifier for your customer record at Stripe, and a record of each payment (amount, date, and any refund). Stripe handles your card details; we never see or store your full card number.</li>
         <li style={li}><b>Referral:</b> if you arrived through a referral link, the referral code that brought you.</li>
         <li style={li}><b>Technical information:</b> like most websites, our hosting and database providers log requests, including IP address, browser type, and the pages requested, to run and secure the Service.</li>
+        <li style={li}><b>Visitor counts:</b> we count page visits and which site you came from with Vercel Web Analytics. It uses no third-party cookies, and visitor sessions are discarded after 24 hours.</li>
       </ul>
       <p style={p}>
         We do not use advertising trackers, and we do not ask for your betting or trading accounts or their passwords.
@@ -66,7 +67,7 @@ export default function Privacy() {
       <p style={p}>We share information only with service providers that run parts of the Service for us, under their own privacy and security commitments:</p>
       <ul style={ul}>
         <li style={li}><b>Supabase</b> — database and sign-in;</li>
-        <li style={li}><b>Vercel</b> — website hosting;</li>
+        <li style={li}><b>Vercel</b> — website hosting and visitor counts;</li>
         <li style={li}><b>Stripe</b> — payments;</li>
         <li style={li}><b>Resend</b> — sending emails;</li>
         <li style={li}><b>Google</b> — only if you choose to sign in with Google.</li>

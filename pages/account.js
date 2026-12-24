@@ -4,6 +4,7 @@
 // waiting on the webhook.
 import { useEffect, useState } from "react";
 import AccountShell, { ACCENT, T, primary, secondary } from "../components/AccountShell.js";
+import { FIRST_PAYMENT, track } from "../lib/analytics.js";
 
 const day = iso => (iso ? new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : null);
 
@@ -32,7 +33,7 @@ export default function Account() {
         window.history.replaceState(null, "", "/account");
         setNotice("Payment received. Updating your plan…");
         setMe(j);
-        try { await post("/api/billing/confirm", { session_id: sessionId }); j = await load(); setNotice("Payment received. Thank you!"); }
+        try { if ((await post("/api/billing/confirm", { session_id: sessionId })).firstPayment) track(FIRST_PAYMENT); j = await load(); setNotice("Payment received. Thank you!"); }
         catch { setNotice("Payment received. Your plan will update within a minute; refresh this page if it hasn't."); }
       }
       setMe(j);

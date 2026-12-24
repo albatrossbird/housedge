@@ -2583,6 +2583,27 @@ guides were one text with the name swapped, filled in by the browser.
   `/api/` there does not. The `www` redirect is a Vercel domain setting.
 - `scripts/promo-pages.test.mjs`.
 
+### Visitor counts (2026-12-24)
+
+Vercel Web Analytics, `lib/analytics.js`. **Enabling it is a dashboard click
+(Analytics, Enable), and the script is a 404 until the next deployment after
+that.** Page visits from every page drawn by `_app.js`; the signed-in board is
+a static file and is NOT counted, so "/" means the signed-out landing.
+- **`beforeSend` drops every query value but `utm_` tags**, and never sends
+  `/auth/` pages: our addresses carry a sign-in token, a Stripe session id,
+  and `next`. A new page with something private in its PATH needs a rule here.
+- **Two events, no properties**: "Signed up" (from `/auth/done`, which only a
+  NEW account passes through) and "First payment" (from `/account` when
+  `/api/billing/confirm` says `firstPayment`: live, over $0, no earlier
+  payment; the $1 trial and the day pass count). Ad blockers hide some, and a
+  buyer who never returns from Stripe is missed: `profiles` and `payments`
+  are the exact counts.
+- **Never use `@vercel/analytics/server`**: it forwards the visitor's cookies,
+  session tokens included, and the request URL.
+- Filtering by `utm_` tag needs Web Analytics Plus ($10 a month); referring
+  sites do not. The privacy page has its own date, `LEGAL.privacyEffective`.
+- `scripts/analytics.test.mjs`.
+
 ### Search engines and AI search (2026-12-09)
 
 - **What crawlers can read is the signed-out site**: `/` (the landing,
