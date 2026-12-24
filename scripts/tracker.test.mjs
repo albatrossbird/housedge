@@ -1,7 +1,7 @@
 import fs from "node:fs";
 // lib/tracker.js and /api/tracker-settle — tracked bets in the account, and
 // results from the scanner's feed. A fake PostgREST stands in for Supabase.
-import { handleTracker, checkDoc, gradeBet, indexResults, lineKey, profitOf, TrackerError, MAX_BETS } from "../lib/tracker.js";
+import { handleTracker, checkDoc, gradeBet, indexResults, lineKey, profitOf, TrackerError, MAX_BETS, legOutcome, regradeTie } from "../lib/tracker.js";
 import { settle } from "../pages/api/tracker-settle.js";
 
 let failed = 0;
@@ -150,6 +150,42 @@ capped.rows.push({ profile_id: Q, id: "ev-new", doc: evDoc(), status: "pending",
 out = await settle({ env: { SPORTS_RESULTS_URL: "https://board/results.json" }, now: NOW, fetchImpl: feedOk, dbImpl: capDb });
 ok(out.body.pending === 1501 && out.body.settled === 1, "past 1000 old pending bets, the newest game is still read and settled", JSON.stringify(out.body));
 ok(capped.rows.find(r => r.id === "ev-new").status === "settled", "...and written");
+
+console.log("a tied game");
+// Kalshi 100 contracts at 40c all in ($40, decNet 2.5): a tie pays $50.
+const tieFeed = (market, ...sides) => indexResults({ results: sides.map(side => ({ event: "owls:bal@pit:2026-12-20", market, subject: null, point: null, side, outcome: "push", note: "13-13" })) });
+const ml = (legs, over = {}) => ({ kind: legs.length > 1 ? "arb" : "ev", status: "pending", event: "owls:bal@pit:2026-12-20", market: "h2h", subject: null, point: null, commence: "2026-12-20T18:00:00Z", legs, ...over });
+const K = { venue: "kalshi", side: "Ravens", stake: 40, decNet: 2.5 }, DK = { venue: "draftkings", side: "Steelers", stake: 60, decNet: 1.7 };
+const T = tieFeed("h2h", "Ravens", "Steelers"), g1 = d => gradeBet(d, T, NOW);
+let t = g1(ml([K]));
+ok(t.status === "settled" && t.results[0].outcome === "tie" && t.profit === 10, "Kalshi pays 50c a contract, not the stake back", JSON.stringify(t));
+ok(g1(ml([{ ...K, venue: "polymarket", stake: 70, decNet: 1.4 }])).profit === -21, "Polymarket US the same: a favourite bought at 71c loses on a tie");
+ok(g1(ml([{ ...K, venue: "novig" }])).profit === 10, "Novig the same");
+t = g1(ml([DK])); ok(t.results[0].outcome === "push" && t.profit === 0, "a sportsbook refunds it");
+t = g1(ml([{ ...K, venue: "prophetx" }])); ok(t.results[0].outcome === "push" && t.profit === 0, "ProphetX is left as a refund");
+t = g1(ml([K, DK])); ok(t.status === "settled" && t.results.map(r => r.outcome).join() === "tie,push" && t.profit === 10, "an arb with one of each settles leg by leg", JSON.stringify(t));
+ok(g1(ml([K, { ...DK, venue: "polymarket" }])).profit === 1, "two exchanges: half of each");
+for (const market of ["h2h_3way", "h2h_q1", "h2h_h1", "spreads", "totals"]) {
+  t = gradeBet(ml([K], { market }), tieFeed(market, "Ravens"), NOW);
+  ok(t.results[0].outcome === "push" && t.profit === 0, `${market}: a push stays a push`);
+}
+ok(legOutcome("h2h", "kalshi", "win") === "win" && legOutcome("h2h", "kalshi", "void") === "void", "only a push is read as a tie");
+const old = ml([K, DK], { status: "settled", settledBy: "box score", results: [{ outcome: "push", why: "13-13" }, { outcome: "push", why: "13-13" }], profit: 0 });
+t = regradeTie(old);
+ok(t.profit === 10 && t.results[0].outcome === "tie" && t.results[0].why === "13-13" && t.results[1].outcome === "push", "a bet already graded as a refund is corrected");
+ok(regradeTie({ ...old, ...t }) === null, "...once");
+ok(regradeTie({ ...old, settledBy: "manual" }) === null, "a bet the member marked by hand is left alone");
+ok(regradeTie({ ...old, legs: [DK, DK] }) === null && regradeTie({ ...old, status: "pending" }) === null, "nothing to correct: null");
+
+// The page works profit out again from the outcome names, so it must agree.
+{
+  const page = (await import("node:fs")).readFileSync(new URL("../public/sports-app/index.html", import.meta.url), "utf8");
+  const src = page.match(/const trackProfit = (function trackProfit[\s\S]*?\n\});/)[1];
+  const pageProfit = new Function(`return (${src})`)();
+  const legs = [K, DK, { ...K, free: true }, { ...K, refund: 0.7 }];
+  const all = ["win", "loss", "push", "void", "tie"];
+  ok(legs.every(l => all.every(o => pageProfit([l], [o]) === profitOf([l], [o]))), "the board page's profit matches the server's on every outcome");
+}
 
 if (failed) { console.error(`\n${failed} failed`); process.exit(1); }
 console.log("\nall passed");
