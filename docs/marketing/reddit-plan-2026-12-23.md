@@ -22,6 +22,8 @@ quickly, so everything goes in that one.
 
 ## Set up (10 minutes)
 
+**The account is `NicoSlaps`** (created 2026-12-23).
+
 1. One account for posting, with a normal username, not MarketSlap: a brand
    name on every comment reads as an ad. It can't be changed later.
    Also register MarketSlap so nobody else takes it, then never comment or

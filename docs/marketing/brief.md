@@ -240,7 +240,9 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   country, which is why it refused the card. Country, time zone, and currency
   can't be changed later, so the owner is making a new one. The approval form
   names one ads account, so the owner APPLIED AGAIN the same day for the new
-  one (calculator and pricing page as URLs, citing POLICY-33263). Waiting.
+  one (calculator and pricing page as URLs, citing POLICY-33263). CLEARED
+  the same day (POLICY-33381): the handle "is already eligible", so the
+  approval follows @MarketSlap, not one ads account.
   Campaigns don't carry over, and X says a new account's policy review can
   take up to 2 weeks (both from search copies of X's help pages). Every
   setting to rebuild the campaign is in [`x-ad-setup.md`](x-ad-setup.md).

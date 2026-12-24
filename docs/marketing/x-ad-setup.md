@@ -4,9 +4,10 @@ The owner chose these on 2026-12-22, in the first ads account. That account had
 the wrong country, so the campaign has to be built again in the new one
 (@MarketSlap [New], United States, New York time, USD, card added 2026-12-23).
 
-**Status, 2026-12-23:** applied again for the gambling approval on the new
-account, with the calculator and the pricing page as URLs. Nothing runs until
-X's approval email arrives.
+**Status, 2026-12-24: cleared to run.** X answered on Dec 23 (POLICY-33381)
+that the @MarketSlap handle "is already eligible to advertise" Gambling
+Content - Aggregators & Affiliates in the United States. The approval follows
+the handle, so it covers the new ads account.
 
 ## Campaign
 
@@ -75,8 +76,10 @@ https://marketslap.com/bonus-bet-calculator
 ## Before Publish
 
 Check the review page for the 24 states, the age range, $25 total, and the end
-date. Use the same settings for all three ads. After 2 days each, the lowest
-cost per link click wins.
+date. Use the same settings for all three ads, one at a time in the order above.
+After 2 days each, the lowest cost per link click wins. If X is still
+reviewing an ad when it is due to start, move the end date back so it gets
+its full 2 days.
 
 An ad that opens `/promos` or a `/convert` guide needs the site session's check
 first (see `brief.md`).
