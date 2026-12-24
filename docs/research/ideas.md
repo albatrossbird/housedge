@@ -2638,3 +2638,103 @@ barcode file)
 
 One trading idea joined the Queue today, at rank 2: Kalshi's currency
 perpetuals against CME futures.
+
+## 2026-12-24 (scout)
+
+**Venues**
+- **Kalshi rain markets made on request** (`KXRFQRAIN` total rain,
+  `KXRFQRAINHOURS` hours with 0.01 inch or more; rules read by us in
+  Kalshi's developer docs). Anyone picks a point in the lower 48 and a
+  window of whole hours starting 6+ hours ahead, and asks for a price.
+  Any member may answer, no approval needed; the best answer to arrive
+  first is filled, and the answerer has 3 seconds to confirm. The asker
+  pays the ordinary taker fee, the answerer nothing. It settles about two
+  hours after the window on NOAA's radar-and-gauge rain grid (MRMS), so
+  history is public. **Volume, counted by us, results not read:** five
+  markets on 11-20; about 1,100 traded with 37,000 contracts closing
+  12-23, four times the day before. A trade is ~35 contracts, the largest
+  278. Why it might pay: a new market, one-off questions, and public
+  weather models that already give a chance for any point. Why it might
+  not: whoever answers now may already be good at it, and low confirm
+  rates block an account. *Free first test, a day:* on settled markets,
+  did the askers or the answerers make money after fees, by day and by
+  the price's distance from 50c? If askers lose by more than ~2c, freeze
+  a model from the public forecast archive and price live requests on
+  paper. **Next in line for the Queue.**
+- **ForecastEx moved its city temperatures off airport thermometers**
+  (its notice 2026-279, read by us): since 11-23 they settle on an hourly
+  NOAA analysis grid (RTMA) at one point per city. The scout matched that
+  point to Central Park's reported high on 4 of 37 days, so a trader who
+  thinks "airport" is pricing the wrong number. 88,470 contracts on 12-22
+  (its figure). Interactive Brokers accounts only. *First test:* the grid
+  files are public; does the price an hour before the close follow the
+  grid or the airport? Our own finding that the market beats the national
+  model blend counts against it.
+- Kalshi hourly city temperatures settle on Kalshi's own index, a
+  weighted average of several stations with its weights published (docs
+  read by us); 24 settlements a day, a median 24,245 contracts an hour in
+  New York; the public copy runs five minutes late (the scout's
+  reading). Fast professionals sit here: not queued.
+- Updates: funding on the currency perpetuals' second day is in the Queue
+  item. ForecastEx's hourly bitcoin contract settles on the same index as
+  Kalshi's `KXBTCD`, so the two can be compared directly (Interactive
+  Brokers only). Kalshi pays market makers in six metals perpetuals from
+  01-01. Novig's v2 API ends 12-31 and its fee dates are settled
+  (`sports-xarb-plan.md`).
+- Dropped: ForecastEx liquidity rewards, a 15-minute bitcoin exchange
+  still on a waitlist, a US betting exchange with no launch date.
+
+**Research**
+- **Treasury futures at month-end.** Bond indexes lengthen once a month
+  and index funds must buy. A 2019 paper (Table 8 read by us): 10-year
+  futures +0.09% on the last trading day, +0.14% over two, +0.17% over
+  three, 1990-2018, before costs; 5-year +0.12%, 30-year +0.27% over
+  three. A second paper (ssrn 7601879, abstract): through 2024 the last
+  day is 47% of the average month's return, part of it reverses, and the
+  timing moved when the main index went from 3 p.m. to 4 p.m. pricing in 2021.
+  A public practitioner test on zero-coupon bonds: up in 13 of 16 years,
+  Sharpe 0.81 against 0.12 for holding, before costs. Logged once
+  before in this file as a practitioner's post, never tested. Weak:
+  public for years, small, and one trade a month judges slowly. **Joins
+  the Queue at rank 1,** partly because its next trade opens at this
+  month-end.
+- Follow the day's direction after extreme negative funding on crypto
+  perpetuals (ssrn 7520320): +1.88% over 24 hours after up days, -1.74%
+  after down days, 274 events. No costs, no holdout, and the signal may
+  overlap the day it predicts. *First test:* our own funding files, with
+  the return starting strictly after the funding print.
+- Fade the 5 p.m. ET reopening gap in currencies for an hour (ssrn
+  7356684): profit factor 2.63 net, but the best of 18 rules on the same
+  data, at the minute when spreads are widest. We hold tick quotes that
+  could settle it for USD/JPY.
+- Updates, all from abstracts: neither Kalshi's 5pm bitcoin prices nor
+  options were more accurate over 1,665 events (7542982: counts against
+  our candidate row); of 11 signals registered in advance only trend
+  survived, Sharpe 0.77 in 2023-26 (7553278); the Fed gap predicts the
+  futures' errors (7536678); EUR/GBP/AUD pairs lost slightly (7630898);
+  a 30-day trend rule on seven coins, Sharpe 1.41 against 0.70 net
+  (7115459, in line with our own record); Kalshi's housing contracts are
+  as accurate as its others (7569478).
+- Dropped: opening-range breakout, daily bitcoin strangles, oil direction
+  after the weekly inventory report.
+
+**Traders** (leads to check, never trusted)
+- **Player props off the sharp line: checked and taken off the Queue**
+  (re-run by us on the public log; figures in `scoreboard.md`). The
+  average looks good and the closing price says otherwise.
+- **Simulated resting orders flatter by 2-4c.** One trader's real resting
+  orders on Kalshi sports: +$3.04 on 1,756 contracts; live fills missed
+  fair value by 2.3 points where the replay had beaten it by 2.0. Take
+  2-4c off any resting-order backtest, ours included.
+- **Rest on Kalshi, hedge on Polymarket US** (paper): -$14.49 on $100;
+  11 of its 14 instant hedges had paired different games, or two players
+  with the same name. Match props on game, team, player and stat, never
+  on the name.
+- Dropped: EUR/USD by hour of day; two NBA prop models (one registered in
+  advance, 16,041 props, no edge); 15-minute coin favourites (paid
+  93.24c, won 93.26%).
+
+**Our own error, corrected today.** The Tokyo-fix short was recorded as a
+FAIL on 12-23 because our loader read HistData's summer days an hour
+early. With the clock right it passes, at the real bid and ask too
+(`tokyo-fix-plan.md`), and moves to a forward record.
