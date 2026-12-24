@@ -14,8 +14,9 @@ the handle, so it covers the new ads account.
 | Field | Setting |
 |---|---|
 | Objective | Website traffic |
-| Budget | $25 total over 2 days, with an end date |
-| Bid | Auto bid, link clicks if "Pay by" offers it |
+| Budget | Daily $12.50, total $25. X asks for both, and a $25 daily budget can spend it all on day one. |
+| Start and end | Start 9 AM ET, end 9 AM ET two days later. Set the end yourself: the first build said "Run indefinitely". |
+| Bid | Auto bid, goal "Link clicks", pay by "Link clicks (CPC)" (X offered both on 2026-12-24) |
 | Pacing | Standard |
 | Google tag boxes | Blank |
 
@@ -46,6 +47,12 @@ Follower look-alikes:
 ```
 @DKSportsbook, @FDSportsbook, @BetMGM, @ActionNetworkHQ
 ```
+
+The first build (2026-12-24) had @DKSports and @FanaticsSports in place of the
+first two. No search result says who runs those accounts. If X doesn't list the
+right handle, leave it out.
+
+Optimized targeting doesn't show on the review page, so check it on this step.
 
 Aim for an audience of about 200K to a few million. Past 5 million, remove the
 look-alikes and keep the keywords.
