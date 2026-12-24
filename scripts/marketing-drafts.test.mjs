@@ -1,6 +1,6 @@
 // lib/marketing — the daily post drafts: facts, the checks, and the call.
 // No API is called: Claude is a stand-in that returns what each case needs.
-import { moverFacts, arbFacts, checkDraft, numbersIn, sportsFacts, freshMoverRows, MOVERS_MAX_AGE_S } from "../lib/marketing/facts.js";
+import { moverFacts, arbFacts, checkDraft, numbersIn, sportsFacts, freshMoverRows, postableRows, MOVERS_MAX_AGE_S } from "../lib/marketing/facts.js";
 import { draftPosts, draftsEmail, MODEL, X_MAX, SYSTEM } from "../lib/marketing/drafts.js";
 import { gatherFacts } from "../pages/api/marketing/drafts.js";
 
@@ -36,7 +36,16 @@ ok(!moverFacts({ moves: { all: [{ ...shaped.moves.all[0], also: [{ venue: "polym
 }
 const sum = { episodes: 14, medianRetPct: 0.6, medianOpenMin: 15, bestProfit: { profit: 6.2, stake: 1000, retPct: 0.62, game: "Lakers @ Suns" } };
 const af = arbFacts(sum, "the last 24 hours");
-ok(af.length === 1 && /14 arbitrage pairs .* median return of 0\.6% after fees .* about 15 minutes open/.test(af[0].text), "arb summary");
+ok(af.length === 1 && af[0].text === "In the last 24 hours, the scanner found 14 arbitrage pairs across sportsbooks and exchanges, open a median of about 15 minutes.", "arb summary", af[0]?.text);
+ok(!/return|0\.6|%/.test(af[0].text), "no return in the arb facts (owner, 2026-12-21)");
+{
+  // 2026-12-23: traded1 was a 15-minute Bitcoin market.
+  const now = Date.parse("2026-12-23T12:07:00Z"), inH = h => new Date(now + h * 3600e3).toISOString();
+  const row = (id, category, closes_at, list = "traded") => ({ list, category, closes_at, market_id: id, venue: "kalshi", title: id, price: 0.5, prev: 0.4, volume_usd: 9000, also: [], updated_at: inH(0) });
+  const kept = postableRows([row("btc15", "crypto", inH(0.2)), row("cpi", "economics", inH(5)), row("fed", "economics", inH(24 * 30)), row("open-ended", "politics", null),
+    row("tonight", "sports", inH(12)), row("finished", "sports", inH(-3)), row("move", "crypto", inH(2), "moves")], now).map(r => r.market_id);
+  ok(kept.join() === "fed,open-ended,tonight,move", "most traded: nothing ending within a day but tonight's games", kept.join());
+}
 ok(!af.some(f => /Lakers|6\.2/.test(f.text)), "trends only: no fact names a single arb, its game or its profit");
 ok(/Trends and line movement only/.test(SYSTEM) && /never name a price to take/.test(SYSTEM), "the drafting rules carry the trends-only rule");
 {
@@ -60,7 +69,7 @@ ok(checkDraft({ ...clean, text: "Easy money: 62% on Kalshi" }, facts).some(f => 
 ok(checkDraft({ ...clean, text: "Risk-free 62%" }, facts).some(f => /banned/.test(f)), "risk-free is flagged");
 ok(checkDraft({ ...clean, text: "x".repeat(X_MAX + 1) }, facts, { maxChars: X_MAX }).some(f => /over 280/.test(f)), "too long for X is flagged");
 ok(checkDraft({ ...clean, facts: ["move9"] }, facts).some(f => /do not exist: move9/.test(f)), "citing a fact that does not exist is flagged");
-const arbPost = { kind: "x", text: "14 arbitrage pairs, median 0.6% after fees, about 15 minutes open.", facts: [af[0].id] };
+const arbPost = { kind: "x", text: "14 arbitrage pairs, open a median of about 15 minutes.", facts: [af[0].id] };
 ok(checkDraft(arbPost, facts).some(f => /past results/.test(f)), "arb figures not framed as past are flagged");
 ok(checkDraft({ ...arbPost, text: `In the last 24 hours: ${arbPost.text}` }, facts).length === 0, "framed as the last 24 hours, it passes");
 

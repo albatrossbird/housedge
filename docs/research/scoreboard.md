@@ -25,13 +25,14 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 | crypto trend, long or flat | BTC + ETH spot | passed its bar 2026-11-21; weekly paper record | Sharpe 0.81 against 0.56 holding (2021..2026-11), worst drawdown -49% against -76% | `crypto-trend-plan.md` |
 | crypto trend, 15 more coins | AAVE, ADA, BCH, BNB, DOGE, HYPE, LINK, LTC, NEAR, SHIB, SUI, UNI, VVV, WLD, ZEC | passed its bar narrowly 2026-11-27; weekly paper record | Sharpe 0.66 against 0.58 holding; worst drawdown -67% against -87%; loses to holding on most coins alone | `crypto-multi-trend-plan.md` |
 | Kalshi 5pm bitcoin vs options, edge above the fee (0c) | Kalshi `KXBTCD` | candidate from a reference row (+4.18c, t 2.64 on 499); forward re-score on events after 2026-11-28 | `digital-vs-options-plan.md` |
+| **USD/JPY short after the 09:55 Tokyo fix**, out 10:25, on settlement days | spot FX or CME yen futures | passed at real bid and ask 2026-12-24; forward record from 2026-12-25, scored monthly, judged at 36 and 72 trades | +4.26 pips a trade after the real spread, t 6.18 on 421 since 2021, every year up; ordinary days +0.01; per $100,000 traded ~$30 a trade, ~$1,100-2,150 a year depending on the broker's cost, worst losing run ~$700-880 (upper bound) | `tokyo-fix-plan.md` |
+| Gotobi USD/JPY (long 03:00-09:55 Tokyo on settlement days) | spot FX (OANDA US) | passed 2026-12-03, re-scored 2026-12-24 after a clock error of ours; weak since 2021; forward record from 2026-12-04, scored monthly | +3.89 pips a trade after 1 pip, t 4.68 on 1,271; vs ordinary days +4.69 (t 4.72); 2016-26 +3.10 (t 2.62), 2021 on +1.69 (t 1.00) | `gotobi-plan.md` |
 | college basketball leader, 1:00 left | Kalshi game markets | candidate; weekly forward re-score | 2 of 2 won so far; fails at a second loss, passes at 45 straight or at most 1 loss in 60 | `sports-margin-plan.md` |
 
 ## In test
 
 | strategy | market | status | key figure | doc |
 |---|---|---|---|---|
-| Gotobi USD/JPY (long 03:00-09:55 Tokyo on settlement days) | spot FX (OANDA US) | passed 2026-12-03, weakening; forward record from 2026-12-04, scored monthly | +3.20 pips a trade after 1 pip, t 3.89 on 1,261; vs ordinary days +4.49 (t 4.56); 2016-26 +1.86 (t 1.59), 2024-26 about zero | `gotobi-plan.md` |
 | Kalshi public-data ladders vs a free-data forecast | Kalshi WA used-car titles (Toyota, Ford, Honda), turkey slaughter | forward paper record from 2026-12-10, daily; scored at 12 events | forecast error on the source data: 5.6-7.0% (titles), 4.7% (turkeys), one month ahead | `public-data-ladders-plan.md` |
 | Kalshi home-value ladders vs a Zillow momentum forecast | Kalshi `KX<ST>STATEHOME` (50 states) and `KXUSAHOME`, Zillow single-family mid-tier SA index | forward paper record from 2026-12-14, daily; entered one month ahead; first settlements ~2027-01-20; bar at 4 target months, 100 trades, positive in 3 of 4 months; stop at 2 months if the mean is not above zero | forecast error on Zillow's file: 0.133% one month ahead (median per-state sigma frozen at 0.24%) | `home-values-plan.md` |
 | Kalshi Mexico full-month inflation vs INEGI's first-half print | `KXMXCPIYOY`, `KXMXCPICOREYOY` | forward paper record from 2026-12-22, two events a month, entered at the first-half print (first: 2026-12-23); bar at 12 months, 40 trades, t 2, both ladders positive; stop at 6 months if the mean is not above zero | forecast error on Banxico's index, 179 months: 0.09 points headline, 0.05 core, against strikes 0.1 apart | `mx-inflation-plan.md` |
@@ -40,6 +41,8 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 | strategy | market | result | doc |
 |---|---|---|---|
+| options income: wheel, covered calls, cash-backed puts, put credit spreads | S&P 100 stocks and SPY, real quotes 2019-02..2026-01; Cboe's 12 option-writing indexes since 2010 | nothing passed. 0 of 12 indexes beat holding since 2010; 135 settings on 100 stocks, 0 beat holding in the fit and every chosen one trailed in 2023-26 (4.7-15.4% a year against 18.0%). A SPY put spread made more (46% against 23%, t 1.56) as 2x borrowed exposure, with a 76% drawdown in 2020 | `options-income-plan.md` |
+| call debit spreads, up to nine weeks | same 100 stocks and SPY | 48 settings. Stocks: 0 beat holding in the fit, 6.8-10.5% a year against 18.0% in 2023-26 (alpha t -3.3). SPY: 29.0% against 22.8% as 2.3x borrowed exposure (alpha t -1.71; plain borrowing made 45%). Long-dated ones (6 months+) untested: S&P futures options, one day a month since 2010, would cost under $5, waiting on the user | `options-income-plan.md` part C |
 | selling weekly bitcoin options (iron condor) | CME micro bitcoin options | -$338.81 per bitcoin a week, t -2.80 on 125 weeks; loses at mid prices too; the bid-ask is ~99% of the credit. Options selling closed | `cme-condor-plan.md`, `vrp-plan.md` |
 | selling S&P 500 iron condors (defined risk) | Cboe CNDR index, 1986-2026 | +0.194% a month over cash, t 2.13, but -0.031% since 2006 and negative every decade since 2010, at Cboe's prices with no spread; worst month erases 54 average months. Closed | `spx-options-plan.md` |
 | selling weather favourites late (NO at 75-95c, 10:00 local) | Kalshi daily highs, 24 US cities, 2025-06..2026-11 | -6.14c a contract, t -4.14 on 463 trades on 263 dates; negative in both halves, at every hour, band and season. Favourites won more often than priced. Family closed | `wx-favourites-plan.md` |
@@ -72,17 +75,41 @@ trade it at our size on a US account, and how fast a verdict comes;
 something that takes a day to build but months to judge goes early, so
 its clock starts. New items join at their rank, not at the end.
 
-1. USD/JPY short after the 09:55 Tokyo fix, back by 10:25 or 11:00
-   (`ideas.md`, 2026-12-18, a public repo: +1.59 pips a trade net,
-   t 2.77, 2016-26; one of 108 variants, exit picked after looking). The
-   other half of our Gotobi record. Free on the minute bars we hold, so
-   a verdict in a day; the repo's sample covers ours, so a pass leads to
-   a forward record, never to money. Score all days and settlement days
-   separately. One extra pre-set exit at 15:00 Tokyo (a second public
-   repo, logged 2026-12-19: +2.9 pips a trade on settlement days, t
-   2.74, 2016-26, while ordinary days lost), with settlement days scored
-   against ordinary days.
-2. Kalshi's weekly post-count ladders (`KXTRUTHSOCIAL`) priced from the
+1. Treasury note futures, long into month-end index buying (`ideas.md`,
+   2026-12-24). Bond indexes lengthen once a month and funds that track
+   them must buy; 10-year futures gained 0.17% over the last three trading
+   days of the month across 1990-2018, before costs (the paper's Table 8,
+   read by us), and a second paper finds 47% of bond futures' monthly
+   return on the last day through 2024. Public since 2019, so test only
+   from 2019-11 on. Free: daily yields (FRED) and Treasury ETF closes at
+   4 p.m., the time the big index has priced at since 2021. Small: a
+   scout's sum is ~$57 a month net per 10-year contract for the last day
+   alone, against normal days of ~$400 either way. A pass would share one
+   futures account with the Tokyo-fix rule; the next trade opens at this
+   month-end.
+2. Kalshi's currency perpetuals against CME futures (`ideas.md`,
+   2026-12-23). The perps charge far less than the interest-rate gap a
+   future carries: USD/BRL 0 on its first payment against ~2bp a day,
+   USD/CHF 0 against ~1.25bp, USD/JPY 0.19bp against ~0.8bp over 20
+   payments. Hold the undercharged side and hedge with the future. Free:
+   public funding history and futures settlements. Fee: retail trades
+   these in an invest account at Kalshi's own broker (Kalshi Prime LLC),
+   so use the broker rate, 1.68bp to take and 0.28bp to post, not the
+   0.56bp of members who clear for themselves (institutions). That is
+   what the exchange charges a broker; the broker's own price list
+   refuses automated reads. First: depth. Score the futures-implied carry minus
+   funding, by pair, over at least 20 more payments, net of entry
+   premium, spreads, fees and the capital both accounts tie up (the
+   bitcoin perp carry failed on that: 1.21% a year, below cash). Dead if
+   BRL and CHF funding moves to fair.
+   12-24: the second payment was +0.18bp on BRL (fair ~2.0) and +0.12bp
+   on CHF (fair ~-1.25), MXN zero again; BRL's open interest is still
+   $8,000-16,000. A paper says Kalshi's crypto perps zero any funding
+   under 0.01% and carry no interest term, so the undercharge may be by
+   design (abstract only). Kalshi's broker also pays 7% a year on funds
+   backing open perps, currencies included, to 2027-08-28 or $7M paid
+   out (its help page, read 12-24).
+3. Kalshi's weekly post-count ladders (`KXTRUTHSOCIAL`) priced from the
    running count (`ideas.md`, 2026-12-22, an independent write-up:
    +20.5% per dollar risked at taker prices with fees, clustered p
    0.005, on 25 weeks and 528 trades, but +8.4% with an interval
@@ -90,20 +117,12 @@ its clock starts. New items join at their rank, not at the end.
    Free: the settlement page's post history plus Kalshi candles. Freeze
    our own count model, replay every past week, report 2026-06..12 as
    already seen by its author, and let only a forward record decide.
-   Bands are 1-2c wide with ~100,000 contracts a week. First check:
-   whether the public count carries timestamps and what it counts
-   (reposts, deletions).
-3. Kalshi player props on rungs the sharp book does not post
-   (`ideas.md`, 2026-12-21, a public repo with a public bet file: +2.42c
-   of closing-line value, t 5.4, and +43.4 units, t 2.2, on 135 NBA
-   paper bets, against nothing on 57 exact-line bets). Value is mid to
-   mid and fees are not stated. Free check in a day or two: re-price
-   every logged bet at Kalshi's ask from minute candles, add the taker
-   fee, settle on Kalshi's results, and score off-line against
-   exact-line. It checks their picks, not a rule of ours (we hold no
-   sharp-book prop history), so a pass leads to a forward record. Use
-   scheduled start times, never `occurrence_datetime` (kickoff plus 180
-   minutes), and no filter on final volume.
+   Bands are 1-2c wide with ~100,000 contracts a week. First check
+   mostly answered 12-23: a public mirror has times, but re-posts carry
+   the original's time; deleted posts do not count. Score YES and NO
+   apart.
+   12-24: a faster paid feed of the posts has been sold since 2026-08-01
+   (a scout's read): score the weeks before and after it apart.
 4. Buy near 50c at a 15-minute window's open, sell at +x (the user,
    2026-12-03): on our own recorded KXBTC15M books, free. If the price is
    fair, any take-profit rule earns minus its costs (~4-5c a round trip
@@ -114,24 +133,37 @@ its clock starts. New items join at their rank, not at the end.
    (arXiv 2607.01550). Score on roll-free returns: unadjusted
    active-contract prices fake a Sharpe of ~3 (arXiv 2612.04031). The best-documented premium on the list, but
    small and slow at our size.
-6. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
-   first, on free data (FX minute bars, Coinbase daily); trade a 2-sigma
-   stretch back to the mean, judged only on years after the pair was
-   picked. CME gold/silver later if one holds (cheap paid data).
-7. USD/JPY carry, held only while USD/JPY trends up (the user,
+   12-24: of 11 signals registered in advance, a paper finds only trend
+   surviving, Sharpe 0.77 in a 2023-26 holdout (abstract only).
+6. USD/JPY carry, held only while USD/JPY trends up (the user,
    2026-12-10): earn the rate gap, step aside on a downtrend to dodge
    unwinds (2008, August 2024). Free data (HistData minute bars, FRED
    rates). Chosen after the FX test showed JPY as the one currency where
    trend worked (Sharpe 0.35, `fx-plan.md`), so a backtest is weak
    evidence: a pass leads to a forward record, never straight to money.
-8. Kalshi's Fed markets against CME fed funds futures. Likely watched
+7. Kalshi's Fed markets against CME fed funds futures. Likely watched
    closely by professionals, and may need cheap paid data (ask first).
    The same paper finds Kalshi right the day before every FOMC meeting,
    so where the two differ the futures are the likelier biased side.
    The raw FedWatch gap is mostly measurement (it prices the rate path,
    the venues one meeting): derive per-meeting odds from the futures.
-9. Kalshi perp against spot gaps (needs a keyed recorder and weeks of
+   A second paper agrees: the gap predicts the futures' errors (12-24,
+   abstract only), so the trade would be in the futures.
+8. Kalshi perp against spot gaps (needs a keyed recorder and weeks of
    recording; our perp funding carry already failed).
+9. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
+   first, on free data (FX minute bars, Coinbase daily); trade a 2-sigma
+   stretch back to the mean, judged only on years after the pair was
+   picked. CME gold/silver later if one holds (cheap paid data).
+   Demoted 12-24: a scout's rough check gives AUD/NZD +1.4% a year since
+   1999 before carry (t 1.6) and ETH/BTC -5.0% (t -0.3).
+
+Taken off 2026-12-24: Kalshi NBA props on rungs the sharp book does not
+post. The free check is done, on a public log of 188 paper bets re-priced
+at Kalshi's ask with fees: +7.2c a contract (t 2.0 by game), but it paid
+0.96c more, fee included, than the closing middle price (t -2.8), and
+without the best three games it is +4.9c (t 1.4). Nothing to build;
+re-read the log at 400 bets.
 
 Dropped 2026-12-12: Kalshi daily highs against a weather-model forecast.
 The market beats the National Blend of Models from its first hour in 6 of

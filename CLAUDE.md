@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Housedge is a prediction-market odds comparison dashboard: it pulls live markets from Kalshi and Polymarket, matches equivalent markets across the two platforms, and displays side-by-side odds with arbitrage alerts.
 
-- **Live site**: https://housedge.vercel.app
+- **Live site**: https://marketslap.com (housedge.vercel.app redirects there)
 - **Supabase project**: smoewpcbpjfcqpyswyli.supabase.co
 - Deployment is automatic on every push to `main` (Vercel). There is no separate staging environment.
 
@@ -513,11 +513,12 @@ minutes as `{ scannedAt, rows, arbs }`.
     Novig arb leg, so its price, `limit` and `ageS` are Novig's at that
     moment, and a side with under a contract is removed (an arb can go to
     `ended`). No data.json field changed. Site copy must not call Novig free.
-    **When the fee began is unknown**: first seen 2026-12-12; Novig's fee
-    page (2026-10-06) and a market's fee field (2026-10-10, in-play only)
-    showed none pregame. So past-results figures re-price EVERY earlier
-    Novig leg with it (`NOVIG_FEE_BEFORE`, Arb days workflow), which can
-    understate an old arb and never overstates one. Say so as "Novig legs
+    **The fee began 2026-12-01 00:00 ET** (Novig's changelog and its page
+    of the old schedule, read 2026-12-24; pregame was free before, and live
+    went from 0.03 to 0.06 on 2026-10-15). Past-results figures re-price
+    EVERY earlier Novig leg with it (`NOVIG_FEE_BEFORE`, Arb days
+    workflow): exact from 12-01, and understating only the log's first
+    days (11-28 to 11-30), never overstating. Say so as "Novig legs
     re-priced with its current pregame fee".
   - **ProphetX shows a percentage too (board v55, 2026-12-12)**: under the
     American odds on +EV cards, Tracker tiles and the sheets, like Kalshi,
@@ -739,6 +740,12 @@ Two Vercel crons (`vercel.json`; Vercel Pro allows minute schedules).
   on 2026-12-13 ~00:20 UTC and the drafts quoted the same "over about a
   day" moves for four mornings; the watchdog had been red every run and
   nobody saw it. The watchdog now names `movers` too (1-hour budget).
+- **No return in the arb facts, and no most-traded market that is about to
+  end (2026-12-23)**: the arb fact is the count and the median minutes open
+  (owner, 2026-12-21). `postableRows` drops most-traded rows ending within a
+  day before shaping ("BTC 15 min" was `traded1`), except games not yet over.
+  Rows store no opening time, so it reads the end. The site's own list keeps
+  them.
 - **The drafts route refuses to run without `CRON_SECRET`** (503), unlike
   the permissive job routes: it spends API credits per call.
 - **Both arb log reads are paged (2026-12-19)** through `lib/restPage.js`.
@@ -1019,8 +1026,7 @@ Rules live in `lib/movers.js`, pinned by `scripts/movers.test.mjs`.
   60 reads two at a time drew 48 HTTP 429s, Retry-After 8-10s — so each
   run reads at most 60 (120 took 346s on the box, ~2.9s a read), paced at 1.1s (this run's biggest .us moves, last
   run's most traded, the paired legs) into `mover_history`. The price
-  refresh on the same box also reads /bbo; do not raise the budget
-  without measuring both.
+  refresh reads /book since 2026-12-23, not /bbo.
 - **The day-ago price is the day-ago MIDPOINT**, not `previous_price`: a
   market with no trade a day ago reads 0 there, and the first cut was all
   "0 -> 99" rows that were markets settling.
@@ -2023,10 +2029,38 @@ rather than a config one.
   "Seattle Mariners vs. Boston Red Sox" once and a bare "Polymarket" the
   next time. Grep the body for a `page-not-found` marker AND for content
   that only the right page has, against a deliberately-wrong control.
-- **`/v1/markets/<slug>/bbo` publishes `bidDepth`/`askDepth`.**
-  `polymarket.com` publishes no depth at all, so a US pair is the only
-  one that can report `depthKnown: true` instead of an upper bound taken
-  from the Kalshi leg alone.
+- **`/bbo`'s `bidDepth`/`askDepth` count PRICE LEVELS, not contracts**
+  (found 2026-12-23, checked on 52 games: `bidDepth: 20` on a book with
+  56,276 contracts at the best bid). They were stored as sizes for months,
+  so every .us `maxContracts` and `edgeDollars` was wrong in both
+  directions. Prices and sizes now come from `/book` (`fetchUsBook` +
+  `usTouch`), in discovery and the refresh; `fetchUsBbo` no longer returns
+  them. The refresh reads the ~1,370 paired US books one at a time (25s, none
+  failed) WHILE it reads Kalshi. Kalshi is the slow part: 244s on a runner
+  with 429 back-off, and nothing is written until every read is in; the log
+  prints `timings`. **The box was not finishing it (2026-12-23)**: no box
+  write for 14 minutes on a 5-minute timer, and the watchdog's own log shows
+  prices 10-20 minutes old most of the time since at least Dec 16. Probably
+  the unit's 240s limit (not confirmed: the box's log was not read). The
+  Vercel cron is what keeps prices moving, in ~4 minutes of its 5. A failed read writes null
+  sizes. The stored sizes are the slug's FIRST team's: a Kalshi side on the
+  second team takes the other queue (`sizesForOutcome`). A US pair can
+  report `depthKnown: true`; `polymarket.com`'s market list has no depth.
+- **A game winner can be re-listed as `<slug>-v2`** (2026-12-23: every NBA
+  and NFL game from Dec 25 on; NHL and college still plain). The old name
+  leaves `/markets` but answers 200 on `/bbo` and `/book`, empty, with
+  `MARKET_STATE_EXPIRED`. A `-v2` waiting to open reads `closed: true`, so
+  discovery asks again daily. `fetchUsGameMarket` tries the plain name, then
+  `-v2`; both rows can be stored, and the join takes the higher
+  `listingVersion`. A refresh of an expired name empties its prices, or the
+  page fell back to the last one. **Links drop `-v2` from the path and keep
+  it in `marketSlug`.** .us dates a game in Eastern time, as Kalshi does, so
+  a prime-time NFL game sits a day later on .com only: the US lookup borrows
+  the .com slug's team order across that day (11 NFL games had none).
+  College rows take the side name that agrees with .com's school name; the
+  longest one is often the mascot, which cost 18 of 29 bowl games their US
+  leg. Any new regex on a .us slug must allow `-v\d+` after
+  the date. `scripts/us-relist.test.mjs`.
 - **`/v1/markets/<slug>/book` publishes the FULL LADDER**, and this file
   said for a long time that it did not. Probed 2026-09-18 against a live
   MLB market: 200, with **21 bid levels and 23 offer levels**, sizes
@@ -2046,10 +2080,11 @@ rather than a config one.
   a ladder for the wrong outcome is worse than no ladder, because it is
   confident. `scripts/us-book-side.test.mjs` pins all four cases.
 - **Fees differ per venue.** US prices its taker fee off
-  `feeCoefficient` against `.com`'s `feeSchedule.rate` of 0.05. It was
-  0.06 on the MLB game first checked and **0.0695 on all 200 open .us
-  markets on 2026-10-15** — the published standard rate (Table Tennis is
-  0.10). .us rounds each FILL's fee to the cent, half to even. Read it
+  `feeCoefficient` against `.com`'s `feeSchedule.rate` of 0.05. It is
+  **0.11 on every open .us market since 2026-12-23** (2.75c at 50c; it was
+  0.0695, 1.74c): the rate for app and website traders under $10,000 over
+  30 days, then 0.10, 0.09 at $50,000, and 0.0695 at $250,000. **API orders
+  still pay 0.0695**, so the research code keeps it. .us rounds each FILL's fee to the cent, half to even. Read it
   per market; never assume the two charge alike.
 - `outcomes`/`outcomePrices` are misaligned here too — a market with
   `outcomes ["No","Yes"]` returned `["0.0400","0.97"]` where 0.04 is the
@@ -2478,6 +2513,24 @@ weekly promos), under the wording rules: "converted correctly, you profit
 whichever side wins", never "risk-free". FAQPage structured data from the
 same Q&A the page renders.
 
+**X ads land here: no way to place a bet, and no sportsbook links.** X
+approved the account for "Gambling Content - Aggregators & Affiliates" in
+the US on 2026-12-21 (case POLICY-33263): ads only to the 24 states on the
+form and ages 21+. The owner read the policy on 2026-12-22: "Ads must not
+directly link to gambling operator sites", and "There cannot be any ability
+to place a bet in either the ad text or on the landing page". So a
+sportsbook link on a landing page is NOT banned, but one that opens a bet
+slip could be read as placing a bet. **Never add a bet-slip link to this
+page, `/promos`, or `/convert/<book>` without telling marketing.**
+- This page is held to more than X asks: no off-site link at all, checked by
+  `scripts/ad-landing.test.mjs` over the page and every component it
+  renders. Run it after changing the page, the header, or the footer.
+- `/promos` and `/convert/<book>` show each book's own offer link, passed
+  through from the scanner's `offers`. On 2026-12-22 all 7 were Bally Bet
+  event pages (`play.ballybet.com/sports#event/<id>`) with no bet in the
+  URL. Nothing on our side checks that, so look at the links before an ad
+  lands on either page.
+
 **The Pro pitch on these pages is `components/PromoPitch.js` (2026-12-22)**:
 "One bonus bet can pay for a month of Pro", every dollar computed from
 `lib/billing/plans.js` and `lib/promoMath.js`, plus `ResultNudge` under the
@@ -2503,11 +2556,61 @@ written into the guides: offers come from the feed and change weekly. The
 pages say MarketSlap is paid by no sportsbook (no affiliate links: most
 states license sportsbook affiliates).
 
+**Server-rendered and book-specific (2026-12-23, marketing's ask).** The
+guides were one text with the name swapped, filled in by the browser.
+- `/promos`, `/convert` (the hub), `/convert/<book>`, and `/bonus-bet-value`
+  are ISR pages (`lib/promoServer.js`, rebuilt at most every 15 minutes, one
+  promo.json read shared), then refreshed in the browser from
+  `/api/promo-offers`. A failed rebuild THROWS so the last good page stays; a
+  failed read at build time builds the page empty and retries in a minute.
+  Times are spelled out in Eastern, never "2 min ago".
+- `/bonus-bet-value` is the scanner's `bonusValue` as a table (`bonusTable`):
+  anything under the minimum is left out, never zero.
+- **Text that is the same at every book lives once**, on `/convert` or the
+  calculator, and guides carry `<PromoPitch short />`. Guides shared every
+  five-word phrase before, 65% to 73% after (the calculator, links, and
+  disclaimer are the rest). Do not add shared paragraphs to `[book].js`.
+- **Each book's expiry and minimum odds are in `lib/bookTerms.js`**, from the
+  book's OWN terms, linked and dated (`CHECKED`), never a review site: they
+  disagreed on most. Two kinds of minimum are kept apart: on the bonus bet
+  itself (only BetRivers' was found: longer than -200) and on the cash bet that
+  earns it. BetRivers' last 30 days, the rest 7. bet365 refuses automated
+  reads, so its lines are from search results and need a check by hand.
+- **DraftKings' terms name "betting both sides of a game or matchup to complete
+  play-through or promotion requirements"** as abuse it may withhold rewards
+  for. Its guide quotes that; do not remove it.
+- "Convert it" shows only on an offer with `convert`: a fixed boost has none.
+- `housedge.vercel.app` pages 308 to marketslap.com (`next.config.mjs`);
+  `/api/` there does not. The `www` redirect is a Vercel domain setting.
+- `scripts/promo-pages.test.mjs`.
+
+### Visitor counts (2026-12-24)
+
+Vercel Web Analytics, `lib/analytics.js`. **Enabling it is a dashboard click
+(Analytics, Enable), and the script is a 404 until the next deployment after
+that.** Page visits from every page drawn by `_app.js`; the signed-in board is
+a static file and is NOT counted, so "/" means the signed-out landing.
+- **`beforeSend` drops every query value but `utm_` tags**, and never sends
+  `/auth/` pages: our addresses carry a sign-in token, a Stripe session id,
+  and `next`. A new page with something private in its PATH needs a rule here.
+- **Two events, no properties**: "Signed up" (from `/auth/done`, which only a
+  NEW account passes through) and "First payment" (from `/account` when
+  `/api/billing/confirm` says `firstPayment`: live, over $0, no earlier
+  payment; the $1 trial and the day pass count). Ad blockers hide some, and a
+  buyer who never returns from Stripe is missed: `profiles` and `payments`
+  are the exact counts.
+- **Never use `@vercel/analytics/server`**: it forwards the visitor's cookies,
+  session tokens included, and the request URL.
+- Filtering by `utm_` tag needs Web Analytics Plus ($10 a month); referring
+  sites do not. The privacy page has its own date, `LEGAL.privacyEffective`.
+- `scripts/analytics.test.mjs`.
+
 ### Search engines and AI search (2026-12-09)
 
 - **What crawlers can read is the signed-out site**: `/` (the landing,
   `/welcome` rewritten there), Pricing, FAQ, About, Responsible gambling,
-  Contact, Terms and Privacy. `public/sitemap.xml` lists exactly those; add a
+  Contact, Terms and Privacy, and the promo pages (calculator, `/bonus-bet-value`,
+  `/promos`, `/convert` and its guides). `public/sitemap.xml` lists exactly those; add a
   page there when one becomes public. The board, markets and fees are walled.
 - **`public/robots.txt`** lets every crawler in (search and AI search alike)
   except `/api/`, `/account` and `/auth/`, with `/api/board-summary` allowed

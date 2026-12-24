@@ -43,7 +43,7 @@ go further into algorithmic trading?
   - Third-party sources put fees at 12 bps taker and 5 bps maker on
     notional at the entry tier, falling with volume. This is unverified:
     the fee endpoints need a margin-enabled key.
-  - **Market data is public.** `external-api.kalshi.com/trade-api/v2/margin/markets`
+  - **Market data is public.** `external-api-read.kalshi.com/trade-api/v2/margin/markets`
     (book top, open interest, volume) and
     `/margin/funding_rates/historical?ticker=<T>` (every funding
     print since launch, with the mark price) answer with no key. The perps

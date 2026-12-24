@@ -33,7 +33,7 @@ export default async function handler(req, res) {
   try {
     const done = await finishSignIn(res, r.data, { ref: parseCookies(req.headers.cookie)[COOKIE.ref] });
     if (!done.ok) return res.status(done.status).json({ error: done.error });
-    return res.status(200).json({ signedIn: true, email: done.user.email });
+    return res.status(200).json({ signedIn: true, email: done.user.email, created: done.created });
   } catch (e) {
     return res.status(500).json({ error: `Signed in, but the account could not be set up (${e.message}).` });
   }

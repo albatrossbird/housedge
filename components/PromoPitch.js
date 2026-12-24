@@ -61,7 +61,9 @@ const row = last => ({ display: "flex", justifyContent: "space-between", gap: 12
 const num = { fontWeight: 800, whiteSpace: "nowrap" };
 const h3 = { font: "750 16px/1.3 var(--display)", margin: "18px 0 6px" };
 
-export default function PromoPitch({ book = null }) {
+// short: the claim, one line and the buttons, for the sportsbook guides. The
+// full pitch repeated on nine guides was most of what made them near-copies.
+export default function PromoPitch({ book = null, short = false }) {
   const month = CATALOG.pro.amount / 100, t = CATALOG.trial, worse = keptAt(HEDGE_EXAMPLE.worse), better = keptAt(HEDGE_EXAMPLE.better);
   const does = [
     [`Finds the ${book ? `${book} ` : ""}bet.`, "The best-priced lines for your promo, ranked by what you keep."],
@@ -73,8 +75,9 @@ export default function PromoPitch({ book = null }) {
     <section id="pro" style={{ ...card, padding: "20px 18px", margin: "0 0 22px", background: T.accentSoft, scrollMarginTop: 80 }}>
       <h2 style={{ ...h2, font: "800 23px/1.2 var(--display)", letterSpacing: "-0.01em", margin: "0 0 8px" }}>One bonus bet can pay for a month of Pro</h2>
       <p style={{ ...p, margin: "0 0 12px" }}>
-        The free calculator tells you what a bonus bet is worth once you have both prices. Pro finds the prices.
+        The free calculator tells you what a bonus bet is worth once you have both prices. Pro finds {short && book ? `the ${book} line, the best hedge after fees, and both stakes` : "the prices"}.
       </p>
+      {!short && <>
       <div style={{ ...card, boxShadow: "none", borderRadius: 16, padding: "4px 14px" }}>
         <div style={row()}><span>A ${TYPICAL.amount} bonus bet, converted correctly</span><span className="num" style={num}>${TYPICAL.low} to ${TYPICAL.high} profit</span></div>
         <div style={row()}><span>A month of Pro</span><span className="num" style={num}>{dollars(CATALOG.pro.amount)}</span></div>
@@ -95,6 +98,7 @@ export default function PromoPitch({ book = null }) {
           </li>
         ))}
       </ul>
+      </>}
 
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <a href="/pricing" style={{ ...btn(true), flex: "1 1 200px" }}>Try Pro for {dollars(t.amount)}</a>

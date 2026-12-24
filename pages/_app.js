@@ -1,6 +1,8 @@
 import Head from "next/head";
 import { useEffect } from "react";
 import { useRouter } from "next/router";
+import { Analytics } from "@vercel/analytics/next";
+import { beforeSend } from "../lib/analytics.js";
 import { COVERAGE, TITLE, OG_IMAGE } from "../lib/coverage.js";
 import { CATALOG, dollars } from "../lib/billing/plans.js";
 
@@ -82,6 +84,7 @@ export default function App({ Component, pageProps }) {
         <meta name="twitter:site" content="@MarketSlap" />
       </Head>
       <Component {...pageProps} />
+      <Analytics beforeSend={beforeSend} />
     </>
   );
 }
