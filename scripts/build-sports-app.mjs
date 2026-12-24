@@ -202,7 +202,9 @@ function remoteBets() {
       return () => subs.delete(cb);
     },
     doc: id => ({
-      set: async v => { const j = await send({ op: "set", id, doc: v }); cache[id] = j.doc; emit(); },
+      // A new bet. The server may file it under another id: this one can
+      // already be a bet saved from another device (lib/tracker.js).
+      set: async v => { const j = await send({ op: "set", id, doc: v }); cache[j.id] = j.doc; if (j.id !== id) await load().catch(() => {}); emit(); },
       update: async p => { const j = await send({ op: "update", id, patch: p }); cache[id] = j.doc; emit(); },
       delete: async () => { await send({ op: "delete", id }); delete cache[id]; emit(); },
     }),
@@ -226,7 +228,12 @@ function localCollection(KEY) {
   return {
     onSnapshot(cb) { subs.add(cb); setTimeout(emit, 0); return () => subs.delete(cb); },
     doc: id => ({
-      set: async v => { const all = read(); all[id] = v; writeAll(all); },
+      // Never over another bet: a second tab may have used this id already.
+      set: async v => {
+        const all = read(); let k = id;
+        while (KEY === "ms-tracker" && all[k] && all[k].trackedAt !== v.trackedAt) k = id.split("-")[0] + "-" + Math.random().toString(36).slice(2, 12).padEnd(4, "0");
+        all[k] = v; writeAll(all);
+      },
       update: async p => { const all = read(); all[id] = { ...(all[id] || {}), ...p }; writeAll(all); },
       delete: async () => { const all = read(); delete all[id]; writeAll(all); },
     }),
