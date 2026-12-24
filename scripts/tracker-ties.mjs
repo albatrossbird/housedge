@@ -10,7 +10,7 @@ if (!Number.isFinite(Date.parse(from)) || !Number.isFinite(Date.parse(to))) { co
 const match = new RegExp(process.env.GAME || ".", "i");
 const all = await pageAll(q => db(`/${q}`), "tracked_bets", "profile_id,id,commence,status,doc",
   `commence=gte.${encodeURIComponent(from)}&commence=lt.${encodeURIComponent(to)}`, { key: "commence", dedupeOn: "profile_id,id" });
-const named = all.filter(r => match.test(`${r.doc.game} ${r.doc.event}`)), rows = named.filter(r => r.doc.market === "h2h");
+const named = all.filter(r => match.test(`${r.doc.game} ${r.doc.event}`)), rows = named.filter(r => /^h2h(_[hqp]\d)?$/.test(r.doc.market));
 console.log(`tracked bets in the window: ${all.length}; on this game: ${named.length}; on its moneyline: ${rows.length}`);
 const n = new Map();
 for (const { doc: d } of rows) {

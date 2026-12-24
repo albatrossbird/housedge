@@ -110,18 +110,6 @@ once("poll", /async function poll\(\) \{[\s\S]*?\n\}\n/, `async function poll() 
   pollT = setTimeout(poll, 30e3);
 }
 `);
-// A tied two-way moneyline pays 50c a contract at Kalshi, Polymarket US and
-// Novig, where a sportsbook refunds it. The settle job stores those legs as
-// "tie" (lib/tracker.js legOutcome); the page must price and name it alike.
-once("tie profit", "outcomes[i] === \"loss\" ? (l.free ? 0 : -l.stake * (1 - (l.refund || 0))) : 0), 0);",
-  "outcomes[i] === \"loss\" ? (l.free ? 0 : -l.stake * (1 - (l.refund || 0))) : outcomes[i] === \"tie\" ? l.stake * (l.decNet / 2 - 1) : 0), 0);");
-once("tie label", 'push: "Push", void: "Void" };', `push: "Push", void: "Void", tie: "Tie, 50¢" };
-const TIE_HALF = new Set(["kalshi", "polymarket", "novig"]), canTie = d => d.market === "h2h" && d.legs.some(l => TIE_HALF.has(l.venue));`);
-once("tie style", ".oc.push, .oc.void {", ".oc.push, .oc.void, .oc.tie {");
-once("tie record", '${rec("push") + rec("void") ? `–${rec("push") + rec("void")}` : ""}', '${rec("push") + rec("void") + rec("tie") ? `–${rec("push") + rec("void") + rec("tie")}` : ""}');
-once("tie button", '+ `<button type="button" class="btn" data-res="${esc(id)}|p">Push / void</button>', '+ (canTie(d) ? `<button type="button" class="btn" data-res="${esc(id)}|t">Tie</button>` : "") + `<button type="button" class="btn" data-res="${esc(id)}|p">Push / void</button>');
-once("tie by hand", 'outs = what === "p" ? Array(n).fill("push") :', 'outs = what === "p" ? Array(n).fill("push") : what === "t" ? d.legs.map(l => TIE_HALF.has(l.venue) ? "tie" : "push") :');
-once("tie learn", "a push or void gives the stake back. Novig settles a voided market", "a push or void gives the stake back. When an NFL game ends in a tie, a sportsbook refunds a moneyline bet, but Kalshi, Polymarket US, and Novig pay 50¢ a contract, so an arb between the two is not flat. Novig settles a voided market");
 once("poll timer", "let pollOk = false, pollDead = false, pollT = null;", "let pollOk = false, pollDead = false, pollT = null;");
 once("start", /\npoll\(\);\n<\/script>/, "\nsiteBoot();\n</script>");
 
@@ -214,7 +202,9 @@ function remoteBets() {
       return () => subs.delete(cb);
     },
     doc: id => ({
-      set: async v => { const j = await send({ op: "set", id, doc: v }); cache[id] = j.doc; emit(); },
+      // A new bet. The server may file it under another id: this one can
+      // already be a bet saved from another device (lib/tracker.js).
+      set: async v => { const j = await send({ op: "set", id, doc: v }); cache[j.id] = j.doc; if (j.id !== id) await load().catch(() => {}); emit(); },
       update: async p => { const j = await send({ op: "update", id, patch: p }); cache[id] = j.doc; emit(); },
       delete: async () => { await send({ op: "delete", id }); delete cache[id]; emit(); },
     }),
@@ -238,7 +228,12 @@ function localCollection(KEY) {
   return {
     onSnapshot(cb) { subs.add(cb); setTimeout(emit, 0); return () => subs.delete(cb); },
     doc: id => ({
-      set: async v => { const all = read(); all[id] = v; writeAll(all); },
+      // Never over another bet: a second tab may have used this id already.
+      set: async v => {
+        const all = read(); let k = id;
+        while (KEY === "ms-tracker" && all[k] && all[k].trackedAt !== v.trackedAt) k = id.split("-")[0] + "-" + Math.random().toString(36).slice(2, 12).padEnd(4, "0");
+        all[k] = v; writeAll(all);
+      },
       update: async p => { const all = read(); all[id] = { ...(all[id] || {}), ...p }; writeAll(all); },
       delete: async () => { const all = read(); delete all[id]; writeAll(all); },
     }),

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 // lib/tracker.js and /api/tracker-settle — tracked bets in the account, and
 // results from the scanner's feed. A fake PostgREST stands in for Supabase.
-import { handleTracker, checkDoc, gradeBet, indexResults, lineKey, profitOf, TrackerError, MAX_BETS, legOutcome, regradeTie } from "../lib/tracker.js";
+import { handleTracker, checkDoc, gradeBet, indexResults, lineKey, profitOf, TrackerError, MAX_BETS, legOutcome, regradeTie, paysHalf, ID_RE } from "../lib/tracker.js";
 import { settle } from "../pages/api/tracker-settle.js";
 
 let failed = 0;
@@ -15,14 +15,20 @@ function fakeDb() {
   const match = (r, f) => Object.entries(f).every(([k, v]) => v.startsWith("eq.") ? String(r[k]) === v.slice(3) : String(r[k]) < v.slice(3));
   const db = async (path, { method = "GET", body, prefer = "" } = {}) => {
     const f = parse(path);
-    if (method === "GET") return rows.filter(r => match(r, f)).map(r => ({ ...r }));
+    if (method === "GET") {
+      const u = new URL(`http://x${path}`).searchParams, k = (u.get("order") || "").split(".")[0];
+      let rs = rows.filter(r => match(r, f));
+      if (k) { rs.sort((a, b) => (a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : 0)); if (/^gt\./.test(u.get(k) || "")) rs = rs.filter(r => r[k] > u.get(k).slice(3)); }
+      return rs.slice(0, Math.min(1000, Number(u.get("limit") || 1000))).map(r => ({ ...r }));   // PostgREST's own cap
+    }
     if (method === "POST") {
+      const put = [];
       for (const b of body) {
         const i = rows.findIndex(r => r.profile_id === b.profile_id && r.id === b.id);
-        if (i < 0) rows.push({ created_at: new Date().toISOString(), ...b });
+        if (i < 0) { rows.push({ created_at: new Date().toISOString(), ...b }); put.push(b); }
         else if (!prefer.includes("ignore-duplicates")) rows[i] = { ...rows[i], ...b };
       }
-      return null;
+      return prefer.includes("return=representation") ? put : null;
     }
     if (method === "PATCH") { rows.filter(r => match(r, f)).forEach(r => Object.assign(r, body)); return null; }
     if (method === "DELETE") { for (let i = rows.length - 1; i >= 0; i--) if (match(rows[i], f)) rows.splice(i, 1); return null; }
@@ -151,6 +157,33 @@ out = await settle({ env: { SPORTS_RESULTS_URL: "https://board/results.json" }, 
 ok(out.body.pending === 1501 && out.body.settled === 1, "past 1000 old pending bets, the newest game is still read and settled", JSON.stringify(out.body));
 ok(capped.rows.find(r => r.id === "ev-new").status === "settled", "...and written");
 
+console.log("several bets on one line (board v65)");
+{
+  const d2 = fakeDb(), save = (id, doc, who = P) => handleTracker({ method: "POST", profileId: who, body: { op: "set", id, doc } }, { db: d2 });
+  const bet = (stake, decNet, trackedAt) => evDoc({ trackedAt, legs: [{ venue: "fanduel", side: "Over", stake, decNet }] });
+  const a = bet(9, 2.3, "2026-12-06T10:00:00.000Z"), b = bet(19, 2.2, "2026-12-06T10:05:00.000Z"), c = bet(30, 2.1, "2026-12-06T10:06:00.000Z");
+  await save("ev-line1", a); await save("ev-line2", b);
+  ok(d2.rows.length === 2, "two bets on one line, same event, market, side and venue, are two rows");
+  const r = await save("ev-line1", c);
+  ok(r.id !== "ev-line1" && ID_RE.test(r.id) && d2.rows.length === 3 && d2.rows.find(x => x.id === "ev-line1").doc.legs[0].stake === 9, "an id already used by another bet: saved under a new one, the first kept", r.id);
+  const again = await save("ev-line1", a);
+  ok(again.id === "ev-line1" && d2.rows.length === 3, "the same bet sent twice is one bet");
+  await handleTracker({ method: "POST", profileId: P, body: { op: "delete", id: "ev-line2" } }, { db: d2 });
+  ok(d2.rows.length === 2 && !d2.rows.some(x => x.id === "ev-line2"), "deleting one leaves the others");
+  await save("ev-line2", b);
+  for (const x of d2.rows) x.commence = "2026-12-06T18:00:00.000Z";
+  const s = await settle({ env: { SPORTS_RESULTS_URL: "https://board/results.json" }, now: Date.parse("2026-12-07T10:00:00Z"), dbImpl: d2,
+    fetchImpl: async () => ({ ok: true, json: async () => ({ results: [{ event: a.event, market: a.market, subject: a.subject, point: a.point, side: "Over", outcome: "win" }] }) }) });
+  ok(s.body.settled === 3 && d2.rows.map(x => x.doc.profit).sort((x, y) => x - y).join() === "11.7,22.8,33", "one result settles every bet on the line, each at its own price", JSON.stringify([s.body, d2.rows.map(x => x.doc.profit)]));
+  // A browser's bets on sign-in: the same bet is not doubled, another bet under a used id is kept.
+  const out = await handleTracker({ method: "POST", profileId: P, body: { op: "import", bets: { "ev-line1": bet(50, 2, "2026-12-06T11:00:00.000Z"), "ev-line2": b, "ev-other": bet(5, 2, "2026-12-06T12:00:00.000Z") } } }, { db: d2 });
+  ok(out.imported === 2 && d2.rows.length === 5 && d2.rows.some(x => x.doc.legs[0].stake === 50) && d2.rows.find(x => x.id === "ev-line1").doc.legs[0].stake === 9, "import keeps both bets when an id is taken", JSON.stringify(out));
+  const many = fakeDb(); for (let i = 0; i < 1200; i++) many.rows.push({ profile_id: P, id: `ev-${String(i).padStart(6, "0")}`, doc: a });
+  ok((await handleTracker({ method: "GET", profileId: P }, { db: many })).bets.length === 1200, "past 1000 bets, every one is read back");
+  const down = async (path, o = {}) => { if (o.method === "POST") throw new Error("down"); return []; };
+  ok(await handleTracker({ method: "POST", profileId: P, body: { op: "set", id: "ev-x1", doc: a } }, { db: down }).then(() => false, () => true), "a refused save rejects");
+}
+
 console.log("a tied game");
 // Kalshi 100 contracts at 40c all in ($40, decNet 2.5): a tie pays $50.
 const tieFeed = (market, ...sides) => indexResults({ results: sides.map(side => ({ event: "owls:bal@pit:2026-12-20", market, subject: null, point: null, side, outcome: "push", note: "13-13" })) });
@@ -162,19 +195,24 @@ ok(t.status === "settled" && t.results[0].outcome === "tie" && t.profit === 10, 
 ok(g1(ml([{ ...K, venue: "polymarket", stake: 70, decNet: 1.4 }])).profit === -21, "Polymarket US the same: a favourite bought at 71c loses on a tie");
 ok(g1(ml([{ ...K, venue: "novig" }])).profit === 10, "Novig the same");
 t = g1(ml([DK])); ok(t.results[0].outcome === "push" && t.profit === 0, "a sportsbook refunds it");
-t = g1(ml([{ ...K, venue: "prophetx" }])); ok(t.results[0].outcome === "push" && t.profit === 0, "ProphetX is left as a refund");
+ok(g1(ml([{ ...K, venue: "prophetx" }])).profit === 10, "ProphetX the same");
 t = g1(ml([K, DK])); ok(t.status === "settled" && t.results.map(r => r.outcome).join() === "tie,push" && t.profit === 10, "an arb with one of each settles leg by leg", JSON.stringify(t));
 ok(g1(ml([K, { ...DK, venue: "polymarket" }])).profit === 1, "two exchanges: half of each");
-for (const market of ["h2h_3way", "h2h_q1", "h2h_h1", "spreads", "totals"]) {
-  t = gradeBet(ml([K], { market }), tieFeed(market, "Ravens"), NOW);
-  ok(t.results[0].outcome === "push" && t.profit === 0, `${market}: a push stays a push`);
-}
+const half = "h2h h2h_h1 h2h_q1 h2h_p1 spreads totals_h1 alternate_totals team_totals_q1 h2h_3way h2h_3way_h1 btts player_receptions player_points_alternate".split(" ");
+const wants = { kalshi: ["h2h"], polymarket: ["h2h"], novig: half.slice(0, 4), prophetx: half.slice(0, 8), draftkings: [], bet365: [] };
+for (const [v, ms] of Object.entries(wants)) ok(half.filter(m => paysHalf(m, v)).join() === ms.join(), `${v} pays 50c on: ${ms.join(", ") || "nothing"}`, half.filter(m => paysHalf(m, v)).join());
+const at = (market, venue, outcome = "push") => gradeBet(ml([{ ...K, venue }], { market }), indexResults({ results: [{ event: "owls:bal@pit:2026-12-20", market, subject: null, point: null, side: "Ravens", outcome }] }), NOW);
+ok(at("totals", "prophetx").profit === 10 && at("totals", "draftkings").profit === 0, "landing on the number: ProphetX 50c, a sportsbook refunds");
+ok(/exactly on the line/.test(at("spreads", "novig").why) && !at("spreads", "novig").status, "...and Novig is left for the member: fair value");
+ok(["kalshi", "polymarket", "novig"].every(v => /voided market at a fair price/.test(at("h2h", v, "void").why)), "a void at Kalshi, Polymarket US or Novig is left for the member");
+ok(at("h2h", "prophetx", "void").profit === 0 && at("h2h", "bet365", "void").status === "settled", "...and a refund at ProphetX and the sportsbooks");
 ok(legOutcome("h2h", "kalshi", "win") === "win" && legOutcome("h2h", "kalshi", "void") === "void", "only a push is read as a tie");
 const old = ml([K, DK], { status: "settled", settledBy: "box score", results: [{ outcome: "push", why: "13-13" }, { outcome: "push", why: "13-13" }], profit: 0 });
 t = regradeTie(old);
 ok(t.profit === 10 && t.results[0].outcome === "tie" && t.results[0].why === "13-13" && t.results[1].outcome === "push", "a bet already graded as a refund is corrected");
 ok(regradeTie({ ...old, ...t }) === null, "...once");
 ok(regradeTie({ ...old, settledBy: "manual" }) === null, "a bet the member marked by hand is left alone");
+ok(regradeTie({ ...old, legs: [{ ...K, venue: "prophetx" }, DK] }) === null, "a ProphetX push already booked was listed while it still refunded");
 ok(regradeTie({ ...old, legs: [DK, DK] }) === null && regradeTie({ ...old, status: "pending" }) === null, "nothing to correct: null");
 
 // The page works profit out again from the outcome names, so it must agree.
@@ -184,6 +222,8 @@ ok(regradeTie({ ...old, legs: [DK, DK] }) === null && regradeTie({ ...old, statu
   const pageProfit = new Function(`return (${src})`)();
   const legs = [K, DK, { ...K, free: true }, { ...K, refund: 0.7 }];
   const all = ["win", "loss", "push", "void", "tie"];
+  const pageHalf = new Function(`return (${page.match(/const paysHalf = (function paysHalf[\s\S]*?\n\});/)[1]})`)();
+  ok(half.every(m => [...Object.keys(wants), "fanduel"].every(v => pageHalf(m, v) === paysHalf(m, v))), "the page and the settle job agree on who pays 50c");
   ok(legs.every(l => all.every(o => pageProfit([l], [o]) === profitOf([l], [o]))), "the board page's profit matches the server's on every outcome");
 }
 
