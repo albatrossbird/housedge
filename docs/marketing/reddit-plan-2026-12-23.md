@@ -116,20 +116,9 @@ No reply means no.
   customers from Reddit posts and $6 plans, so it is worth the 15 minutes.
 - **Stop** if two comments are removed after the first week, or a mod says
   no. **Keep going** if people reply, ask questions, or upvote.
-- The site counts no visitors, so today we can't see what Reddit brings.
-  The block for the site session is below.
-
-```
-MARKETING -> SITE: count visitors (2026-12-23)
-
-Nothing on the site counts visitors, so we can't see what Reddit, X ads, or creators bring.
-
-1. Please turn on Vercel Web Analytics (no third-party cookies, $0.03 per 1,000 events on Pro). I need visits and where they came from for /, /bonus-bet-calculator, /promos, /convert/*, /pricing, and /signup.
-2. Send one event when someone signs up and one when someone first pays, with no personal details in either.
-3. Privacy page, section 1, add this line right after "Technical information":
-
-Visitor counts: we count page visits and which site you came from with Vercel Web Analytics. It uses no third-party cookies, and visitor sessions are discarded after 24 hours.
-```
+- **Count it** in Vercel's Analytics tab (live 2026-12-24): visits to the
+  calculator from reddit.com. Aim for 30 in the first month. The Reddit app
+  may hide where a visit came from, so the real number can be higher.
 
 ## Sources (read 2026-12-23)
 

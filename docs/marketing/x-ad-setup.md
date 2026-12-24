@@ -81,5 +81,14 @@ After 2 days each, the lowest cost per link click wins. If X is still
 reviewing an ad when it is due to start, move the end date back so it gets
 its full 2 days.
 
+## Reading the result
+
+- **X** shows the ad's own link clicks and cost per click. That picks the
+  winner.
+- **Vercel, Analytics tab** shows visits from `t.co` and the "Signed up" and
+  "First payment" events. Ads and posts are counted together there, but the
+  posts got 0 to 4 views each from Dec 22 to 23, so nearly all of it is the
+  ad. The $10 a month add-on isn't needed.
+
 An ad that opens `/promos` or a `/convert` guide needs the site session's check
 first (see `brief.md`).
