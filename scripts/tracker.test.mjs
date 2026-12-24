@@ -1,7 +1,7 @@
 import fs from "node:fs";
 // lib/tracker.js and /api/tracker-settle — tracked bets in the account, and
 // results from the scanner's feed. A fake PostgREST stands in for Supabase.
-import { handleTracker, checkDoc, gradeBet, indexResults, lineKey, profitOf, TrackerError, MAX_BETS, legOutcome, regradeTie, paysHalf, ID_RE } from "../lib/tracker.js";
+import { handleTracker, checkDoc, gradeBet, indexResults, lineKey, profitOf, TrackerError, MAX_BETS, legOutcome, regradeTie, paysHalf, refunds, ID_RE } from "../lib/tracker.js";
 import { settle } from "../pages/api/tracker-settle.js";
 
 let failed = 0;
@@ -205,7 +205,20 @@ const at = (market, venue, outcome = "push") => gradeBet(ml([{ ...K, venue }], {
 ok(at("totals", "prophetx").profit === 10 && at("totals", "draftkings").profit === 0, "landing on the number: ProphetX 50c, a sportsbook refunds");
 ok(/exactly on the line/.test(at("spreads", "novig").why) && !at("spreads", "novig").status, "...and Novig is left for the member: fair value");
 ok(["kalshi", "polymarket", "novig"].every(v => /voided market at a fair price/.test(at("h2h", v, "void").why)), "a void at Kalshi, Polymarket US or Novig is left for the member");
-ok(at("h2h", "prophetx", "void").profit === 0 && at("h2h", "bet365", "void").status === "settled", "...and a refund at ProphetX and the sportsbooks");
+// Who refunds a void (board v66): the sportsbooks, and ProphetX on player props only.
+const markets = [...half, "batter_hits", "pitcher_strikeouts_alternate", "player_first_td"], venues = [...Object.keys(wants), "fanduel", "ballybet"];
+const isProp = m => /^(player|batter|pitcher)_/.test(m), xchg = ["kalshi", "polymarket", "novig"];
+ok(markets.every(m => venues.every(v => refunds(m, v) === (v === "prophetx" ? isProp(m) : !xchg.includes(v)))), "sportsbooks refund everything, ProphetX its player props, the other exchanges nothing");
+ok(markets.every(m => venues.every(v => { const g = at(m, v, "void"); return refunds(m, v) ? g.status === "settled" && g.profit === 0 : !g.status && /settles a voided market at a fair price: check your account/.test(g.why); })), "a void settles as stake back only where the venue refunds it; everywhere else it waits for the member");
+ok(["h2h", "spreads", "totals_h1", "team_totals_q1", "h2h_p1"].every(m => /^ProphetX settles a voided market/.test(at(m, "prophetx", "void").why)), "a called-off game at ProphetX waits, whatever the period");
+ok(at("player_receptions", "prophetx", "void").profit === 0, "...and a ProphetX player who never played is a refund");
+{
+  const called = tieFeed("h2h", "Ravens", "Steelers"); for (const v of called.values()) v.outcome = "void";
+  const arb = gradeBet(ml([{ ...K, venue: "prophetx" }, DK]), called, NOW);
+  ok(!arb.status && /^ProphetX/.test(arb.why), "an arb with a voided ProphetX side waits, though the sportsbook side refunds", JSON.stringify(arb));
+  ok(gradeBet(ml([{ ...K, venue: "prophetx" }, DK], { why: arb.why }), called, NOW) === null, "...and is noted once");
+  ok(gradeBet(ml([DK, { ...DK, venue: "bet365" }]), called, NOW).profit === 0, "...two sportsbooks settle flat");
+}
 ok(legOutcome("h2h", "kalshi", "win") === "win" && legOutcome("h2h", "kalshi", "void") === "void", "only a push is read as a tie");
 const old = ml([K, DK], { status: "settled", settledBy: "box score", results: [{ outcome: "push", why: "13-13" }, { outcome: "push", why: "13-13" }], profit: 0 });
 t = regradeTie(old);
@@ -223,7 +236,9 @@ ok(regradeTie({ ...old, legs: [DK, DK] }) === null && regradeTie({ ...old, statu
   const legs = [K, DK, { ...K, free: true }, { ...K, refund: 0.7 }];
   const all = ["win", "loss", "push", "void", "tie"];
   const pageHalf = new Function(`return (${page.match(/const paysHalf = (function paysHalf[\s\S]*?\n\});/)[1]})`)();
-  ok(half.every(m => [...Object.keys(wants), "fanduel"].every(v => pageHalf(m, v) === paysHalf(m, v))), "the page and the settle job agree on who pays 50c");
+  ok(markets.every(m => venues.every(v => pageHalf(m, v) === paysHalf(m, v))), "the page and the settle job agree on who pays 50c");
+  const pageRefunds = new Function(`return (${page.match(/const refunds = (function refunds[\s\S]*?\n\});/)[1]})`)();
+  ok(markets.every(m => venues.every(v => pageRefunds(m, v) === refunds(m, v))), "...and on who refunds a void");
   ok(legs.every(l => all.every(o => pageProfit([l], [o]) === profitOf([l], [o]))), "the board page's profit matches the server's on every outcome");
 }
 
