@@ -2734,7 +2734,48 @@ perpetuals against CME futures.
   advance, 16,041 props, no edge); 15-minute coin favourites (paid
   93.24c, won 93.26%).
 
+**Ways to earn (not trading)**
+- **The 12-21 SNAP barcode file is much weaker** (sources read by us). On
+  12-11 a federal judge blocked the purchase limits due on 01-01 in Iowa,
+  Nebraska, Tennessee and West Virginia, after vacating five states' limits
+  in June, and a class action asks the same for the other 18. A
+  competitor sells weekly barcode lists for every state. Do not build it
+  while that case is open.
+- **Monthly sales-report builder for product sellers on the federal GSA
+  Schedule (best today).** Every Schedule contractor must report every
+  sale line by line each month, with maker and part number matching its
+  approved catalog; a grace period runs to 2027-07-01 (GSA's page, read by
+  us). GSA's inspector general says over 79% of the FY2026 data is
+  unusable because the part numbers do not match (read by us). Paid
+  already: a workbook at $299 a year that does services, not products
+  (read by us), and $299 a month for contract upkeep that includes it.
+  Build, 3-5 weeks: invoices and catalog in, GSA's upload file and a list
+  of mismatches out, at $49-99 a month. ~12,000 contractors, 85% small
+  (scout's figure; how many sell products is unknown). Weak: the grace
+  period has already been extended once, an August audit calls fixing
+  flagged data voluntary, and GSA's own form is free. *First test:* check
+  one past month free for 20 product sellers, then sell the January
+  report, due 03-02. Kill under 3 paying.
+- **Sort business customers for California water agencies.** By 2027-06-30
+  each urban supplier must put its business customers into 22 categories;
+  the scout counts 258 of 373 under the target and 337,000 accounts left
+  at mid-2025. One utility budgets $2.50 an account. Weak: mostly a
+  one-off worth ~$0.8M in all, public buyers are slow, a consultancy has
+  done 57 agencies and a state partnership is piloting its own. *First
+  test:* 50 free addresses each for 20 agencies in January; kill under 3
+  orders.
+- Job titles to occupation codes for California's pay report (due
+  2027-05-12, 23 categories instead of 10): free tools exist. Weak.
+- Dropped: radio stations' public files ($19 a month already), drinking
+  water reports (an association writes them for $195-295, which also
+  closes 12-23's idea), opportunity-zone fund reports, exporters'
+  ownership check, New York heating oil, web certificates, school-menu
+  sugar limits.
+
 **Our own error, corrected today.** The Tokyo-fix short was recorded as a
 FAIL on 12-23 because our loader read HistData's summer days an hour
 early. With the clock right it passes, at the real bid and ask too
 (`tokyo-fix-plan.md`), and moves to a forward record.
+
+One trading idea joined the Queue today, at rank 1: Treasury futures at
+month-end.
