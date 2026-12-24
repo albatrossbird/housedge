@@ -1,8 +1,8 @@
 # Google Ads gambling certification: the application, prepared
 
 Written 2026-12-14 from Google's own policy pages (read that day; links at
-the end). Google changes these pages often, so re-read the two policy pages
-the morning you apply.
+the end). States and links corrected 2026-12-24. Google changes these pages
+often, so re-read the two policy pages the morning you apply.
 
 ## The short version
 
@@ -14,9 +14,9 @@ the morning you apply.
   or a comparison of, other gambling services").
 - The site already carries most of what the reviewer looks for: 21+ in
   every footer, the helpline and `/responsible-gambling`, Terms, Privacy
-  naming the data controller, and no "risk-free" or "guaranteed" copy. The
-  one missing footer item, the outbound-links statement, ships with this
-  document.
+  naming the data controller, no "risk-free" or "guaranteed" copy, and the
+  outbound-links statement in every footer. That statement is true since
+  2026-12-24, when the last links to polymarket.com came out (item 2 below).
 - **The real risk is the prediction-market half of the site.** Google has a
   separate Prediction Markets policy. Only CFTC-designated exchanges and
   NFA-registered brokers may advertise prediction markets, and it
@@ -37,13 +37,35 @@ From the Gambling and games policy, United States specifics:
    True: MarketSlap operates nothing and owns no venue.
 2. Must link exclusively to "fully licensed and authorized gambling
    entities in the targeted geographic region", with a prominent footer
-   statement saying so. The nine sportsbooks are state-licensed. The four
-   exchanges are CFTC-designated contract markets, which is a federal
+   statement "confirming that all outbound links are exclusively to gambling
+   entities licensed and authorized in the relevant geographic location".
+   The nine sportsbooks are state-licensed. The four exchanges are
+   CFTC-designated contract markets (table below), which is a federal
    authorization, not a state gambling licence, and their sports contracts
    are contested in some states (a New York court sided with the state
-   against Novig in November 2026; Novig is blocked in AZ, MI, NV). So the
-   footer statement is written as what is true, naming the two regulators,
-   and never claims authorization in the reader's own state.
+   against Novig in November 2026; Novig is blocked in AZ, MI, NV, and AZ
+   and MI are both on Google's list). So the footer statement is written as
+   what is true, naming the two regulators, and never claims authorization
+   in the reader's own state.
+   - **polymarket.com is named and never linked** (since 2026-12-24). It is
+     a separate exchange from Polymarket US, US accounts cannot trade it,
+     and it is neither state-licensed nor CFTC-designated. The markets page,
+     search, and the movers lists linked to it until then.
+   - **The one link that is not to a sportsbook or an exchange** is the
+     National Council on Problem Gambling (ncpgambling.org) on
+     `/responsible-gambling`, the help information item 4 asks for. Two
+     guides name a source without linking it (FOX Sports, the Massachusetts
+     Gaming Commission) for the same reason.
+   - `scripts/outbound-links.test.mjs` fails if any of this changes.
+
+   | Exchange | On the CFTC's list as | Designated |
+   |---|---|---|
+   | Kalshi | Kalshi | 2020-11-03 |
+   | Polymarket US | QCX LLC d/b/a Polymarket US | 2025-07-09 |
+   | ProphetX | ProphetX LLC | 2026-06-11 |
+   | Novig | Ludlow Exchange, LLC, "doing business as Novig" in its filings | 2026-06-16 |
+
+   Read 2026-12-24 from the CFTC's list of designated contract markets.
 3. Ads must not target anyone under 21 or anyone outside the states where
    the linked operators are licensed. See the state list below.
 4. The landing page must carry a warning about addictive and compulsive
@@ -100,29 +122,39 @@ untrue, so do not omit that the site has that section either.
 
 ## States to target
 
-Start from the states the board itself lists (the state picker in the app):
-AZ, CO, CT, DC, IA, IL, IN, KS, KY, LA, MA, MD, MI, MO, NC, NJ, NV, NY, OH,
-PA, TN, VA, VT, WV, WY. Then:
+**These 11 and no others**: Arizona, Colorado, Louisiana, Maryland,
+Massachusetts, Michigan, New Jersey, Pennsylvania, Tennessee, Virginia, and
+West Virginia. Google's US table has its own "Aggregator allowances" column,
+and these are the states it lists there for sports betting (policy page
+15132179, read 2026-12-24). An operator may advertise in more states than an
+aggregator may, which is how this list was wrong until then: it started from
+the states the board's own picker offers. Indiana is not in the column
+(Google paused new aggregator applications there from 2026-03-31).
 
-- **Remove Indiana**: Google paused new certification applications for
-  aggregators in Indiana from 2026-03-31, with no end date given.
-- Before the first campaign, check each remaining state against the books
-  the ads' landing pages link to. The promos page links to DraftKings' and
-  Bally Bet's offer pages; both are licensed in most of these states but
-  not all (Bally Bet is not in many). The guides link to each book's offer
-  page only when the feed carries one. A state where a linked book is not
-  licensed is a state to leave out of the ad's targeting, not a reason to
-  drop the state from the application.
+Before the first campaign, check each state against the books the ad's
+landing page links to. A state where a linked book is not licensed is a
+state to leave out of that ad's targeting, not a reason to drop it from the
+application.
+
+- **`/bonus-bet-calculator` links to no other site**, so all 11 are open.
+- **`/promos` links to the books' own offers, and all 15 were Bally Bet's on
+  2026-12-24.** Bally Bet's site says it runs in AZ, CO, IL, IA, IN, MA, MD,
+  NJ, NY, OH, TN, and VA. So for `/promos` and `/convert/ballybet`, leave out
+  **Louisiana, Michigan, Pennsylvania, and West Virginia**. DraftKings'
+  offers appear there too on some days; look again before a campaign.
+- Each `/convert/<book>` guide links to that book's own terms and offers, so
+  check that one book's states.
 
 ## What the reviewer will see on the site
 
-Checked 2026-12-14, signed out (what a reviewer sees first):
+Checked 2026-12-14, and the links and footers again 2026-12-24, signed out
+(what a reviewer sees first):
 
 - `/` (the landing): board blurred with placeholder rows, live counts only,
   the value points, 21+ and the helpline in the footer.
-- `/bonus-bet-calculator`, `/promos`, `/convert/<book>`: maths and the
-  books' own public offers. Outbound links only to sportsbook promotion
-  pages (`rel="nofollow noopener"`), none to an exchange. Copy says "60% to
+- `/bonus-bet-calculator`, `/promos`, `/convert/<book>`: maths, the books'
+  own public offers, and each book's own terms. Outbound links only to
+  those sportsbooks' pages, none to an exchange. Copy says "60% to
   75% on a game line at +200 to +500", "converted correctly, you profit
   whichever side wins"; no "risk-free", "guaranteed", or "make up to".
 - `/responsible-gambling`: 1-800-MY-RESET (1-800-697-3738), chat and
@@ -131,15 +163,18 @@ Checked 2026-12-14, signed out (what a reviewer sees first):
   controller. The lawyer review of both is still open.
 - Footer on every page (site and board app): the information-only line,
   the outbound-links statement, 21+, the helpline, and the legal links.
+  Until 2026-12-24 the markets page's overview and search had no footer.
 - `/pricing`, `/signup`: Pro at $39 a month, the $5 day pass, the $1 trial,
   with the renewal consent box.
 
 Signed in (a reviewer may create a free account): the board lists arbs and
 +EV prices across the sportsbooks and the four exchanges, with bet-slip
-links to all of them; `/markets` compares Kalshi against Polymarket. That is
-the content the Prediction Markets policy will not let us advertise, and
-the links that make "exclusively licensed gambling entities" a judgement
-call. Nothing here hides it from the reviewer, and nothing should.
+links to all of them; `/markets` compares Kalshi against Polymarket US,
+which it links, and polymarket.com, whose prices it shows by name only. That
+is the content the Prediction Markets policy will not let us advertise, and
+the exchange links are what make "licensed and authorized in the relevant
+geographic location" a judgement call: Novig is linked whatever state the
+reader is in. Nothing here hides it from the reviewer, and nothing should.
 
 ## How to apply, step by step
 
@@ -190,4 +225,6 @@ domain, not a rebuild. Decide that only on a refusal that names it.
 - Global update (August 2026): https://support.google.com/adspolicy/answer/17258294
 - Indiana pause (March 2026): https://support.google.com/adspolicy/answer/16927310
 - Prediction Markets policy: https://support.google.com/adspolicy/answer/16757872
+- CFTC list of designated contract markets: https://www.cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizations
+- Bally Bet's states: https://www.ballybet.com/terms
 - Prediction Markets updates: Connecticut (October 2026) https://support.google.com/adspolicy/answer/18712810 and Utah (December 2026) https://support.google.com/adspolicy/answer/19017372

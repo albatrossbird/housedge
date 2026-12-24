@@ -14,6 +14,7 @@
 
 import { rest, credentialInUse } from "../../../lib/v2/db.js";
 import { takeCost } from "../../../lib/fees.js";
+import { venueLink } from "../../../lib/titles.js";
 
 // Cross-venue arb over a complete outcome set: if you can buy every
 // outcome for less than $1 total, the set pays $1 regardless of result.
@@ -135,7 +136,7 @@ export default async function handler(req, res) {
           venueMarketId: r.venue_market_id,
           side: r.side,
           title: r.listing_title,
-          url: r.url,
+          url: venueLink(r.url),
           status: r.status,
           matchMethod: r.match_method,
           matchConfidence: r.match_confidence,

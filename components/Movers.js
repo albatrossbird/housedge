@@ -75,7 +75,7 @@ ${SEG_CSS}
 .mv-also a:hover { color: var(--accent); }
 .mv-also b { font-weight: 650; color: var(--fg); font-variant-numeric: tabular-nums; }
 .mv-tile { display: grid; justify-items: center; gap: 1px; min-width: 70px; padding: 8px 10px; border-radius: 14px; background: var(--raised); color: var(--fg); text-decoration: none; border: 1px solid transparent; }
-.mv-tile:hover { border-color: var(--accent); }
+a.mv-tile:hover { border-color: var(--accent); }
 .mv-tile .p { font: 750 17px/1.15 var(--display); font-variant-numeric: tabular-nums; }
 .mv-tile .s { font-weight: 700; font-size: 12px; color: var(--accent); }
 .mv-tile .was { font: 650 12.5px/1.2 var(--ui); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -105,12 +105,20 @@ function Venue({ v }) {
   return <span className="mv-v" style={{ "--vc": VENUE_VAR[v] }}>{VENUE_LABEL[v] || v}</span>;
 }
 
+// Poly Global (polymarket.com) comes without a url: its price is shown, never
+// linked (venueLink, lib/titles.js).
 function Tile({ r, move }) {
   const dir = r.change > 0 ? " up" : r.change < 0 ? " down" : "";
-  return (
-    <a className="mv-tile" href={r.url || "#"} target="_blank" rel="noopener noreferrer nofollow" aria-label={`Open on ${VENUE_LABEL[r.venue]}`}>
+  const price = (
+    <>
       {move && <span className="was">{pct(r.prev)} →</span>}
       <span className={`p${move ? dir : ""}`}>{pct(r.price)}</span>
+    </>
+  );
+  if (!r.url) return <div className="mv-tile">{price}</div>;
+  return (
+    <a className="mv-tile" href={r.url} target="_blank" rel="noopener noreferrer nofollow" aria-label={`Open on ${VENUE_LABEL[r.venue]}`}>
+      {price}
       <span className="s">Open ↗</span>
     </a>
   );
@@ -137,11 +145,12 @@ function Row({ r, list }) {
         {r.also?.length > 0 && (
           <div className="mv-meta mv-also">
             <span>Also:</span>
-            {r.also.map(a => (
-              <a key={a.venue} href={a.url || "#"} target="_blank" rel="noopener noreferrer nofollow">
-                {VENUE_LABEL[a.venue]} <b>{pct(a.price)}</b>
-              </a>
-            ))}
+            {r.also.map(a => {
+              const price = <>{VENUE_LABEL[a.venue]} <b>{pct(a.price)}</b></>;
+              return a.url
+                ? <a key={a.venue} href={a.url} target="_blank" rel="noopener noreferrer nofollow">{price}</a>
+                : <span key={a.venue}>{price}</span>;
+            })}
           </div>
         )}
       </div>

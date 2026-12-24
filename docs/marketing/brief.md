@@ -106,7 +106,10 @@ More:
 - **The daily drafts email** (12:07 UTC, `docs/marketing-setup.md`): two
   sections, Sports and Prediction markets, each draft listing the facts it
   used and a CHECK line when a number or phrase fails. Fix or skip
-  anything with a CHECK. It posts nothing.
+  anything with a CHECK. It posts nothing. A polymarket.com fact comes
+  without a link: the site names that exchange and never links to it
+  (2026-12-24), and our footer says MarketSlap links to no such place, so a
+  post that did would contradict it.
 - **Thursdays from 2026-12-17**: `promo_value` facts, what a $100 bonus
   bet converts to in cash at each sportsbook. Good weekly content; it
   links the free calculator.
@@ -215,7 +218,10 @@ partners@marketslap.com
 ## Paid ads (state, 2026-12-15)
 
 - **Google**: certification prepared, not filed
-  (`docs/google-ads-certification.md`). Ads may sell only the
+  (`docs/google-ads-certification.md`). Eleven states only: AZ, CO, LA, MD,
+  MA, MI, NJ, PA, TN, VA, and WV; ads that land on `/promos` leave out LA,
+  MI, PA, and WV, where Bally Bet (every offer linked there on 2026-12-24)
+  does not operate. Ads may sell only the
   sportsbook-promo pages (calculator, `/promos`, the guides). Google's
   Prediction Markets policy bars us from advertising that half at all.
 - **Meta**: gambling ads need Meta's written permission first. Do not

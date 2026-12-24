@@ -11,7 +11,6 @@ import { legsForUsView } from "../lib/venueDisplay.js";
 import Head from "next/head";
 import { THEME_CSS } from "../components/AccountShell.js";
 import SiteHeader, { MenuHeading, MenuLink, SiteFooter } from "../components/SiteHeader.js";
-import { HELP } from "../lib/legal.js";
 import Movers, { SectionTabs } from "../components/Movers.js";
 
 // Brand palette, sampled from the MarketSlap logo artwork rather than
@@ -82,6 +81,15 @@ const T = {
 // The second argument keeps the old two-hex-digit alpha, so each call
 // site reads as it did.
 const tint = (c, a) => `color-mix(in srgb, ${c} ${Math.round(parseInt(a, 16) / 2.55)}%, transparent)`;
+
+// A venue's name, and its link where it has one. polymarket.com comes without a
+// url and stays plain text: venueLink in lib/titles.js says why.
+const VENUE_NAME = { fontSize: 11, fontWeight: 700, letterSpacing: "0.03em" };
+function VenueName({ url, style, children }) {
+  return url
+    ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ ...style, color: ACCENT, textDecoration: "none" }}>{children} ↗</a>
+    : <span style={{ ...style, color: T.text }}>{children}</span>;
+}
 
 const pct = (v) => `${Math.round(v * 100)}%`;
 // How stale a price is, in words. Deliberately coarse: the underlying
@@ -714,32 +722,24 @@ function MarketCard({ market, pinned, onPin, showTrending = true }) {
             job sat diagonally apart and neither lined up with anything.
             Every venue link is now the same size, weight and left edge,
             in the same order as the bars above. */}
-        <a
-          href={market.kalshi.url} target="_blank" rel="noopener noreferrer"
-          style={{ fontSize: 11, fontWeight: 700, color: ACCENT, letterSpacing: "0.03em", textDecoration: "none" }}
-        >
-          Kalshi ↗
-        </a>
+        <VenueName url={market.kalshi.url} style={VENUE_NAME}>Kalshi</VenueName>
         {legs.map(l => {
           const legArb = l.arb && l.arb.profitable;
           return (
             <div key={l.pairId} style={{ display: "flex", flexDirection: "column", gap: 3 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-                {/* The venue name IS the link, on both venues. Kalshi's
-                    link read "Kalshi ↗" while Polymarket's read "Open ↗",
-                    so two links doing the same job were labelled
+                {/* The venue name IS the link, on Kalshi and Polymarket US.
+                    Kalshi's link read "Kalshi ↗" while Polymarket's read
+                    "Open ↗", so two links doing the same job were labelled
                     differently and neither said it went to the same kind
                     of place. Naming the destination is also one word
                     shorter than naming it and then saying "Open". */}
-                <a
-                  href={l.poly.url} target="_blank" rel="noopener noreferrer"
-                  style={{ fontSize: 11, fontWeight: 700, color: ACCENT, letterSpacing: "0.03em", textDecoration: "none" }}
-                >
-                  {l.poly.usTradable ? "Polymarket US" : "polymarket.com"} ↗
+                <span style={VENUE_NAME}>
+                  <VenueName url={l.poly.url} style={VENUE_NAME}>{l.poly.usTradable ? "Polymarket US" : "polymarket.com"}</VenueName>
                   {!l.poly.usTradable && (
                     <span style={{ fontWeight: 400, color: T.muted }}> · can't trade from the US</span>
                   )}
-                </a>
+                </span>
                 <span style={{ display: "flex", gap: 10, fontSize: 11 }}>
                   {/* Only when it is not a certainty. Sports pairs join on
                       the game identifier, so every one of them scored
@@ -1264,16 +1264,10 @@ function volumeLabel(vol) {
 
 function VenueLine({ m, similarity }) {
   const isK = m.platform === "kalshi";
-  // A link is a link. Colouring it by destination said nothing the
-  // venue name beside it did not already say.
-  const color = ACCENT;
   const vol = volumeLabel(m.volume);
   return (
     <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", padding: "3px 0" }}>
-      <a href={m.url} target="_blank" rel="noopener noreferrer"
-         style={{ color, fontSize: 12, fontWeight: 700, textDecoration: "none", minWidth: 104 }}>
-        {m.venue} ↗
-      </a>
+      <VenueName url={m.url} style={{ fontSize: 12, fontWeight: 700, minWidth: 104 }}>{m.venue}</VenueName>
       <span style={{ fontSize: 14, fontWeight: 700, color: T.text, minWidth: 44 }}>{priceCell(m.yes)}</span>
       {vol && <span style={{ fontSize: 11, color: T.muted }}>{vol}</span>}
       {similarity != null && similarity < 1 && (
@@ -1378,10 +1372,9 @@ export default function HouseEdge() {
   // and a US account can only trade the .us one, so this is not cosmetic
   // — it decides whether a card in front of you is actionable.
   // Defaults to the venue the reader can actually trade. A US account
-  // cannot trade polymarket.com, so showing .com prices and .com links
-  // by default hands them numbers they cannot act on and a link that
-  // goes nowhere useful — which is exactly what happened on economics
-  // and politics, where every pair is .com.
+  // cannot trade polymarket.com, so showing .com prices by default hands
+  // them numbers they cannot act on, which is exactly what happened on
+  // economics and politics, where every pair is .com.
   const [venue, setVenue] = useState("us");
   const [markets, setMarkets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -2025,43 +2018,13 @@ export default function HouseEdge() {
               reader to assume the second. */}
           <span>Page reloads every 60s · prices from the last scheduled venue read</span>
         </div>
-
-        {/* WHAT A FOOTER IS ACTUALLY FOR HERE, and it is not the ©.
-            Copyright has been automatic on creation since 1989, so the
-            notice adds no protection — what it adds is the loss of an
-            "innocent infringement" defence, which is worth one line and
-            not more.
-            The lines that carry real weight are the other two. This
-            site displays two exchanges' brands, names and prices
-            prominently, so saying it is NOT affiliated with either is
-            the one a reader could otherwise get wrong. And it shows
-            numbers someone may act on with money, from a scheduled read
-            that can be minutes old, so it says the prices are not the
-            venue's live book. A footer is where someone looks for that
-            deliberately. (The alpha notice beside the doors was removed
-            2026-12-03: on a phone it read as labelling the sports board.) */}
-        <div style={{ marginTop: 14, paddingBottom: 28, fontSize: 11, lineHeight: 1.6, color: T.muted }}>
-          <p style={{ margin: 0 }}>
-            MarketSlap is not affiliated with, endorsed by, or operated by Kalshi or Polymarket.
-          </p>
-          <p style={{ margin: "4px 0 0" }}>
-            Information only, not financial or betting advice. Prices come from a scheduled read
-            and can be out of date — always check the venue before you trade.
-          </p>
-          <p style={{ margin: "4px 0 0" }}>
-            {HELP.minAge}+ only. Gambling problem? Call or text{" "}
-            <a href={HELP.tel} style={{ color: "inherit", fontWeight: 650 }}>{HELP.phone}</a> <span style={{ whiteSpace: "nowrap" }}>({HELP.digits})</span>.
-          </p>
-          <p style={{ margin: "8px 0 0" }}>
-            © {new Date().getFullYear()} MarketSlap ·{" "}
-            <a href="/responsible-gambling" style={{ color: "inherit" }}>Responsible gambling</a> ·{" "}
-            <a href="/terms" style={{ color: "inherit" }}>Terms</a> ·{" "}
-            <a href="/privacy" style={{ color: "inherit" }}>Privacy</a>
-          </p>
-        </div>
         </>
         )}
       </div>
+      {/* Every view of this page ends with it, search and overview too: until
+          2026-12-24 it sat inside the category branch, so those two showed no
+          21+ line, helpline or Terms. */}
+      <SiteFooter width={900} />
     </div>
   );
 }
