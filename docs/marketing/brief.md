@@ -128,6 +128,17 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
 - Keep a log here or in a sheet of what went out and how it did, so the
   next session can see what worked.
 
+### Visitor counts (2026-12-24)
+
+Vercel, Analytics tab: visits by page and by referring site, plus two
+events, "Signed up" and "First payment" (the $1 trial and the day pass
+count as a first payment). Ad blockers hide some visits, so read it for
+where people come from, not as an exact count; the owner has the exact
+sign-ups and payments. "/" is the signed-out home page only. X links show
+as `t.co`, ads and posts together: `utm_` tags are recorded, but filtering
+by them needs a $10 a month add-on. Creators' sign-ups and payments are
+credited by their `?ref=` link.
+
 ### Posting by API (checked 2026-12-15; re-check before building)
 
 Possible on all three. Not set up. The owner posts by hand today.
