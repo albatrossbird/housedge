@@ -2650,10 +2650,11 @@ perpetuals against CME futures.
   first is filled, and the answerer has 3 seconds to confirm. The asker
   pays the ordinary taker fee, the answerer nothing. It settles about two
   hours after the window on NOAA's radar-and-gauge rain grid (MRMS), so
-  history is public. **Volume, counted by us, results not read:** five
-  markets on 11-20; about 1,100 traded with 37,000 contracts closing
-  12-23, four times the day before. A trade is ~35 contracts, the largest
-  278. Why it might pay: a new market, one-off questions, and public
+  history is public. **Volume, counted by us from the full lists, results
+  not read:** five markets on 11-20; 208,781 contracts in 4,859 markets
+  closing 12-16, 88,908 in 2,917 on 12-21, 84,186 in 2,489 on 12-22,
+  73,552 in 1,905 on 12-23, ~40 contracts a market. Busy, but lower than
+  a week ago, not growing. Only 3-6% of the markets made ever trade. Why it might pay: a new market, one-off questions, and public
   weather models that already give a chance for any point. Why it might
   not: whoever answers now may already be good at it, and low confirm
   rates block an account. *Free first test, a day:* on settled markets,
