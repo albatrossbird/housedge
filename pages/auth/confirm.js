@@ -6,6 +6,8 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
 import AccountShell, { T, primary } from "../../components/AccountShell.js";
+import { safeNext } from "../../lib/auth/config.js";
+import { afterSignIn } from "../../lib/analytics.js";
 
 export default function Confirm() {
   const router = useRouter();
@@ -19,7 +21,7 @@ export default function Confirm() {
       const r = await fetch("/api/auth/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token_hash: tokenHash, type }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
-      window.location.assign(typeof next === "string" && /^\/(?![/\\])/.test(next) ? next : "/");
+      window.location.assign(afterSignIn(j.created, safeNext(next)));
       return;
     } catch (e) { setError(e.message); }
     setBusy(false);

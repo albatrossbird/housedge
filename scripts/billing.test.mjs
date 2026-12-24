@@ -393,6 +393,17 @@ const subCs = Object.values(S.st.sessions).find(s => s.mode === "subscription");
 sub(prof("u2").stripe_customer_id, "pro_year");
 r = await run(confirm, { at: "AT2", body: { session_id: subCs.id } });
 ok(r.statusCode === 200 && prof("u2").plan === "pro", "confirm: a subscription applies at once too");
+ok(r.body.firstPayment === false, "first payment: an unpaid or test-mode checkout is never counted");
+Object.assign(mine, { livemode: true });
+S.payments[0].livemode = true;
+ok((await run(confirm, { at: "AT1", body: { session_id: mine.id } })).body.firstPayment === true, "first payment: a first live pass counts, though its own row is already stored");
+S.payments.push({ id: "in_old", profile_id: "u1", livemode: true });
+ok((await run(confirm, { at: "AT1", body: { session_id: mine.id } })).body.firstPayment === false, "first payment: someone who paid before is not counted again");
+Object.assign(subCs, { livemode: true, payment_status: "paid", amount_total: 100, invoice: "in_new" });
+S.payments.push({ id: "in_new", profile_id: "u2", livemode: true });
+ok((await run(confirm, { at: "AT2", body: { session_id: subCs.id } })).body.firstPayment === true, "first payment: a subscription counts, though the webhook stored its invoice first");
+subCs.amount_total = 0;
+ok((await run(confirm, { at: "AT2", body: { session_id: subCs.id } })).body.firstPayment === false, "first payment: a 100%-off code is not a payment");
 
 // ---- portal and /api/me ----------------------------------------------------
 reset();
