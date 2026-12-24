@@ -163,8 +163,10 @@ significant alone).
   the minute before the fix, the same on ordinary days. That is why this
   beats the flat-pip figure (+3.86).
 - **Speed matters.** Both ends 5 seconds late: +3.51 (t 5.14). A minute
-  late: +2.32 (t 3.48). The price peaks at 09:55:00, so a person clicking
-  loses a good part of it.
+  late: +2.32 (t 3.48). Read after the score, for the entry only: the
+  price is flat (within 0.2 pips) over the last 10 seconds before 09:55:00
+  and falls at once after it, -0.66 at 5 seconds, -1.66 at a minute. So
+  being a few seconds early costs nothing and being late costs a lot.
 - **In dollars, per $100,000 traded, 72 trades a year:** $30 a trade and
   $2,150 a year at these quotes, $1,627 with another pip of cost, $1,104
   with two. One trade swings about $100 either way; the worst was -$269
@@ -172,9 +174,10 @@ significant alone).
 - **What a US account pays:** OANDA US lists 1.4 pips for USD/JPY on its
   pricing page (read 2026-12-24), 0.8 more than these files. At that,
   about +3.4 pips a trade, if its spread at 09:55 is the listed one.
-  Kalshi's USD/JPY perpetual costs about 5 pips a round trip to take
-  (1.68bp a side plus a 2-3 pip book), more than the whole move: it cannot
-  trade this.
+  Kalshi's USD/JPY perpetual costs about 8 pips a round trip to take
+  (1.68bp a side is 5.4 pips, plus a 2-3 pip book), more than the whole
+  move. Posting both orders would cost ~0.9 pips; whether they would fill
+  is unmeasured.
 
 Still an upper bound: the rule was published on years that overlap these,
 and these quotes come from one feed, not from the broker that would fill.
@@ -197,3 +200,23 @@ and these quotes come from one feed, not from the broker that would fill.
   first check would kill it wrongly about 1 time in 28.
 - `python3 -I scripts/tokyo-fix-quotes.py --forward`, monthly, beside the
   Gotobi record. Money is the user's decision and needs a broker account.
+
+## Broker-quote check: terms, fixed 2026-12-24 before any OANDA price is read
+
+The last thing to know before money: what the broker itself was quoting at
+those moments. OANDA's API serves bid and ask history from 2005 in
+5-second candles to any account it opens, a free practice one included
+(its developer pages). It needs the user's token, saved as a repository
+secret, never in chat.
+
+- **Trade:** sell at the closing bid of the 5-second candle ending 09:55:00
+  Tokyo, buy at the closing ask of the one ending 10:25:00 (or the last
+  candle in the minute before; none, no trade). Settlement days
+  2021-01-01..2026-11-13, the same days as above.
+- **Plumbing:** 95% of its bids within 1 pip of HistData's.
+- **Bar:** mean above zero at t >= 2 after its own spread, settlement minus
+  ordinary days at t >= 2, at least 350 trades.
+- **PASS:** the forward record moves to OANDA's quotes, and the choice of a
+  small live size goes to the user. **FAIL:** it is not traded there.
+- Unknown: whether practice quotes equal live ones. OANDA is asked, or the
+  first live fills are compared.
