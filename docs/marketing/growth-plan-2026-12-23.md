@@ -62,8 +62,9 @@ gets an account banned.
 
 - Home base is r/sportsbook's daily promo thread. Twenty helpful comments
   first, with no links, then one with the calculator at the end.
-- **Skip**: SBR forum (links are an infraction), Reddit Ads (needs approval
-  through a sales rep), our own subreddit or Discord.
+- **Skip**: SBR forum (links are an infraction), our own subreddit or Discord.
+- **Reddit Ads** need approval through Reddit's sales team. The message to
+  send is in [`google-bing-reddit-plan-2026-12-24.md`](google-bing-reddit-plan-2026-12-24.md).
 
 ## 4. YouTube
 

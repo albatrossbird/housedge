@@ -410,12 +410,23 @@ creators), the BetSmart pitch, and what to skip.
 Reddit, what to say, and what gets an account banned. The owner posts, in
 their own words.
 
-## Paid ads (state, 2026-12-15)
+[`google-bing-reddit-plan-2026-12-24.md`](google-bing-reddit-plan-2026-12-24.md):
+Search Console, Bing, the Google Ads application with its answers and
+letter, and the Reddit Ads message.
 
-- **Google**: certification prepared, not filed
-  (`docs/google-ads-certification.md`). Ads may sell only the
+## Paid ads (state, 2026-12-24)
+
+- **Google**: application written, not filed. Comparison sites can advertise
+  sports betting in 11 states only (Google's "Aggregator allowances" column,
+  read 2026-12-24), not the 24 in `docs/google-ads-certification.md`. File
+  after the site stops linking to polymarket.com: until then the footer's
+  links statement, which Google requires, is not true. Ads may sell only the
   sportsbook-promo pages (calculator, `/promos`, the guides). Google's
   Prediction Markets policy bars us from advertising that half at all.
+- **Bing**: skip. Microsoft's form needs a gambling license or an affiliate
+  deal with a licensee, and we have neither (read 2026-12-24).
+- **Reddit Ads**: approval through Reddit's sales team only. "Tips and advice
+  for gambling, sports, betting" is on its list (read 2026-12-24).
 - **Meta**: gambling ads need Meta's written permission first, and we
   already tried (owner, 2026-12-23). **Never tell the owner to "apply to
   Meta" as if it were new.**

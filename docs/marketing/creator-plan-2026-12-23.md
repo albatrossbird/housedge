@@ -114,7 +114,8 @@ side at -350, $66.67 profit either way.
 | Dec 23 to 24 | Decide on 50%. Email the lawyer. ~~Start TikTok business verification~~ (submitted Dec 22). Two screenshots (below) | Update the agreement, one-pager, and offer |
 | Dec 26 to 31 | Send the first creator their agreement, then offers to ten more | Check the first post's wording |
 | By Jan 2 | | First creator live on Instagram and X |
-| Week of Jan 4 | File with Google once the lawyer answers. Ask TikTok for permission | Fill in both applications |
+| Dec 24 on | File with Google ([plan](google-bing-reddit-plan-2026-12-24.md)): the answers only state facts, so it doesn't wait for the lawyer | Written |
+| Week of Jan 4 | Ask TikTok for permission | Fill in the application |
 | Mid-January | | Three to five creators live, in time for the NFL playoffs |
 | End of January | Decide on the full legal opinion from real sign-up numbers | Report sign-ups per creator |
 
