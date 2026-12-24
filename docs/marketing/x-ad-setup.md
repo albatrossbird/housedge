@@ -88,6 +88,15 @@ After 2 days each, the lowest cost per link click wins. If X is still
 reviewing an ad when it is due to start, move the end date back so it gets
 its full 2 days.
 
+## Log
+
+- **Ad 1, "Win or lose": published 2026-12-24, about 1:14 AM ET**, by the
+  owner. Campaign "Bonus bet calculator - Dec 2026" suggested. Set to end Sat
+  Dec 26, 9 AM ET if the owner made the three review-page changes (end date,
+  $12.50 a day, right handles); not confirmed. X reviews it before it runs.
+- **Next:** on Sat Dec 26, ask the owner for the two screenshots below, then
+  decide on ad 2, "Hedge it".
+
 ## Reading the result
 
 - **X** shows the ad's own link clicks and cost per click. That picks the
