@@ -420,16 +420,29 @@ minutes as `{ scannedAt, rows, arbs }`.
     (2026-12-12) the arb and promo sheets track with a full-width button and
     then show what the SAVED stakes lock in (`sheetTrk`, reading `st.bets`,
     which the site fills from either store); Untrack deletes through it.
-  - **A tied game pays 50c a contract at an exchange, not a refund
+  - **A tie pays 50c a contract at an exchange, not a refund
     (2026-12-24)**: results.json gives one outcome a line and no venue, so a
     tied NFL moneyline (Ravens at Steelers, 2026-12-20, 13-13) reads "push".
-    `legOutcome` stores it as `tie` for a Kalshi, Polymarket US or Novig leg
-    (profit = stake x (decNet / 2 - 1)); sportsbooks and ProphetX (50c only on
-    lines first listed from 2026-12-16) stay a refund. **`h2h` only**: soccer's
-    `h2h_3way` and Kalshi's quarter, half and period winners list the tie as
-    its own outcome. The build teaches the page the same rule, plus a "Tie"
-    button; the test compares the two. The Tracker ties workflow (dry run by
-    default) counts bets graded before this and corrects them.
+    `legOutcome` stores it as `tie` (profit = stake x (decNet / 2 - 1)) where
+    `paysHalf` says so. That is the board's own function (v65); the page's
+    copy is the app's, and the test compares the two. Kalshi and Polymarket US:
+    `h2h` only. Novig: `h2h` and its halves, quarters, and periods (its NFL and
+    NBA winner filings, `ptc07232611458` and `ptc09292630399`: "each receive
+    $0.50"). ProphetX: the same plus spreads, totals, and team totals landing on
+    the number, on lines first listed from 2026-12-16 (some bowl lines are
+    older and refund). Sportsbooks, `h2h_3way`, `btts`, and props refund. The
+    board has no Kalshi or Polymarket US leg on a period moneyline.
+  - **Fair-price results are held, not booked**: a void at Kalshi, Polymarket
+    US, or Novig, and a Novig spread or total landing on its number, settle at
+    a price the feed does not carry, so the bet stays pending with a note.
+  - **Several bets on one line (board v65, 2026-12-24)**: only the id is
+    unique. The page picks a new bet's id from the bets it has loaded, so a
+    second device or an old tab can pick one already used: a save NEVER
+    overwrites. `insertBet` files it under a fresh id and answers with it, the
+    browser store does the same, and the sign-in import keeps both.
+    `trackedAt` tells the same bet sent twice from another bet. `set` is only
+    ever a new bet; changes go through `update`. The bets read is paged: it
+    asked `limit=2000` and PostgREST gave 1000.
   - **Polymarket US on the board (scanner, 2026-12-24)**: `-v2` games are
     found and links already drop `-v2` from the path. Every price is after
     0.11 x p x (1 - p), so a member over $10,000 in 30 days or in a new
