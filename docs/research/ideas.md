@@ -117,6 +117,8 @@ Status: **new** (logged), **queued** (in the scoreboard Queue), **known**
   t 4.6, net of a tick. *New*. Windows chosen on the same data, no
   holdout. Daily settlements are cheap on Databento. Pairs with the
   auction idea above (the post finds its auction trade is mostly this).
+  Tested 2026-12-24 on the 10-year: FAIL by 0.03 of t; the 5-year row,
+  read after the score, was better (`month-end-plan.md`).
 - **ENSO signals for soft commodities** (SSRN 6789516, single author):
   monthly ridge regression on NOAA ENSO data for cocoa, coffee, sugar,
   cotton; walk-forward Sharpe 1.05 after costs. *New*, low for us: one
@@ -2650,10 +2652,11 @@ perpetuals against CME futures.
   first is filled, and the answerer has 3 seconds to confirm. The asker
   pays the ordinary taker fee, the answerer nothing. It settles about two
   hours after the window on NOAA's radar-and-gauge rain grid (MRMS), so
-  history is public. **Volume, counted by us, results not read:** five
-  markets on 11-20; about 1,100 traded with 37,000 contracts closing
-  12-23, four times the day before. A trade is ~35 contracts, the largest
-  278. Why it might pay: a new market, one-off questions, and public
+  history is public. **Volume, counted by us from the full lists, results
+  not read:** five markets on 11-20; 208,781 contracts in 4,859 markets
+  closing 12-16, 88,908 in 2,917 on 12-21, 84,186 in 2,489 on 12-22,
+  73,552 in 1,905 on 12-23, ~40 contracts a market. Busy, but lower than
+  a week ago, not growing. Only 3-6% of the markets made ever trade. Why it might pay: a new market, one-off questions, and public
   weather models that already give a chance for any point. Why it might
   not: whoever answers now may already be good at it, and low confirm
   rates block an account. *Free first test, a day:* on settled markets,
@@ -2697,7 +2700,8 @@ perpetuals against CME futures.
   before in this file as a practitioner's post, never tested. Weak:
   public for years, small, and one trade a month judges slowly. **Joins
   the Queue at rank 1,** partly because its next trade opens at this
-  month-end.
+  month-end. **Tested the same day: FAIL,** t 1.97 against a bar of 2
+  (`month-end-plan.md`).
 - Follow the day's direction after extreme negative funding on crypto
   perpetuals (ssrn 7520320): +1.88% over 24 hours after up days, -1.74%
   after down days, 274 events. No costs, no holdout, and the signal may

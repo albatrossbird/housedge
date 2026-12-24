@@ -197,8 +197,18 @@ time and Novig's 21%, against 3% for Kalshi and 6% for Polymarket. Send
 the ProphetX or Novig leg first.
 
 **ProphetX**
-- Fee: 2% of net winnings per market, charged at settlement, nothing on a
-  loss (one trader, on their own fills).
+- **Fee: two models, set per account, with no way to ask the API which**
+  (its fee page, read 2026-12-24). *Commission*: a percentage of net profit
+  on the market, charged at settlement; **the fill's `fee` stays 0, so a
+  zero there is not a free trade**. *Maker/taker*: charged on each fill,
+  more for taking, shown in `fee`. One trader's own fills were on
+  commission at 2% of net winnings. Assume 2% of the winning leg's profit
+  until a fill shows a fee, a settled win shows the rate, or ProphetX says.
+- **Rebuilt on 2027-01-06** (its migration guide, read 2026-12-24): down 2
+  AM to 10 AM ET. Prices become probabilities on a ladder of 505 rungs
+  (`GET /partner/v4/mm/get_price_ladder`); American odds in orders are
+  refused. `fillOrKill` is only another name for `immediateOrCancel` and
+  can fill partly. Positions held from before do not net against new ones.
 - Self-serve keys: 1 request a second across all endpoints (measured by
   that trader); 10 a second after 500+ sandbox orders and a review.
 - Its terms of use reportedly bar building a database of its prices: do
