@@ -294,15 +294,24 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   full-size monthlies that could not test it): -$338.81 per bitcoin a
   week, t -2.80 on 125 weeks, negative in both halves and at mid prices.
   The bid-ask is ~99% of the credit. Bitcoin options selling is closed.
-- Gotobi USD/JPY (`gotobi-plan.md`, 2026-12-03): PASS on the bar,
-  weakening. Long 03:00-09:55 Tokyo on settlement days: +3.20 pips a trade
-  after a 1-pip cost, t 3.89 on 1,261; ordinary days -1.29; the
-  difference +4.49 pips, t 4.56. But 2016-26 is +1.86 (t 1.59) and
-  2024-26 about zero. Forward record from 2026-12-04, scored monthly.
-- USD/JPY short after the Tokyo fix (`tokyo-fix-plan.md`, 2026-12-23):
-  FAIL. Out at 10:25 on settlement days +0.11 pips after 1 pip (t 0.34 on
-  1,480). The 15:00 exit was better (t 2.92) but is published on the same
-  data, weaker since 2016, and too small to settle forward. Closed.
+- Gotobi USD/JPY (`gotobi-plan.md`, 2026-12-03, re-scored 2026-12-24):
+  PASS on the bar, weak since 2021. Long 03:00-09:55 Tokyo on settlement
+  days: +3.89 pips a trade after a 1-pip cost, t 4.68 on 1,271; over
+  ordinary days +4.69, t 4.72. 2016-26 +3.10 (t 2.62), 2021 on +1.69
+  (t 1.00). Forward record from 2026-12-04, scored monthly.
+- **USD/JPY short after the Tokyo fix** (`tokyo-fix-plan.md`, 2026-12-24):
+  PASS, the strongest result so far. Sell at 09:55 Tokyo on settlement
+  days, buy back at 10:25. Minute bars, 1-pip cost: +2.21 pips, t 7.32 on
+  1,495. **At the real bid and ask since 2021: +4.26 pips, t 6.18 on 421,
+  every year up, ordinary days +0.01.** Per $100,000 traded, about $30 a
+  trade at those quotes; ~$1,100-2,150 a year depending on the broker's
+  cost; worst losing run ~$700-880. It needs a machine: 60 seconds late
+  loses nearly half. First recorded as a FAIL on 12-23: HistData's clock
+  moves with summer time and we read it as fixed. Forward record from
+  2026-12-25 (`scripts/tokyo-fix-quotes.py --forward`), scored in the first
+  weekday sprint of each month with Gotobi's, judged at 36 and 72 trades.
+  Trading it needs a forex or futures account; Kalshi's own USD/JPY
+  market costs more than the move.
 - Selling S&P 500 options, the gate (`spx-options-plan.md`, 2026-12-04):
   FAIL. Cboe's iron condor index over cash: +0.194% a month (t 2.13) over
   1986-2026, but -0.031% since 2006 and negative in 2010-19 and 2020-26,

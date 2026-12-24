@@ -11,9 +11,9 @@
 // Novig's pregame taker fee (0.03 x P x (1 - P) a contract, counted by the
 // scanner from board v53, 2026-12-12): the Novig leg's price is raised by the
 // fee and the return recomputed with the other leg held where it was.
-// When Novig began charging it is unknown (none pregame on 2026-10-06 and
-// 2026-10-10), so every earlier leg is re-priced: it can understate an old
-// arb, never overstate one.
+// Novig began charging it 2026-12-01 00:00 ET (its changelog), so a re-priced
+// leg is exact from then and understates only the log's first days (11-28 to
+// 11-30), never overstates.
 import { arbDays, peakCapital, summarize } from "../lib/arbLog.js";
 import { pageAll } from "../lib/restPage.js";
 import { db } from "../lib/serviceDb.js";

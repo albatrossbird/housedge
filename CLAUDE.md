@@ -513,11 +513,12 @@ minutes as `{ scannedAt, rows, arbs }`.
     Novig arb leg, so its price, `limit` and `ageS` are Novig's at that
     moment, and a side with under a contract is removed (an arb can go to
     `ended`). No data.json field changed. Site copy must not call Novig free.
-    **When the fee began is unknown**: first seen 2026-12-12; Novig's fee
-    page (2026-10-06) and a market's fee field (2026-10-10, in-play only)
-    showed none pregame. So past-results figures re-price EVERY earlier
-    Novig leg with it (`NOVIG_FEE_BEFORE`, Arb days workflow), which can
-    understate an old arb and never overstates one. Say so as "Novig legs
+    **The fee began 2026-12-01 00:00 ET** (Novig's changelog and its page
+    of the old schedule, read 2026-12-24; pregame was free before, and live
+    went from 0.03 to 0.06 on 2026-10-15). Past-results figures re-price
+    EVERY earlier Novig leg with it (`NOVIG_FEE_BEFORE`, Arb days
+    workflow): exact from 12-01, and understating only the log's first
+    days (11-28 to 11-30), never overstating. Say so as "Novig legs
     re-priced with its current pregame fee".
   - **ProphetX shows a percentage too (board v55, 2026-12-12)**: under the
     American odds on +EV cards, Tracker tiles and the sheets, like Kalshi,
