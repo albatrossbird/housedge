@@ -294,15 +294,17 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   full-size monthlies that could not test it): -$338.81 per bitcoin a
   week, t -2.80 on 125 weeks, negative in both halves and at mid prices.
   The bid-ask is ~99% of the credit. Bitcoin options selling is closed.
-- Gotobi USD/JPY (`gotobi-plan.md`, 2026-12-03): PASS on the bar,
-  weakening. Long 03:00-09:55 Tokyo on settlement days: +3.20 pips a trade
-  after a 1-pip cost, t 3.89 on 1,261; ordinary days -1.29; the
-  difference +4.49 pips, t 4.56. But 2016-26 is +1.86 (t 1.59) and
-  2024-26 about zero. Forward record from 2026-12-04, scored monthly.
-- USD/JPY short after the Tokyo fix (`tokyo-fix-plan.md`, 2026-12-23):
-  FAIL. Out at 10:25 on settlement days +0.11 pips after 1 pip (t 0.34 on
-  1,480). The 15:00 exit was better (t 2.92) but is published on the same
-  data, weaker since 2016, and too small to settle forward. Closed.
+- Gotobi USD/JPY (`gotobi-plan.md`, 2026-12-03, re-scored 2026-12-24):
+  PASS on the bar, weak since 2021. Long 03:00-09:55 Tokyo on settlement
+  days: +3.89 pips a trade after a 1-pip cost, t 4.68 on 1,271; over
+  ordinary days +4.69, t 4.72. 2016-26 +3.10 (t 2.62), 2021 on +1.69
+  (t 1.00). Forward record from 2026-12-04, scored monthly.
+- USD/JPY short after the Tokyo fix (`tokyo-fix-plan.md`, 2026-12-24):
+  PASS. Out at 10:25 on settlement days +2.21 pips after 1 pip, t 7.32 on
+  1,495; over ordinary days +2.28, t 6.51; 2021 on +3.86, t 5.60. It was
+  recorded as a FAIL on 12-23: HistData's clock moves with summer time and
+  we read it as fixed, so summer was an hour early. Next: the same trades
+  at real bid and ask (plan in the doc), then a forward record.
 - Selling S&P 500 options, the gate (`spx-options-plan.md`, 2026-12-04):
   FAIL. Cboe's iron condor index over cash: +0.194% a month (t 2.13) over
   1986-2026, but -0.031% since 2006 and negative in 2010-19 and 2020-26,

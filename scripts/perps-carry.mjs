@@ -11,7 +11,7 @@ const has = f => process.argv.includes(`--${f}`);
 const SCORE = has("score");
 if (!SCORE && !has("plumbing")) { console.error("pass --plumbing or --score"); process.exit(2); }
 
-const KM = "https://external-api.kalshi.com/trade-api/v2/margin", CB = "https://api.exchange.coinbase.com";
+const KM = "https://external-api-read.kalshi.com/trade-api/v2/margin", CB = "https://api.exchange.coinbase.com";
 const CACHE = ".perps-cache", END = Date.parse("2026-11-19T00:00:00Z"), HALF = Date.parse("2026-09-01T00:00:00Z");
 const COINS = { KXBTCPERP: "BTC-USD", KXETHPERP: "ETH-USD", KXSOLPERP: "SOL-USD" };
 const KALSHI_FEE = 0.0012, HEDGE_RT = 0.01, HEDGE_RT_REF = 0.001, N = 10000;

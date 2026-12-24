@@ -11,8 +11,8 @@ yearly USD/JPY one-minute files can be downloaded. No price has been read.
 
 ## Data (free)
 
-HistData USD/JPY one-minute bid bars, 2006-01-01 to 2026-11-30
-(timestamps in EST without daylight saving, i.e. UTC-5 all year). Cached
+HistData USD/JPY one-minute bid bars, 2006-01-01 to 2026-11-30 (HistData
+says UTC-5 all year; it is not, see the correction at the end). Cached
 under `.gotobi-cache/` (gitignored), never committed.
 
 ## The rule (one primary cell)
@@ -56,6 +56,9 @@ gotobi day, and the size question (pips a trade against the account).
 
 ## Result, 2026-12-03: PASS on the bar, weakening
 
+**Superseded 2026-12-24** by the corrected figures at the end: summer days
+were read an hour early here.
+
 `python3 -I scripts/gotobi.py --score`. Plumbing: 7.4M one-minute bars
 (2006-01-03..2026-11-13); 4,229 weekdays with both prices (1,261 gotobi,
 2,968 control). Mondays drop out by the rule: 03:00 Tokyo Monday is 18:00
@@ -85,3 +88,22 @@ parts of the bar pass.
 **Next (stop rule):** a forward record from 2026-12-04, scored once a
 month from HistData's free monthly file, on the same rule. Trading it
 needs OANDA's prices and the user's decision; nothing is traded now.
+
+## Corrected result, 2026-12-24: still PASS, still weak since 2021
+
+The files' clock moves with summer time; we had read every summer day as
+02:00-08:55 Tokyo instead of 03:00-09:55 (the proof is in
+`tokyo-fix-plan.md`). Same rule and bar, clock fixed:
+
+| long 03:00-09:55 Tokyo, 1 pip round trip | trades | pips a trade | t | won |
+|---|---|---|---|---|
+| **gotobi days** | 1,271 | **+3.89** | **4.68** | 59.6% |
+| 2006-2015 | 611 | +4.74 | 4.07 | 59.2% |
+| 2016-2026 | 660 | +3.10 | 2.62 | 59.8% |
+| control days (every other weekday) | 2,977 | -0.80 | -1.47 | 50.6% |
+
+Gotobi minus control, before costs: **+4.69 pips, t 4.72**. The second
+half now holds up on its own, but 2021 onwards is +1.69 (t 1.00) and
+2024-2026 made -0.60, -3.62 and +2.74. Reference: 1.5-pip cost +3.39 (t
+4.08); the 5/10/15/20/25 days alone +5.14 (t 4.81); the month-end day
+alone -0.61. The forward record is read with the fixed clock.

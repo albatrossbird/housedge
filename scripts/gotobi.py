@@ -5,8 +5,9 @@
   python3 -I scripts/gotobi.py --plumbing   data checks only, no window return computed
   python3 -I scripts/gotobi.py --score
 
-HistData timestamps are EST without daylight saving (UTC-5 all year).
-The downloaded files are third-party data: cached, gitignored, never
+HistData says its stamps are UTC-5 all year. They are not: the clock moves
+with summer time (hours_to_utc below), and every score first checks it
+against the market's own open and close. The downloaded files are third-party data: cached, gitignored, never
 committed, and read only as numbers.
 """
 import argparse
@@ -22,6 +23,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 CACHE = ".gotobi-cache"
 FIRST_YEAR, LAST = 2006, date(2026, 11, 30)
@@ -63,6 +65,55 @@ def fetch():
         time.sleep(2)
 
 
+NEW_YORK, LONDON = ZoneInfo("America/New_York"), ZoneInfo("Europe/London")
+_HOURS = {}
+
+
+def hours_to_utc(day):
+    """Hours to add to a HistData stamp on this date to get UTC: 5 in winter,
+    4 in summer. The files keep New York's clock to 2018 and London's minus
+    five hours from 2019, so the change dates differ. Found 2026-12-24;
+    until then every summer day was read an hour early."""
+    if day not in _HOURS:
+        noon = datetime(day.year, day.month, day.day, 12)
+        if day.year <= 2018:
+            _HOURS[day] = -int(noon.replace(tzinfo=NEW_YORK).utcoffset().total_seconds() // 3600)
+        else:
+            _HOURS[day] = 5 - int(noon.replace(tzinfo=LONDON).utcoffset().total_seconds() // 3600)
+    return _HOURS[day]
+
+
+def season(day):
+    noon = datetime(day.year, day.month, day.day, 12)
+    us = bool(noon.replace(tzinfo=NEW_YORK).dst())
+    return "clocks apart" if us != bool(noon.replace(tzinfo=LONDON).dst()) else "summer" if us else "winter"
+
+
+def clock_check(stamps):
+    """The spot FX week opens at 17:00 New York on Sunday. stamps: UTC minutes
+    with a bar. Returns {era and season: (Sundays, share opening 16:30-17:30)};
+    a clock error is a whole hour, so anything under 90% means it changed again."""
+    first = {}
+    for t in stamps:
+        if t.weekday() == 6 and t.hour >= 12 and (t.date() not in first or t < first[t.date()]):
+            first[t.date()] = t
+    out = {}
+    for d, t in first.items():
+        ny = t.replace(tzinfo=ZoneInfo("UTC")).astimezone(NEW_YORK)
+        n, ok = out.get(k := ("to 2018, " if d.year <= 2018 else "from 2019, ") + season(d), (0, 0))
+        out[k] = (n + 1, ok + (990 <= ny.hour * 60 + ny.minute <= 1050))
+    return {k: (n, ok / n) for k, (n, ok) in sorted(out.items())}
+
+
+def clock_ok(stamps):
+    c = clock_check(stamps)
+    print("  week opens at 17:00 New York:", ", ".join(f"{k} {100 * s:.0f}% of {n}" for k, (n, s) in c.items()))
+    bad = [k for k, (n, s) in c.items() if s < 0.9 and n >= 3]
+    if bad or not c:
+        print("CLOCK CHECK FAILS: the files' clock is not what hours_to_utc assumes; nothing is scored", bad)
+    return bool(c) and not bad
+
+
 def load():
     """minute (UTC, as a datetime) -> close, for every bar."""
     bars = {}
@@ -79,8 +130,8 @@ def load():
                     if len(p) < 5 or len(p[0]) != 15:
                         continue
                     try:
-                        t = datetime.strptime(p[0], "%Y%m%d %H%M%S") + timedelta(hours=5)   # EST (no DST) -> UTC
-                        bars[t] = float(p[4])
+                        t = datetime.strptime(p[0], "%Y%m%d %H%M%S")
+                        bars[t + timedelta(hours=hours_to_utc(t.date()))] = float(p[4])
                     except ValueError:
                         continue
     return bars
@@ -176,7 +227,8 @@ def main():
     print(f"  weekdays with both prices: {len(G) + len(C)} ({len(G)} gotobi, {len(C)} control); missing a price: {missing}")
     print(f"  days by year: {dict(sorted(per_year.items()))}")
     ok = len(G) >= 500
-    print("PLUMBING: clears" if ok else "PLUMBING FAILS (needs 500 gotobi days)")
+    ok = clock_ok(bars) and ok
+    print("PLUMBING: clears" if ok else "PLUMBING FAILS (needs 500 gotobi days and a right clock)")
     if not a.score or not ok:
         return 0 if ok else 1
 

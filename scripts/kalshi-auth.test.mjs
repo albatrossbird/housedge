@@ -14,7 +14,7 @@ import { writeFileSync, mkdtempSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { kalshiAuthHeaders, signMessage, loadKalshiKey, keyPath, WS_PATH, parsePastedKey } from "../lib/kalshiAuth.js";
+import { kalshiAuthHeaders, signMessage, loadKalshiKey, keyPath, WS_PATH, parsePastedKey, kalshiAuthed, KALSHI_REST } from "../lib/kalshiAuth.js";
 
 let bad = 0;
 const ok = (c, w) => { if (c) console.log(`  ok  ${w}`); else { bad++; console.error(`FAIL ${w}`); } };
@@ -47,6 +47,16 @@ console.log("\nthe WebSocket handshake path");
   ok(verify("sha256", Buffer.from("1700000000000GET/trade-api/ws/v2"),
     { key: publicKey, padding: constants.RSA_PKCS1_PSS_PADDING, saltLength: 32 },
     Buffer.from(h["KALSHI-ACCESS-SIGNATURE"], "base64")), "signs GET /trade-api/ws/v2");
+}
+
+console.log("\nreads and writes go to different hosts (Kalshi, 2026-12-24)");
+{
+  const seen = [];
+  const fetchImpl = async (url, o) => { seen.push(`${o.method} ${url.host}`); return { ok: true, status: 200, text: async () => "{}", headers: new Map() }; };
+  for (const m of ["GET", "POST", "DELETE"]) await kalshiAuthed(m, "/api_keys", { keyId: "k", key, fetchImpl });
+  ok(seen[0] === "GET external-api-read.kalshi.com", "a signed read goes to the read host");
+  ok(seen[1] === "POST external-api.kalshi.com" && seen[2] === "DELETE external-api.kalshi.com", "writes stay on the trading host");
+  ok(KALSHI_REST === "https://external-api-read.kalshi.com/trade-api/v2", "the recorders' plain reads use the read host too");
 }
 
 console.log("\nan independent implementation agrees (OpenSSL)");
