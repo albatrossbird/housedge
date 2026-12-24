@@ -211,9 +211,15 @@ the ProphetX or Novig leg first.
 - Key scopes: `trading` places orders, `trading::read` cannot; the
   management key never goes on a box.
 - Taker fee 0.03 x P x (1-P) pregame on game lines, 0.06 live; read
-  `market.fee.preGame` per market (docs). One repo reports the pregame fee
-  began 2026-12-01 per Novig's changelog (unverified; the site's
-  `NOVIG_FEE_BEFORE` treats the date as unknown).
+  `market.fee.preGame` and `market.fee.live` per market (docs). Dates,
+  from Novig's own changelog and fee pages (read 2026-12-24): live was
+  0.03 until 2026-10-15, 0.06 since; **pregame was free until 2026-12-01
+  00:00 ET, 0.03 since**. The old `charged` field reads `WHEN_LIVE` on
+  markets that do charge pregame: never use it. A fill is live while the
+  event is `OPEN_INGAME` or `DELAYED`, judged at match time, and every
+  `GOLIVE` voids all resting orders. The poster pays nothing.
+- **Novig's v2 API ends 2026-12-31** (every `/nbx/v2` route and v2 RFQ;
+  its changelog, 2026-11-19). v3 only from then on.
 - Books are bids only: the ask on one outcome is 1 minus the bid on the
   other. Match outcomes by `outcomeId`; they have no fixed order.
 - A replayed POST places a second order (`clientId` is not an idempotency

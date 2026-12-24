@@ -142,3 +142,58 @@ those two minutes?
   monthly on these files beside the Gotobi one. No money without the user.
 
 This tests the cost, not the move: the days and prices are the same.
+
+## Real-quote result, 2026-12-24: PASS
+
+`python3 -I scripts/tokyo-fix-quotes.py --score`: 71 months of ticks,
+1,524 weekdays, 2021-01-04..2026-11-13, every bid within 0.1 pip of the
+minute bars. The same days as the minute test; HistData's own files stop
+on 11-13.
+
+| sold at the bid 09:55, bought at the ask 10:25 | trades | pips a trade | t | won |
+|---|---|---|---|---|
+| **settlement days** | 421 | **+4.26** | **6.18** | 63.2% |
+| ordinary days | 1,103 | +0.01 | 0.02 | 50.0% |
+
+Settlement minus ordinary: **+4.25 pips, t 5.35**. Every year is up: +1.69,
++6.88, +2.61, +6.12, +5.51, +2.52 for 2021 to 2026 (2023 and 2026 are not
+significant alone).
+
+- **The spread is not a problem in these files:** 0.57 pips on average in
+  the minute before the fix, the same on ordinary days. That is why this
+  beats the flat-pip figure (+3.86).
+- **Speed matters.** Both ends 5 seconds late: +3.51 (t 5.14). A minute
+  late: +2.32 (t 3.48). The price peaks at 09:55:00, so a person clicking
+  loses a good part of it.
+- **In dollars, per $100,000 traded, 72 trades a year:** $30 a trade and
+  $2,150 a year at these quotes, $1,627 with another pip of cost, $1,104
+  with two. One trade swings about $100 either way; the worst was -$269
+  and the worst losing run $714. 51 of 71 months were up.
+- **What a US account pays:** OANDA US lists 1.4 pips for USD/JPY on its
+  pricing page (read 2026-12-24), 0.8 more than these files. At that,
+  about +3.4 pips a trade, if its spread at 09:55 is the listed one.
+  Kalshi's USD/JPY perpetual costs about 5 pips a round trip to take
+  (1.68bp a side plus a 2-3 pip book), more than the whole move: it cannot
+  trade this.
+
+Still an upper bound: the rule was published on years that overlap these,
+and these quotes come from one feed, not from the broker that would fill.
+
+## Forward record: terms, fixed 2026-12-24 before its first day
+
+- **Same rule, days, clock and guard.** First day Friday 2026-12-25 (19:55
+  New York on Christmas Eve; no quote, no trade), then 12-31, 2027-01-05,
+  01-08, 01-15, 01-20, 01-25, 01-29.
+- **Source:** HistData's ticks at their own bid and ask. HistData was last
+  updated 2026-11-16, so until it catches up a day is scored on Kalshi's
+  public USD/JPY perpetual (`KXUSDJPYPERP`, one-minute candles): the
+  middle of bid and ask at 09:55 and 10:25 Tokyo, less 1 pip. HistData's
+  figure replaces it.
+- Settlement days from 11-20 to 12-18 are unseen too, but were past when
+  this was written: reported apart, never counted.
+- **Judged twice.** At 36 trades (about six months): an average at or
+  below zero kills it. At 72: t >= 2 confirms it, an average under +1 pip
+  kills it, anything between goes on. If the true figure were +4.26 the
+  first check would kill it wrongly about 1 time in 28.
+- `python3 -I scripts/tokyo-fix-quotes.py --forward`, monthly, beside the
+  Gotobi record. Money is the user's decision and needs a broker account.

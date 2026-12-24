@@ -6,6 +6,7 @@
   python3 -I scripts/tokyo-fix-quotes.py --fetch      HistData tick files, month by month (~70 downloads)
   python3 -I scripts/tokyo-fix-quotes.py --plumbing   counts, clock and a match with the minute bars; no return
   python3 -I scripts/tokyo-fix-quotes.py --score
+  python3 -I scripts/tokyo-fix-quotes.py --forward    the paper record since 2026-12-25
 
 Each month's file is read once and thrown away; only the quotes near 09:30,
 09:55 and 10:25 Tokyo are kept, under .gotobi-cache/ticks (gitignored).
@@ -13,16 +14,18 @@ Each month's file is read once and thrown away; only the quotes near 09:30,
 import gzip
 import http.cookiejar
 import io
+import json
 import os
 import re
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
 from bisect import bisect_left
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from statistics import mean, median
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -34,11 +37,14 @@ MIN = 60_000
 OPEN, ENTRY, EXIT = 30 * MIN, 55 * MIN, 85 * MIN                 # 09:30, 09:55 and 10:25 Tokyo, ms into the UTC day
 KEEP = [(OPEN - MIN, OPEN), (ENTRY - MIN, ENTRY + MIN), (EXIT - MIN, EXIT + MIN)]
 MAX_AGE = MIN
+DATA_END = date(2026, 11, 13)          # the last day the backtest saw
+RECORD_FROM = date(2026, 12, 25)       # the forward record's first day
+PERP = "https://external-api-read.kalshi.com/trade-api/v2/margin/markets/KXUSDJPYPERP/candlesticks"
 
 
-def months():
-    y, m = FIRST
-    while (y, m) <= LAST:
+def months(first=FIRST, last=LAST):
+    y, m = first
+    while (y, m) <= last:
         yield y, m
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
 
@@ -67,11 +73,12 @@ def keep(lines, out):
     return n
 
 
-def fetch():
-    os.makedirs(TICKS, exist_ok=True)
-    for y, m in months():
+def fetch(wanted=None, into=None):
+    into = into or TICKS
+    os.makedirs(into, exist_ok=True)
+    for y, m in wanted or months():
         name = f"{y}{m:02d}"
-        out = os.path.join(TICKS, f"{name}.csv.gz")
+        out = os.path.join(into, f"{name}.csv.gz")
         if os.path.exists(out):
             continue
         op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
@@ -102,12 +109,13 @@ def fetch():
         time.sleep(3)
 
 
-def load():
+def load(folder=None):
     """({day: ([ms], [bid], [ask])}, [Sunday stamps]), quotes in time order."""
+    folder = folder or TICKS
     days, sundays = {}, []
-    for fn in sorted(os.listdir(TICKS)):
+    for fn in sorted(os.listdir(folder)):
         if fn.endswith(".csv.gz"):
-            with gzip.open(os.path.join(TICKS, fn), "rt") as g:
+            with gzip.open(os.path.join(folder, fn), "rt") as g:
                 for line in g:
                     p = line.rstrip("\n").split(",")
                     if p[0] == "S":
@@ -140,6 +148,62 @@ def trades(days, late=0):
     return out
 
 
+def perp_pips(day, candles):
+    """The same trade on Kalshi's USD/JPY perpetual (1.6153 is 161.53 yen): middle
+    to middle at 09:55 and 10:25 Tokyo, less 1 pip. None without both quotes."""
+    base = int(datetime(day.year, day.month, day.day, tzinfo=timezone.utc).timestamp())
+    ends, mids = {c["end_period_ts"]: c for c in candles}, []
+    for at in (ENTRY, EXIT):
+        c = ends.get(base + at // 1000) or {}
+        b, a = (float((c.get(k) or {}).get("close") or 0) for k in ("bid", "ask"))
+        if not 0 < b < a:
+            return None
+        mids.append(50 * (a + b))
+    return (mids[0] - mids[1]) / PIP - 1
+
+
+def perp_candles(day):
+    base = int(datetime(day.year, day.month, day.day, tzinfo=timezone.utc).timestamp())
+    url = f"{PERP}?start_ts={base + 50 * 60}&end_ts={base + 90 * 60}&period_interval=1"
+    for i in range(8):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (research script)"}), timeout=20) as r:
+                return json.load(r).get("candlesticks") or []
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                raise
+            time.sleep(2 + i)
+    raise OSError("Kalshi kept refusing")
+
+
+def forward():
+    """Every settlement day the backtest never saw: HistData's own quotes when it
+    has published them, Kalshi's perpetual until then. Only RECORD_FROM on counts."""
+    now = datetime.now(timezone.utc)
+    with tempfile.TemporaryDirectory() as tmp:
+        fetch(list(months((2026, 11), (now.year, now.month))), tmp)
+        ticks, sundays = load(tmp)
+    ticks = {d: q for d, q in ticks.items() if d > DATA_END}
+    if ticks and not clock_ok(sundays):
+        return
+    real = {d: p for d, p, g in trades(ticks) if g} if ticks else {}
+    print(f"HistData after {DATA_END}: {len(ticks)} days")
+    due = sorted(d for y, m in months((2026, 11), (now.year, now.month)) for d in gotobi_days(y, m)
+                 if d > DATA_END and datetime(d.year, d.month, d.day, 1, 30, tzinfo=timezone.utc) < now)
+    count = []
+    for d in due:
+        p, src = (real[d], "HistData bid and ask") if d in real else (perp_pips(d, perp_candles(d)), "Kalshi perpetual, less 1 pip")
+        print(f"  {d}  {'no quote' if p is None else f'{p:+6.1f} pips'}  {src}{'' if d >= RECORD_FROM else '  (before the record, not counted)'}")
+        if p is not None and d >= RECORD_FROM:
+            count.append(p)
+        time.sleep(1)
+    if len(count) > 1:
+        n, m, _, t = stats(count)
+        print(f"RECORD: {n} trades, {m:+.2f} pips a trade, t {t:.2f} (judged at 36 and 72)")
+    else:
+        print(f"RECORD: {len(count)} trades so far (judged at 36 and 72)")
+
+
 def test():
     stamp = "{} {}{}{:03d},{:.3f},{:.3f},0\n".format
     raw = [stamp("20240701", "2054", "59", 900, 161.100, 161.104),    # summer: 00:54:59.9 UTC, the entry quote
@@ -167,6 +231,15 @@ def test():
     five = {date(2024, 7, 5): ((ENTRY - 1, EXIT - 1), (161.0, 161.2), (161.01, 161.21))}
     assert trades(five)[0][2] is True and abs(trades(five)[0][1] + 21) < 1e-6, "the 5th is a settlement day; a rise loses"
     assert list(months())[0] == (2021, 1) and list(months())[-1] == (2026, 11) and len(list(months())) == 71
+    b = int(datetime(2026, 12, 31, tzinfo=timezone.utc).timestamp())
+    c = [{"end_period_ts": b + 55 * 60, "bid": {"close": "1.6153"}, "ask": {"close": "1.6157"}},
+         {"end_period_ts": b + 54 * 60, "bid": {"close": "1.7000"}, "ask": {"close": "1.7001"}},
+         {"end_period_ts": b + 85 * 60, "bid": {"close": "1.6148"}, "ask": {"close": "1.6150"}}]
+    assert abs(perp_pips(date(2026, 12, 31), c) - 5) < 1e-6, "161.55 to 161.49 is 6 pips, less 1"
+    assert perp_pips(date(2026, 12, 31), c[:2]) is None and perp_pips(date(2026, 12, 30), c) is None
+    c[2]["ask"] = {"close": None}
+    assert perp_pips(date(2026, 12, 31), c) is None, "an empty side is no quote"
+    assert list(months((2026, 11), (2027, 1))) == [(2026, 11), (2026, 12), (2027, 1)]
     print("tokyo-fix-quotes: ok")
 
 
@@ -176,6 +249,8 @@ def main():
         return test()
     if mode == "--fetch":
         return fetch()
+    if mode == "--forward":
+        return forward()
     days, sundays = load()
     rows = trades(days)
     have = {fn[:6] for fn in os.listdir(TICKS) if fn.endswith(".csv.gz")}
