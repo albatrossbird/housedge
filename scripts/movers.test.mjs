@@ -1,7 +1,7 @@
 // The movers lists (lib/movers.js). Each case is a way the first cut got
 // a row wrong against the live venues, 2026-11-26.
 import {
-  mid, kalshiRow, comRow, usRow, rankVenue, appendHistory, fromHistory, usVisitPlan,
+  mid, kalshiRow, comRow, comNames, usRow, rankVenue, appendHistory, fromHistory, usVisitPlan,
   indexPairs, counterpartIds, orientCounterpart, storedRow, shapeMovers, kalshiCategory, comCategory, usCategory,
   kalshiMarketUrl, DAY_MS, HISTORY_STEP, snapshotOf, dayAgoSnapshot,
 } from "../lib/movers.js";
@@ -37,6 +37,10 @@ ok(settling.prev === null, "no two-sided book a day ago -> no day-ago price, not
 ok(kalshiRow({ ...km, open_time: new Date(NOW - 3600e3).toISOString() }, ev, NOW).prev === null, "listed under a day ago -> no day-ago price");
 ok(kalshiRow({ ...km, ticker: "KXMVESPORTS-1" }, ev, NOW) === null, "parlay tickers skipped");
 ok(kalshiRow({ ...km, status: "finalized" }, ev, NOW) === null, "closed markets skipped");
+// One market in the event: the label shows when it says more than the title.
+const one = (title, yes_sub_title) => kalshiRow({ ...km, yes_sub_title }, { ...ev, title, markets: [{}] }, NOW).outcome;
+ok(one("S&P 500 Daily Up/Down", "Above 7378.44") === "Above 7378.44" && one("Will Trump be impeached during his term?", "Before Jan 20, 2029") === "Before Jan 20, 2029", "a level or a date the title leaves out is shown");
+ok(one("BTC 15 min · $49,688.09 target", "Target Price: $49,688.09") === null && one("US personal saving rate below 2% in 2026?", "Below 2.0%") === null && one("Recession in 2027?", "Yes") === null, "one it already states is not repeated");
 
 console.log("comRow");
 const cev = { slug: "nba-phx-hou-2026-11-27", title: "Suns vs. Rockets", tags: [{ label: "Sports" }, { label: "Basketball" }], markets: [] };
@@ -44,13 +48,36 @@ const cm = { id: "1", lastTradePrice: 0.6, oneDayPriceChange: 0.1, volume24hr: 2
 cev.markets = [cm];
 const cr = comRow(cm, cev, NOW);
 ok(near(cr.prev, 0.5) && cr.outcome === "Suns", "prev = price - oneDayPriceChange; moneyline names its first outcome");
-ok(cr.url === "https://polymarket.com/sports/nba/nba-phx-hou-2026-11-27", "a game links to the sports route");
+ok(cr.url === null, "polymarket.com is never linked");
 ok(comRow({ ...cm, closed: true }, cev, NOW) === null, "closed market inside an open event skipped");
+
+// Whose price is it? Every case is a live market of 2026-12-24.
+console.log("comNames");
+const names = (title, question, groupItemTitle, first) => { const n = comNames({ question, groupItemTitle, outcomes: JSON.stringify([first, "x"]) }, title && { title }); return `${n.title} | ${n.outcome}`; };
+const is = (got, want, why) => ok(got === want, got === want ? why : `${why}\n     got  ${got}\n     want ${want}`);
+is(names("Boxing: Jake Paul vs. Cédric Doumbé", "Boxing: Jake Paul vs. Cédric Doumbé", null, "Paul"), "Boxing: Jake Paul vs. Cédric Doumbé | Paul", "a question that is the title again is no label: the priced side is named");
+is(names("Will Variational launch a token by ___ ?", "Will Variational launch a token by December 31, 2026?", "December 31, 2026", "Yes"), "Will Variational launch a token by December 31, 2026? | null", "a blank in the title: the market's own question");
+is(names("US military action against Cuba by...?", "US strike on Cuba by December 31?", "December 31", "Yes"), "US strike on Cuba by December 31? | null", "\"by...?\" is a blank too");
+is(names("Texans vs. Eagles", "Texans vs. Eagles", null, "Texans"), "Texans vs. Eagles | Texans", "a game names the team the price is for");
+is(names("Bengals vs. Colts", "Spread: Bengals (-5.5)", "Spread -5.5", "Bengals"), "Bengals vs. Colts | Bengals -5.5", "a spread's number is the first team's");
+is(names("Sharjah FC vs. Al Ain FC - More Markets", "Sharjah FC vs. Al Ain FC: O/U 2.5", "O/U 2.5", "Over"), "Sharjah FC vs. Al Ain FC - More Markets | Over 2.5", "a total is the Over");
+is(names("Hornets vs. Magic", "Hornets Team Total: O/U 92.5", "Hornets O/U 92.5", "Over"), "Hornets vs. Magic | Hornets Over 92.5", "a team total keeps its team");
+is(names("Spurs vs. Knicks", "Karl-Anthony Towns: Rebounds O/U 3.5", "Karl-Anthony Towns: Rebounds O/U 3.5", "Yes"), "Spurs vs. Knicks | Karl-Anthony Towns: Rebounds Over 3.5", "a prop's Yes is the Over");
+is(names("Dota 2: Koma Club vs Cooman Club (BO3)", "Dota 2: Koma Club vs Cooman Club - Game 2 Winner", "Game 2 Winner", "Koma Club"), "Dota 2: Koma Club vs Cooman Club (BO3) | Koma Club, Game 2 Winner", "\"Game 2 Winner\" names no one");
+is(names("Who will die in Avengers: Doomsday?", "Will Spider-Man die in Avengers: Doomsday?", "Spider-Man", "Yes"), "Who will die in Avengers: Doomsday? | Spider-Man", "the last open market of an event keeps its label");
+is(names("Recession in 2027?", "Recession in 2027?", null, "Yes"), "Recession in 2027? | null", "a plain question needs no label");
+is(names(null, "Recession in 2027?", null, "Yes"), "Recession in 2027? | null", "a market fetched without its event");
 
 console.log("usRow");
 const ur = usRow({ slug: "cpc-btc-above-yr-12-31-2026-200k", question: "Will Bitcoin be above ___ in 2026?", titleShort: "$200,000", category: "crypto", bestBidQuote: { value: "0.04" }, bestAskQuote: { value: "0.06" }, endDate: later }, "btc-above-2026");
 ok(ur.outcome === "$200,000" && near(ur.price, 0.05) && ur.prev === null, "templated family keeps its strike; no history -> no move");
 ok(ur.url === "https://polymarket.us/event/btc-above-2026?marketSlug=cpc-btc-above-yr-12-31-2026-200k", ".us link goes through the parent event");
+// The list quotes the long side, and only the sides say who that is.
+const ug = (question, name) => usRow({ slug: "aec-nfl-hou-phi-2026-12-25", question, titleShort: "", category: "sports", bestBidQuote: { value: "0.72" }, bestAskQuote: { value: "0.74" }, endDate: later,
+  marketSides: [{ long: false, team: { name: "Philadelphia Eagles" } }, { long: true, team: { name } }] });
+is(ug("Who will win in the upcoming football event Houston Texans vs Philadelphia Eagles?", "Houston Texans").outcome, "Houston Texans", "a .us game names the team the price is for");
+is(ug("Liga MX Clausura Champion", "Club Santos Laguna").outcome, "Club Santos Laguna", "so does a season market");
+is(ug("Will the Houston Texans win by over 3.5 points?", "Houston Texans").outcome, null, "a question that states its side needs no name");
 
 console.log("categories");
 ok(kalshiCategory("Elections") === "politics" && kalshiCategory("Financials") === "economics", "kalshi");

@@ -1084,6 +1084,18 @@ Rules live in `lib/movers.js`, pinned by `scripts/movers.test.mjs`.
   like the category tabs. A move reads "4% -> 94%", not "+90 PTS".
 - A venue whose read did not complete keeps its previous rows and fails
   the unit.
+- **Every row says what its price is FOR (2026-12-24).** "Boxing: Jake Paul
+  vs. Cédric Doumbé, 72%" named nobody, and "Will Variational launch a token
+  by ___ ?" had a blank for its date; both reached the drafts email. On 1,100
+  live .com events, 4,914 of 15,405 markets did not name the priced side and
+  1,087 titles had a blank; now none. `comNames`: the .com price is its FIRST
+  outcome's (79 of 79 checked), so a named side leads and the market's label
+  follows ("Paul", "Knicks, 1st half"); a title with a blank gives way to the
+  market's own question; a bare spread or total names its side. .us game
+  winners name the long side's team (`usSideName`; 257 did not), and a Kalshi
+  event with one market shows its label when it holds a number the title
+  lacks. **Not fixed**: ~890 .us player futures are titled with only a name
+  ("Chase Brown"), and nothing on the row says what is asked.
 - **A game's twin is turned to the lead's team (2026-12-20)**
   (`orientCounterpart`). A Kalshi game market is ONE team's side, while
   .com's price is its first outcome and the .us list's bid/ask quote the
@@ -2021,14 +2033,12 @@ this project does. It needs app KYC, and a socket needs an always-on
 worker Vercel functions cannot host, so it is an architecture change
 rather than a config one.
 
-- **OPEN game markets are not returned by any list endpoint** — but
-  closed ones are, which is why a sweep of `/v1/events` looks like it
-  disproves this. `/v1/events` pages through `aec-` slugs
-  chronologically from Oct 2025; `/v1/events?closed=false` returns 600+
-  open events and **zero** games. So a game appears in the listing only
-  once it can no longer be traded. **Live games are reachable only by
-  slug**, which is why `.us` game discovery builds slugs from the `.com`
-  side rather than enumerating.
+- **Open games ARE in the list endpoints now** (2026-12-24:
+  `/v1/events?closed=false` held 3,691 events and 1,968 open `aec-` game
+  markets; `/v1/markets?closed=false` has them too). They held none when
+  `.us` game discovery was built, which is why it builds slugs from the
+  `.com` side. It still does: nobody has checked that the lists hold EVERY
+  game, so compare against the slug lookups before switching to them.
 - **`seriesSlug` is silently ignored.** `?seriesSlug=mlb-2026` and
   `?seriesSlug=mlb` return byte-identical pages of 2025 NFL games —
   the same trap as polymarket.com's ignored `tag=`/`search=`.
@@ -2601,8 +2611,11 @@ guides were one text with the name swapped, filled in by the browser.
   five-word phrase before, 65% to 73% after (the calculator, links, and
   disclaimer are the rest). Do not add shared paragraphs to `[book].js`.
 - **Each book's expiry and minimum odds are in `lib/bookTerms.js`**, from the
-  book's OWN terms, linked and dated (`CHECKED`), never a review site: they
-  disagreed on most. Two kinds of minimum are kept apart: on the bonus bet
+  book's OWN terms, named and dated (`CHECKED`), never a review site: they
+  disagreed on most. A source is LINKED only when it is on that book's own
+  site; terms republished elsewhere (DraftKings' on foxsports.com, Caesars'
+  on massgaming.com) are named as text, or the footer's statement on
+  outbound links is untrue. Two kinds of minimum are kept apart: on the bonus bet
   itself (only BetRivers' was found: longer than -200) and on the cash bet that
   earns it. BetRivers' last 30 days, the rest 7. bet365 refuses automated
   reads, so its lines are from search results and need a check by hand.
@@ -2671,8 +2684,12 @@ the application, answer by answer, from Google's own pages read that day.
 The facts that shape it:
 - **Applications are in the Google Ads account only** (Admin, Policy,
   Account, "Apply for certification") since 2026-11-19; one per country;
-  category "online gambling-promoting content" (aggregator). Indiana is
-  paused for new aggregator applications since 2026-03-31.
+  category "online gambling-promoting content" (aggregator).
+- **Eleven states, from Google's own "Aggregator allowances" column** (sports
+  betting, read 2026-12-24): AZ, CO, LA, MD, MA, MI, NJ, PA, TN, VA, WV. An
+  operator's list is longer; do not use it. Then leave out of an ad's
+  targeting any state where a book its landing page links to is not licensed:
+  `/promos` linked only Bally Bet that day, which is not in LA, MI, PA, or WV.
 - **A gambling landing page is not a way round the rules**: Google's policy
   covers information and comparison sites by name, judges the whole
   destination and the business, and treats a page built to look clean to
@@ -2685,9 +2702,22 @@ The facts that shape it:
   the mixed domain is the application's known risk; the fallback is a
   separate domain for the promo product.
 - **The footer now carries the outbound-links statement** Google wants from
-  an aggregator (`LINKS_STATEMENT` in `lib/legal.js`, on `SiteFooter` and
-  the board app's footer), written as what is true: state-licensed
-  sportsbooks, CFTC-designated exchanges, paid by none. Never claim
+  an aggregator (`LINKS_STATEMENT` in `lib/legal.js`, on `SiteFooter`, the
+  fees page, and the board app's footer), written as what is true:
+  state-licensed sportsbooks, CFTC-designated exchanges (all four are on the
+  CFTC's list; Novig is Ludlow Exchange, LLC), paid by none. Google suspends
+  accounts for a false declaration, so:
+  - **Never link to polymarket.com** (since 2026-12-24). It is named and
+    priced as plain text; Polymarket US is linked. Every link read from
+    storage or a feed goes through `venueLink` (`lib/titles.js`): cards,
+    search, movers, the board, and `/api/v2/markets`, which is not walled.
+  - **No other outside link without checking it against the statement.** The
+    only exception is ncpgambling.org, the help Google asks for.
+    `scripts/outbound-links.test.mjs` fails on any new host, on a page with no
+    footer statement, and on a stored polymarket.com link getting through.
+  - `/markets` drew its footer inside the category view, so its overview and
+    search had none (no 21+, no helpline) until 2026-12-24.
+- Never claim
   per-state authorization for the reader's location: the board links every
   venue whatever state is picked, and exchange sports contracts are
   contested in some states. The privacy page names MarketSlap LLC as the

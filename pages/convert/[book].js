@@ -59,7 +59,7 @@ export default function ConvertBook({ slug, venue, name, initial }) {
       <p style={p}>{terms.odds}</p>
       {terms.note && <><h2 style={h2}>Before you convert at {name}</h2><p style={p}>{terms.note}</p></>}
       <p style={{ ...p, fontSize: 13, color: T.muted }}>
-        Source{terms.sources.length > 1 ? "s" : ""}: {terms.sources.map((s, i) => <span key={s.url}>{i ? "; " : ""}<a href={s.url} rel="nofollow noopener" target="_blank" style={{ color: "inherit" }}>{s.label}</a></span>)}. Checked {CHECKED}.
+        Source{terms.sources.length > 1 ? "s" : ""}: {terms.sources.map((s, i) => <span key={s.label}>{i ? "; " : ""}{s.url ? <a href={s.url} rel="nofollow noopener" target="_blank" style={{ color: "inherit" }}>{s.label}</a> : s.label}</span>)}. Checked {CHECKED}.
         Terms differ by promo and state, so the ones on your own bonus bet decide.
       </p>
 

@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { polyOutcomeIndex, outcomeIndexByName } from "../../lib/sportsKeys.js";
 import { tradeableArb, complementBook, realBook, midpointIsMeaningful, annualizedReturn, daysUntil } from "../../lib/fees.js";
-import { cleanTitle, polymarketUsUrl, polymarketComUrl } from "../../lib/titles.js";
+import { cleanTitle, polymarketUsUrl } from "../../lib/titles.js";
 import { fetchTokenIdsById, fetchClobBooks, sizesForOutcome } from "../../lib/polymarketClob.js";
 import { kalshiOffers, sortOffers, profitCurve, usPolyOffers } from "../../lib/depthLadder.js";
 import { fetchUsBook } from "../../lib/polymarketUs.js";
@@ -908,15 +908,12 @@ export default async function handler(req, res) {
         }
 
         const kalshiUrl = buildKalshiUrl(row);
-        // Two different exchanges. Sending a US trader to a .com market
-        // they cannot trade is the same class of error as a dead link,
-        // and worse because it looks like it worked.
+        // Two different exchanges, and only .us is linked: see venueLink in
+        // lib/titles.js for why polymarket.com is plain text.
         const isPolyUs = row.p_platform === "polymarket_us";
         // .us routes GAMES under /sports/<league>/..., not /event/ —
         // see lib/titles.js. Every sports pair's .us link was a 404.
-        const polyUrl = isPolyUs
-          ? polymarketUsUrl(row.p_slug, row.p_event_ticker)
-          : polymarketComUrl(row.p_slug);
+        const polyUrl = isPolyUs ? polymarketUsUrl(row.p_slug, row.p_event_ticker) : null;
         const polyVenue = isPolyUs ? "Polymarket US" : "Polymarket (global)";
 
         // ── Executable pricing ─────────────────────────────────
