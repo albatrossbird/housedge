@@ -2,7 +2,7 @@
 
 | # | Do | Time | What you get |
 |---|---|---|---|
-| 1 | Paste the site block below | 1 min | Clears the way for the Google application |
+| 1 | Site changes (done Dec 24) | - | Clears the way for the Google application |
 | 2 | Google Search Console | 10 min | Google finds the site, and you see which searches bring people |
 | 3 | Bing Webmaster Tools | 5 min | Same on Bing, copied from Google |
 | 4 | Reddit: profile, rules, two answers | 25 min | Starts the count toward the first post with the calculator |
@@ -10,26 +10,18 @@
 | 6 | Reddit Ads form | 5 min | A yes or no on Reddit ads |
 | - | Bing Ads | Skip | See below |
 
-Do 5 on a computer, and only after 1.
+Do 5 on a computer.
 
-**Done (Dec 24, about noon ET):** steps 2 and 3. Search Console is verified
+**Done (Dec 24):** steps 1, 2, and 3. Search Console is verified
 through Cloudflare, the sitemap is in, and the site is imported into Bing.
 Look at both on Mon Dec 28: which pages Google has indexed, and whether the
 sitemap still says "Couldn't fetch".
 
-## 1. Site block
+## 1. Site changes: done
 
-```
-MARKETING -> SITE: remove polymarket.com links before the Google application (2026-12-24)
-
-Our footer says "MarketSlap LLC links only to sportsbooks licensed by state gaming regulators and to exchanges designated by the CFTC". That isn't true yet: the markets page, search, and the movers list link to polymarket.com, the exchange US accounts can't use. Google requires this statement, and it suspends accounts for false information.
-
-1. Please remove every link to polymarket.com (built in lib/titles.js, lib/movers.js, and pages/api/search.js). Keep the name and prices as plain text. Links to polymarket.us stay.
-
-2. docs/google-ads-certification.md has the wrong states. Google's table has its own "Aggregator allowances" column, and for sports betting it lists 11: Arizona, Colorado, Louisiana, Maryland, Massachusetts, Michigan, New Jersey, Pennsylvania, Tennessee, Virginia, and West Virginia (support.google.com/adspolicy/answer/15132179, read 2026-12-24).
-
-Tell me when the links are gone, so the owner can file.
-```
+The site no longer links to polymarket.com, every page has the footer
+statement, 21+, and the helpline, and a test fails if a link comes back.
+Checked live on Dec 24: 21 public pages, no polymarket.com link on any.
 
 ## 2. Google Search Console
 
@@ -93,15 +85,14 @@ gambling brand is certified by Google.
 Don't wait for the lawyer: the answers below only state facts. **If the form
 makes you certify anything about licenses, stop and send a screenshot.**
 
-1. Wait for the site session to say the polymarket.com links are gone.
-2. Create an account at https://ads.google.com with the MarketSlap Google
+1. Create an account at https://ads.google.com with the MarketSlap Google
    account. Choose to create it **without a campaign**. Billing: United
    States, Eastern time, USD, legal name MarketSlap LLC. Google may ask for
    a small prepayment, which it says is refundable.
-3. Open https://ads.google.com/aw/policy/account and choose **Apply for
+2. Open https://ads.google.com/aw/policy/account and choose **Apply for
    certification**, then online gambling-promoting content (aggregator),
    United States. If the button isn't there, send a screenshot.
-4. Paste the answers below and attach
+3. Paste the answers below and attach
    [`google-ads-letter.pdf`](google-ads-letter.pdf), signed and dated.
 
 Website:
@@ -127,6 +118,21 @@ MarketSlap takes no bets and offers no gambling. No sportsbook or exchange pays 
 Our ads will promote only the free calculator and our sportsbook promotion pages. They will not promote prediction markets or exchanges. They will run only to people 21 and older, in the states Google lists for aggregators.
 ```
 
+Outbound links (the footer's sentence, word for word; don't say every venue
+is licensed in the states below, because Novig doesn't serve Arizona or
+Michigan):
+
+```
+MarketSlap LLC links only to sportsbooks licensed by state gaming regulators and to exchanges designated by the CFTC, and is paid by none of them.
+```
+
+If it asks for a license, or why there isn't one (facts only, never "not
+required"):
+
+```
+We hold no gambling license. MarketSlap takes no bets, and no sportsbook or exchange pays us.
+```
+
 States:
 
 ```
@@ -137,7 +143,9 @@ Google doesn't say how long the answer takes.
 
 ### The first ad, once approved
 
-Search only. 21+. The 11 states. $10 a day, and stop at $100 if nobody has
+Search only. 21+. The 11 states, landing on the calculator, which has no
+outside links. An ad that lands on `/promos` leaves out Louisiana, Michigan,
+Pennsylvania, and West Virginia, where Bally Bet doesn't operate. $10 a day, and stop at $100 if nobody has
 signed up. No brand names in the keywords or the text.
 
 ```

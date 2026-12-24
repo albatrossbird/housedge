@@ -52,7 +52,7 @@ function marketUrl(row) {
     return q ? `https://kalshi.com/search?q=${encodeURIComponent(q)}` : "https://kalshi.com/";
   }
   if (row.platform === "polymarket_us") return polymarketUsUrl(row.slug, row.event_ticker);
-  return row.slug ? `https://polymarket.com/event/${row.slug}` : "https://polymarket.com/";
+  return null; // polymarket.com is named, never linked: venueLink, lib/titles.js
 }
 
 // How well a title answers what was typed. Volume cannot rank across

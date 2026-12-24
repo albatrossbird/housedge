@@ -18,7 +18,7 @@ ok(bonusTable(null) === null && bonusTable({ bySport: {}, overall: null }) === n
 ok(etTime(bv.builtAt).replace(/\u202f/g, " ") === "December 22, 2026 at 8:17 PM ET", "dates are Eastern and spelled out", etTime(bv.builtAt));
 
 const venues = Object.values(BOOK_SLUGS);
-ok(venues.every(v => { const b = BOOK_TERMS[v]; return b && b.lasts && b.expiry && b.odds && b.sources.length && b.sources.every(s => s.label && s.url.startsWith("https://")); }) && Object.keys(BOOK_TERMS).length === venues.length, "every guide has its own expiry and odds, with a source");
+ok(venues.every(v => { const b = BOOK_TERMS[v]; return b && b.lasts && b.expiry && b.odds && b.sources.length && b.sources.every(s => s.label); }) && Object.keys(BOOK_TERMS).length === venues.length, "every guide has its own expiry and odds, with a source");
 ok(new Set(venues.map(v => BOOK_TERMS[v].expiry)).size === 9 && new Set(venues.map(v => BOOK_TERMS[v].odds)).size === 9 && Number.isFinite(Date.parse(CHECKED)), "no two books share a line, and the check is dated");
 
 const feed = { scannedAt: "2026-12-23T01:17:06Z", promos: [], offers: [], bonusValue: bv }, real = globalThis.fetch;

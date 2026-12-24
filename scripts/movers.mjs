@@ -137,8 +137,8 @@ async function readUs() {
   if (!sweep.complete) failures.push(sweep.failure);
   lap("polymarket_us_list", s);
 
-  // Open GAMES are not in the list at all (CLAUDE.md, Polymarket US), so
-  // a paired game has to be described from our own row.
+  // The list held no open GAMES when this was written; it does now (260 on
+  // 2026-12-24). A paired market it leaves out is described from our own row.
   const missing = pairedUs.filter(id => !pool.has(id));
   if (missing.length && !DRY) {
     for (const m of await byIds("markets", "id,title,side_label,event_ticker,close_time,sport_tag", missing)) {

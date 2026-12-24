@@ -191,7 +191,7 @@ a.odds:active { transform: scale(.96); }
 .det { margin-left: auto; }
 .det + .trk { margin-left: 0; }
 .duo.one { grid-template-columns: 1fr; }
-.trk[aria-pressed="true"] { background: var(--good-soft); border-color: transparent; color: var(--good); }
+.trk.on { background: var(--good-soft); border-color: transparent; color: var(--good); }
 /* Track on a sheet: a full-width button under the profit; once tracked, what the saved stakes lock in. */
 .trkbox { display: grid; gap: 6px; justify-items: center; }
 .trkbox:empty { display: none; }
@@ -206,6 +206,10 @@ a.odds:active { transform: scale(.96); }
 .trkv.neg { color: var(--bad); }
 .trkdone .sm { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .trkdone .acts { justify-content: center; margin-top: 8px; }
+.trkdone + .trkbig, .trkhint + .trkdone { margin-top: 6px; }
+.trkrow { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); border-top-color: color-mix(in srgb, currentColor 18%, transparent); font-size: 14px; text-align: left; font-variant-numeric: tabular-nums; }
+.trkdone .btn.quiet { border-color: color-mix(in srgb, currentColor 40%, transparent); }
+.trkhint.err { color: var(--bad); font-weight: 650; }
 .more { justify-self: center; }
 .empty { padding: 30px 20px; color: var(--muted); text-align: center; background: var(--surface); border: 1px dashed var(--line); border-radius: 18px; margin: 0; }
 
@@ -314,7 +318,7 @@ button.tile[aria-pressed="true"] { border: 2px solid var(--vc); padding: 10px 12
 .sh { font: 750 18px/1.2 var(--display); margin: 4px 0 0; }
 .oc { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
 .oc.win { background: var(--good-soft); color: var(--good); } .oc.loss { background: var(--bad-soft); color: var(--bad); }
-.oc.push, .oc.void { background: var(--raised); color: var(--muted); }
+.oc.push, .oc.void, .oc.tie { background: var(--raised); color: var(--muted); }
 .why { margin: 0; color: var(--warn); font-size: 13px; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -534,7 +538,8 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         <li><b>Return</b> is profit over the total stake when both legs pay the same: 1 ÷ (the two implied chances added, after fees) − 1. Each leg's stake is worked out for your amount.</li>
         <li><b>Bet the exchange side first</b> (Novig, ProphetX, Kalshi, Polymarket US). Its price is someone's resting order and can be taken or pulled before you get there, so check in the app that it filled at the price shown, and for how much, before you bet the sportsbook side. If it filled for less, cut the sportsbook stake to match. With two exchange sides, bet the thinner one first.</li>
         <li><b>How much an exchange will take:</b> "Takes $100+" (on by default) hides an arb whose exchange side has too little at the price shown for a $100 total stake. Raise the bar, or pick "Any size" to see them all. The order book still moves between our reads, so check the size in the app. bet365's prices are a sweep 2 to 3 minutes old; Novig props up to a minute.</li>
-        <li><b>A prop over 3% is often an inactive player.</b> Sportsbooks refund a player who doesn't play; Novig settles a void at fair value, so the arb is no longer flat.</li>
+        <li><b>A prop over 3% is often an inactive player.</b> Sportsbooks and ProphetX refund a player who doesn't play; Kalshi, Novig and Polymarket US settle at a fair price, so the arb is no longer flat.</li>
+        <li><b>An arb between a sportsbook and an exchange isn't flat on a tie.</b> The sportsbook refunds its side; the exchange pays 50¢ a contract, so you end a little up or down. It can happen on a tied NFL game, a tied first half (Novig, ProphetX) and a whole-number spread or total at ProphetX that lands exactly on the number. The arb's own page shows the amount.</li>
         <li><b>A sportsbook leg</b> can be voided as an obvious error, and accounts that win get limited.</li>
         <li><b>Over 10% is almost always a bad price</b>: a stale quote, a book's error, or a player who is out. "Hide 10%+" (on by default) hides them; turn it off to see them, flagged "suspect".</li>
       </ul></div></details>
@@ -542,7 +547,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         <li><b>Football and basketball</b>: full-game lines include overtime. First-half and first-quarter lines count that period only.</li>
         <li><b>NHL</b>: every line here includes overtime, with a shootout counted as one goal for the winner, as US sportsbooks, Kalshi and Polymarket US settle. 60-minute (regulation) markets are left out. Power-play-point props are shown but cannot be settled automatically: mark those by hand in the Tracker.</li>
         <li><b>Soccer</b> (Premier League, Champions League; MLS when its season starts): every line settles on 90 minutes plus stoppage time, never extra time or penalties. A match result is shown as three Yes/No bets, one per outcome (home win, draw, away win): a book's result price is the Yes, and its opposite double chance, or Kalshi's and Polymarket US's No, is the No. Quarter-goal handicaps and totals (±0.25, ±0.75) are left out.</li>
-        <li><b>A +EV price is an estimate, not a record.</b> The fair chance comes from the other books' prices at that moment. An arb needs no estimate: it is locked in when both sides are placed at the prices shown.</li>
+        <li><b>A +EV price is an estimate, not a record.</b> The fair chance comes from the other books' prices at that moment. An arb needs no estimate: it is locked in when both sides are placed at the prices shown, except on a tie or a void (see Reading an arb).</li>
       </ul></div></details>
       <details class="li acc"><summary>Promo converter</summary><div class="accb"><ul>
         <li><b>How it works</b>: bet the promo at your book and the other side somewhere else, sized so you keep about the same whichever side wins. The list ranks lines by what you keep, with the hedge's fee priced in.</li>
@@ -586,10 +591,11 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         <p>Tiles that open a bet slip land with the pick already on it (Novig, ProphetX, DraftKings, FanDuel, bet365, Caesars, Fanatics, Hard Rock, BetRivers, Bally Bet). The rest open the game or market page (BetMGM, Kalshi, Polymarket US, and alternate lines a book gives no id for). BetRivers opens its website, not its app. Links hand over to an app only from a browser that allows it, such as Safari; an app's built-in browser may keep them.</p>
       </div></details>
       <details class="li acc"><summary>How tracking works</summary><div class="accb"><ul>
-        <li><b>Track</b> saves the bet with the stakes on the card when you tapped it. If you bet a different amount, change the stake on the pending card.</li>
+        <li><b>Track</b> saves the bet with the stakes on the card when you tapped it. If you bet a different amount, change the stake on the pending card. Tapping <b>Tracked</b> on a card opens the bet, where you can untrack it.</li>
+        <li><b>The same line again</b>: open it and tap Track another bet. Each bet keeps its own price, stake and result. If the line has left the board, tap Add another bet on the bet's card in the Tracker and type the price you got, your stake and the EV it showed.</li>
         <li><b>Details</b>: tap a +EV card to open it on its own. Type the price you got and your stake, and Track saves those. While it is open it takes each new scan, and says so when the price is no longer +EV or the book has pulled it.</li>
         <li id="trkhow"><b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. Mark each result yourself once the game is over, and undo it if you need to.</li>
-        <li><b>Profit is after fees</b>: a won leg pays stake × (decimal − 1), less ProphetX's 2% of winnings; a push or void gives the stake back. Novig settles a voided market at fair value, so mark those by hand.</li>
+        <li><b>Profit is after fees</b>: a won leg pays stake × (decimal − 1), less ProphetX's 2% of winnings; a sportsbook's push or void gives the stake back; a tie at an exchange pays 50¢ a contract. Kalshi, Novig and Polymarket US settle a void at a fair price, not a refund, so check those bets against your account.</li>
         <li><b>Expected</b>: an arb's is the profit it locks in at its smaller payout; a +EV bet's is its stake × EV, an average over many such bets, not a locked-in amount: each +EV bet wins (and pays the "Pays" figure, stake included) or loses its stake.</li>
       </ul></div></details>
         </div>
@@ -669,7 +675,9 @@ function remoteBets() {
       return () => subs.delete(cb);
     },
     doc: id => ({
-      set: async v => { const j = await send({ op: "set", id, doc: v }); cache[id] = j.doc; emit(); },
+      // A new bet. The server may file it under another id: this one can
+      // already be a bet saved from another device (lib/tracker.js).
+      set: async v => { const j = await send({ op: "set", id, doc: v }); cache[j.id] = j.doc; if (j.id !== id) await load().catch(() => {}); emit(); },
       update: async p => { const j = await send({ op: "update", id, patch: p }); cache[id] = j.doc; emit(); },
       delete: async () => { await send({ op: "delete", id }); delete cache[id]; emit(); },
     }),
@@ -693,7 +701,12 @@ function localCollection(KEY) {
   return {
     onSnapshot(cb) { subs.add(cb); setTimeout(emit, 0); return () => subs.delete(cb); },
     doc: id => ({
-      set: async v => { const all = read(); all[id] = v; writeAll(all); },
+      // Never over another bet: a second tab may have used this id already.
+      set: async v => {
+        const all = read(); let k = id;
+        while (KEY === "ms-tracker" && all[k] && all[k].trackedAt !== v.trackedAt) k = id.split("-")[0] + "-" + Math.random().toString(36).slice(2, 12).padEnd(4, "0");
+        all[k] = v; writeAll(all);
+      },
       update: async p => { const all = read(); all[id] = { ...(all[id] || {}), ...p }; writeAll(all); },
       delete: async () => { const all = read(); delete all[id]; writeAll(all); },
     }),
@@ -720,8 +733,16 @@ const appLink = function appLink(u, st) {
 };
 const isSlip = u => /[?&]outcomes=|addToBetslip|sportsbookredirect\?(?:.*&)?bs=[^&]*~|addtobetslip|[?&]coupon=single(?:\||%7C)|%2Fautofill%2F|\/autofill\/|betslip|betmgm\.com\/[a-z]{2}\/(sportsapp\/)?sports\?options=/i.test(u ?? "");
 const trackProfit = function trackProfit(legs, outcomes) {
-  const p = legs.reduce((s, l, i) => s + (outcomes[i] === "win" ? l.stake * (l.decNet - 1) : outcomes[i] === "loss" ? (l.free ? 0 : -l.stake * (1 - (l.refund || 0))) : 0), 0);
+  const p = legs.reduce((s, l, i) => s + (outcomes[i] === "win" ? l.stake * (l.decNet - 1) : outcomes[i] === "tie" ? l.stake * (l.decNet / 2 - 1) : outcomes[i] === "loss" ? (l.free ? 0 : -l.stake * (1 - (l.refund || 0))) : 0), 0);
   return Math.round(p * 100) / 100;
+};
+const paysHalf = function paysHalf(market, venue) {
+  const winner = /^h2h(_[hqp]\d)?$/.test(market);
+  if (venue === "prophetx") return winner || /^(alternate_)?(spreads|totals|team_totals)(_[hqp]\d)?$/.test(market);
+  return venue === "novig" ? winner : (venue === "kalshi" || venue === "polymarket") && market === "h2h";
+};
+const lineKey = function lineKey(kind, x, legs, type) {
+  return [kind, x.event, x.market, x.subject || "", x.point ?? "", type || "", ...legs.map(l => `${l.venue}:${l.side}`)].join("|");
 };
 const promoMath = function promoMath(type, d1, d2, { amount = 100, boost = 0, refund = 0.7 } = {}) {
   const S = amount, D = type === "boost" ? 1 + (d1 - 1) * (1 + boost) : d1;
@@ -806,11 +827,22 @@ const smoney = x => (x < -0.004 ? "−" : x > 0.004 ? "+" : "") + money(Math.abs
 // Stake rounding: st.round is 1 or 5 (dollars) or 0 (exact cents). A stake that
 // rounds to nothing shows as one unit rather than vanishing.
 const rnd = x => !(x > 0) ? 0 : !st.round ? Math.round(x * 100) / 100 : Math.max(st.round, Math.round(x / st.round) * st.round);
-// Track ids: the same bet tracked twice is one document.
+// Track ids. A line's id (its game, market, number, side and venue) is also the document id of the first bet tracked on
+// it. Another bet on the same line, at another price or stake, is a document of its own (freeId, the same form of id);
+// LINES finds them all by lineKey (ev/track.mjs, injected by ev/board.mjs).
 const h32 = (str, seed) => { let h = seed >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
 const hid = str => h32(str, 2166136261) + h32(str, 3735928559);
 const aid = a => "arb-" + hid(`${a.event}|${a.market}|${a.subject ?? a.who}|${a.point}|${a.legs.map(l => `${l.venue}:${l.side}`).join("|")}`);
 const eid = x => "ev-" + hid(`${x.event}|${x.market}|${x.subject}|${x.point}|${x.side}|${x.venue}`);
+const freeId = id => { let k = id; for (let n = 2; st.bets.has(k); n++) k = `${id.split("-")[0]}-${hid(`${id}#${n}`)}`; return k; };
+const LINES = new Map();   // line -> its tracked bets, oldest first: [document id, bet]
+const docKey = d => lineKey(d.kind, d, d.legs, d.promoType);
+const betsOn = k => LINES.get(k) ?? [];
+function indexBets() {
+  LINES.clear();
+  for (const b of [...st.bets].sort((x, y) => String(x[1].trackedAt).localeCompare(String(y[1].trackedAt)))) { const k = docKey(b[1]); LINES.has(k) ? LINES.get(k).push(b) : LINES.set(k, [b]); }
+}
+const tkd = k => { const n = betsOn(k).length; return n ? `<span class="tkd">Tracked ✓${n > 1 ? ` ${n}` : ""}</span>` : ""; };
 const dayKey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 function when(c) {
   const d = new Date(c); if (isNaN(d)) return "";
@@ -849,7 +881,7 @@ function legRow(l, stakeHtml, subParts, linkable = true) {
 
 // Every venue the board knows (listed even when a scan has no price there), plus any other in the data.
 let ALLV = [];
-const st = { off: new Set(), toff: new Set(), pair: [], view: "arbs", sport: "", evv: "", tkind: "", pbook: "", shownA: 40, shownE: 40, shownP: 40, round: 1, db: null, dbState: "wait", bets: new Map(), busy: new Set() };
+const st = { off: new Set(), toff: new Set(), pair: [], view: "arbs", sport: "", evv: "", tkind: "", pbook: "", shownA: 40, shownE: 40, shownP: 40, round: 1, db: null, dbState: "wait", bets: new Map(), busy: new Set(), err: "" };
 const SETTINGS = ["amode", "emode", "bank", "frac", "flat", "total", "tmax", "awin", "ewin", "pwin", "ptype", "pamt", "pboost", "pref", "pmin", "pmax", "phedge", "aodds", "eodds", "asize"];
 // Remembered per viewer: in the browser (localStorage) and, where the page has
 // a database, in its "prefs" collection too (one doc, "board"), so a host whose
@@ -981,10 +1013,14 @@ function discardSettings() {
 $("setapply").addEventListener("click", applySettings);
 $("setdiscard").addEventListener("click", discardSettings);
 
-function trkBtn(id) {
+// On a +EV card: Track saves the bet as the card shows it; once tracked, the button opens the bet, where another can be
+// added or one untracked (never a second tap that deletes it).
+function trkBtn(x, id) {
   if (!st.db) return "";
-  const d = st.bets.get(id), on = !!d;
-  return `<button type="button" class="btn trk" data-trk="${esc(id)}" aria-pressed="${on}">${on ? (d.status === "settled" ? "Settled ✓" : "Tracked ✓") : "Track"}</button>`;
+  const L = betsOn(lineKey("ev", x, [x])), n = L.length;
+  if (!n) return `<button type="button" class="btn trk" data-trk="${esc(id)}">Track</button>`;
+  const w = L.every(([, d]) => d.status === "settled") ? "Settled" : "Tracked";
+  return `<button type="button" class="btn trk on" data-ev="${esc(id)}" aria-label="${esc(`${w}${n > 1 ? `, ${n} bets` : ""}: ${x.label}. Open`)}">${w} ✓${n > 1 ? ` ${n}` : ""}</button>`;
 }
 // Sport chips with counts, from the list the other filters leave.
 function sportChips(el, list) {
@@ -1018,6 +1054,11 @@ function mktTitle(a) {
   const per = PERIOD[m[2]] || "", pt = a.point == null || m[1] === "h2h" ? "" : ` ${Math.abs(a.point)}`;
   return m[1] === "team_totals" ? `${a.who ? a.who + " " : ""}${per}Team Total${pt}` : `${per}${m[1] === "spreads" && a.sport === "icehockey_nhl" ? "Puck Line" : MKT[m[1]]}${pt}`;
 }
+// A line that can end tied with a leg where that pays 50¢ a contract (paysHalf, ev/track.mjs): an NFL game (no other sport
+// here ends a game level), a tied half, a whole number landed on exactly.
+const canTie = x => x.legs.some(l => paysHalf(x.market, l.venue)) && (x.market === "h2h" ? x.sport === "americanfootball_nfl" : /^h2h/.test(x.market) || Number.isInteger(x.point));
+const tieIs = x => x.market === "h2h" ? "the game ends tied" : /^h2h/.test(x.market) ? `the ${(PERIOD[x.market.slice(4)] || "period").trim().toLowerCase()} ends tied` : `it lands exactly on ${Math.abs(x.point)}`;
+const tieOuts = x => x.legs.map(l => paysHalf(x.market, l.venue) ? "tie" : "push");
 // One side in words: "Over 2.5", "Yes", or the team line as quoted ("Carolina Panthers +9.5").
 // NFL, NBA and NHL by nickname ("Ravens @ Bills", "Magic @ Cavaliers", "Jets @ Ducks"), so a row's game fits a phone; college as listed.
 const shortGame = a => teamsIn(a) ? `${a.away.split(" ").at(-1)} @ ${a.home.split(" ").at(-1)}` : a.game;
@@ -1025,11 +1066,11 @@ const pickOf = l => (/\b(Over|Under)\s+-?[\d.]+/.exec(l.label) || /\b(Yes|No)\b/
 const shortAge = s => !(s >= 0) ? "" : s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`;
 function arbRow(a, T) {
   const id = aid(a), s = arbStakes(a, T), tot = s[0] + s[1], pmin = Math.min(...s.map((x, i) => x * a.legs[i].decNet)) - tot;
-  const fi = firstLeg(a), ageMax = seenS(Math.max(...a.legs.map(l => l.ageS ?? 0))), tk = st.bets.get(id);
+  const fi = firstLeg(a), ageMax = seenS(Math.max(...a.legs.map(l => l.ageS ?? 0)));
   return `<button type="button" class="arow" data-arb="${esc(id)}" aria-label="${esc(`${(100 * a.ret).toFixed(1)}% arb, ${a.game}, ${mktTitle(a)}: details`)}">
     <span class="ret${a.ret < 0.01 ? " lo" : ""}">${(100 * a.ret).toFixed(1)}<small>%</small></span>
     <span class="amain"><span class="ag">${esc(shortGame(a))}</span><span class="amk">${esc(mktTitle(a))}</span>
-      <span class="ameta"><span>${esc(when(a.commence))}</span>${SPORT[a.sport] ? `<span class="spt">${SPORT[a.sport]}</span>` : ""}<span><b class="${pmin < 0 ? "neg" : ""}">${smoney(pmin)}</b> on ${money(tot)}</span>${tk ? `<span class="tkd">Tracked ✓</span>` : ""}${a.legs.map((l, i) => { const z = exSize(a, i);
+      <span class="ameta"><span>${esc(when(a.commence))}</span>${SPORT[a.sport] ? `<span class="spt">${SPORT[a.sport]}</span>` : ""}<span><b class="${pmin < 0 ? "neg" : ""}">${smoney(pmin)}</b> on ${money(tot)}</span>${tkd(lineKey("arb", a, a.legs))}${a.legs.map((l, i) => { const z = exSize(a, i);
         return z != null && s[i] > z + 0.005 ? `<span class="lowlim">Only ${money(z)} at ${esc(VNAME[l.venue] || l.venue)}</span>` : ""; }).join("")}${lowLimit(a) ? `<span class="lowlim">Low limit</span>` : ""}</span></span>
     <span class="alogos">${vlogo(a.legs[fi].venue)}${vlogo(a.legs[1 - fi].venue)}<span class="aage${ageMax > STALE_S ? " old" : ""}" title="${esc(`Older price ${age(ageMax)}`)}">${shortAge(ageMax)}</span></span>
   </button>`;
@@ -1041,15 +1082,17 @@ const am2d = x => x > 0 ? 1 + x / 100 : 1 - 100 / x;
 // A typed price keeps the leg's fee as a share of the winnings: exact for ProphetX's 2%, close for Kalshi's and Polymarket's per-contract fee.
 const netOf = (l, x) => x === l.am ? l.decNet : 1 + (am2d(x) - 1) * (l.dec > 1 ? (l.decNet - 1) / (l.dec - 1) : 1);
 const LOCK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
-function openArb(id) {
-  const a = ARB_BY.get(id); if (!a) return;
-  const k = bookLeg(a);
-  SH = { id, a, am: a.legs.map(l => l.am), st: arbStakes(a, stakeT()), lock: [false, false], anchor: k >= 0 ? k : firstLeg(a), gone: false };
+const arbStart = a => { const k = bookLeg(a); return { am: a.legs.map(l => l.am), st: arbStakes(a, stakeT()), lock: [false, false], anchor: k >= 0 ? k : firstLeg(a) }; };
+// `from`: opened from a tracked bet's card to add another on its line (openAgain).
+function openArb(id, a = ARB_BY.get(id), from = {}) {
+  if (!a) return;
+  const live = ARB_BY.has(id); st.err = "";
+  SH = { id, a, ...arbStart(a), ...(from.stakes ? { st: from.stakes } : {}), gone: !live, ended: live ? null : ENDED_BY.get(id) ?? null, back: from.back ?? null, adding: !!from.back };
   $("sheet").hidden = false; document.body.style.overflow = "hidden"; drawSheet(); $("sheet").scrollTop = 0;
   $("sheet").querySelector(".back")?.focus();
 }
-function closeSheet() { if (PS) return closePromo(); if (ES) return closeEv(); if (!SH) return; const id = SH.id; SH = null; $("sheet").hidden = true; document.body.style.overflow = ""; renderArbs();
-  document.querySelector(`[data-arb="${CSS.escape(id)}"]`)?.focus(); }
+function closeSheet() { if (PS) return closePromo(); if (ES) return closeEv(); if (!SH) return; const { id, back } = SH; SH = null; $("sheet").hidden = true; document.body.style.overflow = ""; renderArbs();
+  document.querySelector(back ? `[data-again="${CSS.escape(back)}"]` : `[data-arb="${CSS.escape(id)}"]`)?.focus(); }
 const shNet = () => SH.a.legs.map((l, i) => netOf(l, SH.am[i]));
 // The other side follows the side last edited, so both pay the same, unless it is locked.
 function rebalance() { const dn = shNet(), j = SH.anchor, k = 1 - j; if (!SH.lock[k]) SH.st[k] = rnd(SH.st[j] * dn[j] / dn[k]); }
@@ -1076,7 +1119,7 @@ function drawSheet() {
   if (lowLimit(a)) flags.push("low limit");
   const limTip = a.propLimit == null ? "" : `Pinnacle caps this prop at ${money(a.propLimit)}.${lowLimit(a) ? " Sportsbooks usually limit props this low or lower, and per account:" : " Sportsbooks set their own limits per account:"} type the full stake on the bet slip first and check it is accepted.`;
   $("sheetin").innerHTML = `
-    <div class="shead"><button type="button" class="back" data-close>‹ Arbs</button></div>
+    <div class="shead"><button type="button" class="back" data-close>‹ ${SH.back ? "Tracker" : "Arbs"}</button></div>
     <div class="stitle"><span class="meta">${metaLine(a)}</span>${matchup(a)}<span class="amk" id="stitle">${esc(mktTitle(a))}</span></div>
     <p class="gone" id="shgone" hidden>This arb was not in the latest scan: check both prices before betting.</p>
     <div class="ring" id="shring"><b id="shret"></b><span>return</span></div>
@@ -1086,6 +1129,7 @@ function drawSheet() {
       ${!a.legs.some(l => DEEP.has(l.venue)) && a.payout != null ? `<div class="row"><span class="sm">Max payout at these prices</span><span class="sm">$${Math.round(a.payout).toLocaleString()}</span></div>` : ""}</div>
     <div class="trkbox" id="shtrk"></div>
     ${tip ? `<p class="tip">${tip}</p>` : ""}
+    <p class="tip" id="shtie" hidden></p>
     ${limTip ? `<p class="tip">${limTip}</p>` : ""}
     ${flags.length ? `<div class="flags">${chips(flags)}</div>` : ""}
     <div class="acts"><button type="button" class="btn quiet" data-sreset>Reset prices and stakes</button></div>`;
@@ -1106,7 +1150,12 @@ function updateSheet() {
     e.textContent = pmLine(a.legs[i].venue, c); }
   for (const e of $("sheet").querySelectorAll("[data-avail]")) { const i = Number(e.dataset.avail), z = exSize(a, i), over = SH.st[i] > z + 0.005;
     e.textContent = over ? `Only ${money(z)} available at this price: lower the stake` : `${money(z)} available at this price`; e.classList.toggle("over", over); }
-  $("shtrk").innerHTML = sheetTrk(SH.id, "arb"); $("shgone").hidden = !SH.gone; if (SH.gone) $("shgone").textContent = goneText();
+  // A tie at one exchange against a refund at the other side is not flat: what these stakes would come to.
+  const o = canTie(a) ? tieOuts(a) : [], tied = o.includes("tie") && o.includes("push");
+  $("shtie").hidden = !tied;
+  if (tied) { const t = trackProfit(a.legs.map((l, i) => ({ stake: SH.st[i], decNet: dn[i] })), o), nm = w => VNAME[a.legs[o.indexOf(w)].venue];
+    $("shtie").textContent = `If ${tieIs(a)}, ${nm("tie")} pays 50¢ a contract and ${nm("push")} refunds its stake: you would ${t === 0 ? "break even" : `${t > 0 ? "make" : "lose"} ${money(Math.abs(t))}`}.`; }
+  $("shtrk").innerHTML = trkBox(SH); $("shgone").hidden = !SH.gone; if (SH.gone) $("shgone").textContent = goneText();
 }
 // New data with the sheet open: the arb's new prices come in, except a price the viewer typed;
 // stakes follow the side last edited. Redrawn (links, ages, sizes, flags) unless a field is being
@@ -1131,7 +1180,7 @@ document.addEventListener("click", e => { const r = e.target.closest?.("[data-ar
 $("sheet").addEventListener("click", e => {
   if (e.target.closest("[data-close]")) return closeSheet();
   const l = e.target.closest("[data-lock]"); if (l) { SH.lock[Number(l.dataset.lock)] = !SH.lock[Number(l.dataset.lock)]; return updateSheet(); }
-  if (e.target.closest("[data-sreset]")) { const id = SH.id; SH = null; openArb(id); }
+  if (e.target.closest("[data-sreset]")) { Object.assign(SH, arbStart(SH.a)); drawSheet(); }
 });
 $("sheet").addEventListener("input", e => {
   const t = e.target; e.stopPropagation();
@@ -1145,23 +1194,27 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && SH) closeS
 // price's latest quote and fair chance (data.json's `evEnded` once it has left the board: EV below 0, or the venue
 // no longer quotes it), except a price the viewer typed; the stake stays as set.
 let EV_ENDED = new Map();
-function openEv(id) {
-  const x = EV_BY.get(id); if (!x) return;
-  ES = { id, x, am: x.am, am0: x.am, st: evStake(x), gone: false, ended: null };
+// `from`: opened from a tracked bet's card to add another on its line (openAgain). `saved`: the line is not on the
+// board, so the sheet records a bet already placed: its price, stake and the EV it showed (`ev`; until typed, worked out
+// from the fair chance saved with that bet).
+function openEv(id, x = EV_BY.get(id), from = {}) {
+  if (!x) return;
+  const live = EV_BY.has(id), ended = live ? null : EV_ENDED.get(id) ?? null; st.err = "";
+  ES = { id, x, am: x.am, am0: x.am, st: from.stake ?? evStake(x), gone: !live, ended, saved: !!from.back && !live && !ended, ev: null, back: from.back ?? null, adding: !!from.back };
   $("sheet").hidden = false; document.body.style.overflow = "hidden"; drawEv(); $("sheet").scrollTop = 0;
   $("sheet").querySelector(".back")?.focus();
 }
-function closeEv() { const id = ES.id; ES = null; $("sheet").hidden = true; document.body.style.overflow = ""; render();
-  document.querySelector(`[data-ev="${CSS.escape(id)}"]`)?.focus(); }
-const esNet = () => netOf(ES.x, ES.am);
+function closeEv() { const { id, back } = ES; ES = null; $("sheet").hidden = true; document.body.style.overflow = ""; render();
+  document.querySelector(back ? `[data-again="${CSS.escape(back)}"]` : `[data-ev="${CSS.escape(id)}"]`)?.focus(); }
+const esNet = () => netOf(ES.x, ES.am), esP = () => ES.ev == null ? ES.x.p : (1 + ES.ev) / esNet();
 function drawEv() {
   const x = ES.x, u = x.link, name = VNAME[x.venue] || x.venue, slip = u && isSlip(u), ex = !(x.venue in BOOKS);
   const logo = `${vlogo(x.venue)}<span class="bkn">${esc(name)}</span>`, flags = x.flags || [];
   const tips = [ex ? `${esc(name)}'s price is someone's resting order: check in the app that it filled at this price, for the full stake.`
     : `Check the price on the bet slip before you place it: sportsbooks move fast and limit props per account.`];
-  if (x.family === "prop") tips.push("A player prop: check the player is active. Books refund a player who doesn't play; Novig settles a void at fair value.");
+  if (x.family === "prop") tips.push("A player prop: check the player is active. Sportsbooks and ProphetX refund a player who doesn't play; Kalshi, Novig and Polymarket US settle at a fair price.");
   $("sheetin").innerHTML = `
-    <div class="shead"><button type="button" class="back" data-close>‹ +EV</button></div>
+    <div class="shead"><button type="button" class="back" data-close>‹ ${ES.back ? "Tracker" : "+EV"}</button></div>
     <div class="stitle"><span class="meta">${metaLine(x)}</span>${matchup(x)}<span class="amk">${esc(mktTitle({ ...x, legs: [{ label: x.label }] }))}</span></div>
     <p class="gone" id="esgone" hidden></p>
     <div class="ring" id="esring"><b id="esev"></b><span>EV</span></div>
@@ -1173,64 +1226,54 @@ function drawEv() {
       <span class="sub" id="eswas" hidden></span>
       <div class="fld"><span class="lab">Stake</span><div class="srow"><span class="money">$<input class="bigin stk num" type="number" min="0" step="any" inputmode="decimal" data-est value="${ES.st}" aria-label="Stake at ${esc(name)}"></span></div></div>
       <span class="sub" id="eskel" hidden></span>
-      ${u ? `<a class="open" href="${esc(href(u))}" target="_blank" rel="noopener noreferrer">${slip ? "Open bet slip" : "Open game"} ↗</a>` : `<span class="open dim">No link</span>`}
+      ${ES.saved ? `<label class="fld"><span class="lab">EV it showed</span><input class="bigin num" type="text" inputmode="decimal" autocomplete="off" data-eev aria-label="EV the board showed, in percent"></label>`
+        : u ? `<a class="open" href="${esc(href(u))}" target="_blank" rel="noopener noreferrer">${slip ? "Open bet slip" : "Open game"} ↗</a>` : `<span class="open dim">No link</span>`}
       <span class="sub" data-age="${x.ageS ?? ""}">${esc(age(seenS(x.ageS)))}</span>
     </div></div>
     <div class="sumbox"><div class="row"><span class="lab">Expected profit</span><span class="pv" id="esexp"></span></div>
       <div class="row"><span class="sm" id="eswin"></span><span class="sm" id="esstk"></span></div>
       <div class="row"><span class="sm">An average over many bets like this one. This bet either wins or loses.</span></div>
       <div class="row"><span class="sm">Fair chance <b id="esfair"></b></span><span class="sm">Price after fees <b id="esprice"></b></span></div>
-      <div class="row"><span class="sm">${x.n ?? "?"} books in the fair price</span>${x.disp != null ? `<span class="sm">They disagree by ${(100 * x.disp).toFixed(1)} points</span>` : ""}</div></div>
+      ${x.n != null ? `<div class="row"><span class="sm">${x.n} books in the fair price</span>${x.disp != null ? `<span class="sm">They disagree by ${(100 * x.disp).toFixed(1)} points</span>` : ""}</div>` : ""}</div>
     <div class="trkbox" id="estrk"></div>
-    ${tips.map(t => `<p class="tip">${t}</p>`).join("")}
+    ${ES.saved ? "" : tips.map(t => `<p class="tip">${t}</p>`).join("")}
     ${flags.length ? `<div class="flags">${chips(flags)}</div>` : ""}
     <div class="acts"><button type="button" class="btn quiet" data-ereset>Reset price and stake</button></div>`;
   updateEv();
 }
 function updateEv() {
-  const x = ES.x, dn = esNet(), e = x.p * dn - 1, exp = ES.st * e;
+  const x = ES.x, dn = esNet(), p = esP(), e = p * dn - 1, exp = ES.st * e;
   $("esev").textContent = pct(e, 2); $("esring").classList.toggle("bad", e < 0);
   $("esexp").textContent = smoney(exp); $("esexp").classList.toggle("neg", exp < 0);
   $("eswin").textContent = `Pays ${money(ES.st * dn)} if it wins (${smoney(ES.st * (dn - 1))})`; $("esstk").textContent = `Staked ${money(ES.st)}`;
-  $("esfair").textContent = `${(100 * x.p).toFixed(1)}%`; $("esprice").textContent = `${(100 / dn).toFixed(1)}%`;
+  $("esfair").textContent = `${(100 * p).toFixed(1)}%`; $("esprice").textContent = `${(100 / dn).toFixed(1)}%`;
   for (const el of $("sheet").querySelectorAll("[data-est]")) if (el !== document.activeElement) el.value = ES.st;
   for (const el of $("sheet").querySelectorAll("[data-eam]")) { if (el !== document.activeElement) el.value = am(ES.am); el.classList.toggle("moved", ES.am !== x.am); }
+  for (const el of $("sheet").querySelectorAll("[data-eev]")) if (el !== document.activeElement) el.value = `${(100 * e).toFixed(1)}%`;
   if ($("espm")) $("espm").textContent = pmLine(x.venue, pmCents(am2d(ES.am)));
   const was = ES.am0 !== x.am; $("eswas").hidden = !was; if (was) $("eswas").textContent = `It was ${am(ES.am0)} when you opened it`;
-  const kel = $("emode").value !== "flat"; $("eskel").hidden = !kel;
+  const kel = $("emode").value !== "flat" && !ES.saved; $("eskel").hidden = !kel;
   if (kel) { const f = (x.p * dn - 1) / (dn - 1), k = f > 0 ? rnd((Number($("bank").value) || 0) * Number($("frac").value) * f) : 0;
     $("eskel").textContent = `${stakeLab()} at this price: ${k > 0 ? money(k) : "no bet"}`; }
   $("esgone").hidden = !ES.gone; if (ES.gone) $("esgone").textContent = evGoneText();
-  $("estrk").innerHTML = evTrk();
+  $("estrk").innerHTML = trkBox(ES);
 }
 function evGoneText() {
   const e = ES.ended, nm = VNAME[ES.x.venue] || ES.x.venue;
-  if (!e) return "Not in the latest scan: check the price before betting.";
+  if (!e) return ES.saved ? "This line is not on the board now. Type the price you got, your stake and the EV the board showed." : "Not in the latest scan: check the price before betting.";
   if (e.gone) return `${nm} no longer offers this price: check before betting.`;
   return e.evNet < 0 ? "No longer +EV: this is the latest price and fair chance." : "No longer listed, though still +EV at the latest price: check before betting.";
 }
 function refreshEv() {
   const cur = EV_BY.get(ES.id); ES.gone = !cur; ES.ended = cur ? null : EV_ENDED.get(ES.id) ?? null;
   const x = cur ?? (ES.ended && !ES.ended.gone ? ES.ended : null);
-  if (x) { if (ES.am === ES.x.am) ES.am = x.am; ES.x = x; }
+  if (x) { if (ES.am === ES.x.am) ES.am = x.am; ES.x = x; ES.saved = false; ES.ev = null; }
   if (x && !$("sheet").contains(document.activeElement?.closest?.("input") ?? null)) drawEv(); else updateEv();
 }
-// Track on the +EV sheet: the stake and price typed there; once tracked, what it expects and pays.
-function evTrk() {
-  if (!st.db) return "";
-  const d = st.bets.get(ES.id);
-  if (!d) return `<button type="button" class="btn primary trkbig" data-trk="${esc(ES.id)}">${TRK_ICON}Track this bet</button>
-    <span class="trkhint">Saves this stake and price to your Tracker</span>`;
-  if (d.status === "settled" || d.kind !== "ev") return sheetTrk(ES.id, "bet");
-  const l = d.legs[0], x = expected(d);
-  return `<div class="trkdone${x < 0 ? " lossy" : ""}"><span class="trkok">✓ Tracked</span>
-    <span class="lab">Expected profit</span><b class="trkv${x < 0 ? " neg" : ""}">${smoney(x)}</b>
-    <span class="sm">Pays ${money(l.stake * l.decNet)} if it wins at ${esc(am(l.am))} (${smoney(l.stake * (l.decNet - 1))})</span><span class="sm">Staked ${money(l.stake)}</span>
-    <div class="acts"><button type="button" class="btn" data-gotrack>View in Tracker</button><button type="button" class="btn quiet" data-trk="${esc(ES.id)}">Untrack</button></div></div>`;
-}
+// What Track saves from the +EV sheet: the stake and price typed there.
 function evDoc() {
-  const x = ES.x, dn = esNet(), stake = ES.st || rnd(st.round || 1);
-  return { kind: "ev", ...baseDoc(x), evNet: x.p * dn - 1, p: x.p, legs: [{ ...legOf(x, stake), am: ES.am, dec: am2d(ES.am), decNet: dn }] };
+  const x = ES.x, dn = esNet(), p = esP(), stake = ES.st || rnd(st.round || 1);
+  return { kind: "ev", ...baseDoc(x), evNet: p * dn - 1, p, legs: [{ ...legOf(x, stake), am: ES.am, dec: am2d(ES.am), decNet: dn }] };
 }
 document.addEventListener("click", e => {
   const b = e.target.closest?.("[data-ev]"); if (b) return openEv(b.dataset.ev);
@@ -1238,7 +1281,7 @@ document.addEventListener("click", e => {
 });
 $("sheet").addEventListener("click", e => {
   if (!ES || !e.target.closest("[data-ereset]")) return;
-  ES.am = ES.am0 = ES.x.am; ES.st = evStake(ES.x); drawEv();
+  ES.am = ES.am0 = ES.x.am; ES.st = evStake(ES.x); ES.ev = null; drawEv();
 });
 $("sheet").addEventListener("input", e => {
   if (!ES) return;
@@ -1246,6 +1289,7 @@ $("sheet").addEventListener("input", e => {
   if (t.dataset.est != null) { ES.st = Math.max(0, Number(t.value) || 0); updateEv(); }
   if (t.dataset.eam != null) { const v = Number(String(t.value).replace(/[−–]/g, "-").replace(/^\+/, "").trim());
     if (Number.isFinite(v) && Math.abs(v) >= 100) { ES.am = v; updateEv(); } }
+  if (t.dataset.eev != null) { const v = Number(t.value.replace(/[−–]/g, "-").replace(/[+%\s]/g, "") || NaN); ES.ev = Math.abs(v) <= 100 ? v / 100 : null; updateEv(); }
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && ES) closeEv(); });
 // Which side to bet first: the exchange side (its resting order can go); with
@@ -1362,7 +1406,7 @@ function evCard(x) {
     ${matchup(x)}
     <div class="legs">${legRow(x, s > 0 ? money(s) : "—", [age(seenS(x.ageS))])}</div>
     <div class="facts"><span>Fair <b>${(100 * x.p).toFixed(1)}%</b></span><span>Price <b>${(100 * x.price).toFixed(1)}¢</b></span><span><b>${x.n}</b> books</span>${s > 0 ? `<span>${stakeLab()} <b>${money(s)}</b></span><span>Pays <b>${money(s * x.decNet)}</b></span><span>EV <b>${smoney(s * x.evNet)}</b></span>` : ""}</div>
-    <div class="cfoot"><div class="flags">${chips(x.flags)}</div><button type="button" class="btn det" data-ev="${esc(id)}" aria-label="${esc(`Details: ${x.label}`)}">Details ›</button>${trkBtn(id)}</div>
+    <div class="cfoot"><div class="flags">${chips(x.flags)}</div><button type="button" class="btn det" data-ev="${esc(id)}" aria-label="${esc(`Details: ${x.label}`)}">Details ›</button>${trkBtn(x, id)}</div>
   </article>`;
 }
 // +EV stake: Kelly f = (p x decNet - 1) / (decNet - 1) of the bankroll, times the
@@ -1471,11 +1515,11 @@ document.addEventListener("click", ev => {
 });
 $("pmore").addEventListener("click", () => { st.shownP += 40; renderPromos(); });
 function promoRow(c) {
-  const { e, x, h, m } = c, A = pOpts().amount, ageMax = seenS(Math.max(x.ageS ?? 0, h.ageS ?? 0)), tk = st.bets.get(c.id);
+  const { e, x, h, m } = c, A = pOpts().amount, ageMax = seenS(Math.max(x.ageS ?? 0, h.ageS ?? 0));
   return `<button type="button" class="arow" data-promo="${esc(c.id)}" aria-label="${esc(`Keeps ${pctK(m.rate)}%: ${e.label} ${am(x.am)} at ${VNAME[x.venue] || x.venue}, hedge ${money(rnd(m.hedge))} at ${VNAME[h.venue] || h.venue}: details`)}">
     <span class="ret${m.rate < 0 ? " neg" : m.rate < 0.5 ? " lo" : ""}">${pctK(m.rate)}<small>%</small></span>
     <span class="amain"><span class="ag">${esc(shortGame(e))}</span><span class="amk">${esc(e.label)} ${am(x.am)}</span>
-      <span class="ameta"><span>Hedge <b>${money(rnd(m.hedge))}</b> on ${esc(pickOf({ label: e.hlabel }))} ${am(h.am)} at ${esc(VNAME[h.venue] || h.venue)}</span><span>${esc(when(e.commence))}</span>${SPORT[e.sport] ? `<span class="spt">${SPORT[e.sport]}</span>` : ""}<span><b class="${m.profit < 0 ? "neg" : ""}">${smoney(m.profit)}</b> on ${money(A)}</span>${tk ? `<span class="tkd">Tracked ✓</span>` : ""}${lowLimit(e) ? `<span class="lowlim">Low limit</span>` : ""}</span></span>
+      <span class="ameta"><span>Hedge <b>${money(rnd(m.hedge))}</b> on ${esc(pickOf({ label: e.hlabel }))} ${am(h.am)} at ${esc(VNAME[h.venue] || h.venue)}</span><span>${esc(when(e.commence))}</span>${SPORT[e.sport] ? `<span class="spt">${SPORT[e.sport]}</span>` : ""}<span><b class="${m.profit < 0 ? "neg" : ""}">${smoney(m.profit)}</b> on ${money(A)}</span>${tkd(lineKey("promo", e, [{ venue: x.venue, side: e.side }, { venue: h.venue, side: e.hside }], $("ptype").value))}${lowLimit(e) ? `<span class="lowlim">Low limit</span>` : ""}</span></span>
     <span class="alogos">${vlogo(x.venue)}${vlogo(h.venue)}<span class="aage${ageMax > STALE_S ? " old" : ""}" title="${esc(`Older price ${age(ageMax)}`)}">${shortAge(ageMax)}</span></span>
   </button>`;
 }
@@ -1518,7 +1562,7 @@ function drawPromo() {
   if (ex) tips.push(`At ${nm(h.venue)}, check the hedge filled at its price for the full stake. If less filled, bet the rest at the next price or at another book below.`);
   if (PS.type === "nosweat") tips.push(`If the promo bet loses, its refund comes back as a bonus bet: convert it here with "Bonus bet". The profit shown counts it at ${Math.round(PS.o.refund * 100)}%.`);
   if (PS.type === "boost") tips.push("Check the boost applies to this bet and its maximum stake.");
-  if (e.family === "prop") tips.push("A player prop: if the player doesn't play, books refund the bet but Novig settles at fair value, so the two sides may not cancel out.");
+  if (e.family === "prop") tips.push("A player prop: if the player doesn't play, sportsbooks refund the bet but Kalshi and Novig settle at a fair price, so the two sides may not cancel out.");
   $("sheetin").innerHTML = `
     <div class="shead"><button type="button" class="back" data-close>‹ Promos</button></div>
     <div class="stitle"><span class="meta">${metaLine(e)}</span>${matchup(e)}<span class="amk" id="stitle">${esc(PTYPE[PS.type])}: ${esc(mktTitle({ ...e, legs: [{ label: e.label }] }))}</span></div>
@@ -1547,7 +1591,7 @@ function updatePromo(r = psCalc()) {
     el.textContent = pmLine(el.dataset.v, c); }
   const hh = psHedge(), short = !(hh.venue in BOOKS) && hh.limit != null && PS.H > hh.limit + Math.max(0.5, st.round || 0);   // a stake rounded up to the next $1 or $5 is not "too much"
   if ($("pslim")) { $("pslim").hidden = !short; $("pslim").textContent = short ? `Only ${money(hh.limit)} at this price at ${VNAME[hh.venue] || hh.venue}: lower the amount or hedge at another book.` : ""; }
-  $("pstrk").innerHTML = sheetTrk(PS.id, "promo");
+  $("pstrk").innerHTML = trkBox(PS);
 }
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-promo]"); if (b) openPromo(b.dataset.promo); });
 $("sheet").addEventListener("click", e => {
@@ -1627,7 +1671,8 @@ function trackDoc(id) {
   const x = EV_BY.get(id); if (!x) return null;
   return { kind: "ev", ...baseDoc(x), evNet: x.evNet, p: x.p, legs: [legOf(x, evStake(x) || rnd(st.round || 1))] };
 }
-const msg = t => { $("tmsg").textContent = t; };
+// What went wrong with the last save, in the Tracker and on an open sheet (cleared by the next one that works).
+const msg = t => { $("tmsg").textContent = st.err = t; if (SH) updateSheet(); if (PS) updatePromo(); if (ES) updateEv(); };
 async function write(id, f) {
   if (!st.db || st.busy.has(id)) return;
   st.busy.add(id);
@@ -1635,12 +1680,14 @@ async function write(id, f) {
   catch (e) { msg(e?.code === "quota_exceeded" ? "Storage is full: remove some settled bets." : e?.code === "invalid_argument" ? "This view can't save changes." : "Couldn't save that. Try again in a moment."); }
   finally { st.busy.delete(id); }
 }
+// Track always saves a new bet; Untrack removes the one it names.
 document.addEventListener("click", e => {
-  const b = e.target.closest?.("[data-trk]"); if (!b) return;
-  const id = b.dataset.trk, d = st.bets.get(id);
-  if (d && d.status === "settled") { closeSheet(); show("track"); return; }
-  if (d) write(id, r => r.delete());
-  else { const doc = trackDoc(id); if (doc) write(id, r => r.set(doc)); }
+  const b = e.target.closest?.("[data-trk]"), u = e.target.closest?.("[data-untrk]");
+  if (u) return void write(u.dataset.untrk, r => r.delete());
+  if (!b) return;
+  const id = b.dataset.trk, doc = trackDoc(id), S = SH ?? PS ?? ES; if (!doc) return;
+  if (S) S.adding = false;
+  write(freeId(id), r => r.set(doc));
 });
 document.addEventListener("click", e => { if (e.target.closest?.("[data-gotrack]")) { closeSheet(); show("track"); } });
 
@@ -1649,27 +1696,61 @@ const staked = d => d.legs.reduce((s, l) => s + (l.free ? 0 : Number(l.stake) ||
 const outsOf = d => d.results?.map(r => r.outcome) ?? [];
 const expected = d => d.kind === "arb" ? Math.min(...d.legs.map(l => l.stake * l.decNet)) - staked(d)
   : d.kind === "promo" ? Math.min(trackProfit(d.legs, ["win", "loss"]), trackProfit(d.legs, ["loss", "win"])) : d.legs[0].stake * (d.evNet ?? 0);
-const OC = { win: "Won", loss: "Lost", push: "Push", void: "Void" };
+const OC = { win: "Won", loss: "Lost", push: "Push", void: "Void", tie: "Tie, 50¢" };
 // A two-sided bet's profit if each leg wins, from the stakes and prices it was TRACKED with
 // (not the sheet's live ones). "Locked in" is the smaller: whichever side wins pays at least that.
 const ifWins = d => d.kind === "promo" ? [trackProfit(d.legs, ["win", "loss"]), trackProfit(d.legs, ["loss", "win"])]
   : d.legs.map(l => l.stake * l.decNet - staked(d));
 const TRK_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>`;
-// Track on the arb and promo sheets: a full-width button; once tracked, the profit it locks in.
-function sheetTrk(id, noun) {
+// Track on a sheet (S: the open arb, +EV or promo sheet): a full-width button; once a bet on this line is tracked, what
+// the saved ones lock in or expect, and "Track another" for the one showing. The one not yet saved comes first: when
+// no saved bet has the prices showing, or when the sheet was opened to add one, the button is where Track always is.
+const TNOUN = { arb: "arb", ev: "bet", promo: "promo" };
+function trkBox(S) {
   if (!st.db) return "";
-  const d = st.bets.get(id);
-  if (!d) return `<button type="button" class="btn primary trkbig" data-trk="${esc(id)}">${TRK_ICON}Track this ${noun}</button>
-    <span class="trkhint">Saves these stakes and prices to your Tracker</span>`;
-  const acts = `<div class="acts"><button type="button" class="btn" data-gotrack>View in Tracker</button>${d.status === "settled" ? "" : `<button type="button" class="btn quiet" data-trk="${esc(id)}">Untrack</button>`}</div>`;
-  if (d.status === "settled") { const p = trackProfit(d.legs, outsOf(d));
-    return `<div class="trkdone${p < 0 ? " lossy" : ""}"><span class="trkok">✓ Settled</span><span class="lab">Profit</span><b class="trkv${p < 0 ? " neg" : ""}">${smoney(p)}</b>${acts}</div>`; }
-  const w = ifWins(d), lo = Math.min(...w), hi = Math.max(...w), iHi = w.indexOf(hi), l = d.legs[iHi];
-  const who = d.kind === "promo" ? (iHi === 0 ? "the promo bet" : "the hedge") : `the ${esc(VNAME[l.venue] || l.venue)} side`;
-  return `<div class="trkdone${lo < 0 ? " lossy" : ""}"><span class="trkok">✓ Tracked</span>
-    <span class="lab">${lo < 0 ? "Locked-in result" : "Profit locked in"}</span><b class="trkv${lo < 0 ? " neg" : ""}">${smoney(lo)}</b>
-    ${hi - lo >= 0.005 ? `<span class="sm">${smoney(hi)} if ${who} wins</span>` : ""}
-    <span class="sm">Staked ${money(staked(d))}</span>${acts}</div>`;
+  const n = trackDoc(S.id), L = betsOn(docKey(n)), noun = TNOUN[n.kind], l = n.legs[0];
+  const btn = (cls, txt, hint) => `<button type="button" class="btn ${cls}trkbig" data-trk="${esc(S.id)}">${TRK_ICON}${txt} ${noun}</button>
+    <span class="trkhint">${hint}</span>${st.err ? `<span class="trkhint err" role="alert">${esc(st.err)}</span>` : ""}`;
+  if (!L.length) return btn("primary ", "Track this", `Saves ${n.kind === "ev" ? "this stake and price" : "these stakes and prices"} to your Tracker`);
+  const first = S.adding || !L.some(([, d]) => d.legs.every((x, i) => x.am === n.legs[i].am));
+  const add = btn(first ? "primary " : "", "Track another", `Saves ${n.kind === "ev" ? `${money(l.stake)} at ${am(l.am)}` : `${money(staked(n))} at these prices`} as a separate ${noun}`);
+  return first ? add + trkDone(L) : trkDone(L) + add;
+}
+// The bets tracked on one line. They win or lose together, so several add up: a +EV line's stakes and payouts, or each
+// side's profit of an arb or promo (locked in = the smaller side). Settled ones count only when nothing is pending.
+function trkDone(L) {
+  const open = L.filter(([, d]) => d.status !== "settled"), P = (open.length ? open : L).map(([, d]) => d), kind = P[0].kind, many = L.length > 1, ev = kind === "ev";
+  const sum = f => P.reduce((s, d) => s + f(d), 0), l = P[0].legs[0], pays = sum(d => d.legs[0].stake * d.legs[0].decNet), put = sum(staked);
+  const w = !open.length ? [sum(d => trackProfit(d.legs, outsOf(d)))] : ev ? [sum(expected)] : [0, 1].map(i => sum(d => ifWins(d)[i]));
+  const lo = Math.min(...w), hi = Math.max(...w), iHi = w.indexOf(hi), neg = lo < 0;
+  const who = kind === "promo" ? (iHi === 0 ? "the promo bet" : "the hedge") : `the ${esc(VNAME[P[0].legs[iHi]?.venue] || P[0].legs[iHi]?.venue)} side`;
+  const head = !open.length ? (many ? `${L.length} ${TNOUN[kind]}s settled` : "Settled") : many ? `${L.length} ${TNOUN[kind]}s tracked` : ev ? `Tracked: ${money(l.stake)} at ${am(l.am)}` : "Tracked";
+  return `<div class="trkdone${neg ? " lossy" : ""}"><span class="trkok">✓ ${head}</span>
+    <span class="lab">${!open.length ? "Profit" : ev ? "Expected profit" : neg ? "Locked-in result" : "Profit locked in"}</span><b class="trkv${neg ? " neg" : ""}">${smoney(lo)}</b>
+    ${!open.length ? "" : ev ? `<span class="sm">Pays ${money(pays)} if it wins (${smoney(pays - put)})</span>` : hi - lo >= 0.005 ? `<span class="sm">${smoney(hi)} if ${who} wins</span>` : ""}
+    ${open.length && (many || !ev) ? `<span class="sm">Staked ${money(put)}</span>` : ""}
+    ${many ? L.map(trkRow).join("") : ""}
+    <div class="acts"><button type="button" class="btn" data-gotrack>View in Tracker</button>${!many && open.length ? `<button type="button" class="btn quiet" data-untrk="${esc(L[0][0])}">Untrack</button>` : ""}</div></div>`;
+}
+// One of several bets on a line, with its own Untrack.
+function trkRow([id, d]) {
+  const done = d.status === "settled", l = d.legs[0], what = d.kind === "ev" ? `${money(l.stake)} at ${am(l.am)}` : `${money(staked(d))} staked`;
+  const then = done ? `settled ${smoney(trackProfit(d.legs, outsOf(d)))}` : d.kind === "ev" ? `pays ${money(l.stake * l.decNet)}` : `locks in ${smoney(expected(d))}`;
+  return `<div class="trkrow"><span><b>${what}</b>, ${then}</span>${done ? "" : `<button type="button" class="btn quiet" data-untrk="${esc(id)}" aria-label="${esc(`Untrack ${what}`)}">Untrack</button>`}</div>`;
+}
+// "Add another bet" on a tracked bet's card: the line's own sheet, at its price now if it is still on the board (or just left
+// it), else as saved with that bet, so a second bet can be added after the line is gone or the game has started.
+function openAgain(id) {
+  const d = st.bets.get(id); if (!d) return;
+  const k = docKey(d), same = x => lineKey(d.kind, x, x.legs ?? [x]) === k;
+  if (d.kind === "arb") {
+    const a = ARBS.find(same) ?? [...ENDED_BY.values()].find(x => same(x) && x.legs.every(l => !l.gone));
+    return a ? openArb(aid(a), a, { back: id }) : openArb(aid(d), d, { back: id, stakes: d.legs.map(l => l.stake) });
+  }
+  const x = ROWS.find(same) ?? [...EV_ENDED.values()].find(x => same(x) && !x.gone);
+  if (x) return openEv(eid(x), x, { back: id });
+  const { legs, ...rest } = d, s = { ...rest, ...legs[0], flags: [] };
+  openEv(eid(s), s, { back: id, stake: legs[0].stake });
 }
 function trackCard(id, d) {
   const done = d.status === "settled", outs = outsOf(d), profit = done ? trackProfit(d.legs, outs) : null, begun = Date.parse(d.commence) < Date.now();
@@ -1677,10 +1758,12 @@ function trackCard(id, d) {
   const leg = (l, i) => legRow(l, done ? money(l.stake)
       : `<input class="tst" type="number" min="0" step="any" inputmode="decimal" value="${l.stake}" data-id="${esc(id)}" data-i="${i}" aria-label="Stake on ${esc(l.label)}">`,
     [done && outs[i] ? `<span class="oc ${outs[i]}">${OC[outs[i]] || outs[i]}</span>` : ""], false);
-  const acts = done ? `<button type="button" class="btn quiet" data-res="${esc(id)}|undo">Undo result</button>`
+  const again = d.kind === "promo" ? "" : `<button type="button" class="btn${done ? " quiet" : ""}" data-again="${esc(id)}">Add another bet</button>`;
+  const acts = done ? `<button type="button" class="btn quiet" data-res="${esc(id)}|undo">Undo result</button>${again}`
     : (d.legs.length > 1 ? d.legs.map((l, i) => `<button type="button" class="btn" data-res="${esc(id)}|w${i}">${esc(VNAME[l.venue] || l.venue)} side won</button>`).join("")
       : `<button type="button" class="btn" data-res="${esc(id)}|w0">Won</button><button type="button" class="btn" data-res="${esc(id)}|l0">Lost</button>`)
-      + `<button type="button" class="btn" data-res="${esc(id)}|p">Push / void</button><button type="button" class="btn quiet" data-res="${esc(id)}|rm">Remove</button>`;
+      + (canTie(d) ? `<button type="button" class="btn" data-res="${esc(id)}|t">${/^h2h/.test(d.market) ? "Tie" : `Landed on ${Math.abs(d.point)}`}</button>` : "")
+      + `<button type="button" class="btn" data-res="${esc(id)}|p">Push / void</button>${again}<button type="button" class="btn quiet" data-res="${esc(id)}|rm">Remove</button>`;
   return `<article class="card">
     <div class="ctop"><span class="meta">${metaLine(d)}</span>${done ? `<span class="pill ${profit >= 0 ? "good" : "bad"} num">${smoney(profit)}</span>` : `<span class="pill kind">${head}</span>`}</div>
     ${matchup(d)}
@@ -1695,26 +1778,27 @@ function renderTrack() {
   $("tnodb").hidden = st.dbState !== "off" && st.dbState !== "error";
   for (const b of document.querySelectorAll("[data-tk]")) b.setAttribute("aria-pressed", String(b.dataset.tk === st.tkind));
   const all = [...st.bets].filter(([, d]) => !st.tkind || d.kind === st.tkind);
-  const pend = all.filter(([, d]) => d.status !== "settled").sort((x, y) => Date.parse(x[1].commence) - Date.parse(y[1].commence));
+  const pend = all.filter(([, d]) => d.status !== "settled").sort((x, y) => Date.parse(x[1].commence) - Date.parse(y[1].commence) || String(x[1].trackedAt).localeCompare(String(y[1].trackedAt)));
   const done = all.filter(([, d]) => d.status === "settled").sort((x, y) => String(y[1].settledAt).localeCompare(String(x[1].settledAt)));
   $("ntrack").textContent = [...st.bets.values()].filter(d => d.status !== "settled").length || "";
   const sum = (xs, f) => xs.reduce((s, [, d]) => s + f(d), 0);
   const pl = d => trackProfit(d.legs, outsOf(d)), sPend = sum(pend, staked), sDone = sum(done, staked), prof = sum(done, pl);
-  const evDone = done.filter(([, d]) => d.kind === "ev"), rec = o => evDone.filter(([, d]) => outsOf(d)[0] === o).length;
+  const evDone = done.filter(([, d]) => d.kind === "ev"), rec = o => evDone.filter(([, d]) => outsOf(d)[0] === o).length, flat = rec("push") + rec("void") + rec("tie");
   const tile = (v, big, sub, cls = "") => `<div class="tile"><span class="lab">${v}</span><span class="big ${cls} num">${big}</span><span class="s2">${sub}</span></div>`;
   $("tstrip").innerHTML = tile("Pending", pend.length, `${money(sPend)} staked · expect ${smoney(sum(pend, expected))}`)
     + tile("Profit", smoney(prof), `${done.length} settled · ${sDone ? pct(prof / sDone) : "—"} on ${money(sDone)}`, done.length ? (prof >= 0 ? "good" : "bad") : "")
-    + tile("+EV record", `${rec("win")}–${rec("loss")}${rec("push") + rec("void") ? `–${rec("push") + rec("void")}` : ""}`, `won–lost · ${smoney(sum(evDone, pl))}`);
+    + tile("+EV record", `${rec("win")}–${rec("loss")}${flat ? `–${flat}` : ""}`, `won–lost · ${smoney(sum(evDone, pl))}`);
   $("tpend").innerHTML = pend.map(([id, d]) => trackCard(id, d)).join(""); $("tpempty").hidden = pend.length > 0;
   $("tdone").innerHTML = done.map(([id, d]) => trackCard(id, d)).join(""); $("tdempty").hidden = done.length > 0;
 }
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-tk]"); if (b) { st.tkind = b.dataset.tk; renderTrack(); } });
 $("v-track").addEventListener("click", e => {
+  const g = e.target.closest("[data-again]"); if (g) return openAgain(g.dataset.again);
   const b = e.target.closest("[data-res]"); if (!b) return;
   const [id, what] = b.dataset.res.split("|"), d = st.bets.get(id); if (!d) return;
   if (what === "rm") return write(id, r => r.delete());
   if (what === "undo") return write(id, r => r.update({ status: "pending", results: null, profit: null, settledBy: null, settledAt: null }));
-  const n = d.legs.length, outs = what === "p" ? Array(n).fill("push") : d.legs.map((_, i) => (what === `w${i}` ? "win" : what === `l${i}` ? "loss" : n > 1 ? "loss" : "win"));
+  const n = d.legs.length, outs = what === "p" ? Array(n).fill("push") : what === "t" ? tieOuts(d) : d.legs.map((_, i) => (what === `w${i}` ? "win" : what === `l${i}` ? "loss" : n > 1 ? "loss" : "win"));
   write(id, r => r.update({ status: "settled", results: outs.map(o => ({ outcome: o, why: null })), profit: trackProfit(d.legs, outs), settledBy: "manual", settledAt: new Date().toISOString(), why: null }));
 });
 $("v-track").addEventListener("change", e => {
@@ -1741,7 +1825,7 @@ $("v-track").addEventListener("change", e => {
     }, () => {});
   } catch {}
   db.collection("bets").onSnapshot(snap => {
-    st.bets = new Map(snap.docs.map(x => [x.id, x.data()])); st.dbState = "on";
+    st.bets = new Map(snap.docs.map(x => [x.id, x.data()])); indexBets(); st.dbState = "on";
     render(); renderArbs(); renderTrack(); if (SH) updateSheet(); if (PS) updatePromo(); if (ES) updateEv();
   }, () => { st.dbState = "error"; renderTrack(); });
   render(); renderArbs();

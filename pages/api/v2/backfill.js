@@ -59,9 +59,6 @@ function kalshiUrl(id) {
   return series ? `https://kalshi.com/markets/${series.toLowerCase()}` : "https://kalshi.com/";
 }
 
-const polyUrl = slug =>
-  slug ? `https://polymarket.com/event/${slug}` : "https://polymarket.com/";
-
 export default async function handler(req, res) {
   // The v1 job routes have been behind this since they existed; these
   // were not, and they are the more expensive half. /api/v2/extract and
@@ -191,7 +188,9 @@ export default async function handler(req, res) {
         outcome_id: outcomeId,
         title: m.title || "",
         side_label: m.side_label || null,
-        url: venue === "kalshi" ? kalshiUrl(m.id) : polyUrl(m.slug),
+        // v1 does not say which Polymarket this is, and one of the two is never
+        // linked (venueLink, lib/titles.js).
+        url: venue === "kalshi" ? kalshiUrl(m.id) : null,
         category: m.sport_tag || null,
         status: "open",
         embedding: m.embedding ? JSON.parse(m.embedding) : null,

@@ -41,6 +41,7 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 | strategy | market | result | doc |
 |---|---|---|---|
+| long Treasuries over the last three trading days of the month | 7-10 year Treasury fund (standing in for 10-year futures), 85 months, 2019-11..2026-11 | +0.143% a trade after costs, t 1.97 (bar t 2): a miss by 0.03. Beat the rest of the month (t 2.80), both halves positive, 2025 on +0.081% (t 0.71). About $121 a month per 10-year future, give or take $562. Unproven rather than disproved; closed by its stop rule. The 5-year looked better (t 3.02 before costs) but was read after the score | `month-end-plan.md` |
 | options income: wheel, covered calls, cash-backed puts, put credit spreads | S&P 100 stocks and SPY, real quotes 2019-02..2026-01; Cboe's 12 option-writing indexes since 2010 | nothing passed. 0 of 12 indexes beat holding since 2010; 135 settings on 100 stocks, 0 beat holding in the fit and every chosen one trailed in 2023-26 (4.7-15.4% a year against 18.0%). A SPY put spread made more (46% against 23%, t 1.56) as 2x borrowed exposure, with a 76% drawdown in 2020 | `options-income-plan.md` |
 | call debit spreads, up to nine weeks | same 100 stocks and SPY | 48 settings. Stocks: 0 beat holding in the fit, 6.8-10.5% a year against 18.0% in 2023-26 (alpha t -3.3). SPY: 29.0% against 22.8% as 2.3x borrowed exposure (alpha t -1.71; plain borrowing made 45%). Long-dated ones (6 months+) untested: S&P futures options, one day a month since 2010, would cost under $5, waiting on the user | `options-income-plan.md` part C |
 | selling weekly bitcoin options (iron condor) | CME micro bitcoin options | -$338.81 per bitcoin a week, t -2.80 on 125 weeks; loses at mid prices too; the bid-ask is ~99% of the credit. Options selling closed | `cme-condor-plan.md`, `vrp-plan.md` |
@@ -75,19 +76,7 @@ trade it at our size on a US account, and how fast a verdict comes;
 something that takes a day to build but months to judge goes early, so
 its clock starts. New items join at their rank, not at the end.
 
-1. Treasury note futures, long into month-end index buying (`ideas.md`,
-   2026-12-24). Bond indexes lengthen once a month and funds that track
-   them must buy; 10-year futures gained 0.17% over the last three trading
-   days of the month across 1990-2018, before costs (the paper's Table 8,
-   read by us), and a second paper finds 47% of bond futures' monthly
-   return on the last day through 2024. Public since 2019, so test only
-   from 2019-11 on. Free: daily yields (FRED) and Treasury ETF closes at
-   4 p.m., the time the big index has priced at since 2021. Small: a
-   scout's sum is ~$57 a month net per 10-year contract for the last day
-   alone, against normal days of ~$400 either way. A pass would share one
-   futures account with the Tokyo-fix rule; the next trade opens at this
-   month-end.
-2. Kalshi's currency perpetuals against CME futures (`ideas.md`,
+1. Kalshi's currency perpetuals against CME futures (`ideas.md`,
    2026-12-23). The perps charge far less than the interest-rate gap a
    future carries: USD/BRL 0 on its first payment against ~2bp a day,
    USD/CHF 0 against ~1.25bp, USD/JPY 0.19bp against ~0.8bp over 20
@@ -109,7 +98,7 @@ its clock starts. New items join at their rank, not at the end.
    design (abstract only). Kalshi's broker also pays 7% a year on funds
    backing open perps, currencies included, to 2027-08-28 or $7M paid
    out (its help page, read 12-24).
-3. Kalshi's weekly post-count ladders (`KXTRUTHSOCIAL`) priced from the
+2. Kalshi's weekly post-count ladders (`KXTRUTHSOCIAL`) priced from the
    running count (`ideas.md`, 2026-12-22, an independent write-up:
    +20.5% per dollar risked at taker prices with fees, clustered p
    0.005, on 25 weeks and 528 trades, but +8.4% with an interval
@@ -123,25 +112,25 @@ its clock starts. New items join at their rank, not at the end.
    apart.
    12-24: a faster paid feed of the posts has been sold since 2026-08-01
    (a scout's read): score the weeks before and after it apart.
-4. Buy near 50c at a 15-minute window's open, sell at +x (the user,
+3. Buy near 50c at a 15-minute window's open, sell at +x (the user,
    2026-12-03): on our own recorded KXBTC15M books, free. If the price is
    fair, any take-profit rule earns minus its costs (~4-5c a round trip
    near 50c); the earlier take-profit test on our bots lost 5-7c a
    contract (`m15.md`). A day to settle for good; low odds.
-5. Trend across CME futures: metals, energy, rates (no index futures);
+4. Trend across CME futures: metals, energy, rates (no index futures);
    judge on large-tick contracts, where trend survived after 2009
    (arXiv 2607.01550). Score on roll-free returns: unadjusted
    active-contract prices fake a Sharpe of ~3 (arXiv 2612.04031). The best-documented premium on the list, but
    small and slow at our size.
    12-24: of 11 signals registered in advance, a paper finds only trend
    surviving, Sharpe 0.77 in a 2023-26 holdout (abstract only).
-6. USD/JPY carry, held only while USD/JPY trends up (the user,
+5. USD/JPY carry, held only while USD/JPY trends up (the user,
    2026-12-10): earn the rate gap, step aside on a downtrend to dodge
    unwinds (2008, August 2024). Free data (HistData minute bars, FRED
    rates). Chosen after the FX test showed JPY as the one currency where
    trend worked (Sharpe 0.35, `fx-plan.md`), so a backtest is weak
    evidence: a pass leads to a forward record, never straight to money.
-7. Kalshi's Fed markets against CME fed funds futures. Likely watched
+6. Kalshi's Fed markets against CME fed funds futures. Likely watched
    closely by professionals, and may need cheap paid data (ask first).
    The same paper finds Kalshi right the day before every FOMC meeting,
    so where the two differ the futures are the likelier biased side.
@@ -149,9 +138,9 @@ its clock starts. New items join at their rank, not at the end.
    the venues one meeting): derive per-meeting odds from the futures.
    A second paper agrees: the gap predicts the futures' errors (12-24,
    abstract only), so the trade would be in the futures.
-8. Kalshi perp against spot gaps (needs a keyed recorder and weeks of
+7. Kalshi perp against spot gaps (needs a keyed recorder and weeks of
    recording; our perp funding carry already failed).
-9. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
+8. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
    first, on free data (FX minute bars, Coinbase daily); trade a 2-sigma
    stretch back to the mean, judged only on years after the pair was
    picked. CME gold/silver later if one holds (cheap paid data).

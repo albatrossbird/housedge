@@ -7,7 +7,7 @@
 // the test with a syntax error rather than a failing case — the same
 // trap clean-title.test.mjs hit. titles.js imports nothing, so a plain
 // import always worked and the hack bought nothing.
-import { polymarketUsUrl, polymarketComUrl } from "../lib/titles.js";
+import { polymarketUsUrl } from "../lib/titles.js";
 import { usLeagueFor, usSlugCodes, usSidesByCode } from "../lib/polymarketUs.js";
 
 const cases = [
@@ -65,37 +65,10 @@ for (const [slug, ev, want] of eventCases) {
 }
 console.log(bad2 ? `${bad2} failing (event cases)` : `all ${eventCases.length} event cases correct`);
 
-// ── polymarket.com ──────────────────────────────────────────────
-// The .com side had the SAME game/event split and nobody checked it
-// when .us was fixed. Every sports pair on the site linked to a
-// not-found page.
 let cf = 0;
 const cok = (got, want, what) => {
   if (got !== want) { console.error(`FAIL ${what}\n  got  ${got}\n  want ${want}`); cf++; }
 };
-// Games live under /sports/<league>/<slug>. Verified live: this URL
-// returns 18 mentions of the two teams; /event/ returns zero.
-cok(polymarketComUrl("mlb-ari-hou-2026-09-04"),
-    "https://polymarket.com/sports/mlb/mlb-ari-hou-2026-09-04", "MLB game");
-cok(polymarketComUrl("nfl-gb-min-2026-09-13"),
-    "https://polymarket.com/sports/nfl/nfl-gb-min-2026-09-13", "NFL game, different league segment");
-cok(polymarketComUrl("mlb-nyy-sd-2026-09-04"),
-    "https://polymarket.com/sports/mlb/mlb-nyy-sd-2026-09-04", "two-letter team code");
-
-// Everything else keeps /event/. A futures slug ends in a bare year,
-// not an ISO date, so it must NOT be routed as a game.
-cok(polymarketComUrl("mlb-world-series-champion-2026"),
-    "https://polymarket.com/event/mlb-world-series-champion-2026", "futures stays on /event");
-cok(polymarketComUrl("will-trump-visit-greenland-by-december-31"),
-    "https://polymarket.com/event/will-trump-visit-greenland-by-december-31", "non-sports stays on /event");
-// A game slug with a market suffix is a DIFFERENT market (NRFI, not
-// the moneyline) and is not the game page.
-cok(polymarketComUrl("mlb-ari-hou-2026-09-04-nrfi"),
-    "https://polymarket.com/event/mlb-ari-hou-2026-09-04-nrfi", "suffixed market is not the game route");
-
-// No slug at all beats a route built from nothing.
-cok(polymarketComUrl(""), "https://polymarket.com/", "empty slug");
-cok(polymarketComUrl(null), "https://polymarket.com/", "null slug");
 
 // ── polymarket.us league tokens and marketSides ───────────────
 //
@@ -138,8 +111,6 @@ cok(JSON.stringify(usSlugCodes("mlb-wsh-lad-2026-09-05")), JSON.stringify(null),
   cok(mlb.wsh.price, 0.325, "MLB per-side price");
   cok(mlb.wsh.names.includes("Washington Nationals"), true, "MLB full name kept");
 }
-
-console.log(cf === 0 ? "all 8 .com cases correct" : `${cf} .com FAILING`);
 
 console.log(cf ? `${cf} failing` : "all .us league / marketSides cases correct");
 

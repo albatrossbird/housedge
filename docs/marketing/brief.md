@@ -134,12 +134,18 @@ More:
 - **The daily drafts email** (12:07 UTC, `docs/marketing-setup.md`): two
   sections, Sports and Prediction markets, each draft listing the facts it
   used and a CHECK line when a number or phrase fails. Fix or skip
-  anything with a CHECK. It posts nothing.
-- **Two fact changes (site, 2026-12-23), from the Dec 24 email on**: arb facts
-  give the count and the time open, no return. Most-traded facts leave out any
-  market that ends within a day, so 15-minute markets are gone. Tonight's game
-  can still appear: its price is from when the email was built, so check it
-  before posting on game day.
+  anything with a CHECK. It posts nothing. A polymarket.com fact comes
+  without a link: the site names that exchange and never links to it
+  (2026-12-24), and our footer says MarketSlap links to no such place, so a
+  post that did would contradict it.
+- **Fact changes (site, 2026-12-23 and 24)**: arb facts give the count and
+  the time open, no return. Most-traded facts leave out any market that ends
+  within a day, so 15-minute markets are gone. Tonight's game can still
+  appear: its price is from when the email was built, so check it before
+  posting on game day. From the Dec 25 email, a game or fight names the side
+  its price is for, and a title with a blank shows the full question. Still
+  open: about 890 Polymarket US player markets have only a name as the title
+  ("Chase Brown"). Skip those.
 - **Thursdays from 2026-12-17**: `promo_value` facts, what a $100 bonus
   bet converts to in cash at each sportsbook. Good weekly content; it
   links the free calculator.
@@ -416,11 +422,15 @@ application with its answers and letter, and the Reddit Ads message.
 
 ## Paid ads (state, 2026-12-24)
 
-- **Google**: application written, not filed. Comparison sites can advertise
-  sports betting in 11 states only (Google's "Aggregator allowances" column,
-  read 2026-12-24), not the 24 in `docs/google-ads-certification.md`. File
-  after the site stops linking to polymarket.com: until then the footer's
-  links statement, which Google requires, is not true. Ads may sell only the
+- **Google**: application written and ready to file. The last polymarket.com
+  links came out 2026-12-24, so the footer's links statement, which Google
+  requires, is true (all 21 public pages checked that day). Answers are in
+  the plan above; the site's notes are `docs/google-ads-certification.md`.
+  Eleven states only: AZ, CO, LA, MD, MA, MI, NJ, PA, TN, VA, and WV; ads
+  that land on `/promos` leave out LA, MI, PA, and WV, where Bally Bet (every
+  offer linked there on 2026-12-24) does not operate. On links, use the
+  footer's sentence word for word: never say every venue is licensed in the
+  states we target, since Novig doesn't serve AZ or MI. Ads may sell only the
   sportsbook-promo pages (calculator, `/promos`, the guides). Google's
   Prediction Markets policy bars us from advertising that half at all.
 - **Bing**: skip. Microsoft's form needs a gambling license or an affiliate

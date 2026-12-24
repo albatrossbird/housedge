@@ -220,3 +220,10 @@ secret, never in chat.
   small live size goes to the user. **FAIL:** it is not traded there.
 - Unknown: whether practice quotes equal live ones. OANDA is asked, or the
   first live fills are compared.
+
+The other route is CME yen futures (one contract is ~$77,000 of dollar/yen,
+a tick is ~1.3 pips). Their best bid and ask at one-second steps, every
+expiry, 00:54-00:56 UTC on weekdays, was quoted at **$0.45 a year**
+(Databento, 2026-12-24, quote only), so both minutes since 2021 would cost
+about $5. Not bought; only if the broker check fails or the user prefers
+futures.
