@@ -307,3 +307,30 @@ one beat holding the three, and 68 beat SPY; the best of the 54 wheels made
 from the stocks.
 
 Scripts: `options-debit.py` (+ test).
+
+## What 5% a month would take (2026-12-24, after the scores)
+
+The user was told of someone making 5% a month this way (80% a year;
+$10,000 becomes $3.5 million in ten years). This describes results already
+read; it is not a test and has no pass. Compounded monthly, 2019-03 to
+2026-01, real quotes:
+
+- **SPY and the 100 stocks: 0 of 183 settings reached 5% a month**, at real
+  quotes or at midpoint. Best with hindsight: SPY debit spreads 0.50/0.15,
+  28 days, half: 3.11% with a 47% drawdown. Holding: 1.23% (SPY), 1.16%
+  (stocks). At 2.2 times the size that best one reaches 5.0% with an 81%
+  drawdown; the next four never reach it at any size.
+- **One name at a time (99 stocks and SPY, 18,300 pairs): 1 reached it**,
+  put spreads on NVDA at 0.45 delta, 28 days, hold: 5.34% with a 70%
+  drawdown. Owning NVDA made 4.82%. Of all pairs, 1,251 beat holding the
+  same name (7%); at midpoint fills 5,387 did, and 33 reached 5%.
+- **Premium is not profit.** One 28-day cash-backed put at a time on NVDA
+  at 0.45 delta took in 5.60% of the cash a month and won 79% of the time;
+  2.02% a month was kept. ORCL 3.43% in, 0.27% kept; GOOG 3.31%, 0.86%;
+  SPY 1.95%, 0.67% (interest on the cash not counted). Winning put spreads
+  made 34-48% on the money at risk; all trades together -5% to +17%.
+
+So a 5% month is easy to report from premium or from winning trades, and
+nothing here made it on a whole account without losing most of the money
+on the way. What would settle a claim: a broker's statement or a trade log,
+scored against holding the same stocks.
