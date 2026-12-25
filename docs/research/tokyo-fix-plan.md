@@ -191,7 +191,12 @@ and these quotes come from one feed, not from the broker that would fill.
   updated 2026-11-16, so until it catches up a day is scored on Kalshi's
   public USD/JPY perpetual (`KXUSDJPYPERP`, one-minute candles): the
   middle of bid and ask at 09:55 and 10:25 Tokyo, less 1 pip. HistData's
-  figure replaces it.
+  figure replaces it. A day HistData covers without a quote at both times
+  is no trade: Kalshi's market never closes, so on Christmas it would
+  score a trade no currency broker would take. (The terms above already
+  said so; the script did not, fixed 2026-12-25 before any counted result
+  was read.) HistData had both quotes on 12-25 in 2023 and 2024, and only
+  the first in 2025.
 - Settlement days from 11-20 to 12-18 are unseen too, but were past when
   this was written: reported apart, never counted.
 - **Judged twice.** At 36 trades (about six months): an average at or
