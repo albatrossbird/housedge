@@ -176,6 +176,13 @@ def perp_candles(day):
     raise OSError("Kalshi kept refusing")
 
 
+def scorer(day, real, last):
+    """Who scores a day. HistData decides once its files reach past it, even by
+    having no quote: Kalshi's perpetual trades when currency brokers are shut
+    (Christmas), and a trade nobody could make is no trade."""
+    return "histdata" if day in real else "none" if last and day < last else "perp"
+
+
 def forward():
     """Every settlement day the backtest never saw: HistData's own quotes when it
     has published them, Kalshi's perpetual until then. Only RECORD_FROM on counts."""
@@ -192,7 +199,10 @@ def forward():
                  if d > DATA_END and datetime(d.year, d.month, d.day, 1, 30, tzinfo=timezone.utc) < now)
     count = []
     for d in due:
-        p, src = (real[d], "HistData bid and ask") if d in real else (perp_pips(d, perp_candles(d)), "Kalshi perpetual, less 1 pip")
+        who = scorer(d, real, max(ticks, default=None))
+        p, src = ((real[d], "HistData bid and ask") if who == "histdata" else
+                  (None, "HistData has later days and no quote here, so no trade") if who == "none" else
+                  (perp_pips(d, perp_candles(d)), "Kalshi perpetual, less 1 pip"))
         print(f"  {d}  {'no quote' if p is None else f'{p:+6.1f} pips'}  {src}{'' if d >= RECORD_FROM else '  (before the record, not counted)'}")
         if p is not None and d >= RECORD_FROM:
             count.append(p)
@@ -240,6 +250,10 @@ def test():
     c[2]["ask"] = {"close": None}
     assert perp_pips(date(2026, 12, 31), c) is None, "an empty side is no quote"
     assert list(months((2026, 11), (2027, 1))) == [(2026, 11), (2026, 12), (2027, 1)]
+    xmas, eve = date(2026, 12, 25), date(2026, 12, 31)
+    assert scorer(eve, {eve: 1.0}, eve) == "histdata"
+    assert scorer(xmas, {}, None) == "perp" and scorer(xmas, {}, xmas) == "perp", "not published, or cut off that day: the stand-in"
+    assert scorer(xmas, {eve: 1.0}, eve) == "none", "published past it with no quote at the fix: no trade"
     print("tokyo-fix-quotes: ok")
 
 

@@ -227,14 +227,38 @@ the ProphetX or Novig leg first.
   00:00 ET, 0.03 since**. The old `charged` field reads `WHEN_LIVE` on
   markets that do charge pregame: never use it. A fill is live while the
   event is `OPEN_INGAME` or `DELAYED`, judged at match time, and every
-  `GOLIVE` voids all resting orders. The poster pays nothing.
+  `GOLIVE` voids all resting orders. The poster pays nothing, and earns
+  back 10% of the taker's fee on live single-game fills and 50% on
+  season-long futures, with no sign-up, 2026-12-01 to 2027-11-30; nothing
+  on pregame fills (maker credit pages, read 2026-12-25). Season-long
+  futures in the big leagues charge takers 0.06 at all times.
 - **Novig's v2 API ends 2026-12-31** (every `/nbx/v2` route and v2 RFQ;
   its changelog, 2026-11-19). v3 only from then on.
 - Books are bids only: the ask on one outcome is 1 minus the bid on the
   other. Match outcomes by `outcomeId`; they have no fixed order.
-- A replayed POST places a second order (`clientId` is not an idempotency
-  key). Orders are refused (HTTP 451) if the key holder's phone has not
-  shared its location within 3 days. The trading key cannot read a balance.
+- **There is a play-money copy of the exchange** (its environments page,
+  read 2026-12-25): `https://api.paper.novig.com`, the same v3 API without
+  RFQ, $10,000 of play money, no identity or location check, its own keys.
+  Test the Novig leg there first. Production is `https://api.novig.com`.
+- **After sending an order** (its orders page, read 2026-12-25): 201 means
+  queued, not accepted. A reject can follow on the private stream, and a
+  restart on their side can drop the order with no message at all. 503
+  `EXCHANGE_UNAVAILABLE`: nothing happened, resend. **504
+  `REQUEST_UNCONFIRMED`: it may have gone in**, so look for the `clientId`
+  on the private stream before sending again. A replayed POST always places
+  a second order (`clientId` is only a label). Resending a cancel is safe.
+  No amend: cancel, then place. `tif: "FOK"` fills all of it or nothing.
+- **Where it runs from** (its errors page, read 2026-12-25): two separate
+  checks. The key holder's phone must have opened the app in a permitted
+  state in the last 3 days (`GET /v3/account/geolocation` says when that
+  runs out). The server's own address must not be a VPN or in Arizona,
+  Michigan or Nevada, reads included; a fixed data-center address elsewhere
+  is fine, so the trader box in Ohio should pass. **Stop on any 451:
+  retrying one can lock the account (423), and most locks need support.**
+  Send a named User-Agent; a library's default can be blocked.
+- A trading key can read its own subaccount's balance
+  (`GET /v3/account/subaccounts/{keyId}/balance`); this file said it could
+  not, from a trader's note.
 
 **Polymarket US**
 - API orders pay the 0.0695 coefficient; app and web takers under $10,000
@@ -260,6 +284,12 @@ the ProphetX or Novig leg first.
   activity endpoint, not the private stream, is the record of fills.
 - Whether .us delays marketable orders in live sports (the global venue
   does, ~3 seconds) is unchecked; a delay removes a live two-leg trade.
+- 25 requests a second per address, across endpoints (its rate-limit page,
+  read 2026-12-25). When the exchange is slow, an order it has not
+  processed within 5 seconds is refused with `Order Processing Max Delay
+  Exceeded` (older text: `Global Rate Limit Exceeded`). That is a delay,
+  not a rate limit, and the order did not go in. Cancels are never refused
+  this way.
 
 **Kalshi**
 - New API keys are Ed25519 by default. Balances sit per exchange shard,
