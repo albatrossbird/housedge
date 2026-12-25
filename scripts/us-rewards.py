@@ -1,0 +1,556 @@
+#!/usr/bin/env python3
+"""Resting quotes for Polymarket US's liquidity rewards: what would the fills have cost?
+
+Plan, bar and stop rule: docs/research/us-rewards-plan.md, committed before any
+price was read. Public files only: no key, no orders. Downloads stay in
+.us-rewards-cache/ (gitignored), never committed.
+
+  --fetch      market reports and trades for the window, paid families only
+  --universe   which markets on which days, and how many days need minute quotes
+  --quotes     minute quotes for those market-days (12 requests a second)
+  --plumbing   checks on the data; prints no profit or loss
+  --score      Part A against the bar
+"""
+import collections, csv, datetime as dt, gzip, io, json, math, os, pickle, random, re, subprocess, sys
+import threading, time, urllib.error, urllib.parse, urllib.request
+import concurrent.futures as cf
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".us-rewards-cache")
+FILES = "https://www.polymarketexchange.com/files"
+GATE = "https://gateway.polymarket.us/v1"
+UA = "research-script/1.0"
+
+# Frozen 2026-12-25, before any price path was read (the plan's "The rule" and "Which markets count").
+FAMILIES = ("aaagaspc aachc agpcmlb aidcus aimc aimrc aimsclmad alrdc apdc aqc arankc arcf asscmlb astatc atc bpchc cbpac "
+            "ccdoc ccpc ccrc cpic cranc cusdc dccc dipcc eggpc enwc ewc fausd fcrcadd fcrcjb fivyc fptc ftsc gbapc gdpc gfrc "
+            "gsc hpizlw hucmc iarc ipcc kpic lawec mlaec mowc nclphc nfpc nocc nocufc nphc opdc paccc pandc patc phc pic pintc "
+            "pmmsc pntcbk pntcf pnwpc prdc pvwc rahec raincli rdc rncpc rotc rvcus rvcusd rxcpc sbacd sbhacd sbhscd snapc "
+            "snowcli spotrc stsc tac tec tempcli tenyc thryc tpdoc tpoyc trc twoyc unmbc unrtc urc usgcc usgubewc usmayewc "
+            "ussewc").split()
+WEIGHTS = dict(nocufc=33, kpic=7, arankc=2, gfrc=2, asscmlb=2, lawec=1, agpcmlb=1, aachc=1, apdc=1)  # the 04:52 pick
+PAY = 0.5 * 255 / 50          # dollars a market-day: half of what the books read
+S = 200                       # contracts a side
+MAX_SPREAD, LO, HI = 0.05, 0.10, 0.90
+AWAY = 14                     # days
+TAKER = 0.0695                # x p x (1 - p) a contract, the API rate
+START, SPLIT, END = dt.date(2026, 10, 1), dt.date(2026, 11, 13), dt.date(2026, 12, 24)
+EARLY = dt.date(2026, 7, 1)   # scored beside, does not count
+EPS = 1e-9
+
+NY = ZoneInfo("America/New_York")
+
+ANY_DAY = set("nocufc pntcbk pntcf apdc opdc iarc pintc lawec usgcc ipcc aimc prdc alrdc gsc mowc pandc cranc nphc fcrcjb fcrcadd "
+              "dipcc pic bpchc nocc asscmlb agpcmlb sbacd sbhacd phc arcf aidcus ccdoc nclphc".split())
+SEASON = set("aachc tec astatc ftsc arankc aqc fptc atc".split())
+DAILY = set("aaagaspc stsc aimrc aimsclmad rotc pnwpc twoyc tenyc fivyc thryc pmmsc gbapc spotrc dccc raincli snowcli tempcli "
+            "cusdc fausd".split())
+
+
+def kind(f):
+    return "any day" if f in ANY_DAY else "season" if f in SEASON else "moves daily" if f in DAILY else "set date"
+
+
+def fam(s):
+    return s.split("-", 1)[0]
+
+
+def pdate(x):
+    try:
+        return dt.date.fromisoformat(x)
+    except ValueError:
+        return None
+
+
+def event_date(sym, maturity):
+    """The date in the market's own name; without one, the report's maturity less 14 days."""
+    ds = [d for d in map(pdate, re.findall(r"20\d\d-\d\d-\d\d", sym)) if d]
+    if ds:
+        return ds[-1]
+    m = re.search(r"(?<!\d)(\d\d)-(\d\d)-(20\d\d)", sym)
+    d = pdate(f"{m[3]}-{m[1]}-{m[2]}") if m else None
+    return d or (maturity - dt.timedelta(14) if maturity else None)
+
+
+def event_key(sym):
+    """Markets that answer one question move together. Several dates of one question are one event."""
+    m = re.match(r"^(.*?)-(20\d\d-\d\d-\d\d|\d\d-\d\d-20\d\d)(?:-(.*))?$", sym)
+    if m:
+        return f"{m[1]}-{m[2]}" if m[3] else m[1]
+    return sym.rsplit("-", 1)[0]
+
+
+# ---------------------------------------------------------------- the replay of one market-day
+
+def replay_day(pos, trades, quotes, opening, back, size=S, minutes=1440):
+    """One market, one day. trades: [(second, price, qty)] by time. quotes: {minute: (bid, ask)} at each minute's END, or a list.
+    Returns (position, cash, reward share, contracts filled, fills). Buying costs cash, selling brings it."""
+    cash = share = filled = 0.0
+    fills = []
+    bym = collections.defaultdict(list)
+    for sec, p, q in trades:
+        bym[int(sec // 60)].append((p, q))
+    prev = None
+    for m in range(minutes):
+        now = quotes[m]
+        if prev is not None:
+            b, a = prev
+            two = b is not None and a is not None and a > b + EPS
+            ok = opening and two and a - b <= MAX_SPREAD + EPS and LO - EPS <= (a + b) / 2 <= HI + EPS
+            buy = min(size, size - pos) if ok else max(0, -pos)
+            sell = min(size, size + pos) if ok else max(0, pos)
+            if b is None or b <= 0:
+                buy = 0
+            if a is None or a >= 1:
+                sell = 0
+            if ok:
+                share += (buy + sell) / (2 * size)
+            if m in bym or (now is not None and now != prev):
+                for p, q in bym.get(m, ()):
+                    if buy > EPS and (p < b - EPS if back else p <= b + EPS):
+                        k = min(buy, q); buy -= k; pos += k; cash -= k * b; filled += k; fills.append((m, "buy", b, k, "trade"))
+                    elif sell > EPS and (p > a + EPS if back else p >= a - EPS):
+                        k = min(sell, q); sell -= k; pos -= k; cash += k * a; filled += k; fills.append((m, "sell", a, k, "trade"))
+                if now is not None:
+                    nb, na = now
+                    if buy > EPS and na is not None and na <= b + EPS:
+                        pos += buy; cash -= buy * b; filled += buy; fills.append((m, "buy", b, buy, "crossed")); buy = 0
+                    if sell > EPS and nb is not None and nb >= a - EPS:
+                        pos -= sell; cash += sell * a; filled += sell; fills.append((m, "sell", a, sell, "crossed")); sell = 0
+        if now is not None:
+            prev = now
+    return pos, cash, share / minutes, filled, fills
+
+
+def close_out(pos, quotes):
+    """Cross the spread at the first minute that has the side we need, with the taker fee. None if there is no such minute."""
+    for q in quotes:
+        if q is None:
+            continue
+        b, a = q
+        p = b if pos > 0 else a
+        if p is not None and 0 < p < 1:
+            return pos * p - abs(pos) * TAKER * p * (1 - p)
+    return None
+
+
+# ---------------------------------------------------------------- files
+
+def days_between(a, b):
+    return [a + dt.timedelta(i) for i in range((b - a).days + 1)]
+
+
+def day_start(day):
+    """17:00 New York the evening before, in Unix seconds."""
+    return int(dt.datetime.combine(day - dt.timedelta(1), dt.time(17), tzinfo=NY).timestamp())
+
+
+def path(kind_, day):
+    os.makedirs(os.path.join(ROOT, kind_), exist_ok=True)
+    return os.path.join(ROOT, kind_, day.strftime("%Y%m%d") + ".pkl.gz")
+
+
+def save(p, x):
+    with gzip.open(p + ".tmp", "wb", 3) as f:
+        pickle.dump(x, f, 5)
+    os.replace(p + ".tmp", p)
+
+
+def load(p):
+    with gzip.open(p, "rb") as f:
+        return pickle.load(f)
+
+
+def num(x):
+    try:
+        return float(x)
+    except ValueError:
+        return None
+
+
+def stream(url, pattern):
+    """The file, filtered by grep before Python sees it. Raises if the download broke, so a cut file cannot look complete."""
+    c = subprocess.Popen(["curl", "-sS", "-f", "--retry", "4", "--retry-delay", "3", "-A", UA, url], stdout=subprocess.PIPE)
+    g = subprocess.Popen(["grep", "-E", pattern], stdin=c.stdout, stdout=subprocess.PIPE, env={**os.environ, "LC_ALL": "C"})
+    c.stdout.close()
+    for line in io.TextIOWrapper(g.stdout, encoding="utf-8", errors="replace"):
+        yield line
+    g.wait()
+    if c.wait() != 0:
+        raise RuntimeError(f"download failed ({c.returncode}): {url}")
+
+
+ALT = "|".join(FAMILIES)
+
+
+def fetch_report(day):
+    p = path("report", day)
+    if os.path.exists(p):
+        return 0
+    rows = {}
+    for a in csv.reader(stream(f"{FILES}/daily-market-report/{day:%Y%m%d}-daily-market-report.csv", f"^[^,]*,[^,]*,({ALT})-")):
+        if len(a) != 21:
+            raise RuntimeError(f"{day}: a row with {len(a)} columns: {a[:4]}")
+        # maturity, open interest, volume, low bid, high bid, low offer, high offer, low trade, high trade, settlement
+        rows[a[2]] = (pdate(a[3][:10]), num(a[7]), num(a[8]), *[num(x) for x in a[14:21]])
+    save(p, rows)
+    return len(rows)
+
+
+def fetch_trades(day):
+    p = path("trades", day)
+    if os.path.exists(p):
+        return 0
+    out, n = collections.defaultdict(list), 0
+    base, memo = day_start(day), {}
+    for line in stream(f"{FILES}/time-and-sales/{day:%Y%m%d}-time-and-sales.csv", f"^[^,]*,({ALT})-"):
+        t, s, px, q = line.rstrip("\n").split(",")
+        k = t[:10], t[-6:]                                   # the date and its own offset: right on the day the clocks change
+        if k not in memo:
+            memo[k] = dt.datetime.fromisoformat(k[0] + "T00:00:00" + k[1]).timestamp() - base
+        frac = re.match(r"\.\d+", t[19:])
+        sec = memo[k] + int(t[11:13]) * 3600 + int(t[14:16]) * 60 + int(t[17:19]) + (float(frac[0]) if frac else 0)
+        out[s].append((sec, float(px), float(q))); n += 1
+    for l in out.values():
+        l.sort()
+    save(p, dict(out))
+    return n
+
+
+def run_fetch():
+    ds = days_between(EARLY - dt.timedelta(1), END)
+    with cf.ThreadPoolExecutor(3) as ex:
+        for d, n in zip(ds, ex.map(fetch_report, ds)):
+            if n and d.day in (1, 15):
+                print("report", d, n, "rows", flush=True)
+    with cf.ThreadPoolExecutor(3) as ex:
+        for d, n in zip(ds[1:], ex.map(fetch_trades, ds[1:])):
+            if n and d.day in (1, 15):
+                print("trades", d, n, "rows", flush=True)
+    print("done", len(ds), "days", flush=True)
+
+
+# ---------------------------------------------------------------- which markets, which days
+
+REP, TRD = {}, {}
+
+
+def report(day):
+    if day not in REP:
+        REP[day] = load(path("report", day))
+    return REP[day]
+
+
+def trades(day):
+    if day not in TRD:
+        TRD[day] = load(path("trades", day))
+    return TRD[day]
+
+
+def dates_ok(sym, row, day):
+    ev = event_date(sym, row[0])
+    return ev is not None and row[0] is not None and (ev - day).days >= AWAY and (row[0] - day).days >= AWAY
+
+
+def in_universe(sym, row, day):
+    """row: the report of the day BEFORE."""
+    return row[9] is not None and LO - EPS <= row[9] <= HI + EPS and dates_ok(sym, row, day)
+
+
+def universe(day):
+    return {s for s, r in report(day - dt.timedelta(1)).items() if in_universe(s, r, day)}
+
+
+def needs_quotes(sym, day):
+    """A fill needs a trade, or an offer at or under a bid shown the same day. Otherwise the day cannot fill us."""
+    r = report(day).get(sym)
+    return bool(trades(day).get(sym)) or (r is not None and r[4] is not None and r[5] is not None and r[5] <= r[4] + EPS)
+
+
+# ---------------------------------------------------------------- minute quotes
+
+LOCK, NEXT = threading.Lock(), [0.0]
+
+
+def pace(rate=12):
+    with LOCK:
+        t = max(time.time(), NEXT[0]); NEXT[0] = t + 1 / rate
+    time.sleep(max(0, t - time.time()))
+
+
+def get_history(sym, day):
+    """[(second of the day, bid, ask)], changes only. The site gives Yes = best ask and No = 1 - best bid."""
+    lo = day_start(day)                                      # 24 hours is the longest window it serves
+    q = urllib.parse.urlencode({"symbol": sym, "timestamp.startTimestamp": lo, "timestamp.endTimestamp": min(day_start(day + dt.timedelta(1)), lo + 86400), "fidelity": 1})
+    for i in range(6):
+        pace()
+        try:
+            h = json.load(urllib.request.urlopen(urllib.request.Request(f"{GATE}/price-history?{q}", headers={"User-Agent": UA}), timeout=30))["history"]
+            break
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504):
+                raise
+            time.sleep(2 + 3 * i)
+        except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError):
+            time.sleep(1 + i)
+    else:
+        raise RuntimeError(f"no answer for {sym} {day}")
+    out, last = [], None
+    for x in sorted(h, key=lambda x: int(x["timestamp"])):
+        a, nb = x.get("longPrice"), x.get("shortPrice")
+        a = round(a, 4) if a is not None and 0 < a < 1 else None
+        b = round(1 - nb, 4) if nb is not None and 0 < nb < 1 else None
+        if (b, a) != last:
+            last = (b, a); out.append((int(x["timestamp"]) - lo, b, a))
+    return out
+
+
+def by_minute(hist, minutes=1440):
+    """The quote standing at the end of each minute, carried forward; None before the first one of the day."""
+    out, i, cur = [None] * minutes, 0, None
+    for m in range(minutes):
+        while i < len(hist) and hist[i][0] < (m + 1) * 60:
+            cur = (hist[i][1], hist[i][2]); i += 1
+        out[m] = cur
+    return out
+
+
+QUO = {}
+
+
+def quotes_store(day):
+    if day not in QUO:
+        p = path("quotes", day)
+        QUO[day] = load(p) if os.path.exists(p) else {}
+    return QUO[day]
+
+
+def fill_quotes(day, syms):
+    st = quotes_store(day)
+    want = [s for s in syms if s not in st]
+    if want:
+        with cf.ThreadPoolExecutor(6) as ex:
+            for s, h in zip(want, ex.map(lambda s: get_history(s, day), want)):
+                st[s] = h
+        save(path("quotes", day), st)
+    return len(want)
+
+
+def run_universe():
+    tot = collections.Counter()
+    for d in days_between(EARLY, END):
+        u = universe(d); need = sum(needs_quotes(s, d) for s in u)
+        k = "early" if d < START else "first half" if d < SPLIT else "second half"
+        tot[k, "market-days"] += len(u); tot[k, "need quotes"] += need
+        for s in u:
+            tot[k, "in the pick's families"] += fam(s) in WEIGHTS
+            if fam(s) == "nocufc": tot[k, "next-opponent"] += 1
+        if d.day in (1, 11, 21):
+            print(d, "markets", len(u), "need quotes", need, "events", len({event_key(s) for s in u}), "next-opponent", sum(fam(s) == "nocufc" for s in u))
+    for k in sorted(tot):
+        print(*k, tot[k])
+
+
+def run_quotes():
+    """The days that can fill a quote, for every market from its first day in the universe on (a held position still quotes)."""
+    seen, n, t0 = set(), 0, time.time()
+    for d in days_between(EARLY, END):
+        seen |= universe(d)
+        n += fill_quotes(d, sorted(s for s in seen if s in report(d) and needs_quotes(s, d)))
+        if d.day in (1, 8, 15, 22):
+            print(d, "asked so far", n, round(time.time() - t0), "s", flush=True)
+    print("done", n, flush=True)
+
+
+# ---------------------------------------------------------------- the whole window for one market
+
+def final_value(sym):
+    """The last settlement price in the reports, and the day of it."""
+    for d in reversed(days_between(EARLY, END)):
+        r = report(d).get(sym)
+        if r is not None and r[9] is not None:
+            return r[9], d
+    return None, None
+
+
+def run_market(sym, first, back, uni, out, notes):
+    """Every day from its first in the window. Appends (sym, day, pnl, reward share, contracts filled, quoted that day)."""
+    pos, mark = 0.0, None
+    for d in days_between(first, END):
+        r, inu = report(d).get(sym), sym in uni[d]
+        if pos == 0 and not inu:
+            continue
+        if r is None:                                        # gone from the report: it ended at its last settlement price
+            if pos:
+                v, vd = final_value(sym)
+                notes["ended holding"] += 1
+                if not (v <= 0.03 or v >= 0.97):
+                    notes["ended at an unclear price"] += 1; notes.setdefault("unclear", []).append((sym, str(vd), v))
+                out.append((sym, d, pos * (round(v) if v <= 0.03 or v >= 0.97 else v) - pos * mark, 0.0, 0.0, False))
+                pos = 0.0
+            continue
+        cash = share = filled = 0.0
+        start_value = pos * mark if pos else 0.0
+        late = pos != 0 and not dates_ok(sym, r, d)
+        if late:
+            fill_quotes(d, [sym])
+            got = close_out(pos, by_minute(quotes_store(d).get(sym, [])))
+            if got is not None:
+                cash, pos = got, 0.0
+                notes["closed by the date rule"] += 1
+        elif needs_quotes(sym, d):
+            if sym not in quotes_store(d):
+                fill_quotes(d, [sym])
+            h = quotes_store(d)[sym]
+            if h:
+                pos, cash, share, filled, _ = replay_day(pos, trades(d).get(sym, []), by_minute(h), inu, back)
+            elif inu:                                        # traded, but no quotes on file: the worse side, in full
+                notes["no quotes on file"] += 1
+                worst = min((r[9] - r[4]) * S if r[4] is not None else 0, (r[5] - r[9]) * S if r[5] is not None else 0, 0)
+                cash = worst
+                share = (2 * S - abs(pos)) / (2 * S)
+        elif inu:
+            share = (2 * S - abs(pos)) / (2 * S)
+        mark = r[9] if r[9] is not None else mark
+        if d == END and pos:                                 # what is left is marked where we could get out
+            fill_quotes(d, [sym])
+            h = [x for x in quotes_store(d)[sym] if (x[1] if pos > 0 else x[2]) is not None]
+            mark = h[-1][1 if pos > 0 else 2] if h else r[3 if pos > 0 else 6] if r[3 if pos > 0 else 6] is not None else mark
+        out.append((sym, d, cash + pos * (mark or 0) - start_value, share, filled, inu))
+
+
+def poisson_upper(k, conf=0.95):
+    lo, hi = 0.0, 10.0 + 4 * k
+    for _ in range(80):
+        m = (lo + hi) / 2
+        c = sum(math.exp(-m + i * math.log(m) - math.lgamma(i + 1)) for i in range(k + 1)) if m > 0 else 1
+        lo, hi = (m, hi) if c > 1 - conf else (lo, m)
+    return hi
+
+
+def family_sums(rows, cluster):
+    """{family: {cluster: [profit, market-days]}}"""
+    f = collections.defaultdict(lambda: collections.defaultdict(lambda: [0.0, 0]))
+    for sym, d, pnl, share, _, inu in rows:
+        c = f[fam(sym)][cluster(sym, d)]
+        c[0] += pnl + PAY * share; c[1] += inu
+    return f
+
+
+def weighted(fs, everything, usable, draw=None):
+    """The mix the rule would hold today: each family's own average, or everyone's for a thin family."""
+    tot = 0.0
+    for f, w in WEIGHTS.items():
+        src = fs[f] if f in usable and f in fs and sum(c[1] for c in fs[f].values()) else everything
+        keys = list(src)
+        if draw:
+            keys = draw.choices(keys, k=len(keys))
+        p = sum(src[k][0] for k in keys); n = sum(src[k][1] for k in keys)
+        tot += w * (p / n if n else 0.0)
+    return tot / sum(WEIGHTS.values())
+
+
+def score_rows(rows, label, boots=2000, usable=None):
+    ev = family_sums(rows, lambda s, d: event_key(s)); dy = family_sums(rows, lambda s, d: d)
+    if usable is None:
+        usable = {f for f in WEIGHTS if f in ev and sum(c[1] for c in ev[f].values()) >= 100 and len(ev[f]) >= 3}
+    alle, alld = {}, {}
+    for f in ev:
+        for k, c in ev[f].items(): alle[f, k] = c
+    for f in dy:
+        for k, c in dy[f].items():
+            x = alld.setdefault(k, [0.0, 0]); x[0] += c[0]; x[1] += c[1]
+    m = weighted(ev, alle, usable); rng = random.Random(20261225)
+    def se(fs, everything):
+        b = [weighted(fs, everything, usable, rng) for _ in range(boots)]
+        mu = sum(b) / len(b)
+        return math.sqrt(sum((x - mu) ** 2 for x in b) / (len(b) - 1))
+    s1, s2 = se(ev, alle), se(dy, alld)
+    print(f"  {label:34} net ${m:+.2f} a market-day | t {m / s1:+.2f} by event, {m / s2:+.2f} by day | 50 markets ${50 * m:+.0f} a day")
+    return m, min(m / s1, m / s2), usable
+
+
+# ---------------------------------------------------------------- commands
+
+def simulate(a, b, back, uni=None):
+    ds = days_between(a, b)
+    uni = uni or {d: universe(d) for d in days_between(a, END)}
+    first = {}
+    for d in ds:
+        for s in uni[d]:
+            first.setdefault(s, d)
+    out, notes = [], collections.defaultdict(int)
+    for s, d in sorted(first.items()):
+        run_market(s, d, back, uni, out, notes)
+    return [r for r in out if r[1] <= b], notes
+
+
+def ended_while_quoted(rows):
+    """{family: {event: profit over the last three days}} for markets that reached 0 or 1 within 14 days of being quoted."""
+    last, pl = {}, collections.defaultdict(dict)
+    for sym, d, pnl, share, _, inu in rows:
+        if inu: last[sym] = max(d, last.get(sym, d))
+        pl[sym][d] = pl[sym].get(d, 0) + pnl
+    out = collections.defaultdict(lambda: collections.defaultdict(float))
+    for sym, d in last.items():
+        v, vd = final_value(sym)
+        if v is not None and (v <= 0.03 or v >= 0.97) and (vd - d).days < AWAY and sym not in report(END):
+            out[fam(sym)][event_key(sym)] += sum(p for x, p in pl[sym].items() if (d - x).days < 3 or x > d)
+    return out
+
+
+def run_score():
+    uni = {d: universe(d) for d in days_between(START, END)}
+    verdicts = []
+    for back in (False, True):
+        name = "BACK of the queue" if back else "FRONT of the queue"
+        rows, notes = simulate(START, END, back, uni)
+        md = sum(r[5] for r in rows)
+        print(f"\n== {name}: {len({r[0] for r in rows}):,} markets, {md:,} market-days, "
+              f"{sum(r[4] for r in rows):,.0f} contracts filled, notes {dict((k, v) for k, v in notes.items() if k != 'unclear')}")
+        for u in notes.get("unclear", [])[:10]: print("   unclear end:", u)
+        m, t, usable = score_rows(rows, "the mix held today")
+        h1 = score_rows([r for r in rows if r[1] < SPLIT], "first half (to 11-12)", usable=usable)[0]
+        h2 = score_rows([r for r in rows if r[1] >= SPLIT], "second half (from 11-13)", usable=usable)[0]
+        print("  families standing on their own history:", ", ".join(sorted(usable)), "| on everyone's:", ", ".join(sorted(set(WEIGHTS) - usable)) or "none")
+        ended = ended_while_quoted(rows); W = sum(WEIGHTS.values()); stress = 0.0
+        fmd = collections.Counter()
+        for r in rows: fmd[fam(r[0])] += r[5]
+        everyone = [x for f in ended for x in ended[f].values()]
+        per_event = -sum(everyone) / len(everyone) if everyone else 0.0
+        for grp in (["nocufc"], [f for f in WEIGHTS if f != "nocufc"]):
+            k = sum(len(ended.get(f, {})) for f in grp); up = poisson_upper(k)
+            loss = sum(WEIGHTS[f] / W * -sum(ended.get(f, {}).values()) / fmd[f] for f in grp if fmd[f])
+            if k == 0:
+                loss_ = sum(WEIGHTS[f] / W * per_event / fmd[f] for f in grp if fmd[f]) * up / max(1, len(grp))
+                extra = loss_
+            else:
+                extra = max(0.0, loss) * (up / k - 1)
+            stress += extra
+            print(f"  endings while quoted, {'next opponent' if grp == ['nocufc'] else 'the other families'}: {k} events, upper 95% {up:.1f}, "
+                  f"loss ${loss:.2f} a market-day, extra under stress ${extra:.2f}")
+        print(f"  under stress: net ${m - stress:+.2f} a market-day")
+        checks = {"t >= 2": m > 0 and t >= 2, "both halves": h1 > 0 and h2 > 0, "stress": m - stress > 0, "$50 a day": 50 * m >= 50}
+        verdicts.append(checks)
+        print("  bar:", {k: "PASS" if v else "FAIL" for k, v in checks.items()})
+        for label, key in (("kind", lambda s: kind(fam(s))), ("family", fam)):
+            g = collections.defaultdict(lambda: [0.0, 0, 0.0, 0.0, set()])
+            for s, d, pnl, sh, fl, inu in rows:
+                x = g[key(s)]; x[0] += pnl; x[1] += inu; x[2] += sh; x[3] += fl; x[4].add(event_key(s))
+            print(f"  fills alone by {label}, dollars a market-day:")
+            for k, x in sorted(g.items(), key=lambda kv: -kv[1][1])[:30]:
+                if x[1]: print(f"     {k:12} {x[0] / x[1]:+7.2f} on {x[1]:6,} days, {len(x[4]):4} events, posted {x[2] / x[1]:.0%}, {x[3] / x[1]:.0f} contracts a day")
+        bye, byd = collections.Counter(), collections.Counter()
+        for s, d, pnl, *_ in rows: bye[event_key(s)] += pnl; byd[d] += pnl
+        print("  worst events:", [(e, round(v)) for e, v in bye.most_common()[:-7:-1]]); print("  best events:", [(e, round(v)) for e, v in bye.most_common(4)])
+        print("  worst days:", [(str(e), round(v)) for e, v in byd.most_common()[:-5:-1]])
+    print("\nPART A:", "PASS" if all(all(v.values()) for v in verdicts) else "FAIL")
+    print("\nBeside it, not counted: 2026-07-01 to 09-30")
+    for back in (False, True):
+        rows, _ = simulate(EARLY, START - dt.timedelta(1), back)
+        if sum(r[5] for r in rows) >= 500: score_rows(rows, "back" if back else "front")
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "--help"
+    {"--fetch": run_fetch, "--universe": run_universe, "--quotes": run_quotes, "--score": run_score}.get(cmd, lambda: print(__doc__))()

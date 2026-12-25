@@ -1,0 +1,152 @@
+# Resting quotes for Polymarket US's rewards. Plan, fixed before any price
+
+Written 2026-12-25, for the sprint of that day (Queue rank 1). Public
+data only, no key, no orders, no money. The reward terms and the first
+estimate are in `ideas.md`, "2026-12-25 (scout)"; the same idea on Kalshi
+failed (`mm-plan.md`) on markets that ended.
+
+## Question
+
+Polymarket US pays about $39,000 a day to orders resting near the best
+price on markets with no start time, filled or not. If we rest 200
+contracts at the best bid and 200 at the best ask ($200 a market), do the
+rewards outweigh what the fills cost, endings included?
+
+Two parts, because past reward pools are not published:
+- **Part A, history (today):** what would the fills have cost? Every
+  trade since 2025-10-29 and the best bid and ask by the minute are
+  public, for ended markets too.
+- **Part B, forward:** what do the rewards really pay, on ordinary days?
+  Only started if Part A passes.
+
+## What was read before this plan
+
+- The reward list, and the books of 1,708 paid markets at seven moments
+  between 04:40 and 06:30 UTC on 12-25 (a holiday night).
+- How many contracts the best 50 markets traded on 12-23, without the
+  prices.
+- Which markets were listed on 11-24, 12-10 and 12-23, and when they
+  end, without the prices.
+- File headers. **No trade price, settlement price, quote history or
+  outcome has been read.**
+
+Two things those readings showed, said now so they cannot be excuses
+later:
+- **Our date filter was off.** The listing's end date runs 15 days past
+  the date the market asks about (11,061 of 13,153 paid markets with a
+  date in their name). "Ends two weeks or more away" therefore let in
+  markets decided within days. With the market's own date 362 markets
+  pass instead of 380, and the best 50 are the same: $260 and $244 a day
+  at the two readings, $255 and $237 with at most two markets an event.
+- **The best-paying markets can end on any day.** 31 of the best 50 ask
+  who a UFC fighter meets next, by the end of 2027. The answer comes when
+  the fight is announced, so stopping two weeks before the date protects
+  nothing there. Part A has to price those endings.
+
+The pay itself is steady: the 50 markets picked at 04:52 read $255, $251,
+$230, $229 and $228 a day over the next 98 minutes.
+
+## The rule
+
+**Days** run 17:00 to 17:00 New York, as the exchange cuts its files.
+
+**Markets on day D**, from the exchange's market report for D-1:
+- its family (the first part of its name) had a daily reward program on
+  2026-12-25: 95 families, frozen in the code (`scripts/us-rewards.py`).
+  The four crypto price families are left out (a resting quote there is a
+  gift to anyone with a price feed);
+- the date in its name is 14 days or more after D. No date in the name:
+  the report's maturity date less 14 days;
+- the report's own maturity date is 14 days or more after D;
+- it settled D-1 between 10c and 90c.
+
+**The quote.** In each minute, 200 contracts at the best bid and 200 at
+the best ask as they stood at the end of the minute before, if the spread
+is 5c or less and the middle is between 10c and 90c. The position never
+passes 200 contracts either way, so a side that is full posts nothing.
+The side that reduces a position is posted whatever the spread or price.
+
+**Fills**, at our price:
+- *front:* any trade in that minute at our price or worse for the taker's
+  counterparty fills us, up to its size and ours;
+- *back:* only trades strictly through our price;
+- *both:* if the other side's best price reaches or passes our resting
+  price at the end of the minute, whatever is left fills. Someone would
+  have taken a stale quote, and the tape cannot show it because our quote
+  was not there.
+
+Makers pay no fee.
+
+**Getting out.** On the first day the market fails a date rule, the
+position is closed at the first quoted minute, across the spread, with
+the taker fee (0.0695 x p x (1-p) a contract, the API rate). A market
+that ends while we hold settles at its final value. A position left when
+the price leaves 10-90c waits for its passive exit.
+
+**Profit and loss** of a market-day: cash paid and received plus the
+position marked to the report's settlement price that day. What is left
+on 12-24 is marked at the last bid (long) or ask (short).
+
+A traded market-day with no minute quotes is not dropped: it is scored as
+200 contracts filled on whichever side loses more, at the day's highest
+bid or lowest offer, marked to that day's settlement. The count is
+printed.
+
+## Part A
+
+**Window:** 2026-10-01 to 2026-12-24 (85 days), halves split after 11-12.
+2026-07-01 to 09-30 is scored beside it and does not count: the exchange
+was much smaller then.
+
+**Which markets count.** Rewards pick the markets, so the average market
+is the wrong one to judge. The bar uses the mix the rule would hold
+today: the 50 best-paying markets of the 04:52 reading, at most two an
+event, as weights by family: 33 UFC next opponents (`nocufc`), 7 company
+figures (`kpic`), 2 each of season rankings, the US birth rate and the
+date of baseball's opening day, and 1 each of four others. Each family's
+fill cost is its average over its own market-days in the window. A family
+with under 100 market-days or under 3 events takes the average of all
+markets.
+
+**Reward credited:** half of what was measured, for others joining:
+0.5 x $255 / 50 = **$2.55 a market-day**, in proportion to the size
+actually posted (a side that is full earns nothing).
+
+**The bar, under BOTH fill counts:**
+1. reward plus fills positive, t >= 2: the smaller t of two, drawing
+   whole events and drawing whole days with replacement within each
+   family (2,000 draws each);
+2. positive in both halves;
+3. still positive if endings came as often as the upper end of a 95%
+   range allows (Poisson, on the number of events that ended while
+   quoted; next opponents on their own, the other families together). The
+   window may simply have been quiet;
+4. the 50 markets together clear **$50 a day on $10,000**.
+
+**Otherwise stop**, and Part B is not started. No other distance, band,
+size or family list is tried afterwards. Reported beside the bar, never
+instead of it: all markets, each family, each kind (answer on any day,
+answer on a set date, a season, a number that moves daily), the worst day
+and event.
+
+## Part B, only if Part A passes
+
+- The books of every paid market the rule allows, six times a day, by a
+  scheduled job. Files stay private.
+- Each day's 50: the best-paying at the first reading after 17:00 New
+  York, at most two an event. Fills are replayed from the same public
+  files with the same code; pay is the average share over that day's
+  readings.
+- **Stop after five ordinary weekdays** (from 12-28) if the 50 average
+  under $100 a day of measured pay.
+- **Judged after 20 days:** at half the measured pay, positive with
+  t >= 2 by day and at least $50 a day. A pass is a small live trial put
+  to the user, never a profit claim.
+
+## What this cannot show
+
+- How others answer our orders, or the exchange cutting a pool.
+- Someone taking a stale quote inside a minute without the best prices
+  crossing it. News is where that happens, so the real cost of an ending
+  is at least what is counted.
+- Whether the pools paid today were paid in October.
