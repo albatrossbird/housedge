@@ -83,10 +83,19 @@ u.TRD[day0], t0 = {}, u.day_start(day0)
 for later, want in (((0.49, 0.51), False), ((0.48, 0.50), False), ((0.47, 0.49), True), ((0.51, 0.53), True), ((0.50, 0.52), False)):
     u.HIST["y"] = [(t0 - 60, 0.49, 0.51), (t0 + 3600, *later)]
     assert u.needs_quotes("y", day0) is want, later
+u.HIST["y"] = [(t0 - 60, 0.49, 0.51), (t0 + 7200, 0.49, 0.51), (t0 + 10800, 0.40, 0.45)]     # crossed later in the day
+assert u.needs_quotes("y", day0) is True
 u.HIST["y"] = [(t0 - 60, 0.49, 0.51), (t0 + 86400 * 3, 0.10, 0.12)]     # found out after the day: still checked
 assert u.needs_quotes("y", day0) is True
 u.TRD[day0] = {"y": [(5, 0.5, 1)]}; u.HIST["y"] = []
 assert u.needs_quotes("y", day0) is True
+
+# A quiet day pays only for the hours the rule would have had quotes up: 5c wide or less, middle between 10c and 90c.
+u.HIST["z"] = [(t0 - 60, 0.49, 0.51), (t0 + 6 * 3600, 0.45, 0.55), (t0 + 12 * 3600, 0.50, 0.55), (t0 + 18 * 3600, None, 0.55)]
+day_len = u.day_start(D(2026, 11, 2)) - t0
+assert near(u.quiet_share("z", day0), 12 * 3600 / day_len)
+u.HIST["z"] = [(t0 - 60, 0.05, 0.07), (t0 + 86400 * 2, 0.49, 0.51)]
+assert u.quiet_share("z", day0) == 0 and u.quiet_share("nobody", day0) == 0
 
 # What a holding is worth when one side of the book is empty.
 assert near(u.value(5, (0.4, 0.5), 0.9), 0.45) and u.value(5, (None, 0.02), 0.9) == 0 and u.value(-5, (0.98, None), 0.9) == 1

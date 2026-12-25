@@ -233,7 +233,7 @@ def run_fetch():
 
 # ---------------------------------------------------------------- which markets, which days
 
-REP, TRD = {}, {}
+REP, TRD, KEEP = {}, {}, set()                               # KEEP: once the universes are known, only their trades stay in memory
 
 
 def report(day):
@@ -244,7 +244,8 @@ def report(day):
 
 def trades(day):
     if day not in TRD:
-        TRD[day] = load(path("trades", day))
+        t = load(path("trades", day))
+        TRD[day] = {s: l for s, l in t.items() if s in KEEP} if KEEP else t
     return TRD[day]
 
 
@@ -291,6 +292,35 @@ def in_universe(sym, row, day, quote):
 def universe(day):
     t = day_start(day)
     return {s for s, r in report(day - dt.timedelta(1)).items() if dates_ok(s, r, day) and in_universe(s, r, day, standing(s, t))}
+
+
+ALL = {}
+
+
+def universes(a, b=END):
+    """{day: its markets}. The whole window is worked out once, prices only as they stood when each day began."""
+    if not ALL:
+        for d in days_between(EARLY, END):
+            ALL[d] = universe(d)
+        KEEP.update(*ALL.values())
+    return {d: ALL[d] for d in days_between(a, b)}
+
+
+def quotable(q):
+    return (q is not None and None not in q and EPS < q[1] - q[0] <= MAX_SPREAD + EPS and LO - EPS <= (q[0] + q[1]) / 2 <= HI + EPS)
+
+
+def quiet_share(sym, day):
+    """On a day nothing could fill us: the part of it in which the rule would have had quotes up, from the coarse history."""
+    a, b, h = day_start(day), day_start(day + dt.timedelta(1)), histories().get(sym) or []
+    i, up = max(0, bisect.bisect_right(h, a, key=lambda x: x[0]) - 1), 0.0
+    for k in range(i, len(h)):
+        lo, hi = max(a, h[k][0]), min(b, h[k + 1][0] if k + 1 < len(h) else h[k][0] + 86400)
+        if lo >= b:
+            break
+        if hi > lo and quotable(h[k][1:]):
+            up += hi - lo
+    return up / (b - a)
 
 
 def needs_quotes(sym, day):
@@ -417,8 +447,10 @@ def fill_quotes(day, syms):
 
 def run_universe():
     tot = collections.Counter()
-    for d in days_between(EARLY, END):
-        u = universe(d); need = sum(needs_quotes(s, d) for s in u)
+    uni = universes(EARLY)
+    print("markets ever in the universe", len(KEEP), flush=True)
+    for d, u in uni.items():
+        need = sum(needs_quotes(s, d) for s in u)
         k = "early" if d < START else "first half" if d < SPLIT else "second half"
         tot[k, "market-days"] += len(u); tot[k, "need quotes"] += need
         for s in u:
@@ -433,8 +465,8 @@ def run_universe():
 def run_quotes():
     """The days that can fill a quote, for every market from its first day in the universe on (a held position still quotes)."""
     seen, n, t0 = set(), 0, time.time()
-    for d in days_between(EARLY, END):
-        seen |= universe(d)
+    for d, u in universes(EARLY).items():
+        seen |= u
         n += fill_quotes(d, sorted(s for s in seen if d <= last_listed()[s] and needs_quotes(s, d)))
         if d.day in (1, 8, 15, 22):
             print(d, "asked so far", n, round(time.time() - t0), "s", flush=True)
@@ -489,13 +521,16 @@ def run_market(sym, first, back, uni, out, notes):
                 px = [p for _, p, _ in trades(d)[sym]]
                 cash, share = -S * max(max(px) - px[-1], px[-1] - min(px)), (2 * S - abs(pos)) / (2 * S)
         elif inu:
-            share = (2 * S - abs(pos)) / (2 * S)
+            share = quiet_share(sym, d) * (2 * S - abs(pos)) / (2 * S)
         mark = value(pos, end_quote or standing(sym, day_start(d + dt.timedelta(1)), 86400 * 9), mark)
         if d == END and pos:                                 # what is left is marked where we could get out
             fill_quotes(d, [sym])
             h = quotes_store(d)[sym]
-            if h:
-                mark = (h[-1][1] or 0.0) if pos > 0 else (h[-1][2] or 1.0)
+            out_at = h[-1][1 if pos > 0 else 2] if h else None
+            if out_at is None:                               # nobody there: settled and still listed, or worth the worst
+                out_at = outcome(sym)
+                notes["held at the end with no way out"] += out_at is None
+            mark = out_at if out_at is not None else 0.0 if pos > 0 else 1.0
         out.append((sym, d, cash + pos * (mark or 0) - start_value, share, filled, inu))
 
 
@@ -554,7 +589,7 @@ def score_rows(rows, label, boots=2000, usable=None):
 
 def simulate(a, b, back, uni=None):
     ds = days_between(a, b)
-    uni = uni or {d: universe(d) for d in days_between(a, END)}
+    uni = uni or universes(a)
     first = {}
     for d in ds:
         for s in uni[d]:
@@ -580,7 +615,7 @@ def ended_while_quoted(rows):
 
 
 def run_score():
-    uni = {d: universe(d) for d in days_between(START, END)}
+    uni = universes(START)
     verdicts = []
     for back in (False, True):
         name = "BACK of the queue" if back else "FRONT of the queue"

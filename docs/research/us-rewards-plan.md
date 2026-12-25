@@ -169,6 +169,11 @@ changes, only where its prices come from.
   ending.
 - Price history starts around 2026-07-10, so the uncounted early window
   does too.
+- On a quiet day (no trade, no crossed price) the reward is credited only
+  for the hours in which the rule would have had quotes up, by the coarse
+  history. The code first credited the whole day.
+- A position still held on 12-24 in a market nobody quotes any more takes
+  the exchange's outcome, or the worst price if there is none.
 
 Checked and fine: the trade file adds up to the report's volume on every
 market of the days compared, and no trade falls outside its day.
