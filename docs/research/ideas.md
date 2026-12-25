@@ -2797,9 +2797,9 @@ month-end.
   to the unit, the other one car apart (sales are the agency's Nissan
   plus Infiniti, and Toyota plus Lexus). Its full report came 17 to 20
   days before Nissan's in the three months we dated. For December it has
-  come on January 9 three years running, after a first report on January
-  4-6 that by its own notes covers sales by brand (the table not seen;
-  next one 2027-01-06). So any quote left standing after the print is
+  come on January 9 three years running (January 11 this time), after a
+  first report on January 4-6 that by its own notes covers sales by brand
+  (next one 2027-01-06). So any quote left standing after the print is
   simply wrong. **Ceiling:** at the quotes shown now, taking every wrong
   side priced at 90c or less would make about $5,000 on $11,000 across
   the four. Weak: the quotes look like one market maker's, who may pull
@@ -2820,16 +2820,20 @@ month-end.
   published. The strikes sit 500 to 1,100 apart, so leave that ladder
   out. The agency came 16 to 26 days before Nissan every month, and on
   January 9 for December three years running.
-  **Sales are out even earlier.** On the morning of the agency's first
-  report (January 6 last winter, next one 2027-01-06) the dealers' and
-  makers' associations post its sales by brand, about 14:00 UTC
+  **Sales are out even earlier, and to the minute.** The agency's
+  calendar has its first report on **2027-01-06** (sales by brand) and
+  the full one on **2027-01-11** (production). On 12-07 its tables changed
+  at 12:01:30 to 12:01:49 UTC, so expect 12:01 UTC, 7:01 in New York:
+  `1_Venta_total_marca.xlsx` (sales) and `4_Produccion_veh_lig.xlsx`
+  (production) under
+  `inegi.org.mx/contenidos/investigacion/datosprimarios/raiavl/tabulados/`.
+  Not seen on a first-report day yet; the backup is the dealers' and
+  makers' associations, which post the same brand table about 14:00 UTC
   (amda.mx, "por marca"). Those first-day numbers equalled the final ones
   for both sales ladders in 12 of 12 months, October 2025 to November
-  2026 (two months' posts not found). So Nissan's and Toyota's sales are
-  decided about three weeks before the carmakers report; only production
-  waits for the full report. The agency's data files on sales and
-  production by model are public too (`datosabiertos`, on its page for
-  this register).
+  2026 (two months' posts not found). So both sales ladders are decided
+  about three weeks before the carmakers report, and Nissan's production
+  about two and a half.
 - **Get paid for keeping quotes up on Polymarket US.** The
   exchange shares out daily pools among resting orders near the best
   price, "whether they fill or not" (its docs, rewards page and public
