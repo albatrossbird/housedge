@@ -1,4 +1,4 @@
-# Kalshi's perpetuals against CME futures. Plan, fixed before any gap is read
+# Kalshi's perpetuals against CME futures. Plan fixed before any gap is read
 
 Written 2026-12-25 (Queue rank 1, second test of the day: the first,
 `us-rewards-plan.md`, had failed and was recorded). Public data only, no
@@ -159,3 +159,67 @@ hedged position; full costs in the window.
 - The broker's own charges on top of the exchange's, which its site does
   not let us read.
 - Fills: both sides are assumed to trade at the settlement minute.
+
+## Result, Part A (2026-12-25): PASS, on gold alone
+
+Scored once, with the scorer committed first (`scripts/perp-futures.py`,
+tests and data checks passing). Percent a year. Price, funding and costs
+are of the dollars held; net, all costs in the window and the halves are
+on capital, the halves before costs.
+
+Choosing, through 11-18:
+
+| | days | price | funding | costs | net on capital | all costs in the window |
+|---|---|---|---|---|---|---|
+| **gold** | 63 | -5.63% | +8.57% | 0.21% | **+7.27%** | +7.10% |
+| silver | 63 | -7.52% | +7.34% | 0.31% | -0.58% | -0.70% |
+| platinum | 52 | -8.67% | +9.16% | 0.47% | +0.03% | -0.38% |
+| palladium | 52 | -10.86% | +8.43% | 1.16% | -4.26% | -4.99% |
+| copper | 38 | -10.84% | +5.47% | 0.52% | -12.63% | -13.68% |
+
+Only gold cleared 6%. Test, 11-19 to 12-23:
+
+| | price | funding | costs | net on capital | all costs in the window | halves |
+|---|---|---|---|---|---|---|
+| **gold** | -4.00% | +9.75% | 0.23% | **+14.68%** | +13.86% | +24.9% / +4.9% |
+| silver (reference) | -4.99% | +4.67% | 0.37% | -0.81% | -1.42% | -7.2% / +7.0% |
+| platinum (reference) | +6.27% | +0.54% | 0.36% | +8.64% | +7.89% | -9.1% / +29.0% |
+| palladium (reference) | -0.81% | +3.85% | 1.34% | +2.01% | +0.01% | +15.1% / -8.9% |
+| copper (reference) | +0.74% | +2.36% | 0.54% | +5.48% | +4.02% | +23.7% / -11.9% |
+
+- Net +14.7% a year on capital against a bar of 6%.
+- One of one chosen above zero. With a single metal chosen, that second
+  test says nothing.
+- Both halves above zero, the second much the weaker.
+- Worst fall of the hedged pair: 0.5% of capital.
+
+**In dollars, an upper bound:** ten ounces (about $36,500 of gold, about
+$13,700 tied up across two accounts) made $182, $183 and $126 on the three
+entries, $164 on average for the month with every cost charged. The nine
+weeks before made $204 on the same ten ounces, about $97 a month.
+
+**What drives it.** Buyers of leverage on Kalshi paid about 84bp over the
+month; holding the future cost 34bp, costs 5bp. Recomputed from the raw
+files without the scorer: the same. With April or June gold instead of
+February the test reads +14.4% and +13.7%.
+
+**Why it could stop.** Funding comes in spells. From mid-September to
+mid-October it averaged about 1bp a day, less than the 1.35bp the future
+costs. Since 10-19 it has mostly been 3 to 5bp, but 0.5bp in the week of
+12-07. Nobody has to keep paying, and Kalshi starts paying makers in this
+market on 01-01.
+
+**What it rests on:** one metal and one month. Platinum's reference figure
+came from its price drifting, not from funding, and does not reopen it.
+
+**Next, as fixed above:**
+- the paper record, same contract (GCG27), in at the settlements of 12-28
+  to 12-30, out 01-25 to 01-27, halves split at 01-12, the same three
+  tests: `--paper`, scored in the first sprint after, 2027-01-28;
+- the book on an ordinary day: `--book`. On Christmas morning it already
+  held 5 to 8 ten-ounce contracts within 2bp of the best price.
+
+Only if both hold does it go to the user with a question about money. It
+would need an account for perpetuals at Kalshi's own broker and a futures
+account, no program: two orders to open, two to close, and a watch on the
+margin of each side.

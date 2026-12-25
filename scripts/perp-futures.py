@@ -4,7 +4,8 @@
   python3 -I scripts/perp-futures.py --test        made-up numbers
   python3 -I scripts/perp-futures.py --plumbing    do quotes, settlements and payments line up? prints no gap, funding or profit
   python3 -I scripts/perp-futures.py --metals      Part A: choose through 11-18, test 11-19 to 12-23
-  python3 -I scripts/perp-futures.py --paper       Part A's paper record, 2026-12-28 to 2027-01-27 (only if it passed)
+  python3 -I scripts/perp-futures.py --paper       Part A's paper record, 2026-12-28 to 2027-01-27 (a verdict after that)
+  python3 -I scripts/perp-futures.py --book        can the live book take one small futures contract within 2bp?
   python3 -I scripts/perp-futures.py --currencies  Part B: in 2027-01-04..08, out 02-01..05
 
 Public data, no key. Whatever it reads is kept under .perp-futures-cache
@@ -50,6 +51,7 @@ FIRST_FUNDING = {"gold": date(2026, 9, 11), "silver": date(2026, 9, 11), "platin
                  "BRL": date(2026, 12, 22), "MXN": date(2026, 12, 22), "CHF": date(2026, 12, 22)}
 SEEN_TO, TEST, SPLIT = date(2026, 11, 18), (date(2026, 11, 19), date(2026, 12, 23)), date(2026, 12, 7)
 PAPER, PAPER_SPLIT = (date(2026, 12, 28), date(2027, 1, 27)), date(2027, 1, 12)
+CHOSEN = ["gold"]             # what Part A chose, 2026-12-25; the paper record is this and nothing else
 FX_IN, FX_OUT = [date(2027, 1, d) for d in (4, 5, 6, 7, 8)], [date(2027, 2, d) for d in (1, 2, 3, 4, 5)]
 
 Data = namedtuple("Data", "spec days bid ask fut fund")  # days: settlements in order; fund: [(when, rate x mark)]
@@ -301,6 +303,46 @@ def metals(today):
     return chosen, rows, ok
 
 
+def paper(today):
+    rows, done = [], today > PAPER[1]
+    for n in CHOSEN:
+        d = load(n, *PAPER, today)
+        w = thirds(d, *PAPER)
+        if len(d.days) < 6:
+            print(f"  {n}: {len(d.days)} settlements since {PAPER[0]}, nothing to show before the sixth")
+            return None
+        rows.append(run(d, w, [PAPER_SPLIT] * 3 if d.days[-1] > PAPER_SPLIT else None))
+        show(rows[-1], own_carry(n, d.days, today))
+    if not done:
+        print(f"so far, not the verdict: that comes after the settlement of {PAPER[1]}")
+        return None
+    ok, lines = verdict_metals(rows)
+    print("\n".join("  " + x for x in lines) + f"\nPAPER RECORD: {'PASS' if ok else 'FAIL'}")
+    return ok
+
+
+def near_best(levels, bp):
+    """Dollars resting within bp of the best price, on one side of a book."""
+    best = levels[0][0]
+    return sum(p * q for p, q in levels if abs(p / best - 1) <= bp / 1e4 + 1e-12)
+
+
+def book(today):
+    print(f"{datetime.now(NY):%a %Y-%m-%d %H:%M} New York; one small futures contract on each side")
+    for n in CHOSEN + CURRENCIES:
+        s = SPECS[n]
+        b = get(f"{KALSHI}/markets/{s.perp}/orderbook?depth=0")["orderbook"]
+        bids = sorted(((float(p), float(q)) for p, q in b["bids"]), reverse=True)
+        asks = sorted((float(p), float(q)) for p, q in b["asks"])
+        if not bids or not asks:
+            print(f"  {n}: a side is empty")
+            continue
+        f = closes(s.sym, today)
+        lot = s.lot * f[max(f)]
+        x, y = near_best(bids, 2) / lot, near_best(asks, 2) / lot
+        print(f"  {n:6} spread {1e4 * (asks[0][0] / bids[0][0] - 1):5.2f}bp | within 2bp: {x:6.1f} contracts bid, {y:6.1f} offered (${lot:,.0f} each) | {'ok' if min(x, y) >= 1 else 'TOO THIN'}")
+
+
 def currencies(today):
     rows = []
     for n in CURRENCIES:
@@ -362,6 +404,7 @@ def test():
     assert not verdict_metals([dict(good, net=.5), dict(good, net=-.1)])[0]
     assert verdict_fx([good, good, dict(good, net=.05)])[0] and not verdict_fx([dict(good, net=.5), dict(good, net=-.1), dict(good, net=-.1)])[0]
     assert not verdict_fx([dict(good, late_running=.05)] * 3)[0]
+    assert near(near_best([(100.0, 2), (99.98, 3), (99.97, 50)], 2), 200 + 299.94) and near(near_best([(5.0, 1), (5.001, 1), (5.0011, 9)], 2), 10.001)
     # The windows of the plan fall on weekdays, in pairs four weeks apart, and nothing chosen on seen days reaches the test.
     assert all(k.weekday() < 5 for k in FX_IN + FX_OUT + list(TEST) + list(PAPER)) and all((b - a).days == 28 for a, b in zip(FX_IN, FX_OUT))
     assert SEEN_TO < TEST[0]
@@ -377,6 +420,10 @@ if __name__ == "__main__":
         sys.exit(0 if plumbing(now) else 1)
     elif arg == "--metals":
         metals(date(2026, 12, 25))
+    elif arg == "--paper":
+        paper(now)
+    elif arg == "--book":
+        book(now)
     elif arg == "--currencies":
         if now <= FX_OUT[-1]:
             sys.exit(f"not before the settlement of {FX_OUT[-1]}")
