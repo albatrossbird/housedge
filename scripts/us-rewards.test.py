@@ -63,12 +63,34 @@ k = u.event_key
 assert k("nocufc-ufc-islmak-nextopp-2027-12-31-micmor") == k("nocufc-ufc-islmak-nextopp-2027-12-31-carpra") != k("nocufc-ufc-ilitop-nextopp-2027-12-31-armtsa")
 assert k("apdc-petehegseth-2027-06-30") == k("apdc-petehegseth-2027-03-31") and k("ipcc-2026ipos-ramp") == k("ipcc-2026ipos-stripe")
 
-# The rule's edges: 14 days out is in, 13 is out; 10c and 90c are in; no settlement price is out.
-row = lambda s, mat: (mat, 0, 0, None, None, None, None, None, None, s)
-day0, sym = D(2026, 11, 1), "gdpc-us-saa-q4-2026-11-15-gt1pt0"
-assert u.in_universe(sym, row(0.5, D(2026, 11, 29)), day0) and not u.in_universe(sym, row(0.5, D(2026, 11, 29)), D(2026, 11, 2))
-assert u.in_universe(sym, row(0.10, D(2026, 11, 29)), day0) and not u.in_universe(sym, row(0.09, D(2026, 11, 29)), day0)
-assert not u.in_universe(sym, row(None, D(2026, 11, 29)), day0) and not u.in_universe(sym, row(0.5, D(2026, 11, 10)), day0)
+# The rule's edges: 14 days out is in, 13 is out; a middle of 10c and 90c is in; a one-sided or missing book is out.
+row = lambda mat: (mat, 0, 0)
+day0, sym, q = D(2026, 11, 1), "gdpc-us-saa-q4-2026-11-15-gt1pt0", (0.49, 0.51)
+assert u.in_universe(sym, row(D(2026, 11, 29)), day0, q) and not u.in_universe(sym, row(D(2026, 11, 29)), D(2026, 11, 2), q)
+assert u.in_universe(sym, row(D(2026, 11, 29)), day0, (0.09, 0.11)) and not u.in_universe(sym, row(D(2026, 11, 29)), day0, (0.08, 0.10))
+assert not u.in_universe(sym, row(D(2026, 11, 29)), day0, None) and not u.in_universe(sym, row(D(2026, 11, 29)), day0, (None, 0.5))
+assert not u.in_universe(sym, row(D(2026, 11, 10)), day0, q)
+
+# The site's points: Yes is the best ask, No is one minus the best bid, 0 and 1 mean nobody. A coarse point is known at its END.
+raw = [{"timestamp": "0", "longPrice": 0.51, "shortPrice": 0.51}, {"timestamp": "10800", "longPrice": 1, "shortPrice": 0.4}, {"timestamp": "21600", "longPrice": 0.02, "shortPrice": 1}]
+assert u.points(raw) == [(0, 0.49, 0.51), (10800, 0.6, None), (21600, None, 0.02)]
+assert [x[0] for x in u.known_at(u.points(raw))] == [10800, 21600, 32400]
+u.HIST["x"] = [(100, 0.4, 0.5), (200, 0.6, 0.7)]
+assert u.standing("x", 99) is None and u.standing("x", 199) == (0.4, 0.5) and u.standing("x", 200) == (0.6, 0.7) and u.standing("x", 200 + 31 * 3600) is None
+
+# A quiet day needs minute quotes only if the best prices crossed an earlier quote.
+u.TRD[day0], t0 = {}, u.day_start(day0)
+for later, want in (((0.49, 0.51), False), ((0.48, 0.50), False), ((0.47, 0.49), True), ((0.51, 0.53), True), ((0.50, 0.52), False)):
+    u.HIST["y"] = [(t0 - 60, 0.49, 0.51), (t0 + 3600, *later)]
+    assert u.needs_quotes("y", day0) is want, later
+u.HIST["y"] = [(t0 - 60, 0.49, 0.51), (t0 + 86400 * 3, 0.10, 0.12)]     # found out after the day: still checked
+assert u.needs_quotes("y", day0) is True
+u.TRD[day0] = {"y": [(5, 0.5, 1)]}; u.HIST["y"] = []
+assert u.needs_quotes("y", day0) is True
+
+# What a holding is worth when one side of the book is empty.
+assert near(u.value(5, (0.4, 0.5), 0.9), 0.45) and u.value(5, (None, 0.02), 0.9) == 0 and u.value(-5, (0.98, None), 0.9) == 1
+assert u.value(5, (0.98, None), 0) == 0.98 and u.value(-5, (None, 0.02), 1) == 0.02 and u.value(5, None, 0.3) == 0.3
 
 # Minute quotes: the last one before the minute ends, carried forward, none before the first.
 m = u.by_minute([(65, 0.4, 0.5), (119, 0.41, 0.5), (120, 0.42, 0.5)], 4)

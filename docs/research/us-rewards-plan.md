@@ -143,6 +143,36 @@ and event.
   t >= 2 by day and at least $50 a day. A pass is a small live trial put
   to the user, never a profit claim.
 
+## Amendment 1 (2026-12-25, before any fill or profit was computed)
+
+Found while checking the files; nothing about the rule or the bar
+changes, only where its prices come from.
+- **The report's prices are not usable.** Its offer and trade columns are
+  zero on every row, and its settlement price is stale (34c on a bitcoin
+  market whose book stood at 1c). So "settled D-1 between 10c and 90c"
+  reads: the middle of the best bid and ask standing when D began, from
+  the exchange's own price history. Holdings are marked to the middle of
+  the day's last quote, and a market that ends pays the outcome the
+  exchange records.
+- **The exchange's coarse history looks ahead.** A 3-hour or daily point
+  carries the start of its window and the price at the end of it (70 of
+  70 checked, on bitcoin markets). Each is moved to the moment it could be
+  known.
+- A traded market-day with no minute quotes is scored at the day's own
+  trades: 200 contracts bought at the highest or sold at the lowest,
+  whichever loses more against the last.
+- A day without a trade can still fill a stale quote if the best prices
+  jumped across it. Those days are found from the coarse history and
+  replayed by the minute too.
+- A market missing from the report for a few days and back again (2,025
+  cases, most of them on November 7 and 8) is a hole in the files, not an
+  ending.
+- Price history starts around 2026-07-10, so the uncounted early window
+  does too.
+
+Checked and fine: the trade file adds up to the report's volume on every
+market of the days compared, and no trade falls outside its day.
+
 ## What this cannot show
 
 - How others answer our orders, or the exchange cutting a pool.

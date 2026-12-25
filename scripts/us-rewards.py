@@ -6,12 +6,13 @@ price was read. Public files only: no key, no orders. Downloads stay in
 .us-rewards-cache/ (gitignored), never committed.
 
   --fetch      market reports and trades for the window, paid families only
+  --history    one coarse quote history per candidate market (16 requests a second)
   --universe   which markets on which days, and how many days need minute quotes
-  --quotes     minute quotes for those market-days (12 requests a second)
+  --quotes     minute quotes for those market-days (16 requests a second)
   --plumbing   checks on the data; prints no profit or loss
   --score      Part A against the bar
 """
-import collections, csv, datetime as dt, gzip, io, json, math, os, pickle, random, re, subprocess, sys
+import bisect, collections, csv, datetime as dt, gzip, io, json, math, os, pickle, random, re, subprocess, sys
 import threading, time, urllib.error, urllib.parse, urllib.request
 import concurrent.futures as cf
 from zoneinfo import ZoneInfo
@@ -191,7 +192,7 @@ def fetch_report(day):
     for a in csv.reader(stream(f"{FILES}/daily-market-report/{day:%Y%m%d}-daily-market-report.csv", f"^[^,]*,[^,]*,({ALT})-")):
         if len(a) != 21:
             raise RuntimeError(f"{day}: a row with {len(a)} columns: {a[:4]}")
-        # maturity, open interest, volume, low bid, high bid, low offer, high offer, low trade, high trade, settlement
+        # maturity, open interest, volume; then the price columns, which are NOT used: offers are all zero, settlements stale
         rows[a[2]] = (pdate(a[3][:10]), num(a[7]), num(a[8]), *[num(x) for x in a[14:21]])
     save(p, rows)
     return len(rows)
@@ -252,19 +253,61 @@ def dates_ok(sym, row, day):
     return ev is not None and row[0] is not None and (ev - day).days >= AWAY and (row[0] - day).days >= AWAY
 
 
-def in_universe(sym, row, day):
-    """row: the report of the day BEFORE."""
-    return row[9] is not None and LO - EPS <= row[9] <= HI + EPS and dates_ok(sym, row, day)
+def last_listed():
+    """{market: the last day it was in a report}. A gap before that day is a hole in the reports, not an ending."""
+    if not LAST:
+        for d in days_between(EARLY - dt.timedelta(1), END):
+            for s in report(d):
+                LAST[s] = d
+    return LAST
+
+
+LAST, HIST = {}, {}
+
+
+def candidates():
+    """Every market that passes the family and date rules on some day. No price in it."""
+    return sorted({s for d in days_between(EARLY, END) for s, r in report(d - dt.timedelta(1)).items() if dates_ok(s, r, d)})
+
+
+def histories():
+    if not HIST and os.path.exists(os.path.join(ROOT, "history.pkl.gz")):
+        HIST.update(load(os.path.join(ROOT, "history.pkl.gz")))
+    return HIST
+
+
+def standing(sym, t, oldest=30 * 3600):
+    """(bid, ask) at the last point of the market's history at or before t, or None if there is none that fresh."""
+    h = histories().get(sym) or []
+    i = bisect.bisect_right(h, t, key=lambda x: x[0]) - 1
+    return h[i][1:] if i >= 0 and t - h[i][0] <= oldest else None
+
+
+def in_universe(sym, row, day, quote):
+    """row: the report of the day before. quote: what stood when the day began."""
+    return (quote is not None and None not in quote and LO - EPS <= (quote[0] + quote[1]) / 2 <= HI + EPS and dates_ok(sym, row, day))
 
 
 def universe(day):
-    return {s for s, r in report(day - dt.timedelta(1)).items() if in_universe(s, r, day)}
+    t = day_start(day)
+    return {s for s, r in report(day - dt.timedelta(1)).items() if dates_ok(s, r, day) and in_universe(s, r, day, standing(s, t))}
 
 
 def needs_quotes(sym, day):
-    """A fill needs a trade, or an offer at or under a bid shown the same day. Otherwise the day cannot fill us."""
-    r = report(day).get(sym)
-    return bool(trades(day).get(sym)) or (r is not None and r[4] is not None and r[5] is not None and r[5] <= r[4] + EPS)
+    """A fill needs a trade, or best prices that crossed an earlier quote. Without either the day cannot fill us."""
+    if trades(day).get(sym):
+        return True
+    a, b, h = day_start(day), day_start(day + dt.timedelta(1)), histories().get(sym) or []
+    i = max(0, bisect.bisect_right(h, a, key=lambda x: x[0]) - 1)
+    hi_bid = lo_ask = None
+    for t, bid, ask in h[i:]:
+        if hi_bid is not None and ask is not None and ask <= hi_bid + EPS or lo_ask is not None and bid is not None and bid >= lo_ask - EPS:
+            return True
+        if t > b:                                            # the first point after the day is compared, then we stop
+            break
+        hi_bid = max(x for x in (hi_bid, bid) if x is not None) if (hi_bid, bid) != (None, None) else None
+        lo_ask = min(x for x in (lo_ask, ask) if x is not None) if (lo_ask, ask) != (None, None) else None
+    return False
 
 
 # ---------------------------------------------------------------- minute quotes
@@ -272,37 +315,73 @@ def needs_quotes(sym, day):
 LOCK, NEXT = threading.Lock(), [0.0]
 
 
-def pace(rate=12):
+def pace(rate=16):                                           # the public limit is 20 a second
     with LOCK:
         t = max(time.time(), NEXT[0]); NEXT[0] = t + 1 / rate
     time.sleep(max(0, t - time.time()))
 
 
-def get_history(sym, day):
-    """[(second of the day, bid, ask)], changes only. The site gives Yes = best ask and No = 1 - best bid."""
-    lo = day_start(day)                                      # 24 hours is the longest window it serves
-    q = urllib.parse.urlencode({"symbol": sym, "timestamp.startTimestamp": lo, "timestamp.endTimestamp": min(day_start(day + dt.timedelta(1)), lo + 86400), "fidelity": 1})
+def ask_gateway(route, **q):
     for i in range(6):
         pace()
         try:
-            h = json.load(urllib.request.urlopen(urllib.request.Request(f"{GATE}/price-history?{q}", headers={"User-Agent": UA}), timeout=30))["history"]
-            break
+            u = f"{GATE}/{route}?{urllib.parse.urlencode(q)}"
+            return json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=30))
         except urllib.error.HTTPError as e:
             if e.code not in (429, 500, 502, 503, 504):
                 raise
             time.sleep(2 + 3 * i)
         except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError):
             time.sleep(1 + i)
-    else:
-        raise RuntimeError(f"no answer for {sym} {day}")
-    out, last = [], None
+    raise RuntimeError(f"no answer: {route} {q}")
+
+
+def points(h):
+    """[(Unix second, bid, ask)]. The site gives Yes = best ask and No = 1 - best bid; 0 and 1 mean nobody is there."""
+    out = []
     for x in sorted(h, key=lambda x: int(x["timestamp"])):
         a, nb = x.get("longPrice"), x.get("shortPrice")
-        a = round(a, 4) if a is not None and 0 < a < 1 else None
-        b = round(1 - nb, 4) if nb is not None and 0 < nb < 1 else None
-        if (b, a) != last:
-            last = (b, a); out.append((int(x["timestamp"]) - lo, b, a))
+        out.append((int(x["timestamp"]), round(1 - nb, 4) if nb is not None and 0 < nb < 1 else None, round(a, 4) if a is not None and 0 < a < 1 else None))
     return out
+
+
+def known_at(h):
+    """A coarse point carries the START of its 3 hours (or its day) and the price at the END (70 of 70 checked). Move each to when
+    it could be known."""
+    step = lambda i: min(86400, h[i + 1][0] - h[i][0] if i + 1 < len(h) else h[i][0] - h[i - 1][0] if i else 10800)
+    return [(h[i][0] + step(i), *h[i][1:]) for i in range(len(h))]
+
+
+def get_history(sym, day):
+    """[(second of the day, bid, ask)], changes only. 24 hours is the longest window it serves. A minute's point also shows its end,
+    which is what by_minute() wants: the point of minute m is what stands when minute m+1 begins."""
+    lo = day_start(day)
+    h = points(ask_gateway("price-history", **{"symbol": sym, "timestamp.startTimestamp": lo,
+                                              "timestamp.endTimestamp": min(day_start(day + dt.timedelta(1)), lo + 86400), "fidelity": 1})["history"])
+    return [(t - lo, b, a) for i, (t, b, a) in enumerate(h) if i == 0 or h[i - 1][1:] != (b, a)]
+
+
+def run_history():
+    st = histories(); want = [s for s in candidates() if s not in st]; t0 = time.time()
+    print("candidates", len(want) + len(st), "to ask", len(want), flush=True)
+    with cf.ThreadPoolExecutor(6) as ex:
+        for i, (s, h) in enumerate(zip(want, ex.map(lambda s: known_at(points(ask_gateway("price-history", symbol=s, fixedInterval="INTERVAL_ALL", fidelity=180)["history"])), want)), 1):
+            st[s] = h
+            if i % 2000 == 0 or i == len(want):
+                save(os.path.join(ROOT, "history.pkl.gz"), st); print(i, round(time.time() - t0), "s", flush=True)
+
+
+def outcome(sym):
+    """What a finished market paid on Yes, from the exchange's own record. None if it has not settled."""
+    if sym not in OUT:
+        ms = ask_gateway("markets", slug=sym, closed="true").get("markets") or []
+        side = [x for m in ms if m.get("status") == "MARKET_STATUS_RESOLVED" for x in m.get("marketSides", []) if x.get("long")]
+        OUT[sym] = float(side[0]["price"]) if side else None
+        save(os.path.join(ROOT, "outcomes.pkl.gz"), OUT)
+    return OUT[sym]
+
+
+OUT = load(os.path.join(ROOT, "outcomes.pkl.gz")) if os.path.exists(os.path.join(ROOT, "outcomes.pkl.gz")) else {}
 
 
 def by_minute(hist, minutes=1440):
@@ -356,7 +435,7 @@ def run_quotes():
     seen, n, t0 = set(), 0, time.time()
     for d in days_between(EARLY, END):
         seen |= universe(d)
-        n += fill_quotes(d, sorted(s for s in seen if s in report(d) and needs_quotes(s, d)))
+        n += fill_quotes(d, sorted(s for s in seen if d <= last_listed()[s] and needs_quotes(s, d)))
         if d.day in (1, 8, 15, 22):
             print(d, "asked so far", n, round(time.time() - t0), "s", flush=True)
     print("done", n, flush=True)
@@ -364,58 +443,59 @@ def run_quotes():
 
 # ---------------------------------------------------------------- the whole window for one market
 
-def final_value(sym):
-    """The last settlement price in the reports, and the day of it."""
-    for d in reversed(days_between(EARLY, END)):
-        r = report(d).get(sym)
-        if r is not None and r[9] is not None:
-            return r[9], d
-    return None, None
+def value(pos, quote, before):
+    """A price for what we hold: the middle, or what is left of the book against us when one side is empty."""
+    if quote is None:
+        return before
+    b, a = quote
+    if b is not None and a is not None:
+        return (a + b) / 2
+    return (b if b is not None else 0.0) if pos > 0 else (a if a is not None else 1.0)
 
 
 def run_market(sym, first, back, uni, out, notes):
-    """Every day from its first in the window. Appends (sym, day, pnl, reward share, contracts filled, quoted that day)."""
-    pos, mark = 0.0, None
+    """Every day from its first in the window. Appends (market, day, profit, reward share, contracts filled, quoted that day)."""
+    pos, mark, row = 0.0, None, None
     for d in days_between(first, END):
-        r, inu = report(d).get(sym), sym in uni[d]
+        inu, r = sym in uni[d], report(d).get(sym)
+        row = r or row or report(d - dt.timedelta(1)).get(sym)
         if pos == 0 and not inu:
             continue
-        if r is None:                                        # gone from the report: it ended at its last settlement price
+        if d > last_listed()[sym]:                           # it ended: paid at the exchange's own outcome
             if pos:
-                v, vd = final_value(sym)
+                v = outcome(sym)
                 notes["ended holding"] += 1
-                if not (v <= 0.03 or v >= 0.97):
-                    notes["ended at an unclear price"] += 1; notes.setdefault("unclear", []).append((sym, str(vd), v))
-                out.append((sym, d, pos * (round(v) if v <= 0.03 or v >= 0.97 else v) - pos * mark, 0.0, 0.0, False))
-                pos = 0.0
+                if v is None:
+                    notes["ended with no outcome on file"] += 1; notes.setdefault("unclear", []).append((sym, str(d), mark)); v = 0.0 if pos > 0 else 1.0
+                out.append((sym, d, pos * (v - mark), 0.0, 0.0, False)); pos = 0.0
             continue
         cash = share = filled = 0.0
-        start_value = pos * mark if pos else 0.0
-        late = pos != 0 and not dates_ok(sym, r, d)
+        start_value, end_quote = pos * mark if pos else 0.0, None
+        late = pos != 0 and not dates_ok(sym, row, d)
         if late:
             fill_quotes(d, [sym])
-            got = close_out(pos, by_minute(quotes_store(d).get(sym, [])))
+            got = close_out(pos, by_minute(quotes_store(d)[sym]))
             if got is not None:
                 cash, pos = got, 0.0
                 notes["closed by the date rule"] += 1
         elif needs_quotes(sym, d):
-            if sym not in quotes_store(d):
-                fill_quotes(d, [sym])
+            fill_quotes(d, [sym])
             h = quotes_store(d)[sym]
             if h:
                 pos, cash, share, filled, _ = replay_day(pos, trades(d).get(sym, []), by_minute(h), inu, back)
-            elif inu:                                        # traded, but no quotes on file: the worse side, in full
+                end_quote = h[-1][1:]
+            elif inu and trades(d).get(sym):                 # traded, but no quotes on file: the worse side, in full
                 notes["no quotes on file"] += 1
-                worst = min((r[9] - r[4]) * S if r[4] is not None else 0, (r[5] - r[9]) * S if r[5] is not None else 0, 0)
-                cash = worst
-                share = (2 * S - abs(pos)) / (2 * S)
+                px = [p for _, p, _ in trades(d)[sym]]
+                cash, share = -S * max(max(px) - px[-1], px[-1] - min(px)), (2 * S - abs(pos)) / (2 * S)
         elif inu:
             share = (2 * S - abs(pos)) / (2 * S)
-        mark = r[9] if r[9] is not None else mark
+        mark = value(pos, end_quote or standing(sym, day_start(d + dt.timedelta(1)), 86400 * 9), mark)
         if d == END and pos:                                 # what is left is marked where we could get out
             fill_quotes(d, [sym])
-            h = [x for x in quotes_store(d)[sym] if (x[1] if pos > 0 else x[2]) is not None]
-            mark = h[-1][1 if pos > 0 else 2] if h else r[3 if pos > 0 else 6] if r[3 if pos > 0 else 6] is not None else mark
+            h = quotes_store(d)[sym]
+            if h:
+                mark = (h[-1][1] or 0.0) if pos > 0 else (h[-1][2] or 1.0)
         out.append((sym, d, cash + pos * (mark or 0) - start_value, share, filled, inu))
 
 
@@ -486,15 +566,15 @@ def simulate(a, b, back, uni=None):
 
 
 def ended_while_quoted(rows):
-    """{family: {event: profit over the last three days}} for markets that reached 0 or 1 within 14 days of being quoted."""
+    """{family: {event: profit over the last three days}} for markets that ended within 14 days of being quoted."""
     last, pl = {}, collections.defaultdict(dict)
     for sym, d, pnl, share, _, inu in rows:
         if inu: last[sym] = max(d, last.get(sym, d))
         pl[sym][d] = pl[sym].get(d, 0) + pnl
     out = collections.defaultdict(lambda: collections.defaultdict(float))
     for sym, d in last.items():
-        v, vd = final_value(sym)
-        if v is not None and (v <= 0.03 or v >= 0.97) and (vd - d).days < AWAY and sym not in report(END):
+        gone = last_listed()[sym]
+        if gone < END and (gone - d).days < AWAY and outcome(sym) is not None:
             out[fam(sym)][event_key(sym)] += sum(p for x, p in pl[sym].items() if (d - x).days < 3 or x > d)
     return out
 
@@ -553,4 +633,4 @@ def run_score():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "--help"
-    {"--fetch": run_fetch, "--universe": run_universe, "--quotes": run_quotes, "--score": run_score}.get(cmd, lambda: print(__doc__))()
+    {"--fetch": run_fetch, "--history": run_history, "--universe": run_universe, "--quotes": run_quotes, "--score": run_score}.get(cmd, lambda: print(__doc__))()
