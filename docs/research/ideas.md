@@ -2783,3 +2783,196 @@ early. With the clock right it passes, at the real bid and ask too
 
 One trading idea joined the Queue today, at rank 1: Treasury futures at
 month-end.
+
+## 2026-12-25 (scout)
+
+**Venues**
+- **Mexico prints Nissan's and Toyota's counts weeks before they do (best
+  today; next in line for the Queue, for the sprint of 12-28).** Four new
+  Kalshi ladders (`KXNISSANMXPROD`, `KXNISSANMXSALES`, `KXTMMXPROD`,
+  `KXTMMXSALES`; opened 12-23, first month December) ask how many
+  vehicles each built and sold in Mexico, and settle on the carmaker's
+  own monthly report. Mexico's statistics agency (INEGI) publishes the
+  same counts first. Checked by us on four months: 15 of 16 figures equal
+  to the unit, the other one car apart (sales are the agency's Nissan
+  plus Infiniti, and Toyota plus Lexus). Its full report came 17 to 20
+  days before Nissan's in the three months we dated. For December it has
+  come on January 9 three years running, after a first report on January
+  4-6 that by its own notes covers sales by brand (the table not seen;
+  next one 2027-01-06). So any quote left standing after the print is
+  simply wrong. **Ceiling:** at the quotes shown now, taking every wrong
+  side priced at 90c or less would make about $5,000 on $11,000 across
+  the four. Weak: the quotes look like one market maker's, who may pull
+  them at the print, or after one loss; 210 contracts have traded; money
+  sits until the carmaker reports (late January last year). *First test,
+  free:* the match over 36 months, then all four books every minute from
+  01-05, counting only what was still on offer minutes after each print.
+  Our no-stocks rule names stocks, equity perps and stock-index products,
+  not unit counts; the user is told, and can object.
+- **Get paid for keeping quotes up on Polymarket US.** The
+  exchange shares out daily pools among resting orders near the best
+  price, "whether they fill or not" (its docs, rewards page and public
+  list, read by us). Markets with no start time hold 1,090 pools worth
+  about $39,000 a day, each split between one event's markets. **Read
+  from the public books on Christmas Eve night, twice, minutes apart:**
+  350 markets end two weeks or more away with a spread of 5c or less and
+  a price of 10-90c. $200 resting at the best price on both sides would
+  earn about $250 a day on the best 50 ($10,000 in all) and $140 on the
+  best 25; the same picks paid 94% as much at the second reading. **An
+  upper bound:** a holiday night, nobody reacting to our orders, an
+  equal split between an event's markets, and no loss on fills. Why
+  fills may stay small: those 50 traded a median of 44 contracts each on
+  12-23 (counted from the exchange's trade file, prices not read).
+  Against it: the same idea FAILED on Kalshi (`mm-plan.md`), where
+  markets that ended cost more than the rewards paid; one jump can lose
+  $100, 20 days of rewards on that market; pools are cut without notice;
+  anyone faster can take the share. New here: these markets end far off,
+  so a quote can stop before the answer arrives, the case that study
+  left untested. The history is free, for ended markets too: every trade
+  since 2025-10-29 and daily settlement prices on the exchange's site,
+  and the best bid and ask by the minute from its public price history
+  (checked by us, values not read). Past pools are not listed, so the
+  share has to be measured from now on. **Joins the Queue at rank 1.**
+- **Kalshi concert-cancellation markets on request** (`KXRFQCONCERT`,
+  `...P` postponed, `...C` canceled; rules read by us). Any larger show 7
+  to 180 days out, settled on a public concert listing, same request
+  rules as the rain markets. Counted by us, results not read: 503 made,
+  28 traded, ~1,850 contracts in all. Too small, and whoever asks may
+  know the show is selling badly. Watch.
+- **Rain on request waits:** one idea joins a day, and it now stands
+  behind the car counts above and the gold auction below. Since 12-24
+  Kalshi charges more rate limit to an account whose price requests
+  rarely end in a trade (a scout's reading).
+- Venue facts for the arb bot (Novig's play-money exchange, what its reply
+  codes mean, Polymarket US refusing orders older than five seconds) are
+  in `sports-xarb-plan.md`. From 12-31 Kalshi's perpetual funding is
+  exact to $0.000001 instead of cut at four decimals.
+- **Two Turkish markets where a near-copy prints first** (a scout's
+  reading; both new, 10c wide, about 200 contracts a side, no trades).
+  Inflation (`KXTRCPIYOY`, closes 01-04): Istanbul's chamber of commerce
+  prints the city's figure on the 1st; the two were 0.02 points apart in
+  November but 0.34 apart last December, nearly two strikes. Electric
+  car registrations (`KXTREVREG`, closes 01-14): the distributors'
+  association counts first, but read 8% above the official figure in
+  November, most of a strike. *First test:* 24-36 months of both pairs;
+  drop inflation unless Istanbul cuts the survey's error by a third, and
+  the cars if the ratio varies by more than 5%.
+- **Registered mobile lines in Mexico** (`KXMEXPHONEREG`, closes 02-01; a
+  scout's reading): settles on the regulator's latest published total.
+  1c wide with 1,000 or more contracts at several prices, so whoever
+  quotes it likely watches the same page. An hour's work: list the dated
+  totals and extend the trend.
+- Updates on logged items. Kalshi's broker rate on currency perpetuals
+  falls to 1.40bp to take and 0.21bp to post once your own volume passes
+  $100,000 in 30 days, prediction markets included (filing of 12-18, read
+  by us). The rest are a scout's reading:
+  Polymarket US has certified a near-twin of Kalshi's post-count ladders,
+  not listed yet; Gemini's crypto markets take orders by API at Kalshi's
+  taker fee, still thin; ForecastEx certified a US measles count, a twin
+  of `KXMEASLES`.
+- Dropped: season snowfall at three ski areas (4 contracts traded),
+  hourly currency markets (almost no volume), year-long Mexican disease
+  counts, home values and beef on Polymarket US (empty), one-offs.
+  Nothing new outside stocks from CME, ICE, MIAX or Coinbase's futures
+  exchange since 12-14 (a scout's reading of the filings).
+- *For the next scout:* Kalshi now has a template for company counts.
+  Look for others that an official statistic prints first.
+
+**Research**
+- **Gold dips into the London morning auction (strong; second in line for
+  the Queue, ahead of rain on request).** Gold's benchmark price is set
+  by auction at 10:30 London. A self-published paper of October 2026,
+  read by us: gold futures sold at 10:25 and bought back at 10:31 made
+  +1.63bp a day before costs, t 16.8 on 4,061 days since 2010, up in 15
+  of 17 years, and -0.07bp on the 88 English bank holidays when no
+  auction runs. The 15:00 auction shows +1.41bp, t 7.3. A 2019 thesis
+  found the half hour around the morning auction negative in 13 of 18
+  years, 2001-2018 (read by us). **Cost is the whole question.** The
+  paper puts the futures spread at $0.35-0.46 an ounce against about
+  $0.60 earned, and its profitable version is a contract US residents
+  cannot trade. So about zero over the 16 years, and in 2026, its best
+  year at 4.4bp, roughly $12 a day per 10-ounce micro contract (the
+  scout's arithmetic, checked). Weak: the calm years pay nothing
+  (2017-19, 2022-24), over 40 variants were tried with no data held
+  back, and it is public now. *First test, free:* HistData's one-minute
+  gold prices by year and by bank holiday, then the weeks after the
+  paper's data end. If it holds, get a price for real futures quotes at
+  those two minutes.
+- **Commodity index rebalancing in January: logged, not queued.** Index
+  funds reset their weights around 01-08 to 01-15, and one bank expects
+  about $5 billion of gold and $3 billion of silver buying (a news
+  article). The published tests say it does not pay: returns "not
+  significantly different from zero" in 2003-2016 (a 2016 conference
+  paper, abstract read by us), and 289 rebalancings to 2021 moved volume
+  and not prices (abstract, the scout's reading). Last January the
+  forecast was heavy silver selling, and silver went from under $77 to a
+  record above $90 in days (the scout's reading). One event a year.
+- Small, slow or unread: short a currency for a day after its companies
+  pay unusually large dividends (a 2023 job-market paper: +3.6% a year
+  after 1bp, t 2.66; the author does not advise it as a strategy); fade
+  speculators' weekly buying in commodities (ssrn 6425598, abstract, no
+  numbers given); follow USD/JPY's first half hour after London opens
+  (ssrn 7008318, abstract; one survivor of six, exit rule not stated).
+- Updates on the Queue and our records, from abstracts (the scout's
+  reading). For the currency perpetuals: on round-the-clock markets
+  70-90% of a weekend move carries into the reopening, but about 10% of
+  one made in the daily break (7543402). Against three queued items:
+  long-short trend on 11 funds, net Sharpe 0.25 since 2007 (7670198); the
+  futures and a prediction market forecast 18 Fed meetings equally well
+  (7378599); the usual warnings for yen carry follow its losses instead
+  of leading them (7625698). For our bitcoin trend record: a 200-day
+  filter was the only one of 14 rules to survive out of sample (7797440).
+  For the arb bot: with clocks aligned, Kalshi and Polymarket cross after
+  fees in 7% of minutes, for a median of one minute (7170178).
+- Nulls (abstracts): 18,630 chart rules registered in advance, none
+  passed (7594361); 15 futures and fund ideas registered in advance, none
+  tradeable (7226378); NBA and NFL prices do underreact in play, but the
+  trade earns nothing after costs (6964226); in races on economic
+  releases, makers cancel first in five of six (7245879).
+
+**Traders** (leads to check, never trusted; no strong lead today)
+- **Kalshi's weekly gas ladder, backing the 80-95c side a day or two
+  before the close** (a public repo): +8.6% claimed on 65 weekly events,
+  with no fees, dates or fill method given; the author dropped the paper
+  test after four days. Favourites are closed here. If ever: buy at the
+  ask 24 hours before the close with fees, clustered by week, and the
+  same rule untouched on the daily gas and weekly diesel ladders.
+- **Do not copy the Tokyo-fix short to London.** A public repo fixed the
+  same trade for the London 4pm fix in advance, 2011-26: +0.42bp before
+  costs (t 2.73) and -2.28bp after them on the held-out years.
+- Weather NO where YES is bid 1-4c, 5pm the day before: the paper record
+  since 10-06 reads 454 settled, 6 lost, +0.16c a contract, against +1.09c
+  in its backtest. Favourites a week out as resting orders: fills missed
+  by 3.6 to 8.9 points. Resting quotes on sports before games: -0.69c on
+  339 games. All three back our own closed results.
+- Nulls: following a two-day Kalshi move -2.7c on 276 trades; 23 rules
+  without a forecast -$36.53 on 3,285 fills; wholesale gasoline against
+  the gas ladders, nothing; NO on "by a date" questions on the global
+  Polymarket -2.1c to +0.7c; buying crypto at 08:00 UTC -22.4bp net.
+
+**Ways to earn (not trading)** (nothing beats 12-24's federal sales-report
+builder; its grace period is confirmed extended to mid-2027)
+- **Metal-price updater for Etsy jewellery shops.** Metal, weight and
+  markup entered once per listing; when gold moves, new prices go live
+  after one click. An emailed price list costs $19 a month and full
+  software from $800, nothing between (the scout's reading). Build, 2-3
+  weeks plus Etsy's app review. Weak: the similar Shopify apps have
+  almost no reviews, and nothing forces the purchase. *First test:* a
+  free sheet of underpriced items for 20 shops that send an export; kill
+  under 3 prepaying at $24 a month.
+- Fixed-price safety review of apps built with AI tools ($69-399 at three
+  sellers read): hours for money, and crowded. A bracket helper for
+  March office pools: only as a free sign-up page, up by 02-15.
+- Dropped: California data-broker deletion runs (nine tools already),
+  safety manuals for small charter operators, S-corp owner pay reports,
+  rent lookups for housing vouchers, and ten more.
+- **Tax point worth an accountant's hour.** From 2026 only 90% of gambling
+  losses are deductible (26 USC 165(d), read by us). 200 arbs at $500 a
+  side and 1% each make $2,000 and could leave $12,000 taxable. Whether
+  exchange contracts count as gambling is not settled. It matters for the
+  arb bot and for MarketSlap's members.
+
+One trading idea joined the Queue today, at rank 1: resting quotes for
+Polymarket US's rewards, whose book readings have to start now. The car
+counts cannot be tested before January 5 and lose nothing by joining on
+12-26.

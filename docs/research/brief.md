@@ -333,13 +333,13 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
 - **College basketball, 1:00 left, lead >= 6, 50-95c**: forward
   record running weekly from 2026-11-18 (`sports-margin-plan.md`).
 - **Next tests, in order**: the ranked Queue in `scoreboard.md`. On
-  2026-12-24 its top three are Kalshi's currency perpetuals against CME
-  futures, Kalshi's weekly post-count ladders, and buying near 50c on
-  15-minute bitcoin to sell at +x.
+  2026-12-25 its top three are resting quotes for Polymarket US's
+  liquidity rewards, Kalshi's currency perpetuals against CME futures, and
+  Kalshi's weekly post-count ladders.
   Equity and index perps are dropped: no stock-market trading.
 - **Quoting a liquidity-reward market only until its outcome starts to
-  arrive** (from the market-making study's FAIL): untested. Knowing
-  when to stop is the whole edge; it needs its own plan.
+  arrive** (from the market-making study's FAIL): untested on Kalshi. Its
+  Polymarket US form tops the Queue since 2026-12-25.
 - **p75's 75-85c band:** its November re-test is spoiled through 11-14
   (it was printed). Fair test: days after 11-14.
 - **The BTC 2-minute underdog at 3-20c:** November re-test, to be fixed
