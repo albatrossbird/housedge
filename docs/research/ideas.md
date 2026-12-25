@@ -2834,6 +2834,16 @@ month-end.
   2026 (two months' posts not found). So both sales ladders are decided
   about three weeks before the carmakers report, and Nissan's production
   about two and a half.
+  **The size on offer is large and may not last.** The ceiling above
+  counted only the best price of each market. At full depth (07:29 UTC on
+  12-25), everything wrong at 90c or less would make, for a count like
+  last December's less a few percent, about $7,000 to $9,000 on Nissan's
+  sales, $4,000 to $8,000 on Toyota's and $6,000 to $8,000 on Nissan's
+  production, for $11,000 to $40,000 put in on each. But Kalshi pays
+  makers $55 a market to quote these ladders from 12-24 to **12-27 05:00
+  UTC**, and nobody has traded the Nissan ones at all. Read the books
+  again on 12-26, 12-27 and 12-28: what is left once the reward stops is
+  the honest guess for January 6.
 - **Get paid for keeping quotes up on Polymarket US.** The
   exchange shares out daily pools among resting orders near the best
   price, "whether they fill or not" (its docs, rewards page and public
