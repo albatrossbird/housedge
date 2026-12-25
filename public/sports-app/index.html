@@ -558,7 +558,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         <li><b>Running now</b>: what DraftKings and Bally Bet show anyone, for your state. "Use in converter" fills in a profit boost (at its maximum stake) or a bonus-bet offer. Parlay and same-game parlay boosts, and boosted combos, have no single line to hedge. Most promos worth converting are in your own account at each book, not on its public page.</li>
         <li><b>Hedge size</b>: a long promo price needs a hedge many times the promo (a $100 bonus bet at +1250 is hedged with about $1,150). A Kalshi, Novig or ProphetX hedge is used only if it has that much at its price for your amount; a sportsbook's limit is per account and isn't known here. The hedge grows fast with the promo's odds: a $100 bonus bet takes about $140 of your cash at +200, $420 at +500 and $900 at +1000. Each row shows its hedge stake; the list starts at "Up to +500", and "Hedge up to" keeps only lines your cash covers.</li>
         <li><b>Place the promo bet first</b> and check the book accepted it at this price, then hedge right away. At an exchange, check the hedge filled at its price for the full stake.</li>
-        <li><b>Read the promo's terms</b>: minimum odds, eligible sports and markets, expiry. Player props carry a risk: books refund a player who doesn't play, but Novig settles a void at fair value. Polymarket US isn't used as a hedge here (its prices off the board need checking against its own book).</li>
+        <li><b>Read the promo's terms</b>: minimum odds, eligible sports and markets, expiry. Player props carry a risk: books refund a player who doesn't play, but Kalshi and Novig settle a void at a fair price. Polymarket US isn't used as a hedge here (its prices off the board need checking against its own book).</li>
       </ul></div></details>
       <details class="li acc"><summary>Fees used</summary><div class="accb"><dl class="fees">
         <dt style="--vc:var(--kalshi)">Kalshi</dt><dd>Taker 0.07 × P(1−P) a contract (×1; MLB series are 0.5 but postseason events bill 1), rounded up per order.</dd>
@@ -595,7 +595,8 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         <li><b>The same line again</b>: open it and tap Track another bet. Each bet keeps its own price, stake and result. If the line has left the board, tap Add another bet on the bet's card in the Tracker and type the price you got, your stake and the EV it showed.</li>
         <li><b>Details</b>: tap a +EV card to open it on its own. Type the price you got and your stake, and Track saves those. While it is open it takes each new scan, and says so when the price is no longer +EV or the book has pulled it.</li>
         <li id="trkhow"><b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. Mark each result yourself once the game is over, and undo it if you need to.</li>
-        <li><b>Profit is after fees</b>: a won leg pays stake × (decimal − 1), less ProphetX's 2% of winnings; a sportsbook's push or void gives the stake back; a tie at an exchange pays 50¢ a contract. Kalshi, Novig and Polymarket US settle a void at a fair price, not a refund, so check those bets against your account.</li>
+        <li><b>Profit is after fees</b>: a won leg pays stake × (decimal − 1), less ProphetX's 2% of winnings; a tie at an exchange pays 50¢ a contract.</li>
+        <li><b>Pushes and voids</b>: a sportsbook gives your stake back, and so does ProphetX on player props. Kalshi, Novig, Polymarket US and ProphetX's game lines settle a void at a fair price from before the news instead, which can be more or less than your stake. Those bets stay pending until you mark them; Push / void counts them as your stake back.</li>
         <li><b>Expected</b>: an arb's is the profit it locks in at its smaller payout; a +EV bet's is its stake × EV, an average over many such bets, not a locked-in amount: each +EV bet wins (and pays the "Pays" figure, stake included) or loses its stake.</li>
       </ul></div></details>
         </div>
@@ -670,7 +671,7 @@ function remoteBets() {
   return {
     onSnapshot(cb, err) {
       subs.add(cb); load().catch(e => err && err(e));
-      // Results land overnight; pick them up while the page stays open.
+      // Results land through the day; pick them up while the page stays open.
       if (!timer) timer = setInterval(() => { if (document.visibilityState === "visible") load().catch(() => {}); }, 300e3);
       return () => subs.delete(cb);
     },
@@ -740,6 +741,9 @@ const paysHalf = function paysHalf(market, venue) {
   const winner = /^h2h(_[hqp]\d)?$/.test(market);
   if (venue === "prophetx") return winner || /^(alternate_)?(spreads|totals|team_totals)(_[hqp]\d)?$/.test(market);
   return venue === "novig" ? winner : (venue === "kalshi" || venue === "polymarket") && market === "h2h";
+};
+const refunds = function refunds(market, venue) {
+  return venue === "prophetx" ? /^(player|batter|pitcher)_/.test(market) : !["kalshi", "novig", "polymarket"].includes(venue);
 };
 const lineKey = function lineKey(kind, x, legs, type) {
   return [kind, x.event, x.market, x.subject || "", x.point ?? "", type || "", ...legs.map(l => `${l.venue}:${l.side}`)].join("|");
@@ -827,14 +831,15 @@ const smoney = x => (x < -0.004 ? "−" : x > 0.004 ? "+" : "") + money(Math.abs
 // Stake rounding: st.round is 1 or 5 (dollars) or 0 (exact cents). A stake that
 // rounds to nothing shows as one unit rather than vanishing.
 const rnd = x => !(x > 0) ? 0 : !st.round ? Math.round(x * 100) / 100 : Math.max(st.round, Math.round(x / st.round) * st.round);
-// Track ids. A line's id (its game, market, number, side and venue) is also the document id of the first bet tracked on
-// it. Another bet on the same line, at another price or stake, is a document of its own (freeId, the same form of id);
-// LINES finds them all by lineKey (ev/track.mjs, injected by ev/board.mjs).
+// Track ids. A line's id (its game, market, number, side and venue) names its card and sheet. A tracked bet's document id
+// has the same form but is new every time (newId), so a line bet twice is two documents, and a second device, or a tab
+// that has not loaded the bets yet, can never write over one. LINES finds a line's bets, whatever their ids, by lineKey
+// (ev/track.mjs, injected by ev/board.mjs).
 const h32 = (str, seed) => { let h = seed >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
 const hid = str => h32(str, 2166136261) + h32(str, 3735928559);
 const aid = a => "arb-" + hid(`${a.event}|${a.market}|${a.subject ?? a.who}|${a.point}|${a.legs.map(l => `${l.venue}:${l.side}`).join("|")}`);
 const eid = x => "ev-" + hid(`${x.event}|${x.market}|${x.subject}|${x.point}|${x.side}|${x.venue}`);
-const freeId = id => { let k = id; for (let n = 2; st.bets.has(k); n++) k = `${id.split("-")[0]}-${hid(`${id}#${n}`)}`; return k; };
+const newId = id => `${id.split("-")[0]}-${[...crypto.getRandomValues(new Uint32Array(2))].map(x => x.toString(36)).join("")}`;
 const LINES = new Map();   // line -> its tracked bets, oldest first: [document id, bet]
 const docKey = d => lineKey(d.kind, d, d.legs, d.promoType);
 const betsOn = k => LINES.get(k) ?? [];
@@ -1673,21 +1678,25 @@ function trackDoc(id) {
 }
 // What went wrong with the last save, in the Tracker and on an open sheet (cleared by the next one that works).
 const msg = t => { $("tmsg").textContent = st.err = t; if (SH) updateSheet(); if (PS) updatePromo(); if (ES) updateEv(); };
-async function write(id, f) {
-  if (!st.db || st.busy.has(id)) return;
-  st.busy.add(id);
-  try { await f(st.db.collection("bets").doc(id)); msg(""); }
+// One write at a time per key (the document, or the line a new bet is on, so a double tap saves one). True once saved.
+async function write(id, f, key = id) {
+  if (!st.db || st.busy.has(key)) return;
+  st.busy.add(key);
+  try { await f(st.db.collection("bets").doc(id)); msg(""); return true; }
   catch (e) { msg(e?.code === "quota_exceeded" ? "Storage is full: remove some settled bets." : e?.code === "invalid_argument" ? "This view can't save changes." : "Couldn't save that. Try again in a moment."); }
-  finally { st.busy.delete(id); }
+  finally { st.busy.delete(key); }
 }
-// Track always saves a new bet; Untrack removes the one it names.
-document.addEventListener("click", e => {
+// Track always saves a new bet; Untrack removes the one it names. A save that failed may have landed all the same, so the
+// same bet tried again goes out exactly as it did, under its own id and time: it is never saved twice.
+const FAILED = new Map();   // line id -> { key, doc } of its last failed save
+document.addEventListener("click", async e => {
   const b = e.target.closest?.("[data-trk]"), u = e.target.closest?.("[data-untrk]");
   if (u) return void write(u.dataset.untrk, r => r.delete());
   if (!b) return;
-  const id = b.dataset.trk, doc = trackDoc(id), S = SH ?? PS ?? ES; if (!doc) return;
+  const id = b.dataset.trk, doc = trackDoc(id), S = SH ?? PS ?? ES; if (!doc || !st.db || st.busy.has(id)) return;
   if (S) S.adding = false;
-  write(freeId(id), r => r.set(doc));
+  const f = FAILED.get(id), t = f && !st.bets.has(f.key) && JSON.stringify(f.doc.legs) === JSON.stringify(doc.legs) ? f : { key: newId(id), doc };
+  await write(t.key, r => r.set(t.doc), id) ? FAILED.delete(id) : FAILED.set(id, t);
 });
 document.addEventListener("click", e => { if (e.target.closest?.("[data-gotrack]")) { closeSheet(); show("track"); } });
 
@@ -1764,13 +1773,16 @@ function trackCard(id, d) {
       : `<button type="button" class="btn" data-res="${esc(id)}|w0">Won</button><button type="button" class="btn" data-res="${esc(id)}|l0">Lost</button>`)
       + (canTie(d) ? `<button type="button" class="btn" data-res="${esc(id)}|t">${/^h2h/.test(d.market) ? "Tie" : `Landed on ${Math.abs(d.point)}`}</button>` : "")
       + `<button type="button" class="btn" data-res="${esc(id)}|p">Push / void</button>${again}<button type="button" class="btn quiet" data-res="${esc(id)}|rm">Remove</button>`;
+  // A leg marked "Push / void" counts as its stake back, which some venues do not pay on a void (refunds, ev/track.mjs).
+  const fv = d.legs.filter((l, i) => /^(push|void)$/.test(outs[i]) && !refunds(d.market, l.venue)).map(l => VNAME[l.venue] || l.venue);
+  const note = done ? fv.length && `Counted as your stake back. ${fv.join(" and ")} ${fv.length > 1 ? "settle" : "settles"} a void at a fair price instead, so what you were paid may differ.` : d.why;
   return `<article class="card">
     <div class="ctop"><span class="meta">${metaLine(d)}</span>${done ? `<span class="pill ${profit >= 0 ? "good" : "bad"} num">${smoney(profit)}</span>` : `<span class="pill kind">${head}</span>`}</div>
     ${matchup(d)}
     <div class="legs">${d.legs.map(leg).join("")}</div>
     <div class="facts"><span>Staked <b>${money(staked(d))}</b></span>${done ? `<span>${d.settledBy === "manual" ? "Marked by you" : "Settled from the box score"}</span>`
       : `${d.kind === "ev" ? `<span>Pays <b>${money(d.legs[0].stake * d.legs[0].decNet)}</b></span>` : ""}<span>${d.kind === "arb" || d.kind === "promo" ? "Locks in" : "Expected"} <b>${smoney(expected(d))}</b></span><span>${begun ? "Waiting for the result" : "Not started"}</span>`}</div>
-    ${!done && d.why ? `<p class="why">${esc(d.why)}</p>` : ""}
+    ${note ? `<p class="why">${esc(note)}</p>` : ""}
     <div class="acts">${acts}</div>
   </article>`;
 }
@@ -1975,7 +1987,7 @@ async function siteTracker() {
     }
   }
   if (ME && ME.features && ME.features.trackerResults) {
-    $("trkhow").innerHTML = "<b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. <b>Results</b> for signed-in members are filled in from the final box score each morning after the games. You can also mark a result yourself, and undo it.";
+    $("trkhow").innerHTML = "<b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. <b>Results</b> for signed-in members are filled in from the final box score about four hours after the game starts. You can also mark a result yourself, and undo it.";
   }
   window.__siteDbResolve(impl);
 }

@@ -14,8 +14,8 @@
 //   - what a plan does not unlock arrives as `locked` counts, shown as cards
 //     that say how many and lead to sign-up or pricing.
 //   - Tracker: a signed-in member's bets live in their account
-//     (/api/tracker, 0037), settled each morning from the scanner's results
-//     feed once that is connected; a signed-out reader's live in the browser.
+//     (/api/tracker, 0037), settled through the day from the scanner's
+//     results feed; a signed-out reader's live in the browser.
 //   - site navigation, the Pro badge only for a reader who has Pro, and the
 //     legal footer.
 //
@@ -197,7 +197,7 @@ function remoteBets() {
   return {
     onSnapshot(cb, err) {
       subs.add(cb); load().catch(e => err && err(e));
-      // Results land overnight; pick them up while the page stays open.
+      // Results land through the day; pick them up while the page stays open.
       if (!timer) timer = setInterval(() => { if (document.visibilityState === "visible") load().catch(() => {}); }, 300e3);
       return () => subs.delete(cb);
     },
@@ -344,7 +344,7 @@ async function siteTracker() {
     }
   }
   if (ME && ME.features && ME.features.trackerResults) {
-    $("trkhow").innerHTML = "<b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. <b>Results</b> for signed-in members are filled in from the final box score each morning after the games. You can also mark a result yourself, and undo it.";
+    $("trkhow").innerHTML = "<b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. <b>Results</b> for signed-in members are filled in from the final box score about four hours after the game starts. You can also mark a result yourself, and undo it.";
   }
   window.__siteDbResolve(impl);
 }

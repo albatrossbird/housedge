@@ -414,9 +414,9 @@ minutes as `{ scannedAt, rows, arbs }`.
     which left a 1 PM game's bets pending past 5 PM), keyed EXACTLY as the board keys a line
     (`event|market|subject|point|side`). Inert until that variable is set;
     `/api/me` reports `features.trackerResults` so the Learn text only
-    promises automatic results once they exist. A voided Novig leg is left
-    for the member (Novig settles a void at fair value), and a line still
-    ungraded 7 days on says so. `scripts/tracker.test.mjs`. Since board v48
+    promises automatic results once they exist. A void the venue does not
+    refund is left for the member (below), and a line still ungraded 7 days on
+    says so. `scripts/tracker.test.mjs`. Since board v48
     (2026-12-12) the arb and promo sheets track with a full-width button and
     then show what the SAVED stakes lock in (`sheetTrk`, reading `st.bets`,
     which the site fills from either store); Untrack deletes through it.
@@ -433,14 +433,22 @@ minutes as `{ scannedAt, rows, arbs }`.
     older and refund). Sportsbooks, `h2h_3way`, `btts`, and props refund. The
     board has no Kalshi or Polymarket US leg on a period moneyline.
   - **Fair-price results are held, not booked**: a void at Kalshi, Polymarket
-    US, or Novig, and a Novig spread or total landing on its number, settle at
-    a price the feed does not carry, so the bet stays pending with a note.
-  - **Several bets on one line (board v65, 2026-12-24)**: only the id is
-    unique. The page picks a new bet's id from the bets it has loaded, so a
-    second device or an old tab can pick one already used: a save NEVER
-    overwrites. `insertBet` files it under a fresh id and answers with it, the
+    US, Novig, or on a ProphetX GAME LINE (any period; since 2026-12-16)
+    settles at a price the feed does not carry, so the bet stays pending with a
+    note. Only the sportsbooks give the stake back, and ProphetX on player
+    props: `refunds(market, venue)`, the board's own function (v66), which the
+    test compares with the page's as it does `paysHalf`. A Novig spread or total
+    landing on its number waits too. A member who taps "Push / void" on one gets
+    the stake back in the Tracker, and the card says the venue may have paid
+    something else.
+  - **Several bets on one line (board v65 and v66, 2026-12-24)**: only the id is
+    unique, and v66 makes every new one random (v65 picked it from the bets the
+    page had loaded, so a second device could pick one in use). A save still
+    NEVER overwrites, for a tab opened before v66 and for bets kept in a
+    browser: `insertBet` files it under a fresh id and answers with it, the
     browser store does the same, and the sign-in import keeps both.
-    `trackedAt` tells the same bet sent twice from another bet. `set` is only
+    `trackedAt` tells the same bet sent twice from another bet: v66 sends a
+    failed save again unchanged, in case the first one landed. `set` is only
     ever a new bet; changes go through `update`. The bets read is paged: it
     asked `limit=2000` and PostgREST gave 1000.
   - **Polymarket US on the board (scanner, 2026-12-24)**: `-v2` games are
