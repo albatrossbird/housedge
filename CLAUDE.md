@@ -113,9 +113,10 @@ through `/markets?tickers=`, 100 a request; then the Polymarket legs of those.
   had a pair, ~6,700 for the 786 shown, plus a lookup of the ~2,900 closed
   ones: **276s, over the 240s at which the box stops a run**. Nothing is
   written until every read is in, no write from the box could be found, and
-  prices moved only with Vercel's 10-minute backup (the box's own log was not
-  read). **When a run gets slow, find out what it is reading; do not raise the
-  limit.**
+  prices moved only with Vercel's 10-minute backup, about every 20 minutes.
+  Since the change the box writes every 5 minutes, and the page's own request
+  takes 12s on Vercel (was over 4 minutes). **When a run gets slow, find out
+  what it is reading; do not raise the limit.**
 - **Kalshi markets with no pair show only in search** and get their prices from
   the daily discovery run, no longer as a side effect of this.
 - **What fails a run**: a venue asked about N markets that priced or wrote
