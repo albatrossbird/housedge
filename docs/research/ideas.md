@@ -2525,6 +2525,11 @@ post-count ladders priced from a running count.
   contracts is direct. Weak: one payment on the new pairs, market makers have
   mostly priced CAD in, BRL's open interest was $5,600 and its best bid
   25 units, two margin accounts, no BRL micro known. **Joins the Queue.**
+  Planned and started 12-25 (`perp-futures-plan.md`), with a first part on
+  the metals: gold passed, the currencies are scored on 2027-02-08. Two
+  points from the franc filing: funding is zero whenever spot lies between
+  Kalshi's bid and ask, so a wide book undercharges; and once the variance
+  term is counted, USD/CAD's funding is already about fair.
 - **US measles cases in 2026** (`KXMEASLES-26`, also on Polymarket US):
   above 10,000 at 85/87c, above 11,000 at 17/19c. The CDC had 9,210 on
   12-17; its last three updates added 904, 885 and 1,382 (secondhand);

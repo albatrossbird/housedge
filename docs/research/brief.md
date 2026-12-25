@@ -332,10 +332,18 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   events after 2026-11-28 (`digital-vs-options-plan.md`).
 - **College basketball, 1:00 left, lead >= 6, 50-95c**: forward
   record running weekly from 2026-11-18 (`sports-margin-plan.md`).
-- **Next tests, in order**: the ranked Queue in `scoreboard.md`. On
-  2026-12-25 its top three are Kalshi's currency perpetuals against CME
-  futures, Kalshi's weekly post-count ladders, and buying near 50c on
-  15-minute bitcoin. The Mexican car counts (`ideas.md`, 2026-12-25) join
+- **Kalshi's gold perpetual, short, against a CME gold future**
+  (`perp-futures-plan.md`): passed its first test 2026-12-25, +14.7% a
+  year on capital in an unread month against a bar of 6%, half that in the
+  two months before. One metal of five and one month, and the payments
+  come in spells. Paper record to 2027-01-27, scored 01-28; no money
+  before that. The currency version is on paper from 2027-01-04, scored
+  02-08.
+- **Next tests, in order**: first what is due, then the ranked Queue, both
+  in `scoreboard.md`. On
+  2026-12-25 its top three are Kalshi's weekly post-count ladders, buying
+  near 50c on 15-minute bitcoin, and trend across CME futures. The Mexican
+  car counts (`ideas.md`, 2026-12-25) join
   at the top on 12-26: the numbers are out on 2027-01-06 and 01-11.
   Equity and index perps are dropped: no stock-market trading.
 - **Resting quotes for liquidity rewards are closed on both exchanges.**
