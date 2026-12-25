@@ -13,7 +13,7 @@ price was read. Public files only: no key, no orders. Downloads stay in
   --score      Part A against the bar
 """
 import bisect, collections, csv, datetime as dt, gzip, io, json, math, os, pickle, random, re, subprocess, sys
-import threading, time, urllib.error, urllib.parse, urllib.request
+import threading, time, urllib.error, urllib.parse, urllib.request, zlib
 import concurrent.futures as cf
 from zoneinfo import ZoneInfo
 
@@ -30,6 +30,7 @@ FAMILIES = ("aaagaspc aachc agpcmlb aidcus aimc aimrc aimsclmad alrdc apdc aqc a
             "snowcli spotrc stsc tac tec tempcli tenyc thryc tpdoc tpoyc trc twoyc unmbc unrtc urc usgcc usgubewc usmayewc "
             "ussewc").split()
 WEIGHTS = dict(nocufc=33, kpic=7, arankc=2, gfrc=2, asscmlb=2, lawec=1, agpcmlb=1, aachc=1, apdc=1)  # the 04:52 pick
+FULL = set(WEIGHTS) - {"aachc"}  # read in full; every other family by a random fifth of its events (amendment 2)
 PAY = 0.5 * 255 / 50          # dollars a market-day: half of what the books read
 S = 200                       # contracts a side
 MAX_SPREAD, LO, HI = 0.05, 0.10, 0.90
@@ -79,6 +80,16 @@ def event_key(sym):
     if m:
         return f"{m[1]}-{m[2]}" if m[3] else m[1]
     return sym.rsplit("-", 1)[0]
+
+
+DRAWN = {}
+
+
+def drawn(event):
+    """A fifth of the events, by a hash of the event's name: nothing about prices or results can decide it."""
+    if event not in DRAWN:
+        DRAWN[event] = zlib.crc32(("draw-1225:" + event).encode()) % 5 == 0
+    return DRAWN[event]
 
 
 # ---------------------------------------------------------------- the replay of one market-day
@@ -291,7 +302,8 @@ def in_universe(sym, row, day, quote):
 
 def universe(day):
     t = day_start(day)
-    return {s for s, r in report(day - dt.timedelta(1)).items() if dates_ok(s, r, day) and in_universe(s, r, day, standing(s, t))}
+    return {s for s, r in report(day - dt.timedelta(1)).items()
+            if (fam(s) in FULL or drawn(event_key(s))) and dates_ok(s, r, day) and in_universe(s, r, day, standing(s, t))}
 
 
 ALL = {}
@@ -445,6 +457,23 @@ def fill_quotes(day, syms):
     return len(want)
 
 
+DIRTY = set()
+
+
+def quotes_of(day, sym):
+    """One market-day, asked for only if it is not on disk. flush() writes what was added."""
+    st = quotes_store(day)
+    if sym not in st:
+        st[sym] = get_history(sym, day); DIRTY.add(day)
+    return st[sym]
+
+
+def flush():
+    for d in sorted(DIRTY):
+        save(path("quotes", d), quotes_store(d))
+    DIRTY.clear()
+
+
 def run_universe():
     tot = collections.Counter()
     uni = universes(EARLY)
@@ -460,17 +489,53 @@ def run_universe():
             print(d, "markets", len(u), "need quotes", need, "events", len({event_key(s) for s in u}), "next-opponent", sum(fam(s) == "nocufc" for s in u))
     for k in sorted(tot):
         print(*k, tot[k])
-
-
-def run_quotes():
-    """The days that can fill a quote, for every market from its first day in the universe on (a held position still quotes)."""
-    seen, n, t0 = set(), 0, time.time()
-    for d, u in universes(EARLY).items():
+    seen, late = set(), 0
+    for d, u in universes(START).items():
         seen |= u
-        n += fill_quotes(d, sorted(s for s in seen if d <= last_listed()[s] and needs_quotes(s, d)))
+        late += sum(d <= last_listed()[s] and s not in u and needs_quotes(s, d) for s in seen)
+    print("at most", late, "more days on which only a held position is worked (from 10-01)")
+
+
+def run_quotes(first=EARLY):
+    """The days in the universe that can fill a quote. Days on which only a held position is worked are asked for by the replay."""
+    n, t0 = 0, time.time()
+    for d, u in universes(first).items():
+        n += fill_quotes(d, sorted(s for s in u if needs_quotes(s, d)))
         if d.day in (1, 8, 15, 22):
             print(d, "asked so far", n, round(time.time() - t0), "s", flush=True)
     print("done", n, flush=True)
+
+
+def run_plumbing():
+    """Does the data hang together? Counts only: no fill, no profit."""
+    c, where, lastq, uni = collections.Counter(), collections.Counter(), {}, universes(START)
+    for d, u in uni.items():
+        st = quotes_store(d)
+        for s in u:
+            c["market-days"] += 1
+            tr = trades(d).get(s, [])
+            c["traded"] += bool(tr)
+            if not needs_quotes(s, d):
+                continue
+            c["need quotes"] += 1
+            if s not in st:
+                c["not asked yet"] += 1; continue
+            if not st[s]:
+                c["asked, none on file"] += 1; c["asked, none on file, traded"] += bool(tr); continue
+            c["one side empty at the day's end"] += None in st[s][-1][1:]
+            q = by_minute(st[s])
+            c["minutes"] += 1440; c["minutes quotable"] += sum(quotable(x) for x in q); c["minutes before the first quote"] += sum(x is None for x in q)
+            for sec, p, k in tr:
+                x = q[int(sec // 60) - 1] if 60 <= sec < 86400 else None
+                if x is None or None in x: where["no two-sided quote"] += 1; continue
+                b, a = x
+                where["at the bid" if abs(p - b) < EPS else "at the ask" if abs(p - a) < EPS else "between" if b < p < a else "outside"] += 1
+    n = sum(where.values())
+    print({k: c[k] for k in sorted(c)}); print("trades against the quote of the minute before:", {k: f"{v / max(1, n):.1%}" for k, v in where.items()}, n)
+    ended = [s for s in {s for u in uni.values() for s in u} if last_listed()[s] < END]
+    got = {s: outcome(s) for s in ended}
+    print("left the report before 12-24:", len(ended), "| outcome on file:", sum(v is not None for v in got.values()),
+          "| paid neither 0 nor 1:", sum(v not in (0, 1, None) for v in got.values()), "| none:", [s for s, v in got.items() if v is None][:12])
 
 
 # ---------------------------------------------------------------- the whole window for one market
@@ -505,14 +570,12 @@ def run_market(sym, first, back, uni, out, notes):
         start_value, end_quote = pos * mark if pos else 0.0, None
         late = pos != 0 and not dates_ok(sym, row, d)
         if late:
-            fill_quotes(d, [sym])
-            got = close_out(pos, by_minute(quotes_store(d)[sym]))
+            got = close_out(pos, by_minute(quotes_of(d, sym)))
             if got is not None:
                 cash, pos = got, 0.0
                 notes["closed by the date rule"] += 1
         elif needs_quotes(sym, d):
-            fill_quotes(d, [sym])
-            h = quotes_store(d)[sym]
+            h = quotes_of(d, sym)
             if h:
                 pos, cash, share, filled, _ = replay_day(pos, trades(d).get(sym, []), by_minute(h), inu, back)
                 end_quote = h[-1][1:]
@@ -524,8 +587,7 @@ def run_market(sym, first, back, uni, out, notes):
             share = quiet_share(sym, d) * (2 * S - abs(pos)) / (2 * S)
         mark = value(pos, end_quote or standing(sym, day_start(d + dt.timedelta(1)), 86400 * 9), mark)
         if d == END and pos:                                 # what is left is marked where we could get out
-            fill_quotes(d, [sym])
-            h = quotes_store(d)[sym]
+            h = quotes_of(d, sym)
             out_at = h[-1][1 if pos > 0 else 2] if h else None
             if out_at is None:                               # nobody there: settled and still listed, or worth the worst
                 out_at = outcome(sym)
@@ -569,11 +631,11 @@ def score_rows(rows, label, boots=2000, usable=None):
     ev = family_sums(rows, lambda s, d: event_key(s)); dy = family_sums(rows, lambda s, d: d)
     if usable is None:
         usable = {f for f in WEIGHTS if f in ev and sum(c[1] for c in ev[f].values()) >= 100 and len(ev[f]) >= 3}
-    alle, alld = {}, {}
-    for f in ev:
-        for k, c in ev[f].items(): alle[f, k] = c
-    for f in dy:
-        for k, c in dy[f].items():
+    fair = [r for r in rows if drawn(event_key(r[0]))]      # everyone's average: every family by the same draw
+    alle = {(f, k): c for f, l in family_sums(fair, lambda s, d: event_key(s)).items() for k, c in l.items()}
+    alld = {}
+    for l in family_sums(fair, lambda s, d: d).values():
+        for k, c in l.items():
             x = alld.setdefault(k, [0.0, 0]); x[0] += c[0]; x[1] += c[1]
     m = weighted(ev, alle, usable); rng = random.Random(20261225)
     def se(fs, everything):
@@ -597,6 +659,7 @@ def simulate(a, b, back, uni=None):
     out, notes = [], collections.defaultdict(int)
     for s, d in sorted(first.items()):
         run_market(s, d, back, uni, out, notes)
+    flush()
     return [r for r in out if r[1] <= b], notes
 
 
@@ -631,7 +694,7 @@ def run_score():
         ended = ended_while_quoted(rows); W = sum(WEIGHTS.values()); stress = 0.0
         fmd = collections.Counter()
         for r in rows: fmd[fam(r[0])] += r[5]
-        everyone = [x for f in ended for x in ended[f].values()]
+        everyone = [x for f in ended for e, x in ended[f].items() if drawn(e)]
         per_event = -sum(everyone) / len(everyone) if everyone else 0.0
         for grp in (["nocufc"], [f for f in WEIGHTS if f != "nocufc"]):
             k = sum(len(ended.get(f, {})) for f in grp); up = poisson_upper(k)
@@ -651,6 +714,7 @@ def run_score():
         for label, key in (("kind", lambda s: kind(fam(s))), ("family", fam)):
             g = collections.defaultdict(lambda: [0.0, 0, 0.0, 0.0, set()])
             for s, d, pnl, sh, fl, inu in rows:
+                if label == "kind" and not drawn(event_key(s)): continue
                 x = g[key(s)]; x[0] += pnl; x[1] += inu; x[2] += sh; x[3] += fl; x[4].add(event_key(s))
             print(f"  fills alone by {label}, dollars a market-day:")
             for k, x in sorted(g.items(), key=lambda kv: -kv[1][1])[:30]:
@@ -668,4 +732,4 @@ def run_score():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "--help"
-    {"--fetch": run_fetch, "--history": run_history, "--universe": run_universe, "--quotes": run_quotes, "--score": run_score}.get(cmd, lambda: print(__doc__))()
+    {"--fetch": run_fetch, "--history": run_history, "--universe": run_universe, "--quotes": run_quotes, "--plumbing": run_plumbing, "--score": run_score}.get(cmd, lambda: print(__doc__))()

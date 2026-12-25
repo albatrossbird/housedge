@@ -176,7 +176,20 @@ changes, only where its prices come from.
   the exchange's outcome, or the worst price if there is none.
 
 Checked and fine: the trade file adds up to the report's volume on every
-market of the days compared, and no trade falls outside its day.
+market of the days compared, and no trade falls outside its day. On 60
+markets the rule leaves out, 84% of 4,689 trades printed exactly at the
+best bid or ask of the minute before (11% outside, 5% between), so the
+minute quotes and the tape agree and the replay looks at the right minute.
+
+## Amendment 2 (2026-12-25, still before any fill or profit)
+
+The window holds 294,000 market-days and 199,000 of them need minute
+quotes: over three hours of requests to a public service, mostly for
+markets that weigh a tenth of the bar. So the families of the mix are read
+in full, except season champions (`aachc`, one of the 50), and every other
+family by a random fifth of its events, drawn by a hash of the event's
+name (210 of 1,072). "The average of all markets" is taken over drawn
+events only. Nothing else changes.
 
 ## What this cannot show
 

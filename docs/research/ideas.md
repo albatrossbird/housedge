@@ -2811,6 +2811,15 @@ month-end.
   make wrong; the first month may be the only one with stale quotes. Our
   no-stocks rule names stocks, equity perps and stock-index products, not
   unit counts; the user is told, and can object.
+  **36 months matched, same day (counts only, no price):** three of the
+  four are as good as certain. Nissan built and sold: equal to the unit
+  in 36 of 36 months. Toyota sold: 34 of 35, once two cars apart.
+  **Toyota built is not safe:** within one car in 31 of 35 months, but
+  the agency's first figure was 10,337 short in January 2026, 1,176 in
+  April and 2,667 in September, against Toyota's sheets as first
+  published. The strikes sit 500 to 1,100 apart, so leave that ladder
+  out. The agency came 16 to 26 days before Nissan every month, and on
+  January 9 for December three years running.
 - **Get paid for keeping quotes up on Polymarket US.** The
   exchange shares out daily pools among resting orders near the best
   price, "whether they fill or not" (its docs, rewards page and public

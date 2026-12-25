@@ -110,4 +110,9 @@ assert len(u.FAMILIES) == 95 and sum(u.WEIGHTS.values()) == 50 and not {"cpc", "
 assert set(u.WEIGHTS) <= set(u.FAMILIES) and (u.ANY_DAY | u.SEASON | u.DAILY) <= set(u.FAMILIES) and near(u.PAY, 2.55)
 # 17:00 New York either side of the clock change, 25 hours apart
 assert u.day_start(D(2026, 11, 2)) - u.day_start(D(2026, 11, 1)) == 25 * 3600
+# The draw is a fifth of the events, the same one every time, and all of an event's markets go together.
+ev = [f"x-{i}" for i in range(20000)]
+assert 0.19 < sum(map(u.drawn, ev)) / 20000 < 0.21 and u.drawn("x-1") == u.drawn("x-1")
+assert "aachc" not in u.FULL and "nocufc" in u.FULL and "tec" not in u.FULL
+
 print("ok")
