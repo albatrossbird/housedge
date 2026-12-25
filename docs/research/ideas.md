@@ -2820,6 +2820,16 @@ month-end.
   published. The strikes sit 500 to 1,100 apart, so leave that ladder
   out. The agency came 16 to 26 days before Nissan every month, and on
   January 9 for December three years running.
+  **Sales are out even earlier.** On the morning of the agency's first
+  report (January 6 last winter, next one 2027-01-06) the dealers' and
+  makers' associations post its sales by brand, about 14:00 UTC
+  (amda.mx, "por marca"). Those first-day numbers equalled the final ones
+  for both sales ladders in 12 of 12 months, October 2025 to November
+  2026 (two months' posts not found). So Nissan's and Toyota's sales are
+  decided about three weeks before the carmakers report; only production
+  waits for the full report. The agency's data files on sales and
+  production by model are public too (`datosabiertos`, on its page for
+  this register).
 - **Get paid for keeping quotes up on Polymarket US.** The
   exchange shares out daily pools among resting orders near the best
   price, "whether they fill or not" (its docs, rewards page and public

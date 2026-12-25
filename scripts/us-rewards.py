@@ -411,7 +411,7 @@ def get_history(sym, day):
 def run_history():
     st = histories(); want = [s for s in candidates() if s not in st]; t0 = time.time()
     print("candidates", len(want) + len(st), "to ask", len(want), flush=True)
-    with cf.ThreadPoolExecutor(6) as ex:
+    with cf.ThreadPoolExecutor(12) as ex:
         for i, (s, h) in enumerate(zip(want, ex.map(lambda s: known_at(points(ask_gateway("price-history", symbol=s, fixedInterval="INTERVAL_ALL", fidelity=180)["history"])), want)), 1):
             st[s] = h
             if i % 2000 == 0 or i == len(want):
@@ -456,7 +456,7 @@ def fill_quotes(day, syms):
     st = quotes_store(day)
     want = [s for s in syms if s not in st]
     if want:
-        with cf.ThreadPoolExecutor(6) as ex:
+        with cf.ThreadPoolExecutor(12) as ex:
             for s, h in zip(want, ex.map(lambda s: get_history(s, day), want)):
                 st[s] = h
         save(path("quotes", day), st)
