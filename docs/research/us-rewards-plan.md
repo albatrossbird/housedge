@@ -202,6 +202,63 @@ as "nothing quoted". 30 markets had quotes up when their last day began.
 That day is now replayed up to the last quote point, and what is held is
 paid at the outcome.
 
+## Result (2026-12-25): FAIL, stopped
+
+Part A failed every line of its bar under both fill counts, by a wide
+margin. Part B is not started and nothing is tried in its place.
+
+| | front of the queue | back of the queue |
+|---|---|---|
+| net a market-day, the mix of 50 | **-$7.00** | **-$6.41** |
+| t, by event and by day | -13.5, -11.6 | -12.9, -10.6 |
+| to 11-12, from 11-13 | -$7.30, -$7.16 | -$6.54, -$6.74 |
+| endings at the upper 95% | -$7.12 | -$6.52 |
+| 50 markets, $10,000 in orders | -$350 a day | -$321 a day |
+
+2,543 markets, 64,481 market-days. The reward credited came to $1.56 a
+market-day (half of what the books read, for the 61% of the size that was
+up on average); it would have to be more than five times that to break
+even. None of the 30 largest families made money on its fills: next UFC
+opponents -$9.10 a market-day, season winners -$11.12, company figures
+-$5.15.
+
+**Endings were not the problem** ($0.12 a market-day for next opponents, 6
+events). Ordinary price moves were: about once a day a market's best
+prices move clean past a resting quote, by 8.3c on average. On 200
+contracts one such move costs more than three days of the full reward.
+
+**Is that loss real?** Looked at after the verdict, to rule out bad data:
+- 89% of the loss comes from the best price passing our quote inside one
+  minute (54,286 times), 6% from trades on the tape, 4% from minutes in
+  which the price history shows an impossible quote (bid at or above the
+  ask, 3.6% of minutes).
+- In 38% of those moves a trade went through our price in the same
+  minute. An hour later 78% of these prices still stood nearer the new
+  level, and 86% of the next trades printed nearer it. In nearly all the
+  others nothing traded; 64% still stood and 67% of the next trades
+  agreed.
+- **The verdict rests on stale quotes being taken.** With the replay's two
+  "crossed" fills switched off, so that only trades that really happened
+  fill us, the mix nets +$0.01 a market-day first in line and +$1.33 last
+  in line ($66 a day for the 50, t 10). That case cannot happen in full: a
+  new bid at or above our offer trades with it.
+
+So how fast would a program have to be? Quotes here move once a minute; one
+that reacts within a second would dodge some of the moves, and no public
+history is fine enough to say how many. By these figures it would have to
+dodge about 5 of every 6 to break even and 23 of 24 to reach the bar, and
+that is last in line; first in line, all of them. Read after the verdict,
+so a candidate at most, and too thin a one to join the Queue.
+
+**Not run:** the uncounted early window (July to September). It needed
+another 27,000 requests to a public service and could not change the
+verdict.
+
+**Lesson.** A 1c spread on a slow market is not calm. The best prices are
+small orders, many of them there for the same reward, and after a trade
+sweeps them the book is 10c wide. With the Kalshi failure (`mm-plan.md`),
+resting quotes for rewards are closed on both exchanges.
+
 ## What this cannot show
 
 - How others answer our orders, or the exchange cutting a pool.

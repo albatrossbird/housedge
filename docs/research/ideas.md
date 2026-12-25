@@ -2868,6 +2868,15 @@ month-end.
   and the best bid and ask by the minute from its public price history
   (checked by us, values not read). Past pools are not listed, so the
   share has to be measured from now on. **Joins the Queue at rank 1.**
+  **Tested the same day: FAILED** (`us-rewards-plan.md`). It loses $6 to
+  $7 a market a day after the reward, because prices jump past a resting
+  quote about once a day; a program would have to dodge about 5 of 6 such
+  jumps to break even. Two things above were wrong. The listing's end date
+  runs 15 days past the date a market asks about, so "two weeks or more
+  away" let in markets decided within days (362 pass by the right date;
+  the best 50 were the same). And 31 of the best 50 ask who a UFC fighter
+  meets next, which can be answered any day, so there was no "stop before
+  the answer arrives" for them.
 - **Kalshi concert-cancellation markets on request** (`KXRFQCONCERT`,
   `...P` postponed, `...C` canceled; rules read by us). Any larger show 7
   to 180 days out, settled on a public concert listing, same request

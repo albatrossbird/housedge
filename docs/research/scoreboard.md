@@ -41,6 +41,7 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 
 | strategy | market | result | doc |
 |---|---|---|---|
+| resting quotes for Polymarket US's liquidity rewards, stopped two weeks before a market's date | Polymarket US, 95 rewarded families, 2026-10-01..12-24, replayed on public trades and minute quotes | -$7.00 (first in line) and -$6.41 (last) a market-day after the reward, t -11.6 and -10.6 (bar +2); about -$320 to -$350 a day on $10,000. Not the endings ($0.12): about once a day a price moves clean past a resting quote, by 8c. Without those pick-offs +$0.01 to +$1.33, so a program would have to dodge about 5 of 6 to break even. Resting for rewards is closed on both exchanges | `us-rewards-plan.md` |
 | long Treasuries over the last three trading days of the month | 7-10 year Treasury fund (standing in for 10-year futures), 85 months, 2019-11..2026-11 | +0.143% a trade after costs, t 1.97 (bar t 2): a miss by 0.03. Beat the rest of the month (t 2.80), both halves positive, 2025 on +0.081% (t 0.71). About $121 a month per 10-year future, give or take $562. Unproven rather than disproved; closed by its stop rule. The 5-year looked better (t 3.02 before costs) but was read after the score | `month-end-plan.md` |
 | options income: wheel, covered calls, cash-backed puts, put credit spreads | S&P 100 stocks and SPY, real quotes 2019-02..2026-01; Cboe's 12 option-writing indexes since 2010 | nothing passed. 0 of 12 indexes beat holding since 2010; 135 settings on 100 stocks, 0 beat holding in the fit and every chosen one trailed in 2023-26 (4.7-15.4% a year against 18.0%). A SPY put spread made more (46% against 23%, t 1.56) as 2x borrowed exposure, with a 76% drawdown in 2020 | `options-income-plan.md` |
 | call debit spreads, up to nine weeks | same 100 stocks and SPY | 48 settings. Stocks: 0 beat holding in the fit, 6.8-10.5% a year against 18.0% in 2023-26 (alpha t -3.3). SPY: 29.0% against 22.8% as 2.3x borrowed exposure (alpha t -1.71; plain borrowing made 45%). Long-dated ones (6 months+) untested: S&P futures options, one day a month since 2010, would cost under $5, waiting on the user | `options-income-plan.md` part C |
@@ -76,19 +77,7 @@ trade it at our size on a US account, and how fast a verdict comes;
 something that takes a day to build but months to judge goes early, so
 its clock starts. New items join at their rank, not at the end.
 
-1. Resting quotes for Polymarket US's liquidity rewards (`ideas.md`,
-   2026-12-25). Pools of about $39,000 a day on markets with no start
-   time, paid for resting near the best price whether filled or not.
-   $200 on each of the 50 best markets ending two weeks or more away
-   reads about $250 a day on $10,000, before any loss on fills: an upper
-   bound from one holiday night. The Kalshi version failed on markets
-   that ended (`mm-plan.md`); this one stops well before the end. Free:
-   every trade, settlement prices and the best bid and ask by the minute,
-   ended markets included. Fix before reading a price: which markets,
-   when the quote stops, how fills are counted, and a share cut for
-   competition. The reward itself needs several ordinary days of book
-   readings (past pools are not published).
-2. Kalshi's currency perpetuals against CME futures (`ideas.md`,
+1. Kalshi's currency perpetuals against CME futures (`ideas.md`,
    2026-12-23). The perps charge far less than the interest-rate gap a
    future carries: USD/BRL 0 on its first payment against ~2bp a day,
    USD/CHF 0 against ~1.25bp, USD/JPY 0.19bp against ~0.8bp over 20
@@ -115,7 +104,7 @@ its clock starts. New items join at their rank, not at the end.
    (abstract only): compare prices only while the futures are open. The
    broker rate falls to 1.40bp and 0.21bp once your own volume passes
    $100,000 in 30 days (filing of 12-18).
-3. Kalshi's weekly post-count ladders (`KXTRUTHSOCIAL`) priced from the
+2. Kalshi's weekly post-count ladders (`KXTRUTHSOCIAL`) priced from the
    running count (`ideas.md`, 2026-12-22, an independent write-up:
    +20.5% per dollar risked at taker prices with fees, clustered p
    0.005, on 25 weeks and 528 trades, but +8.4% with an interval
@@ -131,12 +120,12 @@ its clock starts. New items join at their rank, not at the end.
    (a scout's read): score the weeks before and after it apart.
    12-25: Polymarket US has certified a near-twin, not listed yet (a
    scout's read): a second venue for the same count.
-4. Buy near 50c at a 15-minute window's open, sell at +x (the user,
+3. Buy near 50c at a 15-minute window's open, sell at +x (the user,
    2026-12-03): on our own recorded KXBTC15M books, free. If the price is
    fair, any take-profit rule earns minus its costs (~4-5c a round trip
    near 50c); the earlier take-profit test on our bots lost 5-7c a
    contract (`m15.md`). A day to settle for good; low odds.
-5. Trend across CME futures: metals, energy, rates (no index futures);
+4. Trend across CME futures: metals, energy, rates (no index futures);
    judge on large-tick contracts, where trend survived after 2009
    (arXiv 2607.01550). Score on roll-free returns: unadjusted
    active-contract prices fake a Sharpe of ~3 (arXiv 2612.04031). The best-documented premium on the list, but
@@ -145,13 +134,13 @@ its clock starts. New items join at their rank, not at the end.
    surviving, Sharpe 0.77 in a 2023-26 holdout (abstract only).
    12-25, against: long-short trend on 11 funds, net Sharpe 0.25 since
    2007 (abstract only).
-6. USD/JPY carry, held only while USD/JPY trends up (the user,
+5. USD/JPY carry, held only while USD/JPY trends up (the user,
    2026-12-10): earn the rate gap, step aside on a downtrend to dodge
    unwinds (2008, August 2024). Free data (HistData minute bars, FRED
    rates). Chosen after the FX test showed JPY as the one currency where
    trend worked (Sharpe 0.35, `fx-plan.md`), so a backtest is weak
    evidence: a pass leads to a forward record, never straight to money.
-7. Kalshi's Fed markets against CME fed funds futures. Likely watched
+6. Kalshi's Fed markets against CME fed funds futures. Likely watched
    closely by professionals, and may need cheap paid data (ask first).
    The same paper finds Kalshi right the day before every FOMC meeting,
    so where the two differ the futures are the likelier biased side.
@@ -160,9 +149,9 @@ its clock starts. New items join at their rank, not at the end.
    A second paper agrees: the gap predicts the futures' errors (12-24,
    abstract only), so the trade would be in the futures.
    12-25: over 18 meetings the two forecast equally well (abstract only).
-8. Kalshi perp against spot gaps (needs a keyed recorder and weeks of
+7. Kalshi perp against spot gaps (needs a keyed recorder and weeks of
    recording; our perp funding carry already failed).
-9. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
+8. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
    first, on free data (FX minute bars, Coinbase daily); trade a 2-sigma
    stretch back to the mean, judged only on years after the pair was
    picked. CME gold/silver later if one holds (cheap paid data).
