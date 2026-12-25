@@ -111,7 +111,7 @@ assert m[7] == (0.42, 0.5) and m[8] == (None, None) == m[19]
 # A whole market, by hand. Long 50 on the first day, two quiet days, then it ends in the middle of a day with our offer taken.
 for d in u.days_between(u.EARLY - dt.timedelta(1), u.END):
     u.REP[d], u.TRD[d], u.QUO[d] = {}, {}, {}
-mk, D1 = "nocufc-ufc-someone-nextopp-2027-12-31-else", D(2026, 10, 5)
+mk, D1 = "cranc-ufc-someone-nextopp-2027-12-31-else", D(2026, 10, 5)
 one = dt.timedelta(1)
 for k in range(-1, 3):
     u.REP[D1 + k * one][mk] = (D(2028, 1, 14), 0, 0)
@@ -137,7 +137,7 @@ u.OUT[mk] = 0.0; rows, notes = [], collections.defaultdict(int)
 u.run_market(mk, D1, False, uni, rows, notes)
 assert rows[3][1:] == (D1 + 3 * one, -25.5, 0.0, 0.0, False), rows[3]
 # Held past the date rule: closed across the spread on the first day it fails, taker fee included.
-mk2 = "kpic-x-2026-10-20-a"
+mk2 = "tac-x-2026-10-20-a"
 for k in range(-1, 9):
     u.REP[D1 + k * one][mk2] = (D(2026, 11, 14), 0, 0)
 u.LAST.clear(); u.HIST[mk2] = [(u.day_start(D1) - 60 + 86400 * k, 0.49, 0.51) for k in range(9)]
@@ -148,6 +148,19 @@ assert u.dates_ok(mk2, u.REP[D1][mk2], D1 + one) and not u.dates_ok(mk2, u.REP[D
 rows, notes = [], collections.defaultdict(int)
 u.run_market(mk2, D1, False, uni, rows, notes)
 assert len(rows) == 3 and near(rows[2][2], 50 * 0.45 - 50 * 0.0695 * 0.45 * 0.55 - 25) and not rows[2][5] and notes["closed by the date rule"] == 1, rows
+
+# The families the bar rests on are read by the minute on quiet days too: a price that crossed and came back for ten minutes fills us.
+mk3 = "nocufc-x-nextopp-2027-12-31-a"
+for k in range(-1, 2):
+    u.REP[D1 + k * one][mk3] = u.REP[D1 + k * one][mk] = (D(2028, 1, 14), 0, 0)
+u.LAST.clear(); u.TRD[D1] = {}; u.OUT[mk3] = u.OUT[mk] = 0.0
+u.HIST[mk3] = u.HIST[mk] = [(u.day_start(D1) - 60, 0.49, 0.51), (u.day_start(D1 + one), 0.49, 0.51)]
+u.QUO[D1][mk3] = u.QUO[D1][mk] = [(0, 0.49, 0.51), (36000, 0.55, 0.57), (36600, 0.49, 0.51), (86340, 0.49, 0.51)]
+assert u.needs_quotes(mk3, D1) and not u.needs_quotes(mk, D1)
+got = []
+for s in (mk3, mk):
+    rows = []; u.run_market(s, D1, True, {d: {s} if d == D1 else set() for d in u.days_between(D1, u.END)}, rows, collections.defaultdict(int)); got.append(rows[0])
+assert got[0][4] == 400 and near(got[0][2], 200 * 0.51 - 200 * 0.55) and got[1][4] == 0 and got[1][2] == 0, got
 
 assert [round(u.poisson_upper(x), 2) for x in (0, 1, 3)] == [3.0, 4.74, 7.75]
 assert len(u.FAMILIES) == 95 and sum(u.WEIGHTS.values()) == 50 and not {"cpc", "cpceth", "cpcsol", "cpcxrp"} & set(u.FAMILIES)

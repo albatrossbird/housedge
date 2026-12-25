@@ -191,6 +191,11 @@ family by a random fifth of its events, drawn by a hash of the event's
 name (210 of 1,072). "The average of all markets" is taken over drawn
 events only. Nothing else changes.
 
+Those families of the mix are also read by the minute on days without a
+trade or a crossed price, so nothing the bar rests on hangs on the
+three-hour history (a price that jumped and came back between two of its
+points would not show). Added at 07:40 UTC on 12-25, before any result.
+
 Also fixed before any result: the replay skipped the day a market ended.
 The report stops listing a market once it is over, and the code took that
 as "nothing quoted". 30 markets had quotes up when their last day began.

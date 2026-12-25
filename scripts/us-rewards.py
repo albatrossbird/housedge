@@ -336,8 +336,9 @@ def quiet_share(sym, day):
 
 
 def needs_quotes(sym, day):
-    """A fill needs a trade, or best prices that crossed an earlier quote. Without either the day cannot fill us."""
-    if trades(day).get(sym):
+    """A fill needs a trade, or best prices that crossed an earlier quote. Without either the day cannot fill us. The families the bar
+    rests on are read by the minute every day: a price that jumped and came back between two coarse points would not show."""
+    if fam(sym) in FULL or trades(day).get(sym):
         return True
     a, b, h = day_start(day), day_start(day + dt.timedelta(1)), histories().get(sym) or []
     i = max(0, bisect.bisect_right(h, a, key=lambda x: x[0]) - 1)
