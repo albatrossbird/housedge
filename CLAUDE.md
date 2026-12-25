@@ -33,7 +33,7 @@ The frontend never calls Kalshi/Polymarket directly. Data flows through three AP
    - Query params: `?sport=mlb|nba|nhl|soccer|econ|...`, `?matchonly=1` (re-match stored markets without re-fetching or re-embedding), `?force=1` (re-embed/re-match everything), `?threshold=`.
    - Not called by the page — triggered manually or by a scheduled job (no cron exists yet).
 
-2. **`pages/api/refresh.js`** — the cheap, frequent job. Updates price/volume for markets already in `markets` without rediscovering or rematching. Runs every ~15 minutes from GitHub Actions (see "Automation"). Scoped to markets that appear in `pairs`; last verified run refreshed 46 Kalshi series / 241 rows in 40s.
+2. **`pages/api/refresh.js`** — the cheap, frequent job. Updates price/volume for the paired markets that are still open, without rediscovering or rematching: ~1,530 of them in 13s (2026-12-25). Runs every 5 minutes on the box, see "What the refresh reads".
 
 3. **`pages/api/markets.js`** — what the frontend polls (every 60s). Calls the `get_pairs(sport_tags)` Postgres RPC, which joins `markets` and `pairs` in SQL (chained Supabase JS-client filters were silently failing, hence the raw RPC). Filters stale/expired-date rows and prices outside 0.05–0.95, then shapes for the UI.
 
@@ -52,11 +52,11 @@ public-repo era: see "Going private" below for what moved and why.
   scheduled runs on this repo were 45 minutes to 3.5 hours. High-frequency
   schedules on public repos are throttled hard, so treat stored prices as
   up to a few hours old, not what the schedule says. Kalshi rate-limits
-  datacenter IPs, so the per-series fetches run at bounded concurrency
-  with retry and `kalshiSeriesFailed` **names** the series — a throttled
-  one used to return `{ markets: [] }`, read as a series with nothing
-  open, and freeze its rows indefinitely while every counter reported
-  success.
+  datacenter IPs, so a throttled request waits as long as Kalshi asks and
+  is retried, and the markets it never answered for are **named**
+  (`kalshiFailedIds`) — a throttled read used to return `{ markets: [] }`,
+  which read as nothing open, and froze its rows indefinitely while every
+  counter reported success. By hand only since 2026-09-29.
 - `.github/workflows/match-markets.yml` — **non-sports matching, off
   Vercel**. Politics stopped fitting the 300s ceiling once Kalshi's
   Elections category landed: 12,210 Kalshi rows against 5,458
@@ -100,7 +100,39 @@ this one job.
 `lib/cronAuth.js` gates both endpoints behind an optional `CRON_SECRET`
 (permissive until the var is set on Vercel *and* as a repo secret).
 
+### What the refresh reads: the markets a card can show (2026-12-25)
+
+`lib/refreshPrices.js` asks for the paired markets that are still open, one
+by one, and nothing else: paired Kalshi ids, minus those whose stored
+`close_time` has passed (the rule `/api/markets` hides on), asked by ticker
+through `/markets?tickers=`, 100 a request; then the Polymarket legs of those.
+
+- **Measured on a runner**: 13s in all, 7s of reads and 5s of writes, for 746
+  Kalshi, 391 polymarket.com and 392 Polymarket US markets (2,951 closed pairs
+  left alone). Before, it read every open market of every Kalshi series that
+  had a pair, ~6,700 for the 786 shown, plus a lookup of the ~2,900 closed
+  ones: **276s, over the 240s at which the box stops a run**. Nothing is
+  written until every read is in, no write from the box could be found, and
+  prices moved only with Vercel's 10-minute backup (the box's own log was not
+  read). **When a run gets slow, find out what it is reading; do not raise the
+  limit.**
+- **Kalshi markets with no pair show only in search** and get their prices from
+  the daily discovery run, no longer as a side effect of this.
+- **What fails a run**: a venue asked about N markets that priced or wrote
+  none, ids Kalshi never answered for (named), a trading market whose answer
+  has no price, a pairs read that stopped partway. A paused market keeps its
+  last price and its age, and is a warning; so is a ticker Kalshi does not know.
+- **A Kalshi status we do not know is never read as an end** (`KALSHI_ENDED` in
+  `lib/kalshiClosed.js` lists the ends). This is the only Kalshi read there
+  is: were `active` renamed, treating the new word as closed would hide every
+  card. This way prices stand still and the run fails, naming the status.
+- `scripts/refresh-job.test.mjs` runs the job and the script's exit code
+  against fake venues.
+
 ### The refresh poll list, and the two bugs that froze politics
+
+**History: there has been no poll list since 2026-12-25** (above), so neither
+bug can come back. Kept for what it says about alarms.
 
 **Measured 2026-09-03: the Kalshi side of politics was 8.3 HOURS stale
 while sports, crypto and econ were 77 SECONDS fresh** — and the job
@@ -175,9 +207,7 @@ public repo, so the loop moved to the runner — the same move
 - **`ifStale` is resolved by the CALLER.** The route floors an
   unauthenticated request at `ON_DEMAND_FLOOR_SECONDS`; the runner
   passes 0 and always reads. The job itself has no opinion.
-- Every alarm the workflow's shell used to run moved into the script
-  unchanged — per-venue write checks, named `kalshiSeriesFailed`, and
-  `kalshiSeriesUnpolled`, which must stay empty.
+- Every alarm the workflow's shell used to run moved into the script.
 - Needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` as repository secrets.
   They were already set for `match-markets.yml`.
 - **A runner has no `node_modules`.** The first run died with
@@ -198,8 +228,7 @@ box fresh), and the home page never asked for an on-demand read: only the
 category tabs did. Now `vercel.json` hits `/api/refresh` every 10 minutes,
 read as `ifStale=600` (matched on the `vercel-cron` user agent), so while
 the box is healthy it is one freshness read; and the home page asks for a
-read like the tabs. A full sweep took 134s; the route states `maxDuration:
-300`.
+read like the tabs. The route states `maxDuration: 300`.
 
 **And now on the box.** `deploy/marketslap-refresh.timer` runs the same
 `scripts/refresh-prices.mjs` every 5 minutes for real, where Actions asks
@@ -275,10 +304,8 @@ series — and found the same way: by an alarm that names what it cannot
 derive rather than counting it. `kalshiUnderivableIds` had been in the
 response all along; nothing checked it until the job moved to the runner.
 
-A dashless ticker is now its own series. Safe in the other direction
-too: a multi-market series ticker stored as a market id would poll that
-series, match no market, and land in `kalshiPairedMissed` — visible,
-rather than silently unrefreshable.
+A dashless ticker is now its own series. The refresh asks by ticker since
+2026-12-25 and derives no series; discovery and the embedding gate still do.
 
 **It also mattered in `lib/embedGate.js`**, where `allowEmbed` treats a
 null series as "never gate" — a path that exists for Polymarket, the
@@ -302,14 +329,11 @@ by game date. And it never leaves on its own: the matcher re-pairs every
 stored Kalshi row whatever its status, and prune never deletes a paired
 row.
 
-`lib/kalshiClosed.js` now closes the loop. The refresh looks up every
-paired-but-missed ticker via `/markets?tickers=` (any status, 50 per
-request) and splits them: **closed** ones get their real `close_time`
+`lib/kalshiClosed.js` now closes the loop. `/markets?tickers=` answers in
+any status, so a market that ended says so: it gets its real `close_time`
 written back — nothing else, not `updated_at`, so the age stays honest —
-and are named in `kalshiPairedClosedIds`; **`kalshiPairedMissedOpen`**
-(Kalshi says `active`, the poll missed it) fails the run; unknown ids
-and failed lookups are named as warnings. `/api/markets` hides any pair
-whose Kalshi `close_time` has passed, counted as `hidden.closed`.
+and is named in `kalshiClosedIds`. `/api/markets` hides any pair whose
+Kalshi `close_time` has passed, counted as `hidden.closed`.
 `scripts/kalshi-closed.test.mjs` pins it with fixtures copied from the
 live responses.
 
@@ -325,8 +349,9 @@ would stop that at the source.
 Three layers, because the scheduled job alone cannot deliver what a
 reader expects from a prices page:
 
-1. **GitHub Actions** — the floor. Asks for `*/5`, gets 45 minutes to
-   3.5 hours. Runs whether or not anyone is looking.
+1. **The box's timer** — the floor, every 5 minutes whether or not anyone
+   is looking. Vercel's cron is behind it, every 10 minutes, and reads only
+   when prices are over 10 minutes old.
 2. **On-demand** — `/api/refresh?ifStale=<seconds>`. The page asks for a
    read when what it is showing is over `ON_DEMAND_AFTER_SECONDS` (180)
    old. The person with the page open is the one for whom fresh prices
@@ -345,14 +370,6 @@ whole area exists to stop.
 On-demand failure is silent by design. If `CRON_SECRET` is ever set, the
 browser's call starts 401ing and the page must keep working exactly as
 before, just with older numbers.
-
-**To get a real interval**: point an external cron (cron-job.org is
-free and goes to every minute) at `/api/refresh`, or move to Vercel Pro,
-whose crons have a 1-minute minimum against Hobby's once-per-day. The
-binding constraint on Hobby is **Active CPU: 4 CPU-hours/month
-included** — a ~10s refresh every minute is ~43k runs and blows through
-it; every 5 minutes is ~8.6k runs and fits. Supabase's 5GB egress is the
-next ceiling after that.
 
 ### Sports board (`/sports`, `/api/sports-board`)
 
@@ -1665,29 +1682,10 @@ deletes and rewrites the category's pairs by default, so "just looking"
 at a lower threshold publishes whatever it produces — that is how 71
 wrong crypto pairs once reached production.
 
-**Three counters, and only one of them is an alarm.** The job polls
-whole Kalshi *series*, and a series carries every strike and period
-Kalshi lists while `markets` holds only what discovery kept — so
-`kalshiNotStored` (418 of 995 fetched) is expected and large, not a
-drop. `kalshiPairedMissed` names paired markets whose series was polled
-and which Kalshi still did not return: settled fixtures and finalized
-long shots, also expected — its first run reported 9, all of them MLB
-games played the day before plus two `status: finalized` crypto
-markets. **`kalshiSeriesUnpolled` is the one that must stay empty**: a
-series a paired ticker points at that the job never polls means those
-prices freeze forever with nothing to say so, which is exactly the
-hand-maintained `KALSHI_SERIES` bug this job was rewritten to remove.
-
-A counter that can only ever be non-zero teaches you to ignore it, which
-is why the first version of this — a single "paired but not refreshed"
-number — was worse than useless.
-
-`/api/refresh` scopes itself to markets that appear in `pairs`: it derives
-the Kalshi series to poll from the paired tickers (`<SERIES>-<event>-<outcome>`)
-and fetches only the paired Polymarket ids. Those are the only markets
-the site renders; unpaired rows get their prices from the daily discovery
-run. A hand-maintained `KALSHI_SERIES` constant is what left every crypto
-and politics series unrefreshed.
+**Every open paired market the refresh asks about lands in one named place**:
+priced, closed, not trading, unknown to Kalshi, no price, or never answered.
+A counter that can only ever be non-zero teaches you to ignore it, which is
+why a single "paired but not refreshed" number was worse than useless.
 
 ## Scalar-market matching (the core non-sports problem)
 
@@ -2096,15 +2094,9 @@ rather than a config one.
   so every .us `maxContracts` and `edgeDollars` was wrong in both
   directions. Prices and sizes now come from `/book` (`fetchUsBook` +
   `usTouch`), in discovery and the refresh; `fetchUsBbo` no longer returns
-  them. The refresh reads the ~1,370 paired US books one at a time (25s, none
-  failed) WHILE it reads Kalshi. Kalshi is the slow part: 244s on a runner
-  with 429 back-off, and nothing is written until every read is in; the log
-  prints `timings`. **The box was not finishing it (2026-12-23)**: no box
-  write for 14 minutes on a 5-minute timer, and the watchdog's own log shows
-  prices 10-20 minutes old most of the time since at least Dec 16. Probably
-  the unit's 240s limit (not confirmed: the box's log was not read). The
-  Vercel cron is what keeps prices moving, in ~4 minutes of its 5. A failed read writes null
-  sizes. The stored sizes are the slug's FIRST team's: a Kalshi side on the
+  them. The refresh reads the open paired US books one at a time (392 in 4s,
+  27s for 416 the day before) WHILE it reads the other venues; the log prints
+  `timings`. A failed read writes null sizes. The stored sizes are the slug's FIRST team's: a Kalshi side on the
   second team takes the other queue (`sizesForOutcome`). A US pair can
   report `depthKnown: true`; `polymarket.com`'s market list has no depth.
 - **A game winner can be re-listed as `<slug>-v2`** (2026-12-23: every NBA

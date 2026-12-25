@@ -1,6 +1,7 @@
 // The series a Kalshi ticker belongs to. Getting this wrong does not
-// throw — it silently removes a series from the refresh poll list, and
-// the market's price freezes at whatever the last discovery run wrote.
+// throw. While the price refresh polled whole series it silently removed
+// one from the poll list and froze its prices; discovery and the embedding
+// gate still read the series from here.
 import { seriesTickerOf } from "../lib/kalshiTicker.js";
 
 let failed = 0;

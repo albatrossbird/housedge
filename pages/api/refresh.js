@@ -12,8 +12,8 @@
 import { cronAuthorized, effectiveIfStale } from "../../lib/cronAuth.js";
 import { runRefresh, ON_DEMAND_FLOOR_SECONDS } from "../../lib/refreshPrices.js";
 
-// A full sweep took 134s on 2026-12-03 (379 series, ~6,400 Kalshi
-// markets). The ceiling is stated rather than left to the plan default.
+// Stated rather than left to the plan default. A run reads only the paired
+// markets still open; while it swept whole Kalshi series it had grown to 276s.
 export const config = { maxDuration: 300 };
 
 export default async function handler(req, res) {
