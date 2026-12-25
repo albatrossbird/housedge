@@ -183,6 +183,10 @@ Goal (owner, 2026-12-15): grow the following on Instagram and X.
   about four days ahead and top up. Channels: X MarketSlap, Threads and
   Instagram (Business) marketslapcom; time zone America/New_York; slots
   9 AM and 6 PM on X and Threads.
+- **Music on Reels (checked 2026-12-25)**: Buffer attaches Instagram's own
+  music only to an account connected through Facebook Login, and ours isn't.
+  So the sound goes in the video file (`reels/r4/src/sound.py` makes an
+  original track), or the owner adds music when posting from the app.
 - **Instagram hashtags (owner, 2026-12-20)**: every Instagram post and
   Reel carries hashtags; never queue one without them, and do not ask.
   - **Five at most.** Instagram caps a post or Reel at 5 since December

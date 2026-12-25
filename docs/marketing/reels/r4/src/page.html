@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;background:#0a0c11;color:#f3f5f9;position:relative;overflow:hidden;font-family:Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.glow{position:absolute;border-radius:50%;width:1200px;height:1200px}
+#g1{background:radial-gradient(circle,rgba(107,99,232,.34),rgba(42,165,192,.10) 45%,transparent 70%)}
+#g2{background:radial-gradient(circle,rgba(42,165,192,.20),rgba(107,99,232,.06) 45%,transparent 70%)}
+.brand{position:absolute;top:140px;left:80px;display:flex;align-items:center;gap:18px;font-size:40px;font-weight:700;letter-spacing:-.5px}
+.brand svg{width:58px;height:58px}
+.grad{background:linear-gradient(90deg,#9B80FF 0%,#6B63E8 45%,#2AA5C0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cap{position:absolute;left:80px;right:80px;top:262px;height:270px;display:flex;flex-direction:column;justify-content:center;font-size:88px;line-height:1.06;font-weight:800;letter-spacing:-2.6px;will-change:transform,opacity}
+#card{position:absolute;left:70px;top:576px;width:940px;height:950px;border-radius:46px;overflow:hidden;background:#13161e;border:2px solid #2a3040}
+#cam{position:absolute;left:0;top:0;transform-origin:0 0;width:368px;height:698px}
+#cam img{position:absolute;left:0;top:0;width:368px;height:698px}
+#fade{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,rgba(15,18,26,0),#0f121a)}
+#tap{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:rgba(155,128,255,.38);border:1.5px solid rgba(205,194,255,.95)}
+.full{position:absolute;left:80px;right:80px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;padding-bottom:120px}
+.big{font-size:124px;line-height:1.05;font-weight:800;letter-spacing:-4.2px}
+.sub{font-size:54px;line-height:1.3;font-weight:600;color:#c3cad8;margin-top:42px;letter-spacing:-.8px}
+.pill{align-self:flex-start;margin-top:64px;font-size:50px;font-weight:700;padding:28px 54px;border-radius:999px;background:linear-gradient(90deg,#9B80FF 0%,#6B63E8 45%,#2AA5C0 100%);color:#fff;letter-spacing:-.5px}
+.small{position:absolute;left:0;right:0;bottom:400px;font-size:34px;line-height:1.4;color:#8b93a7}
+</style></head><body>
+<div class="glow" id="g1"></div><div class="glow" id="g2"></div>
+<div class="brand" id="brand">__LOGO__MarketSlap</div>
+<div class="full" id="hook"><div class="big" id="h1">Don't gamble<br>your bonus bet.</div><div class="big" id="h2" style="margin-top:34px"><span class="grad">Profit from&nbsp;it.</span></div></div>
+<div class="cap" id="c1"><div>Type in your bonus bet and the&nbsp;odds.</div></div>
+<div class="cap" id="c2"><div>See your profit, <span class="grad">win&nbsp;or&nbsp;lose.</span></div></div>
+<div class="cap" id="c3"><div>No-sweat bets, <span class="grad">too.</span></div></div>
+<div class="cap" id="c4"><div>And profit <span class="grad">boosts.</span></div></div>
+<div id="card"><div id="cam"><div id="imgs"></div><div id="tap"></div></div><div id="fade"></div></div>
+<div class="full" id="end"><div class="big">What's yours <span class="grad">worth?</span></div><div class="sub">Free calculator. No account&nbsp;needed.</div><div class="pill" id="pill">Link in bio</div><div class="small">Converted correctly, you profit whichever side wins. 21+</div></div>
+<script>
+const $=i=>document.getElementById(i), cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const out=x=>1-Math.pow(1-cl(x),3), io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const T=window.T={hook:[0,2.2],card:2.5,
+ tap:[[3.2,95,144],[4.5,270,144],[5.8,95,225],[11.7,184,63],[15.0,184,63]],
+ st:[[0,"blank"],[3.3,"amt-focus"],[3.6,"amt-1"],[3.75,"amt-2"],[3.9,"amt-3"],[4.6,"pam-focus"],[4.9,"pam-1"],[5.05,"pam-2"],[5.2,"pam-3"],[5.35,"pam-4"],[5.9,"ham-focus"],[6.2,"ham-1"],[6.35,"ham-2"],[6.5,"ham-3"],[7.0,"ham-4"],[7.6,"bonus-done"],[11.95,"nosweat"],[15.25,"boost"]],
+ caps:[["c1",2.7,6.7],["c2",7.0,11.1],["c3",11.45,14.75],["c4",15.05,17.95]],end:18.5,total:22};
+const S=940/368;
+function show(id,a,b,t){const e=$(id),i=out((t-a)/.4),o=cl((t-b)/.2);const v=t<a?0:i*(1-o);e.style.opacity=v;e.style.transform=`translateY(${(1-i)*34-o*20}px)`}
+window.load=async names=>{const h=$("imgs");for(const [n,src] of names){const i=new Image();i.src=src;i.id="s-"+n;i.style.opacity=0;h.appendChild(i);await i.decode()}await document.fonts.ready};
+window.render=t=>{
+ $("g1").style.transform=`translate(${280+40*Math.sin(t*.5)}px,${-420+50*Math.cos(t*.4)}px)`;
+ $("g2").style.transform=`translate(${-560+50*Math.cos(t*.45)}px,${1080+40*Math.sin(t*.5)}px)`;
+ const ho=cl((t-T.hook[1])/.25);$("hook").style.opacity=1-ho;$("hook").style.transform=`translateY(${-60*io(ho)}px)`;
+ $("h2").style.opacity=t<.02?1:out((t-.7)/.35)||0; if(t<.02)$("h2").style.opacity=0;
+ $("h2").style.transform=`translateY(${(1-out((t-.7)/.45))*40}px)`;
+ for(const [id,a,b] of T.caps)show(id,a,b,t);
+ const ci=out((t-T.card)/.6),co=io((t-T.end+.5)/.4);$("card").style.opacity=t<T.card?0:cl(ci*1.6)*(1-co);
+ const pop=t>7&&t<8.2?Math.exp(-(t-7)*3.2):0;
+ $("card").style.transform=`translateY(${(1-ci)*260+co*200}px) scale(${1+.022*Math.sin(Math.min(1,(t-7)/.35)*Math.PI)*(t>7&&t<7.35?1:0)})`;
+ $("card").style.boxShadow=`0 40px 120px rgba(0,0,0,.55),0 0 ${140*pop}px ${10*pop}px rgba(47,209,124,${.55*pop})`;
+ $("card").style.borderColor=pop>.05?`rgba(47,209,124,${.35+.6*pop})`:"#2a3040";
+ let y=0; if(t>7.35)y=174*io((t-7.35)/.7); if(t>11.0)y=174*(1-io((t-11.0)/.6));
+ $("cam").style.transform=`scale(${S}) translateY(${-y}px)`;
+ let k=0;T.st.forEach(([a],i)=>{if(t>=a)k=i});
+ T.st.forEach(([a,n],i)=>{const e=$("s-"+n);const f=(n==="nosweat"||n==="boost")?cl((t-a)/.18):1;e.style.zIndex=i;e.style.opacity=i===k?f:(i===k-1&&(T.st[k][1]==="nosweat"||T.st[k][1]==="boost")?1:0)});
+ const tp=$("tap");let on=0;for(const [a,x,yy] of T.tap){const d=t-a;if(d>=-.12&&d<.42){on=1;tp.style.left=x+"px";tp.style.top=yy+"px";const g=d<0?1.25+d*2:1.0+out(d/.42)*.55;tp.style.transform=`scale(${g})`;tp.style.opacity=d<0?cl((d+.12)/.12):1-cl(d/.42)}}if(!on)tp.style.opacity=0;tp.style.zIndex=99;
+ const e=$("end"),ei=out((t-T.end)/.5);e.style.opacity=t<T.end?0:ei;e.style.transform=`translateY(${(1-ei)*50}px)`;
+ const pl=out((t-T.end-.55)/.4);$("pill").style.opacity=t<T.end+.55?0:pl;const b=t>T.end+1.2?1+.025*Math.sin((t-T.end-1.2)*Math.PI*2):.9+.1*pl;$("pill").style.transform=`scale(${b})`;
+};
+</script></body></html>
