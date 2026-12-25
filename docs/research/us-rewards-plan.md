@@ -191,6 +191,12 @@ family by a random fifth of its events, drawn by a hash of the event's
 name (210 of 1,072). "The average of all markets" is taken over drawn
 events only. Nothing else changes.
 
+Also fixed before any result: the replay skipped the day a market ended.
+The report stops listing a market once it is over, and the code took that
+as "nothing quoted". 30 markets had quotes up when their last day began.
+That day is now replayed up to the last quote point, and what is held is
+paid at the outcome.
+
 ## What this cannot show
 
 - How others answer our orders, or the exchange cutting a pool.

@@ -394,13 +394,18 @@ def known_at(h):
     return [(h[i][0] + step(i), *h[i][1:]) for i in range(len(h))]
 
 
+def changes(h, lo):
+    """Only the points where something changed, and the last one: it says when the market stopped quoting."""
+    return [(t - lo, b, a) for i, (t, b, a) in enumerate(h) if i in (0, len(h) - 1) or h[i - 1][1:] != (b, a)]
+
+
 def get_history(sym, day):
-    """[(second of the day, bid, ask)], changes only. 24 hours is the longest window it serves. A minute's point also shows its end,
-    which is what by_minute() wants: the point of minute m is what stands when minute m+1 begins."""
+    """[(second of the day, bid, ask)], changes and the last point. 24 hours is the longest window it serves. A minute's point also
+    shows its end, which is what by_minute() wants: the point of minute m is what stands when minute m+1 begins."""
     lo = day_start(day)
     h = points(ask_gateway("price-history", **{"symbol": sym, "timestamp.startTimestamp": lo,
                                               "timestamp.endTimestamp": min(day_start(day + dt.timedelta(1)), lo + 86400), "fidelity": 1})["history"])
-    return [(t - lo, b, a) for i, (t, b, a) in enumerate(h) if i == 0 or h[i - 1][1:] != (b, a)]
+    return changes(h, lo)
 
 
 def run_history():
@@ -427,12 +432,13 @@ OUT = load(os.path.join(ROOT, "outcomes.pkl.gz")) if os.path.exists(os.path.join
 
 
 def by_minute(hist, minutes=1440):
-    """The quote standing at the end of each minute, carried forward; None before the first one of the day."""
+    """The quote standing at the end of each minute, carried forward. None before the first one of the day, and nobody on either side
+    once the points stop: they come every minute while a market is open, so five without one means it closed."""
     out, i, cur = [None] * minutes, 0, None
     for m in range(minutes):
         while i < len(hist) and hist[i][0] < (m + 1) * 60:
             cur = (hist[i][1], hist[i][2]); i += 1
-        out[m] = cur
+        out[m] = (None, None) if hist and m * 60 > hist[-1][0] + 300 else cur
     return out
 
 
@@ -500,7 +506,7 @@ def run_quotes(first=EARLY):
     """The days in the universe that can fill a quote. Days on which only a held position is worked are asked for by the replay."""
     n, t0 = 0, time.time()
     for d, u in universes(first).items():
-        n += fill_quotes(d, sorted(s for s in u if needs_quotes(s, d)))
+        n += fill_quotes(d, sorted(s for s in u if needs_quotes(s, d) or d > last_listed()[s]))
         if d.day in (1, 8, 15, 22):
             print(d, "asked so far", n, round(time.time() - t0), "s", flush=True)
     print("done", n, flush=True)
@@ -552,39 +558,43 @@ def value(pos, quote, before):
 
 def run_market(sym, first, back, uni, out, notes):
     """Every day from its first in the window. Appends (market, day, profit, reward share, contracts filled, quoted that day)."""
-    pos, mark, row = 0.0, None, None
+    pos, mark, row, gone = 0.0, None, None, last_listed()[sym]
     for d in days_between(first, END):
         inu, r = sym in uni[d], report(d).get(sym)
         row = r or row or report(d - dt.timedelta(1)).get(sym)
         if pos == 0 and not inu:
             continue
-        if d > last_listed()[sym]:                           # it ended: paid at the exchange's own outcome
-            if pos:
-                v = outcome(sym)
-                notes["ended holding"] += 1
-                if v is None:
-                    notes["ended with no outcome on file"] += 1; notes.setdefault("unclear", []).append((sym, str(d), mark)); v = 0.0 if pos > 0 else 1.0
-                out.append((sym, d, pos * (v - mark), 0.0, 0.0, False)); pos = 0.0
-            continue
+        ending = d > gone                                    # it ended on this day or the evening before: no report lists it again
         cash = share = filled = 0.0
         start_value, end_quote = pos * mark if pos else 0.0, None
-        late = pos != 0 and not dates_ok(sym, row, d)
-        if late:
+        if pos != 0 and not ending and not dates_ok(sym, row, d):
             got = close_out(pos, by_minute(quotes_of(d, sym)))
             if got is not None:
                 cash, pos = got, 0.0
                 notes["closed by the date rule"] += 1
-        elif needs_quotes(sym, d):
+        elif ending or needs_quotes(sym, d):
             h = quotes_of(d, sym)
             if h:
                 pos, cash, share, filled, _ = replay_day(pos, trades(d).get(sym, []), by_minute(h), inu, back)
                 end_quote = h[-1][1:]
+                notes["days a market ended with quotes up"] += ending and inu
             elif inu and trades(d).get(sym):                 # traded, but no quotes on file: the worse side, in full
                 notes["no quotes on file"] += 1
                 px = [p for _, p, _ in trades(d)[sym]]
                 cash, share = -S * max(max(px) - px[-1], px[-1] - min(px)), (2 * S - abs(pos)) / (2 * S)
+            elif ending:
+                inu = False                                  # over before the day began: nothing was quoted
         elif inu:
             share = quiet_share(sym, d) * (2 * S - abs(pos)) / (2 * S)
+        if ending:                                           # what we hold is paid at the exchange's own outcome
+            if pos:
+                mark = outcome(sym)
+                notes["ended holding"] += 1
+                if mark is None:
+                    notes["ended with no outcome on file"] += 1; notes.setdefault("unclear", []).append((sym, str(d), pos)); mark = 0.0 if pos > 0 else 1.0
+            if pos or start_value or inu:
+                out.append((sym, d, cash + pos * (mark or 0) - start_value, share, filled, inu))
+            return
         mark = value(pos, end_quote or standing(sym, day_start(d + dt.timedelta(1)), 86400 * 9), mark)
         if d == END and pos:                                 # what is left is marked where we could get out
             h = quotes_of(d, sym)

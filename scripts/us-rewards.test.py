@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """python3 scripts/us-rewards.test.py: the replay on hand-made days, no network and no market data."""
-import datetime as dt, importlib.util, os
+import collections, datetime as dt, importlib.util, os
 spec = importlib.util.spec_from_file_location("usr_", os.path.join(os.path.dirname(os.path.abspath(__file__)), "us-rewards.py"))
 u = importlib.util.module_from_spec(spec); spec.loader.exec_module(u)
 D, near = dt.date, lambda a, b, e=1e-9: abs(a - b) < e
@@ -104,6 +104,50 @@ assert u.value(5, (0.98, None), 0) == 0.98 and u.value(-5, (None, 0.02), 1) == 0
 # Minute quotes: the last one before the minute ends, carried forward, none before the first.
 m = u.by_minute([(65, 0.4, 0.5), (119, 0.41, 0.5), (120, 0.42, 0.5)], 4)
 assert m == [None, (0.41, 0.5), (0.42, 0.5), (0.42, 0.5)]
+assert u.changes([(100, .4, .5), (160, .4, .5), (220, .4, .6), (280, .4, .6), (340, .4, .6)], 100) == [(0, .4, .5), (120, .4, .6), (240, .4, .6)]
+m = u.by_minute([(0, 0.4, 0.5), (120, 0.42, 0.5)], 20)       # the points stop: five minutes later nobody is there
+assert m[7] == (0.42, 0.5) and m[8] == (None, None) == m[19]
+
+# A whole market, by hand. Long 50 on the first day, two quiet days, then it ends in the middle of a day with our offer taken.
+for d in u.days_between(u.EARLY - dt.timedelta(1), u.END):
+    u.REP[d], u.TRD[d], u.QUO[d] = {}, {}, {}
+mk, D1 = "nocufc-ufc-someone-nextopp-2027-12-31-else", D(2026, 10, 5)
+one = dt.timedelta(1)
+for k in range(-1, 3):
+    u.REP[D1 + k * one][mk] = (D(2028, 1, 14), 0, 0)
+u.LAST.clear()
+u.HIST[mk] = [(u.day_start(D1) - 60, 0.49, 0.51), (u.day_start(D1 + one) + 3600, 0.50, 0.52), (u.day_start(D1 + 3 * one) - 60, 0.50, 0.52)]
+u.TRD[D1][mk] = [(660, 0.49, 50)]
+u.QUO[D1][mk] = [(0, 0.49, 0.51), (86340, 0.49, 0.51)]
+u.TRD[D1 + 3 * one][mk] = [(3000, 0.51, 500), (6500, 0.99, 500)]            # the second one after the quotes stopped
+u.QUO[D1 + 3 * one][mk] = [(0, 0.49, 0.51), (5940, 0.49, 0.51)]
+uni = {d: set() for d in u.days_between(D1, u.END)}
+for k in range(4):
+    uni[D1 + k * one] = {mk}
+for paid, last in ((1.0, 200 * 0.51 - 150 - 25.5), (0.0, 200 * 0.51 - 25.5), (None, 200 * 0.51 - 150 - 25.5)):
+    u.OUT[mk] = paid; rows, notes = [], collections.defaultdict(int)
+    u.run_market(mk, D1, False, uni, rows, notes)
+    assert [r[1] for r in rows] == [D1 + k * one for k in range(4)] and all(r[5] for r in rows), rows
+    assert near(rows[0][2], 0.5) and near(rows[1][2], 0.5) and near(rows[2][2], 0) and near(rows[3][2], last), (paid, rows)
+    assert near(rows[1][3], 350 / 400) and rows[3][3] < 105 / 1440 and rows[3][4] == 200 and notes["ended holding"] == 1
+    assert notes["ended with no outcome on file"] == (paid is None)
+# It ended before the day began: no quotes that day, so no market-day and no reward, but what is held is still paid out.
+u.QUO[D1 + 3 * one][mk], u.TRD[D1 + 3 * one] = [], {}
+u.OUT[mk] = 0.0; rows, notes = [], collections.defaultdict(int)
+u.run_market(mk, D1, False, uni, rows, notes)
+assert rows[3][1:] == (D1 + 3 * one, -25.5, 0.0, 0.0, False), rows[3]
+# Held past the date rule: closed across the spread on the first day it fails, taker fee included.
+mk2 = "kpic-x-2026-10-20-a"
+for k in range(-1, 9):
+    u.REP[D1 + k * one][mk2] = (D(2026, 11, 14), 0, 0)
+u.LAST.clear(); u.HIST[mk2] = [(u.day_start(D1) - 60 + 86400 * k, 0.49, 0.51) for k in range(9)]
+u.TRD[D1][mk2] = [(660, 0.49, 50)]; u.QUO[D1][mk2] = [(0, 0.49, 0.51), (86340, 0.49, 0.51)]
+u.QUO[D1 + 2 * one][mk2] = [(0, 0.45, 0.47), (86340, 0.45, 0.47)]
+uni = {d: {mk2} if d < D1 + 2 * one else set() for d in u.days_between(D1, u.END)}
+assert u.dates_ok(mk2, u.REP[D1][mk2], D1 + one) and not u.dates_ok(mk2, u.REP[D1][mk2], D1 + 2 * one)
+rows, notes = [], collections.defaultdict(int)
+u.run_market(mk2, D1, False, uni, rows, notes)
+assert len(rows) == 3 and near(rows[2][2], 50 * 0.45 - 50 * 0.0695 * 0.45 * 0.55 - 25) and not rows[2][5] and notes["closed by the date rule"] == 1, rows
 
 assert [round(u.poisson_upper(x), 2) for x in (0, 1, 3)] == [3.0, 4.74, 7.75]
 assert len(u.FAMILIES) == 95 and sum(u.WEIGHTS.values()) == 50 and not {"cpc", "cpceth", "cpcsol", "cpcxrp"} & set(u.FAMILIES)
