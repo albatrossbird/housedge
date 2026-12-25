@@ -228,6 +228,38 @@ ok(regradeTie({ ...old, settledBy: "manual" }) === null, "a bet the member marke
 ok(regradeTie({ ...old, legs: [{ ...K, venue: "prophetx" }, DK] }) === null, "a ProphetX push already booked was listed while it still refunded");
 ok(regradeTie({ ...old, legs: [DK, DK] }) === null && regradeTie({ ...old, status: "pending" }) === null, "nothing to correct: null");
 
+console.log("what a venue paid on a void (board v67)");
+{
+  // As the page saves it: a ProphetX moneyline at $40, called off, and $37.10 paid back.
+  const d2 = fakeDb(), id = "ev-void1", called = "2026-12-21T09:00:00.000Z";
+  const send = (body, who = P) => handleTracker({ method: "POST", profileId: who, body }, { db: d2 });
+  const read = async () => (await handleTracker({ method: "GET", profileId: P }, { db: d2 })).bets.find(b => b.id === id).doc;
+  const mark = (paid, profit, over = {}) => send({ op: "update", id, patch: { status: "settled", results: [{ outcome: "void", why: null, ...(paid === undefined ? {} : { paid }) }], profit, settledBy: "manual", settledAt: called, why: null, ...over } });
+  await send({ op: "set", id, doc: ml([{ ...K, venue: "prophetx" }]) });
+  await mark(undefined, 0);
+  let d = await read();
+  ok(d.status === "settled" && d.profit === 0 && !("paid" in d.results[0]), "left empty: the stake counts as returned, and no amount is stored");
+  const r = await mark(37.1, -2.9);
+  d = await read();
+  ok(r.doc.results[0].paid === 37.1 && d.results[0].paid === 37.1 && d.profit === -2.9, "typed afterwards on the settled bet: stored, and read back", JSON.stringify(d));
+  ok(d.settledAt === called && d2.rows[0].status === "settled" && d2.rows.length === 1, "...with the day it settled unchanged, on the same row");
+  ok(profitOf(d.legs, ["void"], [37.1]) === -2.9 && profitOf(d.legs, ["void"], [0]) === -40 && profitOf(d.legs, ["void"], []) === 0, "that side's profit is what was paid less the stake; $0 is not the same as not typed");
+  for (const [bad, what] of [[-1, "a negative amount"], ["37.1", "text"], [Infinity, "infinity"], [true, "a true/false"]]) ok(await throwsCode(() => mark(bad, 0), 400), `${what} is refused`);
+  for (const outcome of ["win", "loss", "push", "tie"]) ok(await throwsCode(() => mark(5, 0, { results: [{ outcome, paid: 5 }] }), 400), `an amount on a ${outcome} is refused`);
+  ok(await throwsCode(() => mark(5, 0, { results: { outcome: "void" } }), 400), "results that are not a list are refused");
+  ok((await read()).results[0].paid === 37.1, "...and a refused change leaves the bet as it was");
+  // The settle job: this game's grade lands while the member is typing.
+  const job = db => settle({ env: { SPORTS_RESULTS_URL: "https://board/results.json" }, now: Date.parse("2026-12-21T10:00:00Z"), dbImpl: db,
+    fetchImpl: async () => new Response(JSON.stringify({ results: [{ event: "owls:bal@pit:2026-12-20", market: "h2h", subject: null, point: null, side: "Ravens", outcome: "win" }] })) });
+  await job(d2);
+  ok((await read()).results[0].paid === 37.1, "the settle job does not read a settled bet");
+  await send({ op: "update", id, patch: { status: "pending", results: null, profit: null, settledBy: null, settledAt: null } });
+  ok((await read()).results === null && d2.rows[0].status === "pending", "undo clears it");
+  await job(async (path, o = {}) => { if (o.method === "PATCH") await mark(37.1, -2.9); return d2(path, o); });
+  d = await read();
+  ok(d.settledBy === "manual" && d.results[0].paid === 37.1 && d.profit === -2.9, "a bet marked after the job read it is not graded over", JSON.stringify(d));
+}
+
 // The page works profit out again from the outcome names, so it must agree.
 {
   const page = (await import("node:fs")).readFileSync(new URL("../public/sports-app/index.html", import.meta.url), "utf8");
@@ -239,7 +271,8 @@ ok(regradeTie({ ...old, legs: [DK, DK] }) === null && regradeTie({ ...old, statu
   ok(markets.every(m => venues.every(v => pageHalf(m, v) === paysHalf(m, v))), "the page and the settle job agree on who pays 50c");
   const pageRefunds = new Function(`return (${page.match(/const refunds = (function refunds[\s\S]*?\n\});/)[1]})`)();
   ok(markets.every(m => venues.every(v => pageRefunds(m, v) === refunds(m, v))), "...and on who refunds a void");
-  ok(legs.every(l => all.every(o => pageProfit([l], [o]) === profitOf([l], [o]))), "the board page's profit matches the server's on every outcome");
+  ok(legs.every(l => all.every(o => [undefined, null, 0, 25.5, 90].every(x => pageProfit([l], [o], [x]) === profitOf([l], [o], [x])))), "the board page's profit matches the server's on every outcome, whatever was paid on it");
+  ok(pageProfit(legs.slice(0, 2), ["void", "void"], [37.1]) === -2.9 && profitOf(legs.slice(0, 2), ["void", "void"], [37.1]) === -2.9 && pageProfit([K], ["void"]) === profitOf([K], ["void"]), "...and an arb with one refunding side is the other side's profit");
 }
 
 if (failed) { console.error(`\n${failed} failed`); process.exit(1); }

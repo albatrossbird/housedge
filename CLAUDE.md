@@ -438,9 +438,22 @@ minutes as `{ scannedAt, rows, arbs }`.
     note. Only the sportsbooks give the stake back, and ProphetX on player
     props: `refunds(market, venue)`, the board's own function (v66), which the
     test compares with the page's as it does `paysHalf`. A Novig spread or total
-    landing on its number waits too. A member who taps "Push / void" on one gets
-    the stake back in the Tracker, and the card says the venue may have paid
-    something else.
+    landing on its number waits too. "Push / void" on one of these asks the
+    member what the venue paid back (board v67, 2026-12-24), kept as
+    `results[i].paid`: dollars, stake included, only on a `void`, so that leg's
+    profit is paid - stake. Left empty, no `paid` is stored, the stake counts as
+    returned, and the card says the venue may have paid something else. It can be
+    added or changed on a settled bet, whose `settledAt` stays. `checkDoc`
+    refuses anything else, `profitOf` matches the page's, and the settle job
+    never writes `paid` and only touches a bet still pending, so an amount typed
+    while it runs is not lost.
+  - **`tie` on +EV rows (board v67, 2026-12-24)**: the chance the line ends
+    level, 0 to 1, only where that venue pays 50c a contract for it. The page
+    tells a number, `null` (not known), and no key at all apart, so it is added
+    by `cleanRow`, not `ROW_FIELDS`, where a missing key becomes null. On those
+    rows `p` is the chance of winning plus half the chance of a tie; `evNet` is
+    p x decNet - 1 on every row. Kelly on the page takes off +EV bets already
+    tracked and pending on the same side of a line, at any book.
   - **Several bets on one line (board v65 and v66, 2026-12-24)**: only the id is
     unique, and v66 makes every new one random (v65 picked it from the bets the
     page had loaded, so a second device could pick one in use). A save still
