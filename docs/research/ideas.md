@@ -2807,8 +2807,10 @@ month-end.
   sits until the carmaker reports (late January last year). *First test,
   free:* the match over 36 months, then all four books every minute from
   01-05, counting only what was still on offer minutes after each print.
-  Our no-stocks rule names stocks, equity perps and stock-index products,
-  not unit counts; the user is told, and can object.
+  At each print, message the user the agency's numbers and any price they
+  make wrong; the first month may be the only one with stale quotes. Our
+  no-stocks rule names stocks, equity perps and stock-index products, not
+  unit counts; the user is told, and can object.
 - **Get paid for keeping quotes up on Polymarket US.** The
   exchange shares out daily pools among resting orders near the best
   price, "whether they fill or not" (its docs, rewards page and public
