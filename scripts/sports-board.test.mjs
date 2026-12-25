@@ -63,5 +63,17 @@ ok(venueName("williamhill_us") === "Caesars" && venueName("unknown_book") === "u
     "evEnded is capped by count and bytes, and says so", String(capped.evEnded.length));
 }
 
+// ---- tie (board v67, 2026-12-24): the chance a line ends level, where the venue pays 50c for it
+{
+  const at = tie => (tie === undefined ? row : { ...row, tie });
+  const s = list => sanitizeBoard({ scannedAt: "2026-11-02T12:00:00Z", rows: list, arbs: [], evEnded: list.map(r => ({ ...r, ended: true })) }, now);
+  for (const [name, list] of Object.entries({ rows: s([at(0.0886), at(0), at(1)]).rows, evEnded: s([at(0.0886), at(0), at(1)]).evEnded })) ok(list.map(r => r.tie).join() === "0.0886,0,1", `${name}: a chance passes through`);
+  const both = s([at(null), at(undefined)]);
+  for (const name of ["rows", "evEnded"]) ok(both[name][0].tie === null && "tie" in both[name][0] && !("tie" in both[name][1]), `${name}: "not known" stays null, and a line that is not one of these carries no tie at all`);
+  ok(["0.08", 1.2, -0.1, NaN, Infinity, true, { x: 1 }].every(v => !("tie" in s([at(v)]).rows[0])), "anything that is not a chance is left out");
+  const other = sanitizeBoard({ scannedAt: "2026-11-02T12:00:00Z", rows: [], arbs: [{ ...arb, tie: 0.1, legs: arb.legs.map(l => ({ ...l, tie: 0.1 })) }], evEnded: [{ ...row, tie: 0.1, gone: true }] }, now);
+  ok(!/"tie"/.test(JSON.stringify(other)), "arbs, their legs and a gone price carry none");
+}
+
 console.log(failed ? `\n${failed} FAILED` : "\nall passed");
 process.exit(failed ? 1 : 0);

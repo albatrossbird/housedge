@@ -186,6 +186,7 @@ a.odds:active { transform: scale(.96); }
 .btn { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--raised); border: 1px solid var(--line); font-weight: 650; font-size: 14px; cursor: pointer; white-space: nowrap; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.quiet { background: transparent; color: var(--muted); }
+.btn:disabled { opacity: .5; cursor: default; }
 .trk { margin-left: auto; }
 .card.evc { cursor: pointer; }
 .det { margin-left: auto; }
@@ -309,6 +310,8 @@ button.tile[aria-pressed="true"] { border: 2px solid var(--vc); padding: 10px 12
 .tile .s2 { color: var(--muted); font-size: 12px; }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .tiles .tile { min-width: 0; }
+.tiles .big { font-size: clamp(18px, 5.6vw, 24px); white-space: nowrap; }
+.nb { white-space: nowrap; }
 .tile .big.good { color: var(--good); } .tile .big.bad { color: var(--bad); }
 
 /* Tracker */
@@ -316,11 +319,19 @@ button.tile[aria-pressed="true"] { border: 2px solid var(--vc); padding: 10px 12
 .seg button { border: 0; background: transparent; border-radius: 9px; padding: 7px 14px; font-weight: 650; font-size: 14px; color: var(--muted); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
 .sh { font: 750 18px/1.2 var(--display); margin: 4px 0 0; }
-.oc { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+.oc { display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
 .oc.win { background: var(--good-soft); color: var(--good); } .oc.loss { background: var(--bad-soft); color: var(--bad); }
 .oc.push, .oc.void, .oc.tie { background: var(--raised); color: var(--muted); }
 .why { margin: 0; color: var(--warn); font-size: 13px; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+/* What a voided bet paid back: one box for each venue that does not refund it. */
+.vform { display: grid; gap: 10px; padding: 12px; border-radius: 14px; background: var(--raised); }
+.vform p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.vform p b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.vform p.bad { color: var(--bad); font-weight: 650; }
+.vform label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 650; }
+.vform .money input { background: var(--surface); border-color: var(--line); }
+.vform .btn.quiet { border-color: transparent; }
 
 /* Settings */
 .group { display: grid; gap: 8px; }
@@ -516,7 +527,8 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
       <details class="li acc" id="kel"><summary>What's Kelly?</summary><div class="accb">
         <p>Kelly sizes each bet by its edge: stake = bankroll × (fair chance × decimal odds − 1) ÷ (decimal odds − 1). The bigger the edge, the bigger the bet; with no edge it bets nothing. Example: a fair chance of 52% at +110 (2.10) gives (0.52 × 2.10 − 1) ÷ 1.10 = 8.4% of bankroll at full Kelly, 2.1% at quarter Kelly.</p>
         <p>Full Kelly grows a bankroll fastest only if the fair chances are exactly right. They are estimates from the sportsbooks' prices, so full Kelly overbets and swings hard. Most bettors use a fraction; quarter Kelly is common. Set the bankroll to the money you keep for betting, not everything you have.</p>
-        <p>Flat amount bets the same stake on every pick, whatever its edge.</p>
+        <p>+EV bets you have already tracked on the same side of a line come off, at any book, until they settle: with a quarter Kelly of $19 and $9 tracked, the card shows $10 more. Other lines in the same game don't come off, so bet less when several of your bets would win or lose together.</p>
+        <p>Flat amount bets the same stake on every pick, whatever its edge or what you have tracked.</p>
       </div></details>
     </div></div>
     <div class="group"><h3 class="lab">Rounding</h3><div class="list">
@@ -573,6 +585,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         <li><b>Power</b>, the method this board uses, raises both chances to the same power until they add up to 100%: 57.5% and 42.5%. It takes more of the margin off the underdog and less off the favourite, because books usually put more of their margin on the longer price.</li>
         <li><b>The two drift apart on lopsided lines.</b> At −1000 and +650, multiplicative gives 87.2% and 12.8%; power gives 89.8% and 10.2%. On a near coin flip they agree.</li>
         <li><b>The fair price</b> on a +EV card is the average of the books' power chances for that side, leaving out the book you would bet at, from at least 3 books. EV is that fair chance × the payout after fees, less 1.</li>
+        <li><b>A tie at an exchange.</b> Where a tie pays 50¢ a contract and not your stake back (a ProphetX spread or total on a whole number, a tied half at Novig or ProphetX, a tied NFL game), the fair chance adds half the chance of that tie, read from the books' prices half a point either side. Left out, favourites would look better than they are.</li>
         <li><b>power-only</b> on a card means the price is +EV with power but not with multiplicative, so the edge rests on that choice. It is mostly heavy favourites. Not a reason to skip on its own, but a weaker signal than a price that is +EV both ways.</li>
       </ul></div></details>
       <details class="li acc"><summary>Flags on +EV prices</summary><div class="accb"><ul>
@@ -585,7 +598,8 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
       <details class="li acc"><summary>What's Kelly?</summary><div class="accb">
         <p>Kelly sizes each bet by its edge: stake = bankroll × (fair chance × decimal odds − 1) ÷ (decimal odds − 1). The bigger the edge, the bigger the bet; with no edge it bets nothing. Example: a fair chance of 52% at +110 (2.10) gives (0.52 × 2.10 − 1) ÷ 1.10 = 8.4% of bankroll at full Kelly, 2.1% at quarter Kelly.</p>
         <p>Full Kelly grows a bankroll fastest only if the fair chances are exactly right. They are estimates from the sportsbooks' prices, so full Kelly overbets and swings hard. Most bettors use a fraction; quarter Kelly is common. Set the bankroll to the money you keep for betting, not everything you have.</p>
-        <p>Flat amount bets the same stake on every pick, whatever its edge.</p>
+        <p>+EV bets you have already tracked on the same side of a line come off, at any book, until they settle: with a quarter Kelly of $19 and $9 tracked, the card shows $10 more. Other lines in the same game don't come off, so bet less when several of your bets would win or lose together.</p>
+        <p>Flat amount bets the same stake on every pick, whatever its edge or what you have tracked.</p>
       </div></details>
       <details class="li acc"><summary>Bet links</summary><div class="accb">
         <p>Tiles that open a bet slip land with the pick already on it (Novig, ProphetX, DraftKings, FanDuel, bet365, Caesars, Fanatics, Hard Rock, BetRivers, Bally Bet). The rest open the game or market page (BetMGM, Kalshi, Polymarket US, and alternate lines a book gives no id for). BetRivers opens its website, not its app. Links hand over to an app only from a browser that allows it, such as Safari; an app's built-in browser may keep them.</p>
@@ -596,7 +610,7 @@ dl.fees dt { font-weight: 700; color: var(--vc); } dl.fees dd { margin: 0; min-w
         <li><b>Details</b>: tap a +EV card to open it on its own. Type the price you got and your stake, and Track saves those. While it is open it takes each new scan, and says so when the price is no longer +EV or the book has pulled it.</li>
         <li id="trkhow"><b>Saved to your account</b> when you are signed in, so it follows you to any device; otherwise in this browser only. Mark each result yourself once the game is over, and undo it if you need to.</li>
         <li><b>Profit is after fees</b>: a won leg pays stake × (decimal − 1), less ProphetX's 2% of winnings; a tie at an exchange pays 50¢ a contract.</li>
-        <li><b>Pushes and voids</b>: a sportsbook gives your stake back, and so does ProphetX on player props. Kalshi, Novig, Polymarket US and ProphetX's game lines settle a void at a fair price from before the news instead, which can be more or less than your stake. Those bets stay pending until you mark them; Push / void counts them as your stake back.</li>
+        <li><b>Pushes and voids</b>: a sportsbook gives your stake back, and so does ProphetX on player props. Kalshi, Novig, Polymarket US and ProphetX's game lines settle a void at a fair price from before the news instead, which can be more or less than your stake. Those bets stay pending until you mark them: tap Push / void and type what the venue paid you back. Left empty, your stake counts as returned.</li>
         <li><b>Expected</b>: an arb's is the profit it locks in at its smaller payout; a +EV bet's is its stake × EV, an average over many such bets, not a locked-in amount: each +EV bet wins (and pays the "Pays" figure, stake included) or loses its stake.</li>
       </ul></div></details>
         </div>
@@ -733,14 +747,18 @@ const appLink = function appLink(u, st) {
     .replace(/^https:\/\/(?:www|[a-z]{2})\.betrivers\.com\//, `https://${st}.betrivers.com/`);
 };
 const isSlip = u => /[?&]outcomes=|addToBetslip|sportsbookredirect\?(?:.*&)?bs=[^&]*~|addtobetslip|[?&]coupon=single(?:\||%7C)|%2Fautofill%2F|\/autofill\/|betslip|betmgm\.com\/[a-z]{2}\/(sportsapp\/)?sports\?options=/i.test(u ?? "");
-const trackProfit = function trackProfit(legs, outcomes) {
-  const p = legs.reduce((s, l, i) => s + (outcomes[i] === "win" ? l.stake * (l.decNet - 1) : outcomes[i] === "tie" ? l.stake * (l.decNet / 2 - 1) : outcomes[i] === "loss" ? (l.free ? 0 : -l.stake * (1 - (l.refund || 0))) : 0), 0);
-  return Math.round(p * 100) / 100;
+const trackProfit = function trackProfit(legs, outcomes, paid = []) {
+  const one = (l, o, got) => o === "win" ? l.stake * (l.decNet - 1) : o === "tie" ? l.stake * (l.decNet / 2 - 1) : o === "loss" ? (l.free ? 0 : -l.stake * (1 - (l.refund || 0)))
+    : (o === "push" || o === "void") && got != null ? got - l.stake : 0;
+  return Math.round(legs.reduce((s, l, i) => s + one(l, outcomes[i], paid[i]), 0) * 100) / 100;
 };
 const paysHalf = function paysHalf(market, venue) {
   const winner = /^h2h(_[hqp]\d)?$/.test(market);
   if (venue === "prophetx") return winner || /^(alternate_)?(spreads|totals|team_totals)(_[hqp]\d)?$/.test(market);
   return venue === "novig" ? winner : (venue === "kalshi" || venue === "polymarket") && market === "h2h";
+};
+const canEndLevel = function canEndLevel(sport, market, point) {
+  return market === "h2h" ? sport === "americanfootball_nfl" : /^h2h_[hqp]\d$/.test(market) || (point != null && point !== "" && Number.isInteger(Number(point)));
 };
 const refunds = function refunds(market, venue) {
   return venue === "prophetx" ? /^(player|batter|pitcher)_/.test(market) : !["kalshi", "novig", "polymarket"].includes(venue);
@@ -827,6 +845,7 @@ const pmLine = (v, c) => c == null ? "" : CONTRACTS.has(v) ? `${c}¢ a contract 
 const pmCents = dec => { if (!(dec > 1)) return null; const c = 100 / dec, r = Math.round(c); return Math.abs(c - r) < 0.25 ? r : Math.round(c * 10) / 10; };
 const pmText = (v, dec) => { const c = PMV.has(v) ? pmCents(dec) : null; return c == null ? "" : `${c}%`; };
 const money = x => { const r = Math.round(x * 100) / 100; return "$" + (r >= 1000 ? Math.round(r).toLocaleString() : Number.isInteger(r) ? String(r) : r.toFixed(2)); };
+const nb = s => `<span class="nb">${s}</span>`;   // an amount never breaks after its sign
 const smoney = x => (x < -0.004 ? "−" : x > 0.004 ? "+" : "") + money(Math.abs(x));
 // Stake rounding: st.round is 1 or 5 (dollars) or 0 (exact cents). A stake that
 // rounds to nothing shows as one unit rather than vanishing.
@@ -841,11 +860,19 @@ const aid = a => "arb-" + hid(`${a.event}|${a.market}|${a.subject ?? a.who}|${a.
 const eid = x => "ev-" + hid(`${x.event}|${x.market}|${x.subject}|${x.point}|${x.side}|${x.venue}`);
 const newId = id => `${id.split("-")[0]}-${[...crypto.getRandomValues(new Uint32Array(2))].map(x => x.toString(36)).join("")}`;
 const LINES = new Map();   // line -> its tracked bets, oldest first: [document id, bet]
+// Dollars in +EV bets not settled yet on each outcome (one side of a line, at any book): kelly() takes them off the next
+// stake. Arbs and promos bet both sides, so they leave nothing riding on one.
+const HELD = new Map();    // outcome -> { s: dollars, at: the venues }
+const outcomeKey = (x, side = x.side) => `${x.event}|${x.market}|${x.subject || ""}|${x.point ?? ""}|${side}`;
 const docKey = d => lineKey(d.kind, d, d.legs, d.promoType);
 const betsOn = k => LINES.get(k) ?? [];
 function indexBets() {
-  LINES.clear();
-  for (const b of [...st.bets].sort((x, y) => String(x[1].trackedAt).localeCompare(String(y[1].trackedAt)))) { const k = docKey(b[1]); LINES.has(k) ? LINES.get(k).push(b) : LINES.set(k, [b]); }
+  LINES.clear(); HELD.clear();
+  for (const b of [...st.bets].sort((x, y) => String(x[1].trackedAt).localeCompare(String(y[1].trackedAt)))) {
+    const d = b[1], k = docKey(d), l = d.legs[0]; LINES.has(k) ? LINES.get(k).push(b) : LINES.set(k, [b]);
+    if (d.kind !== "ev" || d.status === "settled") continue;
+    const o = outcomeKey(d, l.side), h = HELD.get(o) ?? { s: 0, at: new Set() }; h.s += Number(l.stake) || 0; h.at.add(l.venue); HELD.set(o, h);
+  }
 }
 const tkd = k => { const n = betsOn(k).length; return n ? `<span class="tkd">Tracked ✓${n > 1 ? ` ${n}` : ""}</span>` : ""; };
 const dayKey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -886,7 +913,7 @@ function legRow(l, stakeHtml, subParts, linkable = true) {
 
 // Every venue the board knows (listed even when a scan has no price there), plus any other in the data.
 let ALLV = [];
-const st = { off: new Set(), toff: new Set(), pair: [], view: "arbs", sport: "", evv: "", tkind: "", pbook: "", shownA: 40, shownE: 40, shownP: 40, round: 1, db: null, dbState: "wait", bets: new Map(), busy: new Set(), err: "" };
+const st = { off: new Set(), toff: new Set(), pair: [], view: "arbs", sport: "", evv: "", tkind: "", pbook: "", shownA: 40, shownE: 40, shownP: 40, round: 1, db: null, dbState: "wait", bets: new Map(), busy: new Set(), err: "", vf: null };
 const SETTINGS = ["amode", "emode", "bank", "frac", "flat", "total", "tmax", "awin", "ewin", "pwin", "ptype", "pamt", "pboost", "pref", "pmin", "pmax", "phedge", "aodds", "eodds", "asize"];
 // Remembered per viewer: in the browser (localStorage) and, where the page has
 // a database, in its "prefs" collection too (one doc, "board"), so a host whose
@@ -1018,12 +1045,12 @@ function discardSettings() {
 $("setapply").addEventListener("click", applySettings);
 $("setdiscard").addEventListener("click", discardSettings);
 
-// On a +EV card: Track saves the bet as the card shows it; once tracked, the button opens the bet, where another can be
-// added or one untracked (never a second tap that deletes it).
-function trkBtn(x, id) {
+// On a +EV card: Track saves the bet as the card shows it (with no stake on the card, it opens the bet, to type one); once
+// tracked, the button opens the bet, where another can be added or one untracked (never a second tap that deletes it).
+function trkBtn(x, id, stake) {
   if (!st.db) return "";
   const L = betsOn(lineKey("ev", x, [x])), n = L.length;
-  if (!n) return `<button type="button" class="btn trk" data-trk="${esc(id)}">Track</button>`;
+  if (!n) return `<button type="button" class="btn trk" data-${stake > 0 ? "trk" : "ev"}="${esc(id)}">Track</button>`;
   const w = L.every(([, d]) => d.status === "settled") ? "Settled" : "Tracked";
   return `<button type="button" class="btn trk on" data-ev="${esc(id)}" aria-label="${esc(`${w}${n > 1 ? `, ${n} bets` : ""}: ${x.label}. Open`)}">${w} ✓${n > 1 ? ` ${n}` : ""}</button>`;
 }
@@ -1059,9 +1086,8 @@ function mktTitle(a) {
   const per = PERIOD[m[2]] || "", pt = a.point == null || m[1] === "h2h" ? "" : ` ${Math.abs(a.point)}`;
   return m[1] === "team_totals" ? `${a.who ? a.who + " " : ""}${per}Team Total${pt}` : `${per}${m[1] === "spreads" && a.sport === "icehockey_nhl" ? "Puck Line" : MKT[m[1]]}${pt}`;
 }
-// A line that can end tied with a leg where that pays 50¢ a contract (paysHalf, ev/track.mjs): an NFL game (no other sport
-// here ends a game level), a tied half, a whole number landed on exactly.
-const canTie = x => x.legs.some(l => paysHalf(x.market, l.venue)) && (x.market === "h2h" ? x.sport === "americanfootball_nfl" : /^h2h/.test(x.market) || Number.isInteger(x.point));
+// A line that can end tied (canEndLevel, ev/track.mjs) with a leg where that pays 50¢ a contract (paysHalf).
+const canTie = x => canEndLevel(x.sport, x.market, x.point) && x.legs.some(l => paysHalf(x.market, l.venue));
 const tieIs = x => x.market === "h2h" ? "the game ends tied" : /^h2h/.test(x.market) ? `the ${(PERIOD[x.market.slice(4)] || "period").trim().toLowerCase()} ends tied` : `it lands exactly on ${Math.abs(x.point)}`;
 const tieOuts = x => x.legs.map(l => paysHalf(x.market, l.venue) ? "tie" : "push");
 // One side in words: "Over 2.5", "Yes", or the team line as quoted ("Carolina Panthers +9.5").
@@ -1217,6 +1243,9 @@ function drawEv() {
   const logo = `${vlogo(x.venue)}<span class="bkn">${esc(name)}</span>`, flags = x.flags || [];
   const tips = [ex ? `${esc(name)}'s price is someone's resting order: check in the app that it filled at this price, for the full stake.`
     : `Check the price on the bet slip before you place it: sportsbooks move fast and limit props per account.`];
+  // The tie's chance is in the row (`tie`, ev/calc.mjs) and its fair chance; null = not known here, so the EV has it as a refund.
+  if (x.market !== "h2h" && canTie({ ...x, legs: [x] }) && (x.tie == null || x.tie >= 0.01))
+    tips.push(`If ${tieIs(x)}${x.tie ? ` (about ${Math.round(100 * x.tie)}% of the time)` : ""}, ${esc(name)} pays 50¢ a contract, not your stake back.${x.tie ? " The EV counts that." : x.tie === null ? " The EV leaves that out: it counts a refund." : ""}`);
   if (x.family === "prop") tips.push("A player prop: check the player is active. Sportsbooks and ProphetX refund a player who doesn't play; Kalshi, Novig and Polymarket US settle at a fair price.");
   $("sheetin").innerHTML = `
     <div class="shead"><button type="button" class="back" data-close>‹ ${ES.back ? "Tracker" : "+EV"}</button></div>
@@ -1258,8 +1287,8 @@ function updateEv() {
   if ($("espm")) $("espm").textContent = pmLine(x.venue, pmCents(am2d(ES.am)));
   const was = ES.am0 !== x.am; $("eswas").hidden = !was; if (was) $("eswas").textContent = `It was ${am(ES.am0)} when you opened it`;
   const kel = $("emode").value !== "flat" && !ES.saved; $("eskel").hidden = !kel;
-  if (kel) { const f = (x.p * dn - 1) / (dn - 1), k = f > 0 ? rnd((Number($("bank").value) || 0) * Number($("frac").value) * f) : 0;
-    $("eskel").textContent = `${stakeLab()} at this price: ${k > 0 ? money(k) : "no bet"}`; }
+  if (kel) { const k = kelly(x, dn), at = k.at.some(v => v !== x.venue) ? ` (${k.at.map(v => VNAME[v] || v).join(" and ")})` : "", tr = `${money(k.held)} tracked on this side${at}`;
+    $("eskel").textContent = `${stakeLab()} at this price: ${!k.full ? "no bet" : !k.held ? money(k.full) : `${money(k.full)}. ${k.left ? `You have ${tr}, so ${money(k.left)} more.` : `You already have ${tr}: no more to bet.`}`}`; }
   $("esgone").hidden = !ES.gone; if (ES.gone) $("esgone").textContent = evGoneText();
   $("estrk").innerHTML = trkBox(ES);
 }
@@ -1277,8 +1306,8 @@ function refreshEv() {
 }
 // What Track saves from the +EV sheet: the stake and price typed there.
 function evDoc() {
-  const x = ES.x, dn = esNet(), p = esP(), stake = ES.st || rnd(st.round || 1);
-  return { kind: "ev", ...baseDoc(x), evNet: p * dn - 1, p, legs: [{ ...legOf(x, stake), am: ES.am, dec: am2d(ES.am), decNet: dn }] };
+  const x = ES.x, dn = esNet(), p = esP();
+  return { kind: "ev", ...baseDoc(x), evNet: p * dn - 1, p, legs: [{ ...legOf(x, ES.st), am: ES.am, dec: am2d(ES.am), decNet: dn }] };
 }
 document.addEventListener("click", e => {
   const b = e.target.closest?.("[data-ev]"); if (b) return openEv(b.dataset.ev);
@@ -1405,24 +1434,27 @@ document.addEventListener("click", e => {
 });
 
 function evCard(x) {
-  const s = evStake(x), id = eid(x);
+  const s = evStake(x), id = eid(x), k = $("emode").value === "flat" ? null : kelly(x);
+  const size = k?.held ? `<span>${stakeLab()} <b>${s > 0 ? `${money(s)} more` : k.full ? "reached" : "no bet"}</b></span><span><b>${money(k.held)}</b> tracked</span>` : s > 0 ? `<span>${stakeLab()} <b>${money(s)}</b></span>` : "";
   return `<article class="card evc" data-evc="${esc(id)}">
     <div class="ctop"><span class="meta">${metaLine(x)}</span><span class="pill ${x.evNet >= 0 ? "good" : "bad"} num">${pct(x.evNet)} EV</span></div>
     ${matchup(x)}
     <div class="legs">${legRow(x, s > 0 ? money(s) : "—", [age(seenS(x.ageS))])}</div>
-    <div class="facts"><span>Fair <b>${(100 * x.p).toFixed(1)}%</b></span><span>Price <b>${(100 * x.price).toFixed(1)}¢</b></span><span><b>${x.n}</b> books</span>${s > 0 ? `<span>${stakeLab()} <b>${money(s)}</b></span><span>Pays <b>${money(s * x.decNet)}</b></span><span>EV <b>${smoney(s * x.evNet)}</b></span>` : ""}</div>
-    <div class="cfoot"><div class="flags">${chips(x.flags)}</div><button type="button" class="btn det" data-ev="${esc(id)}" aria-label="${esc(`Details: ${x.label}`)}">Details ›</button>${trkBtn(x, id)}</div>
+    <div class="facts"><span>Fair <b>${(100 * x.p).toFixed(1)}%</b></span><span>Price <b>${(100 * x.price).toFixed(1)}¢</b></span><span><b>${x.n}</b> books</span>${size}${s > 0 ? `<span>Pays <b>${money(s * x.decNet)}</b></span><span>EV <b>${smoney(s * x.evNet)}</b></span>` : ""}</div>
+    <div class="cfoot"><div class="flags">${chips(x.flags)}</div><button type="button" class="btn det" data-ev="${esc(id)}" aria-label="${esc(`Details: ${x.label}`)}">Details ›</button>${trkBtn(x, id, s)}</div>
   </article>`;
 }
-// +EV stake: Kelly f = (p x decNet - 1) / (decNet - 1) of the bankroll, times the
-// chosen fraction (nothing at no edge), or a flat amount; then rounded.
+// +EV stake: Kelly, or the same flat amount on every pick; then rounded. Kelly is f = (p x decNet - 1) / (decNet - 1) of the
+// bankroll (nothing at no edge) times the chosen fraction: `full`, the whole position at this price. `left` is what remains
+// once the bets already tracked on that outcome come off (HELD); under half a unit of rounding counts as reached.
 const FRAC = { 1: "Full Kelly", 0.5: "½ Kelly", 0.25: "¼ Kelly", 0.125: "⅛ Kelly" };
 const stakeLab = () => $("emode").value === "flat" ? "Stake" : FRAC[$("frac").value] || "Kelly";
-function evStake(x) {
-  if ($("emode").value === "flat") return rnd(Math.max(0, Number($("flat").value) || 0));
-  const f = (x.p * x.decNet - 1) / (x.decNet - 1);
-  return f > 0 ? rnd((Number($("bank").value) || 0) * Number($("frac").value) * f) : 0;
+function kelly(x, dn = x.decNet) {
+  const f = (x.p * dn - 1) / (dn - 1), full = f > 0 ? rnd((Number($("bank").value) || 0) * Number($("frac").value) * f) : 0;
+  const h = HELD.size ? HELD.get(outcomeKey(x)) : null, held = h?.s ?? 0, left = full - held;
+  return { full, held, at: h ? [...h.at] : [], left: left < (st.round || 0.01) / 2 ? 0 : rnd(left) };
 }
+const evStake = x => $("emode").value === "flat" ? rnd(Math.max(0, Number($("flat").value) || 0)) : kelly(x).left;
 function render() {
   const slip = $("slip").checked, min = Number($("minev").value) / 100, clean = $("clean").checked, longs = $("longs").checked, q = $("q").value.trim().toLowerCase(), k = $("sort").value;
   const base = ROWS.filter(x => onBook(x.venue) && oddsOk(x.dec) && inWin(x.commence) && typeOn(x.market) && (!st.evv || group(x.venue) === st.evv) && x.evNet >= min - 1e-9
@@ -1640,7 +1672,7 @@ async function loadPromos() {
 // rules; tracker stake boxes save on change, not on every keystroke.
 document.addEventListener("input", e => {
   const t = e.target;
-  if (t.classList.contains("tst")) return;
+  if (t.classList.contains("tst") || t.dataset.vp != null) return;
   // Settings: a draft until "Apply changes" (the +EV stake rows still show or hide as Kelly/flat is picked).
   if (t.closest("#v-set")) {
     if (t.id === "r1" || t.id === "r5") onRound(t);
@@ -1674,8 +1706,9 @@ function trackDoc(id) {
     legs: a.legs.map((l, i) => ({ ...legOf(l, SH.st[i]), am: SH.am[i], dec: am2d(SH.am[i]), decNet: dn[i] })) }; }
   if (ARB_BY.has(id)) { const a = ARB_BY.get(id), s = arbStakes(a, stakeT()); return { kind: "arb", ...baseDoc(a), ret: a.ret, legs: a.legs.map((l, i) => legOf(l, s[i])) }; }
   const x = EV_BY.get(id); if (!x) return null;
-  return { kind: "ev", ...baseDoc(x), evNet: x.evNet, p: x.p, legs: [legOf(x, evStake(x) || rnd(st.round || 1))] };
+  return { kind: "ev", ...baseDoc(x), evNet: x.evNet, p: x.p, legs: [legOf(x, evStake(x))] };
 }
+const noStake = d => !d.legs.some(l => l.stake > 0);   // nothing to save yet
 // What went wrong with the last save, in the Tracker and on an open sheet (cleared by the next one that works).
 const msg = t => { $("tmsg").textContent = st.err = t; if (SH) updateSheet(); if (PS) updatePromo(); if (ES) updateEv(); };
 // One write at a time per key (the document, or the line a new bet is on, so a double tap saves one). True once saved.
@@ -1693,7 +1726,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest?.("[data-trk]"), u = e.target.closest?.("[data-untrk]");
   if (u) return void write(u.dataset.untrk, r => r.delete());
   if (!b) return;
-  const id = b.dataset.trk, doc = trackDoc(id), S = SH ?? PS ?? ES; if (!doc || !st.db || st.busy.has(id)) return;
+  const id = b.dataset.trk, doc = trackDoc(id), S = SH ?? PS ?? ES; if (!doc || noStake(doc) || !st.db || st.busy.has(id)) return;
   if (S) S.adding = false;
   const f = FAILED.get(id), t = f && !st.bets.has(f.key) && JSON.stringify(f.doc.legs) === JSON.stringify(doc.legs) ? f : { key: newId(id), doc };
   await write(t.key, r => r.set(t.doc), id) ? FAILED.delete(id) : FAILED.set(id, t);
@@ -1703,6 +1736,7 @@ document.addEventListener("click", e => { if (e.target.closest?.("[data-gotrack]
 // A bonus bet's stake was never cash: it is left out of what was staked.
 const staked = d => d.legs.reduce((s, l) => s + (l.free ? 0 : Number(l.stake) || 0), 0);
 const outsOf = d => d.results?.map(r => r.outcome) ?? [];
+const profitOf = d => trackProfit(d.legs, outsOf(d), d.results?.map(r => r.paid));
 const expected = d => d.kind === "arb" ? Math.min(...d.legs.map(l => l.stake * l.decNet)) - staked(d)
   : d.kind === "promo" ? Math.min(trackProfit(d.legs, ["win", "loss"]), trackProfit(d.legs, ["loss", "win"])) : d.legs[0].stake * (d.evNet ?? 0);
 const OC = { win: "Won", loss: "Lost", push: "Push", void: "Void", tie: "Tie, 50¢" };
@@ -1718,8 +1752,8 @@ const TNOUN = { arb: "arb", ev: "bet", promo: "promo" };
 function trkBox(S) {
   if (!st.db) return "";
   const n = trackDoc(S.id), L = betsOn(docKey(n)), noun = TNOUN[n.kind], l = n.legs[0];
-  const btn = (cls, txt, hint) => `<button type="button" class="btn ${cls}trkbig" data-trk="${esc(S.id)}">${TRK_ICON}${txt} ${noun}</button>
-    <span class="trkhint">${hint}</span>${st.err ? `<span class="trkhint err" role="alert">${esc(st.err)}</span>` : ""}`;
+  const btn = (cls, txt, hint) => `<button type="button" class="btn ${cls}trkbig" data-trk="${esc(S.id)}"${noStake(n) ? " disabled" : ""}>${TRK_ICON}${txt} ${noun}</button>
+    <span class="trkhint">${noStake(n) ? "Type your stake to track it" : hint}</span>${st.err ? `<span class="trkhint err" role="alert">${esc(st.err)}</span>` : ""}`;
   if (!L.length) return btn("primary ", "Track this", `Saves ${n.kind === "ev" ? "this stake and price" : "these stakes and prices"} to your Tracker`);
   const first = S.adding || !L.some(([, d]) => d.legs.every((x, i) => x.am === n.legs[i].am));
   const add = btn(first ? "primary " : "", "Track another", `Saves ${n.kind === "ev" ? `${money(l.stake)} at ${am(l.am)}` : `${money(staked(n))} at these prices`} as a separate ${noun}`);
@@ -1730,7 +1764,7 @@ function trkBox(S) {
 function trkDone(L) {
   const open = L.filter(([, d]) => d.status !== "settled"), P = (open.length ? open : L).map(([, d]) => d), kind = P[0].kind, many = L.length > 1, ev = kind === "ev";
   const sum = f => P.reduce((s, d) => s + f(d), 0), l = P[0].legs[0], pays = sum(d => d.legs[0].stake * d.legs[0].decNet), put = sum(staked);
-  const w = !open.length ? [sum(d => trackProfit(d.legs, outsOf(d)))] : ev ? [sum(expected)] : [0, 1].map(i => sum(d => ifWins(d)[i]));
+  const w = !open.length ? [sum(profitOf)] : ev ? [sum(expected)] : [0, 1].map(i => sum(d => ifWins(d)[i]));
   const lo = Math.min(...w), hi = Math.max(...w), iHi = w.indexOf(hi), neg = lo < 0;
   const who = kind === "promo" ? (iHi === 0 ? "the promo bet" : "the hedge") : `the ${esc(VNAME[P[0].legs[iHi]?.venue] || P[0].legs[iHi]?.venue)} side`;
   const head = !open.length ? (many ? `${L.length} ${TNOUN[kind]}s settled` : "Settled") : many ? `${L.length} ${TNOUN[kind]}s tracked` : ev ? `Tracked: ${money(l.stake)} at ${am(l.am)}` : "Tracked";
@@ -1744,7 +1778,7 @@ function trkDone(L) {
 // One of several bets on a line, with its own Untrack.
 function trkRow([id, d]) {
   const done = d.status === "settled", l = d.legs[0], what = d.kind === "ev" ? `${money(l.stake)} at ${am(l.am)}` : `${money(staked(d))} staked`;
-  const then = done ? `settled ${smoney(trackProfit(d.legs, outsOf(d)))}` : d.kind === "ev" ? `pays ${money(l.stake * l.decNet)}` : `locks in ${smoney(expected(d))}`;
+  const then = done ? `settled ${smoney(profitOf(d))}` : d.kind === "ev" ? `pays ${money(l.stake * l.decNet)}` : `locks in ${smoney(expected(d))}`;
   return `<div class="trkrow"><span><b>${what}</b>, ${then}</span>${done ? "" : `<button type="button" class="btn quiet" data-untrk="${esc(id)}" aria-label="${esc(`Untrack ${what}`)}">Untrack</button>`}</div>`;
 }
 // "Add another bet" on a tracked bet's card: the line's own sheet, at its price now if it is still on the board (or just left
@@ -1761,21 +1795,55 @@ function openAgain(id) {
   const { legs, ...rest } = d, s = { ...rest, ...legs[0], flags: [] };
   openEv(eid(s), s, { back: id, stake: legs[0].stake });
 }
+// What a voided bet paid, where the venue settles a void at a fair price and does not refund it (refunds, ev/track.mjs): no
+// result gives that price, so the bettor types it, a box for each such leg. It is kept on that leg's result as `paid`
+// (dollars, the stake included); a box left empty counts the stake as returned. st.vf: the card with the boxes open, and
+// what is typed in them.
+const fairLegs = d => d.legs.map((_, i) => i).filter(i => !refunds(d.market, d.legs[i].venue));
+const vname = l => VNAME[l.venue] || l.venue;
+function openVoid(id, d) {
+  st.vf = { id, v: d.legs.map((_, i) => d.results?.[i]?.paid ?? ""), err: "" };
+  renderTrack(); $("v-track").querySelector("[data-vp]")?.focus();
+}
+// The boxes as amounts (undefined where empty), what they make the bet's profit, and what is wrong with them.
+function readVoid(d) {
+  const paid = st.vf.v.map(t => String(t).trim() === "" ? undefined : Math.round(Number(t) * 100) / 100), most = d.legs.map(l => l.stake * Math.max(l.dec || 0, l.decNet));
+  const i = paid.findIndex((x, j) => x !== undefined && !(x >= 0 && x <= most[j] + 0.01));
+  return { paid, profit: trackProfit(d.legs, d.legs.map(() => "void"), paid), bad: i < 0 ? "" : paid[i] > most[i] ? `A win would have paid ${money(most[i])} at ${vname(d.legs[i])}, and a void pays less than that. Check the amount.` : "Type a dollar amount." };
+}
+function voidNote(d) {
+  const { paid, profit, bad } = readVoid(d), err = bad || st.vf.err;
+  return err ? esc(err) : `Result <b>${smoney(profit)}</b>.${fairLegs(d).some(i => paid[i] === undefined) ? " Left empty, a stake counts as returned." : ""}`;
+}
+function voidForm(d) {
+  const F = fairLegs(d), names = F.map(i => vname(d.legs[i])), back = d.legs.filter((_, i) => !F.includes(i)).map(vname);
+  return `<div class="vform"><p>${esc(`${names.join(" and ")} ${names.length > 1 ? "settle" : "settles"} a void at a fair price, not a refund. Type what ${names.length > 1 ? "each" : "it"} paid you back, your stake included.${back.length ? ` ${back[0]} refunds its side.` : ""}`)}</p>
+    ${F.map((i, n) => `<label><span>${esc(names[n])} paid back</span><span class="money">$<input type="number" min="0" step="any" inputmode="decimal" autocomplete="off" data-vp="${i}" value="${esc(st.vf.v[i])}" placeholder="${esc(d.legs[i].stake)}"></span></label>`).join("")}
+    <p class="vres${readVoid(d).bad || st.vf.err ? " bad" : ""}" role="status">${voidNote(d)}</p>
+    <div class="acts"><button type="button" class="btn primary" data-vsave>Save</button><button type="button" class="btn quiet" data-vx>Cancel</button></div></div>`;
+}
+async function saveVoid() {
+  const F = st.vf, d = F && st.bets.get(F.id); if (!d) return;
+  const { id } = F, { paid, profit, bad } = readVoid(d); if (bad) return void $("v-track").querySelector("[data-vp]")?.focus();
+  st.vf = null;   // the card is drawn settled as soon as the save lands; one that fails brings the boxes back
+  const ok = await write(id, r => r.update({ status: "settled", results: d.legs.map((_, i) => ({ outcome: "void", why: null, ...(paid[i] === undefined ? {} : { paid: paid[i] }) })), profit, settledBy: "manual", settledAt: d.settledAt ?? new Date().toISOString(), why: null }));
+  if (!ok && !st.vf) { st.vf = { ...F, err: st.err }; renderTrack(); }
+}
 function trackCard(id, d) {
-  const done = d.status === "settled", outs = outsOf(d), profit = done ? trackProfit(d.legs, outs) : null, begun = Date.parse(d.commence) < Date.now();
+  const done = d.status === "settled", outs = outsOf(d), profit = done ? profitOf(d) : null, begun = Date.parse(d.commence) < Date.now();
   const head = d.kind === "arb" ? `Arb ${(100 * (d.ret ?? 0)).toFixed(2)}%` : d.kind === "promo" ? (PTYPE[d.promoType] || "Promo") : `+EV ${pct(d.evNet ?? 0)}`;
   const leg = (l, i) => legRow(l, done ? money(l.stake)
       : `<input class="tst" type="number" min="0" step="any" inputmode="decimal" value="${l.stake}" data-id="${esc(id)}" data-i="${i}" aria-label="Stake on ${esc(l.label)}">`,
-    [done && outs[i] ? `<span class="oc ${outs[i]}">${OC[outs[i]] || outs[i]}</span>` : ""], false);
+    [done && outs[i] ? `<span class="oc ${outs[i]}">${OC[outs[i]] || outs[i]}${d.results[i].paid != null ? `, paid ${money(d.results[i].paid)}` : ""}</span>` : ""], false);
   const again = d.kind === "promo" ? "" : `<button type="button" class="btn${done ? " quiet" : ""}" data-again="${esc(id)}">Add another bet</button>`;
-  const acts = done ? `<button type="button" class="btn quiet" data-res="${esc(id)}|undo">Undo result</button>${again}`
+  // A leg marked "Push / void" counts as its stake back, which some venues do not pay on a void, until what it paid is typed.
+  const fv = fairLegs(d).filter(i => /^(push|void)$/.test(outs[i])), un = fv.filter(i => d.results[i].paid == null).map(i => vname(d.legs[i]));
+  const acts = done ? `${fv.length ? `<button type="button" class="btn" data-res="${esc(id)}|v">${un.length ? "Enter" : "Change"} what ${fv.length > 1 ? "they" : "it"} paid</button>` : ""}<button type="button" class="btn quiet" data-res="${esc(id)}|undo">Undo result</button>${again}`
     : (d.legs.length > 1 ? d.legs.map((l, i) => `<button type="button" class="btn" data-res="${esc(id)}|w${i}">${esc(VNAME[l.venue] || l.venue)} side won</button>`).join("")
       : `<button type="button" class="btn" data-res="${esc(id)}|w0">Won</button><button type="button" class="btn" data-res="${esc(id)}|l0">Lost</button>`)
       + (canTie(d) ? `<button type="button" class="btn" data-res="${esc(id)}|t">${/^h2h/.test(d.market) ? "Tie" : `Landed on ${Math.abs(d.point)}`}</button>` : "")
       + `<button type="button" class="btn" data-res="${esc(id)}|p">Push / void</button>${again}<button type="button" class="btn quiet" data-res="${esc(id)}|rm">Remove</button>`;
-  // A leg marked "Push / void" counts as its stake back, which some venues do not pay on a void (refunds, ev/track.mjs).
-  const fv = d.legs.filter((l, i) => /^(push|void)$/.test(outs[i]) && !refunds(d.market, l.venue)).map(l => VNAME[l.venue] || l.venue);
-  const note = done ? fv.length && `Counted as your stake back. ${fv.join(" and ")} ${fv.length > 1 ? "settle" : "settles"} a void at a fair price instead, so what you were paid may differ.` : d.why;
+  const form = st.vf?.id === id, note = form ? "" : done ? un.length && `Counted as your stake back. ${un.join(" and ")} ${un.length > 1 ? "settle" : "settles"} a void at a fair price instead, so what you were paid may differ.` : d.why;
   return `<article class="card">
     <div class="ctop"><span class="meta">${metaLine(d)}</span>${done ? `<span class="pill ${profit >= 0 ? "good" : "bad"} num">${smoney(profit)}</span>` : `<span class="pill kind">${head}</span>`}</div>
     ${matchup(d)}
@@ -1783,10 +1851,12 @@ function trackCard(id, d) {
     <div class="facts"><span>Staked <b>${money(staked(d))}</b></span>${done ? `<span>${d.settledBy === "manual" ? "Marked by you" : "Settled from the box score"}</span>`
       : `${d.kind === "ev" ? `<span>Pays <b>${money(d.legs[0].stake * d.legs[0].decNet)}</b></span>` : ""}<span>${d.kind === "arb" || d.kind === "promo" ? "Locks in" : "Expected"} <b>${smoney(expected(d))}</b></span><span>${begun ? "Waiting for the result" : "Not started"}</span>`}</div>
     ${note ? `<p class="why">${esc(note)}</p>` : ""}
-    <div class="acts">${acts}</div>
+    ${form ? voidForm(d) : `<div class="acts">${acts}</div>`}
   </article>`;
 }
 function renderTrack() {
+  if (st.vf && !st.bets.has(st.vf.id)) st.vf = null;
+  const typing = document.activeElement?.dataset?.vp;
   $("tnodb").hidden = st.dbState !== "off" && st.dbState !== "error";
   for (const b of document.querySelectorAll("[data-tk]")) b.setAttribute("aria-pressed", String(b.dataset.tk === st.tkind));
   const all = [...st.bets].filter(([, d]) => !st.tkind || d.kind === st.tkind);
@@ -1794,25 +1864,35 @@ function renderTrack() {
   const done = all.filter(([, d]) => d.status === "settled").sort((x, y) => String(y[1].settledAt).localeCompare(String(x[1].settledAt)));
   $("ntrack").textContent = [...st.bets.values()].filter(d => d.status !== "settled").length || "";
   const sum = (xs, f) => xs.reduce((s, [, d]) => s + f(d), 0);
-  const pl = d => trackProfit(d.legs, outsOf(d)), sPend = sum(pend, staked), sDone = sum(done, staked), prof = sum(done, pl);
+  const sPend = sum(pend, staked), sDone = sum(done, staked), prof = sum(done, profitOf);
   const evDone = done.filter(([, d]) => d.kind === "ev"), rec = o => evDone.filter(([, d]) => outsOf(d)[0] === o).length, flat = rec("push") + rec("void") + rec("tie");
   const tile = (v, big, sub, cls = "") => `<div class="tile"><span class="lab">${v}</span><span class="big ${cls} num">${big}</span><span class="s2">${sub}</span></div>`;
-  $("tstrip").innerHTML = tile("Pending", pend.length, `${money(sPend)} staked · expect ${smoney(sum(pend, expected))}`)
-    + tile("Profit", smoney(prof), `${done.length} settled · ${sDone ? pct(prof / sDone) : "—"} on ${money(sDone)}`, done.length ? (prof >= 0 ? "good" : "bad") : "")
-    + tile("+EV record", `${rec("win")}–${rec("loss")}${flat ? `–${flat}` : ""}`, `won–lost · ${smoney(sum(evDone, pl))}`);
+  $("tstrip").innerHTML = tile("Pending", pend.length, `${money(sPend)} staked · expect ${nb(smoney(sum(pend, expected)))}`)
+    + tile("Profit", smoney(prof), `${done.length} settled · ${sDone ? nb(pct(prof / sDone)) : "—"} on ${money(sDone)}`, done.length ? (prof >= 0 ? "good" : "bad") : "")
+    + tile("+EV record", `${rec("win")}–${rec("loss")}${flat ? `–${flat}` : ""}`, `won–lost · ${nb(smoney(sum(evDone, profitOf)))}`);
   $("tpend").innerHTML = pend.map(([id, d]) => trackCard(id, d)).join(""); $("tpempty").hidden = pend.length > 0;
   $("tdone").innerHTML = done.map(([id, d]) => trackCard(id, d)).join(""); $("tdempty").hidden = done.length > 0;
+  if (typing != null) $("v-track").querySelector(`[data-vp="${typing}"]`)?.focus();
 }
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-tk]"); if (b) { st.tkind = b.dataset.tk; renderTrack(); } });
 $("v-track").addEventListener("click", e => {
   const g = e.target.closest("[data-again]"); if (g) return openAgain(g.dataset.again);
+  if (e.target.closest("[data-vsave]")) return void saveVoid();
+  if (e.target.closest("[data-vx]")) { const id = st.vf?.id; st.vf = null; renderTrack(); return void $("v-track").querySelector(`[data-res="${id}|p"], [data-res="${id}|v"]`)?.focus(); }
   const b = e.target.closest("[data-res]"); if (!b) return;
   const [id, what] = b.dataset.res.split("|"), d = st.bets.get(id); if (!d) return;
   if (what === "rm") return write(id, r => r.delete());
+  if (what === "v" || (what === "p" && fairLegs(d).length)) return openVoid(id, d);
   if (what === "undo") return write(id, r => r.update({ status: "pending", results: null, profit: null, settledBy: null, settledAt: null }));
   const n = d.legs.length, outs = what === "p" ? Array(n).fill("push") : what === "t" ? tieOuts(d) : d.legs.map((_, i) => (what === `w${i}` ? "win" : what === `l${i}` ? "loss" : n > 1 ? "loss" : "win"));
   write(id, r => r.update({ status: "settled", results: outs.map(o => ({ outcome: o, why: null })), profit: trackProfit(d.legs, outs), settledBy: "manual", settledAt: new Date().toISOString(), why: null }));
 });
+$("v-track").addEventListener("input", e => {
+  const i = e.target.dataset.vp, d = i != null && st.vf && st.bets.get(st.vf.id); if (!d) return;
+  st.vf.v[i] = e.target.validity.badInput ? "?" : e.target.value; st.vf.err = "";
+  const n = $("v-track").querySelector(".vres"); n.innerHTML = voidNote(d); n.classList.toggle("bad", !!readVoid(d).bad);
+});
+$("v-track").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.vp != null) saveVoid(); });
 $("v-track").addEventListener("change", e => {
   const t = e.target; if (!t.classList.contains("tst")) return;
   const d = st.bets.get(t.dataset.id); if (!d || d.status === "settled") return;
