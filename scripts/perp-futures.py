@@ -46,7 +46,8 @@ FEE = {"metal": .72e-4, "inverse": 1.68e-4}
 METALS = ["gold", "silver", "platinum", "palladium", "copper"]
 CURRENCIES = ["BRL", "MXN", "CHF"]
 FIRST_FUNDING = {"gold": date(2026, 9, 11), "silver": date(2026, 9, 11), "platinum": date(2026, 9, 23),
-                 "palladium": date(2026, 9, 23), "copper": date(2026, 10, 7)}
+                 "palladium": date(2026, 9, 23), "copper": date(2026, 10, 7),
+                 "BRL": date(2026, 12, 22), "MXN": date(2026, 12, 22), "CHF": date(2026, 12, 22)}
 SEEN_TO, TEST, SPLIT = date(2026, 11, 18), (date(2026, 11, 19), date(2026, 12, 23)), date(2026, 12, 7)
 PAPER, PAPER_SPLIT = (date(2026, 12, 28), date(2027, 1, 27)), date(2027, 1, 12)
 FX_IN, FX_OUT = [date(2027, 1, d) for d in (4, 5, 6, 7, 8)], [date(2027, 2, d) for d in (1, 2, 3, 4, 5)]
@@ -229,24 +230,26 @@ def load(name, since, until, today, sym=None):
 def plumbing(today):
     ok = True
     windows = {n: (FIRST_FUNDING[n] + timedelta(1), TEST[1]) for n in METALS}
-    windows.update({n: (date(2026, 12, 22), TEST[1]) for n in CURRENCIES})
+    windows.update({n: (FIRST_FUNDING[n], TEST[1]) for n in CURRENCIES})
     for n, (a, b) in windows.items():
         s, d = SPECS[n], load(n, a, b, today)
         qs, want = quotes(s, d.days), sorted(k for k in closes(s.sym, today) if a <= k <= b)
         units = [mid(d, k) * s.unit / d.fut[k] if s.kind == "metal" else mid(d, k) * s.unit * d.fut[k] for k in d.days]
         units_ok = all(abs(u - 1) < .03 for u in units)
-        due = {a - timedelta(1) + timedelta(i) for i in range((b - a).days + 2)}
+        due = {FIRST_FUNDING[n] + timedelta(i) for i in range((b - FIRST_FUNDING[n]).days + 1)}
         got = [t.astimezone(NY).date() for t, _, _ in funding(s, today)]
         missing = sorted(due - set(got))
         double = len(got) - len(set(got))
         jumps = [abs(sum(qs[k][m]) / sum(qs[k]["0"]) - 1) * 1e4 for k in d.days for m in ("-1", "1") if m in qs[k] and min(qs[k][m]) > 0]
         bars = five_minute(s)
         off = [abs(d.fut[k] / bars[k] - 1) * 1e4 for k in d.days if k in bars]
+        odd = [str(k)[5:] for k in d.days if k in bars and abs(d.fut[k] / bars[k] - 1) > .0015]
         good = units_ok and not missing and not double and len(d.days) == len(want)
         ok &= good
         print(f"{n:10}{len(d.days):3} of {len(want)} settlements with a two-sided quote | units {'agree' if units_ok else 'DISAGREE'} | "
               f"payments: {len(due) - len(missing)} of {len(due)} days, {double} doubled | next-minute quote moves {sorted(jumps)[len(jumps) // 2]:.1f}bp, "
-              f"most {max(jumps):.0f}bp | close against the bar at that minute, {len(off)} days: {sorted(off)[len(off) // 2]:.1f}bp, most {max(off):.0f}bp")
+              f"most {max(jumps):.0f}bp | close against the bar at that minute, {len(off)} days: {sorted(off)[len(off) // 2]:.1f}bp, most {max(off):.0f}bp"
+              + (f", over 15bp on {', '.join(odd)}" if odd else ""))
     print("PLUMBING", "OK" if ok else "FAILS")
     return ok
 
