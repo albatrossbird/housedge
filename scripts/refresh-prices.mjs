@@ -40,49 +40,45 @@ try {
 console.log(JSON.stringify(r, null, 1).slice(0, 2000));
 
 const n = (v) => Number(v) || 0;
-const K = n(r.kalshiUpdated), P = n(r.polyUpdated);
-const KF = n(r.kalshiFetched), PF = n(r.polyFetched);
-console.log(`\nkalshi updated: ${K}/${KF} fetched, polymarket updated: ${P}/${PF} fetched, us: ${n(r.polyUsUpdated)}/${n(r.polyUsRequested)}`);
+const list = (v) => (Array.isArray(v) ? v : []);
 
 let failed = false;
 const fail = (msg) => { console.error(`::error::${msg}`); failed = true; };
 
-for (const e of (r.errors || []).slice(0, 3)) fail(e);
-
-// PER VENUE, not combined. This check was `K === 0 && P === 0`, so
-// polyUpdated sat at 0 while kalshiUpdated carried the run — every
-// global Polymarket price on the site frozen, with a green tick on
-// every run saying so.
-if (K === 0 && KF > 0) fail(`fetched ${KF} Kalshi markets and wrote none`);
-if (P === 0 && PF > 0) fail(`fetched ${PF} Polymarket markets and wrote none`);
-if (K === 0 && P === 0) fail("refresh updated 0 rows on both venues");
-
-// A throttled Kalshi series returns no markets and used to be
-// indistinguishable from a series with none open, so its rows just
-// stopped updating. Named, so the next occurrence is loud.
-for (const s of (r.kalshiSeriesFailed || [])) fail(`kalshi series failed: ${s}`);
-
-// THE ALARM THIS JOB WAS REWRITTEN AROUND. A series a paired ticker
-// points at that the job never polls means those prices freeze forever
-// with nothing to say so. Must stay empty.
-for (const s of (r.kalshiSeriesUnpolled || [])) fail(`kalshi series never polled: ${s}`);
-for (const id of (r.kalshiUnderivableIds || []).slice(0, 10)) {
-  fail(`paired ticker yields no series, so it can never refresh: ${id}`);
+// PER VENUE, not combined. This check was once "both venues wrote nothing",
+// so polyUpdated sat at 0 while Kalshi carried the run: every global
+// Polymarket price on the site frozen, with a green tick on every run. And
+// against what was asked, or a venue that answered with nothing would pass
+// (a failed US book read still writes its row: the size becomes unknown).
+const venues = [
+  ["Kalshi", n(r.kalshiAsked), n(r.kalshiFetched), n(r.kalshiUpdated)],
+  ["polymarket.com", n(r.polyAsked), n(r.polyFetched), n(r.polyUpdated)],
+  ["Polymarket US", n(r.polyUsRequested), n(r.polyUsRequested) - n(r.polyUsFailed), n(r.polyUsUpdated)],
+];
+console.log(`\n${n(r.pairsSeen)} pairs, ${n(r.kalshiAlreadyClosed)} Kalshi markets already closed and not read`);
+for (const [venue, asked, got, wrote] of venues) {
+  console.log(`${venue}: asked ${asked}, priced ${got}, wrote ${wrote}`);
+  if (asked && !(got && wrote)) fail(`asked ${venue} about ${asked} markets, priced ${got} and wrote ${wrote}`);
 }
+if (venues.every(([, asked]) => !asked)) fail("no open pair to read a price for");
 
-// A paired market Kalshi says is TRADING that the open poll did not
-// return: its price is freezing while the market is live. Only `active`
-// fails the run — `initialized` and `inactive` quote nothing either way.
-for (const s of (r.kalshiPairedMissedOpen || [])) {
-  if (/ active$/.test(s)) fail(`paired market is trading but the open poll missed it: ${s}`);
-  else console.log(`::warning::paired market not trading and not closed: ${s}`);
-}
+for (const e of list(r.errors).slice(0, 3)) fail(e);
+
+// THE ALARMS THIS JOB EXISTS FOR: a card whose price stops moving with
+// nothing to say so. Every paired market still open is asked about by ticker,
+// so one can only be lost here, and each way of losing it is named.
+for (const e of list(r.pairReadErrors)) fail(`the pairs read stopped partway, so the pairs past it were not read: ${e}`);
+if (n(r.kalshiFailed)) fail(`Kalshi never answered for ${r.kalshiFailed} markets (${list(r.kalshiErrors).join("; ")}): ${list(r.kalshiFailedIds).join(", ")}`);
+for (const id of list(r.kalshiNoPrice).slice(0, 10)) fail(`trading on Kalshi, but the answer had no price: ${id}`);
+
+// Listed but not trading: the last price and its age stay as they are.
+for (const s of list(r.kalshiNotTrading).slice(0, 10)) console.log(`::warning::paired market not trading and not closed: ${s}`);
+for (const id of list(r.kalshiUnknown).slice(0, 10)) console.log(`::warning::paired ticker unknown to Kalshi: ${id}`);
 // Closed markets are the expected case and are printed, not failed: the
 // job has just written their real close_time, which is what takes them
 // off the site. Named so each one can be checked against the venue.
-for (const s of (r.kalshiPairedClosedIds || []).slice(0, 10)) console.log(`closed on kalshi, hidden from the site: ${s}`);
-for (const id of (r.kalshiPairedUnknown || []).slice(0, 10)) console.log(`::warning::paired ticker unknown to kalshi's lookup: ${id}`);
-for (const e of (r.kalshiLookupErrors || [])) console.log(`::warning::kalshi tickers lookup: ${e}`);
+for (const s of list(r.kalshiClosedIds).slice(0, 10)) console.log(`closed on Kalshi, hidden from the site: ${s}`);
+for (const e of list(r.closeTimeErrors)) console.log(`::warning::could not read stored close times, so asked Kalshi about those too: ${e}`);
 
 for (const w of (r.warnings || [])) console.log(`::warning::${w}`);
 for (const s of (r.polyShortfall || [])) console.log(`::warning::polymarket shortfall: ${s}`);

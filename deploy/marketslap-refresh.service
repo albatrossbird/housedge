@@ -10,8 +10,8 @@
 # Same script, same alarms: scripts/refresh-prices.mjs calls the shared
 # runRefresh() (lib/refreshPrices.js) that /api/refresh also uses, and
 # exits non-zero on every failure the workflow used to fail on — a
-# venue fetched and none written, a throttled or never-polled Kalshi
-# series. Here that shows as this unit going `failed`, visible in
+# venue asked and none written, a market Kalshi never answered for.
+# Here that shows as this unit going `failed`, visible in
 # `systemctl status` and the journal.
 #
 # Needs no npm install: the script reads Supabase over REST.
@@ -31,8 +31,14 @@ User=marketslap
 WorkingDirectory=/opt/marketslap
 EnvironmentFile=/etc/marketslap/env
 ExecStart=/usr/bin/node scripts/refresh-prices.mjs
-# A normal run takes ~70s. Well under the 5-minute interval, so a hung
-# run is killed before the next one is due rather than piling up.
+# A normal run takes under a minute: it reads only the paired markets
+# still open (2026-12-25). Well under the 5-minute interval, so a hung run
+# is killed before the next one is due rather than piling up.
+#
+# Do not raise this to make a slow run fit. In December the job had grown to
+# 276s on a runner, past this limit, and nothing is written until the reads
+# are done: prices moved only with Vercel's 10-minute backup. Find out what
+# it is reading.
 TimeoutStartSec=240
 Nice=10
 

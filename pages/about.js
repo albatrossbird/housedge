@@ -65,8 +65,9 @@ export default function About() {
         >
           A +EV (positive expected value) bet is priced better than the odds really are. We estimate the fair chance of each
           outcome from the sportsbooks' prices with their built-in margin (the vig) removed. A bet is +EV when it pays more
-          than that fair chance says it should. EV% is what you would expect to make per dollar staked over many bets like it,
-          after fees.
+          than that fair chance says it should. Where a line can end in a tie and the venue pays 50¢ a contract for one, half
+          the chance of a tie counts too. EV% is what you would expect to make per dollar staked over many bets like it, after
+          fees.
         </Kind>
         <Kind
           title="Promo converter"

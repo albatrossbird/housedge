@@ -393,16 +393,17 @@ same alarms, and it uses `SUPABASE_URL` and `SUPABASE_ANON_KEY` from
     sudo systemctl start marketslap-sync.service
     sudo systemctl enable --now marketslap-refresh.timer
 
-After about 5 minutes, check it ran cleanly (the last line reads
-`kalshi updated: N/M fetched, polymarket updated: ...`, and the unit is
-not `failed`):
+After about 5 minutes, check it ran cleanly (each venue reads `asked N,
+priced N, wrote N`, the last line is `timings: ...`, and the unit is not
+`failed`):
 
     sudo journalctl -u marketslap-refresh -n 15 --no-pager
     systemctl status marketslap-refresh --no-pager | head -5
 
-The Actions workflow keeps running until the box has been seen to keep
-prices fresh; both writing the same prices is harmless. Its schedule is
-turned off in a follow-up once that is measured.
+A run takes under a minute. One that keeps being stopped at the unit's
+4-minute limit writes nothing at all: look for `Timed out` in that log.
+The Actions workflow is the fallback, by hand only since 2026-09-29; both
+writing the same prices is harmless.
 
 ## Movers (`marketslap-movers.timer`)
 

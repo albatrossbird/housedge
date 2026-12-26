@@ -53,7 +53,9 @@ export async function settle({ env = process.env, now = Date.now(), fetchImpl = 
     const patch = gradeBet(row.doc, results, now);
     if (!patch) continue;
     const doc = { ...row.doc, ...patch };
-    await dbImpl(`/tracked_bets?profile_id=eq.${encodeURIComponent(row.profile_id)}&id=eq.${encodeURIComponent(row.id)}`, {
+    // Only while it is still pending: the member may have marked it since the
+    // read above, and typed what the venue paid, which exists nowhere else.
+    await dbImpl(`/tracked_bets?profile_id=eq.${encodeURIComponent(row.profile_id)}&id=eq.${encodeURIComponent(row.id)}&status=eq.pending`, {
       method: "PATCH", body: { doc, status: doc.status === "settled" ? "settled" : "pending", updated_at: new Date(now).toISOString() }, prefer: "return=minimal", env,
     });
     if (patch.status === "settled") settled++; else noted++;

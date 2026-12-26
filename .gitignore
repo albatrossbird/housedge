@@ -67,3 +67,4 @@ hv-state/
 mx-state/
 .me-cache/
 .us-rewards-cache/
+.perp-futures-cache/
