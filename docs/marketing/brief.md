@@ -424,6 +424,17 @@ their own words.
 Search Console and Bing (both set up 2026-12-24), the Google Ads
 application with its answers and letter, and the Reddit Ads message.
 
+[`seo-plan-2026-12-26.md`](seo-plan-2026-12-26.md): what people type into
+Google, how to be the page AI answers quote, the block for the site session,
+and copy for two new calculator pages.
+- People search "turn bonus bets into **cash**", never "profit". Pages and
+  posts still say "profit"; the search title of `/convert` is the one place
+  "cash" is proposed.
+- **ProphetX's fee changed on 2026-12-09**: takers pay 0.025 x price x
+  (1 - price) a contract instead of 2% of net winnings (NEXTPredict, that
+  day). Whether the scanner has switched is an open question, so no new
+  arb-count post until it answers.
+
 ## Paid ads (state, 2026-12-24)
 
 - **Google**: application written and ready to file. The last polymarket.com

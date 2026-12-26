@@ -15,6 +15,11 @@ worth. Answer them with the numbers. The profile does the selling.
 | r/gambling | 324K | Reportedly allows your own links if about nine in ten of your comments aren't promotion |
 | r/arbitragebetting | 39K | Answer only. It bans every outside tool and link, so never mention us |
 | r/sportsbetting | 581K | Answer only. It bans people's own channels and blogs |
+| r/Kalshi | 44K | Answer only until we read its rules. Fees, ties, and how contracts pay out |
+| r/PredictionMarkets | Not checked | Same. Kalshi vs. Polymarket questions |
+
+**Skip** r/PositiveEV and r/EVbets (nearly empty) and r/matchedbetting
+(banned). Added 2026-12-26.
 
 The thread is "Sportsbook and Apps Promos & Bonuses Daily Discussion", new
 each day in r/sportsbook. Posts outside the daily threads get removed
@@ -55,11 +60,12 @@ on the other side at another book.
 | They ask | The answer |
 |---|---|
 | "What do I use a $100 bonus bet on?" | A longshot, not a favorite, because you don't get the stake back. At +200, put $137.50 on the other side and you profit $62.50 whichever side wins. On a -200 favorite (+180 on the other side) you'd keep about $32 |
-| "Is a no-sweat bet as good?" | No. $100 of it is worth about $38 at the same odds, because you only get the bonus bet if you lose |
+| "Is a no-sweat bet as good?" | No. $100 of it is worth about $42 at the same odds, because you only get the bonus bet if you lose |
 | "Is this 50% boost worth it?" | On a $50 bet at +200, yes: about $12.50 of profit, with $137.50 on the other side |
 | "Can I do this at DraftKings?" | Its terms let it hold back a bonus for betting both sides, so read them first |
 
-The no-sweat figure counts the refunded $100 bonus bet as worth $65.
+The no-sweat figure counts the refunded $100 bonus bet as worth $70, like
+our calculator (it said $38, at $65, until 2026-12-26).
 
 ## Then one comment with the calculator
 
