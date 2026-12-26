@@ -341,10 +341,9 @@ halves. Adding size or trades stays at t 2. See `restart-plan.md`.
   02-08.
 - **Next tests, in order**: first what is due, then the ranked Queue, both
   in `scoreboard.md`. On
-  2026-12-25 its top three are Kalshi's weekly post-count ladders, buying
-  near 50c on 15-minute bitcoin, and trend across CME futures. The Mexican
-  car counts (`ideas.md`, 2026-12-25) join
-  at the top on 12-26: the numbers are out on 2027-01-06 and 01-11.
+  2026-12-26 its top three are the Mexican car counts (the numbers are out
+  on 2027-01-06 and 01-11), Kalshi's weekly post-count ladders, and buying
+  near 50c on 15-minute bitcoin.
   Equity and index perps are dropped: no stock-market trading.
 - **Resting quotes for liquidity rewards are closed on both exchanges.**
   The version that stops two weeks before a market's date, left open by

@@ -3025,3 +3025,182 @@ One trading idea joined the Queue today, at rank 1: resting quotes for
 Polymarket US's rewards, whose book readings have to start now. The car
 counts cannot be tested before January 5 and lose nothing by joining on
 12-26.
+
+## 2026-12-26 (scout)
+
+GitHub lists this repository as public, though `CLAUDE.md` says private.
+Until that is settled, the size, prices and terms of new trades stay out
+of this log.
+
+**Venues**
+- **The Mexican car counts join the Queue at rank 1** (12-25 entry). The
+  wrong quotes were still up on 12-26, about the same size on both sales
+  ladders and smaller on production. Maker pay there ends 12-27 05:00
+  UTC, so read the books again on 12-27 and 12-28. **New for the test:**
+  Kalshi's other small ladders on official counts have already seen their
+  numbers printed, and its one-minute prices are free. How long wrong
+  quotes stayed up after those prints is a test on many events instead of
+  on one January.
+- **When an exchange can undo a trade** (all four rulebooks, read by us):
+  a table in `sports-xarb-plan.md`. Ordinary arb legs are safe on all
+  four. The exception is a cheap leg on ProphetX, whose range is 40% of
+  the fair price and not a fixed number of cents.
+- **A port ladder that looked cheap mostly is not.** The trend from past
+  years said buy. The port's import figures for the latest month,
+  already out in a trade report, had fallen 8 to 10% and explain most of
+  the gap. Before passing on a gap, look for an earlier public source the
+  book may already be using. Look again after the next report, about
+  01-10 to 01-12.
+- **Kalshi's December filings** (read by us). Perpetuals: direct accounts
+  get back 80% of maker and taker fees from 12-31 5 PM ET to 2027-06-01
+  (98% and 100% before), paid monthly. Part A of `perp-futures-plan.md`
+  charges the broker's full fee, so nothing changes there. Liquidity
+  rewards: from 12-31 the smallest daily pool falls from $10 to $1 and
+  the smallest payout from $1 to $0.01, so many small ladders may start
+  paying. Opening auctions for futures began 12-21. The taker rebate
+  needs about 8 million contracts a month: not us.
+- **Kalshi's API** (its docs, read by us). Send every GET to
+  `external-api-read.kalshi.com`; the trading host stops taking them in
+  the coming weeks. `api.elections.kalshi.com`, which the site and most
+  scripts use, "remain[s] available for compatibility". From 2027-01-07 a
+  clearing member's available balance includes the cash behind
+  maintenance margin.
+- Only two other US gold perpetuals turned up, both on a gold token and
+  one nearly untraded, and no silver one (a scout's reading). One-ounce
+  gold futures trade around the clock at a US crypto exchange, so the
+  hedge in Part A could be sized to the ounce.
+- Dropped: four more port ladders, Texas oil, home inventory, coal totals
+  ($100 of edge tied up until April), US crude exports ($80 a side,
+  unchecked), a crypto exchange's gold and silver strikes, Polymarket US
+  one-offs. Not reached: state oil, ethanol, visitor and electric-car
+  counts.
+
+**Research** (nothing strong enough for money)
+- **Month-end currency fix, signed by the month's stock moves (best of the
+  day; a candidate, not queued).** Funds reset currency hedges at the last
+  4 PM London fix of the month, so a currency whose stock market beat the
+  others gets sold. In the paper (doi 10.1016/j.finmar.2014.11.001, read
+  by us; ten currencies, 2004-04 to 2012-12) a 10% lead in stocks means a
+  0.14% fall in the hour before the fix (F 25.5, R² 3%), and 72% of that
+  hour's month-end move was gone by noon the next day against 34% on
+  other days. No costs in the paper. A usual 3% gap is worth about 4bp
+  against about 2bp of cost, once a month. *First test, free:* our
+  one-minute currency prices plus daily index closes, 2013-2026, all
+  after the paper, about 160 month-ends. Stocks are only the signal.
+  Against it: month-end FX failed a later check (SSRN 7773300), and
+  fading the fix without the sign paid in 4 of 48 settings.
+- **Soybeans the way analysts lean before USDA's monthly report** (doi
+  10.1002/agr.70150, abstract): the mean return is positive and
+  significant for soybeans, not for corn, 2011-01 to 2024-03, before
+  costs, size not given. About 32 later reports are untouched; the next
+  is around 2027-01-12.
+- **El Niño currency basket** (SSRN 7395858; an earlier version's tables,
+  the scout's reading): +7.16% a year in El Niño months, t 2.23, 49
+  currencies, 2000-2023, before costs. About seven events, so no quick
+  verdict. One is on now; neutral is the likeliest state by April-June.
+- **Natural gas front spread on cold two-week forecasts** (doi
+  10.1016/j.najef.2025.102494, the scout's reading): +12% a year with no
+  costs, 1990-2019. Suspect: rolls unexplained, the profit sits in
+  October and November, thresholds use the whole sample.
+- For the gold paper record: on an offshore exchange gold longs paid
+  about 7% a year over the 90 days to 12-22 (read by us), but by 12-17
+  the rate had fallen to that venue's built-in 5.5% (a scout's reading).
+  Ours needs about 7.4% to clear the bar. Judge the weeks before and
+  after 01-01 apart, because maker terms change. Funding on the same
+  metal differs by venue design (7816679, abstract).
+- Other updates, abstracts only: on Kalshi's bitcoin and ether perpetuals
+  39-48% of traded value was repeated orders that vanished when fees
+  arrived; on-chain yen and euro perpetuals sit 4.3bp and 2.2bp from the
+  outside price (arXiv 2612.34649); learned models only match equal
+  weights on 16 futures after costs (arXiv 2607.00475); SSRN 7388124 is
+  the same sample as the Tokyo-fix paper, not a second witness; bitcoin
+  funding was about 1.1% a year in 2026, below T-bills.
+- Nulls: 12,824 weather and price pairs, no better than chance later, and
+  a winter gas rule that made nothing in 2024-26 (zenodo 23301262);
+  trading gold's Sunday reopening off weekend tokens; crypto funding
+  refinements; neural forecasts on 19 futures; the slope of the Brent
+  curve; five-currency carry, +0.29% a year (zenodo 24792229); copying
+  Polymarket's leaders, +20.5% becomes -0.6% at their price
+  (10.1016/j.frl.2026.111223); momentum and reversal on 420 Kalshi
+  contracts (zenodo 24636251); the halving clock (arXiv 2607.26188).
+  Searched with no usable rule: crypto tax selling, Asian and Latin
+  American fixings, commodity option pinning, frost, hydropower.
+
+**Traders** (leads to check, never trusted; no strong lead today)
+- **Card-spend ladders that stay open after the number is fixed.** Kalshi
+  lists monthly ladders on a data vendor's card-spend index. The rules
+  fix the value at 11:59 PM ET on the 4th; November's fast-food ladder
+  closed 11 hours later (checked by us). The vendor also restates the
+  past upward, by 3 to 7 points in the median month (a public repo's
+  claim on 128 cases). Logged, not queued: nearly all are one company's
+  sales, which our no-stocks rule has kept out so far; the vendor's terms
+  bar automated commercial use; books are thin. *First check if ever,
+  free:* whether decided strikes traded under 97c in those 11 hours.
+- **Alternate game lines, real money, one person's ledger** (search text
+  only): Kalshi, 137 bets, +$1,053 against about $191 expected, two bets
+  making $559 of it; Novig, 579 bets, closing-line value +6.1%. No fees or
+  interval given. Recorded, not acted on.
+- Updates on our own closed results, all the same way: a real-money
+  ledger of small bots reads -0.45c a contract on weather making (577),
+  -2.54c on gas favourites (181), -1.66c on completing pairs (480) and
+  -0.26c on resting for crypto favourites (3,230). Betting the
+  consensus price across Kalshi, Novig and ProphetX: -0.74c against the
+  close, plus or minus 0.32c, on 64 events. Inflation nowcasts against
+  Kalshi: 0 of 31 thresholds over 53 releases.
+- To check on 12-27 after 14:00 UTC: the verdict of a public weather
+  paper test. A separate study by the same author passed its own frozen
+  bar on 11-27 (+0.995c a contract, 0.79 to 1.18, on 28,336 trades and 57
+  events), but on simulated fills.
+- Nulls: a registered maker test, 0 of 32; 15-minute bitcoin, -$5.96 on
+  1,412 paper trades; weather recalibration, -0.10c an event; 0 of 300
+  cross-venue pairs settle the same way; selling long shots as a taker
+  loses after fees (182,503 markets).
+- For the arb bot: one bot booked 443 Polymarket US orders as unfilled
+  because it did not look them up by id once they left the book (its own
+  account); the lookup is documented and now in `sports-xarb-plan.md`.
+
+**Ways to earn (not trading)** (nothing beats 12-24's federal sales-report
+builder)
+- **Kalshi refunds a combo that misses by one leg (small and real).** On
+  days it names at least 24 hours ahead (the first was 12-25; the program
+  runs to 2027-06-01), Kalshi pays back up to $25, fees excluded, on the
+  day's first combo of five or more legs where exactly one leg loses
+  (filing `rules12102667947`, read in full by us). NFL, NBA, and college
+  football and basketball games of that day, bought before the first one
+  starts and held to the end. Only accounts held directly with Kalshi
+  count, not a broker's customers. **Our arithmetic:** four legs near 96%
+  in early games and one near 37% in the last; if the four hit, bet the
+  other side of the last one. 85% of the time that locks in $14 to $17 on
+  a $25 ticket, 5% of the time it breaks even, and 10% of the time the
+  ticket is lost. On average +$11 if the combo costs 5% more than its legs
+  and +$9.50 at 15%. The unknown is that markup: combos run about 3% a leg
+  too dear (arXiv 2607.14430). Kalshi can deny a credit for "fraud or
+  abuse of the Program"; nothing in the filing forbids hedging. *First
+  test, free:* on the next named day, ask the app for one quote and
+  compare it with the five legs' own prices. No second day found yet. It
+  would also suit MarketSlap's promo guides.
+- **Kalshi pays for mistakes in its market rules: checked, nothing
+  there.** $10 to $25 for most and $1,000 or more for the worst, to the
+  first person to report one, at its discretion (its help page, read by
+  us). We searched the text of 65,670 markets in 772 series for blanks
+  left unfilled, empty rules, doubled words, and dates or numbers that
+  disagree, and found none. The easy ones are gone.
+- **Postcards to new vacation-rental owners in Florida, sent for rental
+  managers.** The state publishes new licences weekly, about 930 owners a
+  month with addresses (counted by a scout). Rivals charge $99 to $295 a
+  month; best case about $24,000 a year. *First test:* offer 20 managers a
+  first month at $99; stop under 3 payers in 30 days. Weaker than the
+  sales-report builder: optional spending, and the source file is free.
+- For the site: a rival price-comparison tool has stopped taking paying
+  subscribers since its sale to an exchange. One honest page for the
+  people it leaves behind is a day's work; stop under 10 sign-ups in 30
+  days. And a promo tool at $39.99 a month lists every sportsbook's
+  welcome offer and the daily reloads, which our site does not.
+- Dropped: replacements for work-tracker apps losing support, poorly rated
+  store apps, gambling tax records ($4 to $10 rivals), two checkout tools
+  closing in 2027, order-to-ledger sync, property-tax appeal packets,
+  transcript search for "what will they say" markets, matched pairs as an
+  API, paid betting groups.
+
+One trading idea joined the Queue today, at rank 1: the Mexican car
+counts.

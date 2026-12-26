@@ -290,10 +290,20 @@ the ProphetX or Novig leg first.
   Exceeded` (older text: `Global Rate Limit Exceeded`). That is a delay,
   not a rate limit, and the order did not go in. Cancels are never refused
   this way.
+- **Look an order up by its id once it leaves the book.**
+  `GET /v1/order/{orderId}` (docs, read 2026-12-26) returns `state`,
+  `cumQuantity` (contracts filled), `leavesQuantity`, `avgPx` and the fee
+  collected, and 404 for an order it does not know. A cancel's reply does
+  not say how much had already filled. One public bot booked 443 live
+  orders as unfilled for want of this lookup (its own account).
 
 **Kalshi**
 - New API keys are Ed25519 by default. Balances sit per exchange shard,
   so an unfunded shard rejects orders.
+- Reads go to `https://external-api-read.kalshi.com/trade-api/v2`, private
+  ones included; writes stay on `https://external-api.kalshi.com`, which
+  will stop taking GETs "in the coming weeks" (docs, read 2026-12-26). On a
+  429 back off on the read host; do not retry on the trading host.
 
 **Nobody has published fills from a two-leg bot across these four.** The
 bot's own log (every opportunity, order, fill, fee and one-sided close)
@@ -376,6 +386,34 @@ Sources: cftc.gov/filings `ptc10232635939` (Novig NBA prop),
 US, exchange code QCEX); Kalshi contract terms BASKETBALLGAMEWIN, FOOTBALLGAMEWIN,
 BASKETBALLSPREADS, FOOTBALLSPREAD, NBAPLAYERSTAT, NBAPLAYERSTATCOVERED,
 FOOTBALLENTITYSTAT.
+
+## When an exchange can undo a trade (2026-12-26)
+
+Read by us in the four rulebooks as filed with the CFTC. Each works out a
+fair price for the moment of the trade and sets a range around it. A trade
+inside the range stands. Outside it the exchange may cancel or re-price,
+and none of them has to.
+
+| | Trades that stand | Asking for a review | Rule |
+|---|---|---|---|
+| **Kalshi** | within 20c of fair | within 15 minutes, $10,000 up front; whoever caused a cancelled trade pays $3,000 | 5.11, since 2025-08-22 |
+| **Polymarket US** | within 20c | within 15 minutes, $5,000 | 5.7, since 2026-09-30 |
+| **Novig** | within 50c ("generally be no cancellation"), except in extraordinary circumstances | within 15 minutes | 5.8, filed 2026-11-24 |
+| **ProphetX** | within 40% **of the fair price** (was 15%) | may accept later requests | 4.6, since 2026-10-23 |
+
+- A trader's own mistake is not a ground at Kalshi or Polymarket US. A
+  decision is final at Kalshi, Polymarket US and Novig.
+- **ProphetX's range shrinks with the price**: a contract fairly worth 50c
+  is safe from 30c to 70c, one worth 10c only from 6c to 14c. It no longer
+  cancels a trade merely because the event was already decided.
+- **For the bot:** an ordinary arb leg, a few cents from fair, sits inside
+  every range. Skip a leg that is further from the other exchanges'
+  middle price than its own exchange allows. In practice that is a cheap
+  leg on ProphetX, or a stale quote after a score.
+
+Sources: cftc.gov/filings/orgrules `rules08212529129` (Kalshi),
+`rules09162626609` (Polymarket US), `rules11242658173` (Novig),
+`rules10082632763` (ProphetX).
 
 ## In-play rules for the bot (2026-12-20, the trader asked)
 

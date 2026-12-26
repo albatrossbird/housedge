@@ -77,6 +77,7 @@ linked plan or in `m15.md`. Update this page whenever a status changes.
 |---|---|---|
 | 2026-12-28 | gold perpetual: the book on an ordinary day | `scripts/perp-futures.py --book` |
 | 2027-01-04, then the first sprint of each month | Tokyo-fix and Gotobi forward records | `scripts/tokyo-fix-quotes.py --forward`; `gotobi-plan.md` |
+| 2027-01-06 and 01-11, 12:01 UTC | Mexican car counts: the prints, against the books | plan to come in the 12-28 sprint |
 | 2027-01-07 | Mexico inflation, first settlement | `mx-inflation-plan.md` |
 | 2027-01-28 | gold perpetual against the future, paper record | `scripts/perp-futures.py --paper` |
 | 2027-02-08 | currency perpetuals against futures | `scripts/perp-futures.py --currencies` |
@@ -89,7 +90,16 @@ trade it at our size on a US account, and how fast a verdict comes;
 something that takes a day to build but months to judge goes early, so
 its clock starts. New items join at their rank, not at the end.
 
-1. Kalshi's weekly post-count ladders (`KXTRUTHSOCIAL`) priced from the
+1. The Mexican car counts on Kalshi (`ideas.md`, 2026-12-25 and 12-26):
+   Mexico's statistics agency prints Nissan's and Toyota's numbers about
+   three weeks before the carmakers do, and the ladders stay open. The
+   match is done (three of the four ladders; leave Toyota's production
+   out). Left to do before 2027-01-06: write the plan, read the books
+   again after maker pay ends (12-27 05:00 UTC), measure how long wrong
+   quotes outlived the official number on Kalshi's other small ladders
+   (past prints, free one-minute prices), and record these books every
+   minute from 01-05. Bar and stop rule before the first print is read.
+2. Kalshi's weekly post-count ladders (`KXTRUTHSOCIAL`) priced from the
    running count (`ideas.md`, 2026-12-22, an independent write-up:
    +20.5% per dollar risked at taker prices with fees, clustered p
    0.005, on 25 weeks and 528 trades, but +8.4% with an interval
@@ -105,12 +115,12 @@ its clock starts. New items join at their rank, not at the end.
    (a scout's read): score the weeks before and after it apart.
    12-25: Polymarket US has certified a near-twin, not listed yet (a
    scout's read): a second venue for the same count.
-2. Buy near 50c at a 15-minute window's open, sell at +x (the user,
+3. Buy near 50c at a 15-minute window's open, sell at +x (the user,
    2026-12-03): on our own recorded KXBTC15M books, free. If the price is
    fair, any take-profit rule earns minus its costs (~4-5c a round trip
    near 50c); the earlier take-profit test on our bots lost 5-7c a
    contract (`m15.md`). A day to settle for good; low odds.
-3. Trend across CME futures: metals, energy, rates (no index futures);
+4. Trend across CME futures: metals, energy, rates (no index futures);
    judge on large-tick contracts, where trend survived after 2009
    (arXiv 2607.01550). Score on roll-free returns: unadjusted
    active-contract prices fake a Sharpe of ~3 (arXiv 2612.04031). The best-documented premium on the list, but
@@ -119,13 +129,13 @@ its clock starts. New items join at their rank, not at the end.
    surviving, Sharpe 0.77 in a 2023-26 holdout (abstract only).
    12-25, against: long-short trend on 11 funds, net Sharpe 0.25 since
    2007 (abstract only).
-4. USD/JPY carry, held only while USD/JPY trends up (the user,
+5. USD/JPY carry, held only while USD/JPY trends up (the user,
    2026-12-10): earn the rate gap, step aside on a downtrend to dodge
    unwinds (2008, August 2024). Free data (HistData minute bars, FRED
    rates). Chosen after the FX test showed JPY as the one currency where
    trend worked (Sharpe 0.35, `fx-plan.md`), so a backtest is weak
    evidence: a pass leads to a forward record, never straight to money.
-5. Kalshi's Fed markets against CME fed funds futures. Likely watched
+6. Kalshi's Fed markets against CME fed funds futures. Likely watched
    closely by professionals, and may need cheap paid data (ask first).
    The same paper finds Kalshi right the day before every FOMC meeting,
    so where the two differ the futures are the likelier biased side.
@@ -134,9 +144,9 @@ its clock starts. New items join at their rank, not at the end.
    A second paper agrees: the gap predicts the futures' errors (12-24,
    abstract only), so the trade would be in the futures.
    12-25: over 18 meetings the two forecast equally well (abstract only).
-6. Kalshi perp against spot gaps (needs a keyed recorder and weeks of
+7. Kalshi perp against spot gaps (needs a keyed recorder and weeks of
    recording; our perp funding carry already failed).
-7. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
+8. Pairs trading, not stocks (the user, 2026-12-03): AUD/NZD and ETH/BTC
    first, on free data (FX minute bars, Coinbase daily); trade a 2-sigma
    stretch back to the mean, judged only on years after the pair was
    picked. CME gold/silver later if one holds (cheap paid data).
